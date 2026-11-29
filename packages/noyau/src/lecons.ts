@@ -56,7 +56,7 @@ export interface Exercice {
  * `phrase` / `phrase_fr` = phrase courte qui met le mot en action, reprise d'une leçon déjà validée (sinon absente) ;
  * `plan` = profondeur (0 loin, 1 milieu, 2 devant) : taille et défilement du panorama.
  */
-export interface ZoneScene { x: number; y: number; mot: string; sens: string; illustration?: string | null; audio?: string | null; image?: string | null; cache?: boolean; phrase?: string | null; phrase_fr?: string | null; plan?: number | null }
+export interface ZoneScene { x: number; y: number; mot: string; sens: string; illustration?: string | null; audio?: string | null; image?: string | null; cache?: boolean; phrase?: string | null; phrase_fr?: string | null; phrase_audio?: string | null; plan?: number | null }
 /** Décors dessinés des scènes (colonne `scene`). */
 export const DECORS_SCENE = ['lagune', 'village', 'foret', 'marche', 'maison', 'ciel', 'mer'] as const;
 /** Chemin vers une scène voisine (petite carte à explorer) : on le touche pour y aller, puis on revient. */

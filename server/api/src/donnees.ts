@@ -14,6 +14,7 @@
  *  - gardé comme preuve (journaux d'audit, 5 ans) : journal_admin, item_audit ;
  *  - une empreinte SHA-256 de l'identifiant (comptes_supprimes) refuse les jetons émis avant la suppression.
  */
+import { effacerSon } from './sons.ts';
 import { createHash } from 'node:crypto';
 import type { Queryable, Db } from './db.ts';
 import type { MediaStorage } from './storage.ts';
@@ -158,7 +159,7 @@ export function registerDonnees({ app, db, fail, acteur }: Ctx, storage: MediaSt
     const solde = await db.query<any>(`SELECT COALESCE(sum(solde), 0)::bigint AS s FROM nkr_comptes WHERE user_id = $1`, [a.auth.uid]).catch(() => [{ s: 0 }]);
     if (Number(solde[0]?.s || 0) > 0 && !b.abandonnerSoldeNkorouna) return fail(409, `Il te reste ${solde[0].s} NKR. Utilise-les, ou confirme que tu y renonces (abandonnerSoldeNkorouna).`);
     const r = await db.tx(q => supprimerCompte(q, a.auth.uid, { garderEnregistrements: b.garderEnregistrements === true }));
-    for (const f of r.fichiers) await storage.remove(f).catch(() => {});
+    for (const f of r.fichiers) await effacerSon(storage, f).catch(() => {});
     return { supprime: true, resume: r.resume };
   });
 }

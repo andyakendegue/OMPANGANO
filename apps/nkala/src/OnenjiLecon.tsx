@@ -2,12 +2,12 @@
  * Onênji : leçon interactive en 9 étapes (écouter, voir, dire, écrire, comprendre, proverbe, culture, jouer, vérifier), fin de leçon,
  * contrôle d'unité (4 sur 5), certificat numéroté. Dialecte affiché sous l'exercice (jamais la source : décision de Capp, 15 nov. 2026), écoute lente à 0,7×.
  */
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { router } from 'expo-router';
-import { AudioModule, RecordingPresets, setAudioModeAsync, useAudioPlayer, useAudioRecorder } from 'expo-audio';
+import { AudioModule, RecordingPresets, setAudioModeAsync, useAudioPlayer, useAudioPlayerStatus, useAudioRecorder } from 'expo-audio';
 import { avancerLecon, composerTestNiveau, etapeDe, etapeParAge, ETAPES_UNITE, exerciceNote, jugerReponse, justesse, melanger, nouvelleLecon, optionsDe, placementTest, repliques, SEUIL_UNITE, testTermine, TYPES_NOTES, type EtatLecon, type Exercice, type Lecon, type Parcours, type Unite } from '@nkala/noyau';
-import { useMedia } from './OnenjiHorsLigne';
+import { useMedia, useMediaEtat } from './OnenjiHorsLigne';
 import { CarteSon, CarteTon, EntreeAnimee, Illustration, MelodieTonale, MontreMoi, QuelSon, Tracer } from './OnenjiImmersif';
 import { consignes, KakIgonjoFeuille, useIaCours } from './KakIgonjoCours';
 import { SceneRiche } from './OnenjiScenes';
@@ -24,22 +24,49 @@ import { soumettre } from './fileAttente';
 
 /**
  * Lecture d'un son : copie hors ligne, adresse du stockage ou https. Sans fichier, le bouton l'indique (aucune voix de synthèse : elle déformerait le myènè).
- * `lent` ajoute l'écoute lente (0,7×, maquettes du 10 nov.).
+ * `lent` ajoute l'écoute lente (0,7×, maquettes du 10 nov.). Un son qui ne se charge pas le dit, et se retente au toucher.
+ * `rejouer` : changer sa valeur relit le son (avec `auto`) ; `onLecture` et `onFini` suivent la lecture.
  */
-export function Son({ audio, auto, grand, lent }: { audio?: string | null; auto?: boolean; grand?: boolean; lent?: boolean }) {
+export interface SonProps { audio?: string | null; auto?: boolean; grand?: boolean; lent?: boolean; rejouer?: number; onLecture?: (enCours: boolean) => void; onFini?: () => void }
+const DELAI_SON_MS = 8000;
+export function Son({ audio, auto, grand, lent, rejouer, onLecture, onFini }: SonProps) {
   const { c } = useTheme();
-  const url = useMedia(audio);
+  const [essai, setEssai] = useState(0);
+  const { uri: url, refus } = useMediaEtat(audio, essai);
   const player = useAudioPlayer(url ? { uri: url } : null);
+  const statut = useAudioPlayerStatus(player);
+  const [muet, setMuet] = useState(false);
+  const minuteur = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const charge = useRef(false); charge.current = statut.isLoaded;
   useEffect(() => { setAudioModeAsync({ playsInSilentMode: true }).catch(() => {}); }, []);
-  useEffect(() => { if (url && auto) { try { player.play(); } catch { /* */ } } }, [url]); // eslint-disable-line react-hooks/exhaustive-deps
-  const jouer = (vitesse: number) => { try { player.setPlaybackRate(vitesse, 'high'); } catch { /* lecteur sans réglage de vitesse */ } player.seekTo(0); player.play(); };
+  useEffect(() => { setMuet(false); return () => { if (minuteur.current) clearTimeout(minuteur.current); }; }, [url]);
+  useEffect(() => { if (statut.isLoaded) setMuet(false); }, [statut.isLoaded]);
+  const jouer = (vitesse: number) => {
+    setMuet(false);
+    if (minuteur.current) clearTimeout(minuteur.current);
+    minuteur.current = setTimeout(() => { if (!charge.current) setMuet(true); }, DELAI_SON_MS);
+    try { player.setPlaybackRate(vitesse, 'high'); } catch { /* lecteur sans réglage de vitesse */ }
+    try { player.seekTo(0)?.catch?.(() => {}); player.play(); } catch { setMuet(true); }
+  };
+  useEffect(() => { if (url && auto) jouer(1); }, [url, rejouer]); // eslint-disable-line react-hooks/exhaustive-deps
+  const suivi = useRef({ onLecture, onFini }); suivi.current = { onLecture, onFini };
+  useEffect(() => {
+    if (!statut.playing) return;
+    suivi.current.onLecture?.(true);
+    return () => suivi.current.onLecture?.(false);
+  }, [statut.playing]);
+  useEffect(() => { if (statut.didJustFinish) suivi.current.onFini?.(); }, [statut.didJustFinish]);
+  const probleme = !audio ? null : refus === 401 ? 'Connecte-toi pour écouter les voix.' : refus !== null || muet ? 'Le son ne se lit pas. Vérifie ta connexion, puis touche à nouveau.' : null;
+  const toucher = () => { if (refus !== null || (muet && !charge.current)) setEssai(n => n + 1); if (url) jouer(1); };
+  const actif = !!url || refus !== null;
   const t = grand ? 88 : 56;
   return (
     <View style={{ alignItems: 'center', gap: 6 }}>
-      <Pressable accessibilityRole="button" accessibilityLabel={audio ? 'Écouter' : 'Audio bientôt disponible'} disabled={!url} onPress={() => jouer(1)}
+      <Pressable accessibilityRole="button" accessibilityLabel={audio ? 'Écouter' : 'Audio bientôt disponible'} disabled={!actif} onPress={toucher}
         style={{ width: t, height: t, borderRadius: t / 2, backgroundColor: url ? c.accent : c.carte, borderWidth: 1, borderColor: c.bord, alignItems: 'center', justifyContent: 'center', opacity: audio ? 1 : 0.5 }}>
-        <Ic nom={audio ? 'haut_parleur' : 'muet'} taille={t * 0.45} couleur={url ? c.surAccent : c.discret} />
+        <Ic nom={audio && !probleme ? 'haut_parleur' : 'muet'} taille={t * 0.45} couleur={url ? c.surAccent : c.discret} />
       </Pressable>
+      {!!probleme && <T v="petit" accessibilityLiveRegion="polite" style={{ color: c.erreur, textAlign: 'center', maxWidth: 180 }}>{probleme}</T>}
       {lent && !!url && <Pressable accessibilityRole="button" accessibilityLabel="Écouter lentement" hitSlop={8} onPress={() => jouer(0.7)}
         style={{ paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999, borderWidth: 1, borderColor: c.bord, backgroundColor: c.carte }}><T v="petit" fort>0,7× lent</T></Pressable>}
     </View>

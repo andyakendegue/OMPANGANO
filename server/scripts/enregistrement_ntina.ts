@@ -4,17 +4,19 @@
  *
  *   --creer <fichier.json>  : thème « Les mots de Ntina » (ntina_mots), une fiche Ompangano par mot (rien n'est remplacé si
  *                             la fiche existe), défi « Les mots de Ntina » (enregistrements, 30 jours).
- *   --attacher              : met dans chaque exercice de Ntina (et chaque zone de scène) le son d'un enregistrement VALIDÉ de la
- *                             fiche du même mot, d'une voix autorisée (accord de voix, et accord du parent pour un mineur) ;
- *                             de préférence au format audio/mp4 (lisible sur iPhone). Un exercice qui a déjà un son est gardé.
+ *   --creer-scenes          : une fiche pour chaque mot ou phrase exemple des cartes à découvrir (Ntina, Ôgendo, scènes
+ *                             voisines) qui n'a ni son ni fiche, pour que Capp puisse l'enregistrer.
+ *   --attacher              : met dans les exercices et les cartes de Ntina et d'Ôgendo le son d'un enregistrement VALIDÉ de la
+ *                             fiche du même mot ou de la même phrase, d'une voix autorisée (api/src/sons.ts). Un son déjà là est gardé.
  *   --essai                 : n'écrit rien, affiche le bilan.
  *
  * Sur le VPS, APRÈS une sauvegarde datée des tables items, themes, challenges et contenus :
  *   docker compose exec -T api npx tsx scripts/enregistrement_ntina.ts --creer /tmp/mots_Ntina_pour_Ompangano.json [--essai]
  */
+import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
-import { SQL_VOIX_AUTORISEE } from '../../packages/noyau/src/accordVoix.ts';
 import { createPgDb } from '../api/src/db.ts';
+import { cleMot, rattacherSons } from '../api/src/sons.ts';
 
 const args = process.argv.slice(2);
 const essai = args.includes('--essai');
@@ -44,22 +46,33 @@ try {
       }
       Object.assign(bilan, { fiches: fiches.length, ajoutees, theme: 'ntina_mots', defi: 'defi-mots-ntina' });
     }
-    if (args.includes('--attacher')) {
-      const sons = await q.query<any>(`SELECT DISTINCT ON (lower(i.data->>'myeneText')) lower(i.data->>'myeneText') AS mot, c.audio_storage_path AS audio
-        FROM contributions c JOIN items i ON i.id = c.item_id JOIN users u ON u.id = c.user_id
-        WHERE i.category = 'ntina_mots' AND c.status = 'approved' AND c.deleted_at IS NULL AND c.audio_storage_path IS NOT NULL AND ${SQL_VOIX_AUTORISEE('u')}
-        ORDER BY lower(i.data->>'myeneText'), (c.audio_mime_type = 'audio/mp4') DESC, c.updated_at DESC`);
-      const parMot = new Map(sons.map(s => [String(s.mot).replace(/[ !?.]+$/, ''), s.audio as string]));
-      const exos = await q.query<any>(`SELECT id, data FROM contenus WHERE collection = 'exercices' AND deleted_at IS NULL AND data->>'lecon_id' LIKE 'ntina-%'`);
-      let exercices = 0, zones = 0;
+    if (args.includes('--creer-scenes')) {
+      // Une fiche à enregistrer pour chaque mot ou phrase exemple des cartes à découvrir qui n'en a pas.
+      // Textes repris tels quels des scènes : aucun myènè n'est composé ici.
+      const exos = await q.query<any>(`SELECT data FROM contenus WHERE collection = 'exercices' AND deleted_at IS NULL AND (data->>'lecon_id' LIKE 'ntina-%' OR data->>'lecon_id' LIKE 'ogendo-%')`);
+      const deja = new Set((await q.query<any>(`SELECT data->>'myeneText' AS m FROM items WHERE category = 'ntina_mots' AND deleted_at IS NULL`)).map(r => cleMot(r.m)));
+      const liste = (v: unknown): Record<string, any>[] => (typeof v === 'string' ? JSON.parse(v || '[]') : Array.isArray(v) ? v : []);
+      let mots = 0, phrases = 0;
       for (const e of exos) {
-        const d = e.data as Record<string, any>; let change = false;
-        const cle = (m?: string) => (m ?? '').toLowerCase().replace(/[ !?.]+$/, '');
-        if (!d.audio && parMot.get(cle(d.mot_myene))) { d.audio = parMot.get(cle(d.mot_myene)); change = true; exercices++; }
-        for (const z of (Array.isArray(d.zones) ? d.zones : [])) if (!z.audio && parMot.get(cle(z.mot))) { z.audio = parMot.get(cle(z.mot)); change = true; zones++; }
-        if (change && !essai) await q.query(`UPDATE contenus SET data = $2, updated_at = clock_timestamp() WHERE collection = 'exercices' AND id = $1`, [e.id, JSON.stringify(d)]);
+        const d = e.data as Record<string, any>;
+        const zones = [...liste(d.zones), ...liste(d.liens).flatMap(l => liste(l.zones))].filter(z => !z.audio || (z.phrase && !z.phrase_audio));
+        for (const z of zones) for (const [texte, sens, phrase] of [[z.mot, z.sens, false], [z.phrase, z.phrase_fr, true]] as const) {
+          const k = cleMot(texte);
+          if (!k || deja.has(k)) continue;
+          deja.add(k);
+          const id = `NTINA_scene_${createHash('sha256').update(k).digest('hex').slice(0, 12)}`;
+          const fiche = { id, myeneText: texte, frenchText: sens ?? '', dialect: 'orungu', category: 'ntina_mots', theme: 'ntina_mots', status: 'active',
+            contextNotes: phrase ? 'Phrase exemple d\'une carte à découvrir' : 'Mot d\'une carte à découvrir', sourceRef: id, leconId: d.lecon_id,
+            createdBy: 'planning_ntina', createdAt: maintenant.toISOString(), recordingsCount: 0, contributionsCount: 0 };
+          if (!essai) await q.query(`INSERT INTO items (id, source_ref, dialect, category, status, data) VALUES ($1,$1,'orungu','ntina_mots','active',$2) ON CONFLICT DO NOTHING`, [id, JSON.stringify(fiche)]);
+          if (phrase) phrases++; else mots++;
+        }
       }
-      Object.assign(bilan, { sons_valides: parMot.size, exercices_avec_son: exercices, zones_avec_son: zones });
+      Object.assign(bilan, { fiches_mots_des_scenes: mots, fiches_phrases_des_scenes: phrases });
+    }
+    if (args.includes('--attacher')) {
+      // Sons déjà convertis en AAC seulement s'ils l'ont été (scripts/convertir_sons.ts fait les deux).
+      Object.assign(bilan, await rattacherSons(q, { essai, copies: new Set() }));
     }
   });
   console.log(JSON.stringify(bilan));

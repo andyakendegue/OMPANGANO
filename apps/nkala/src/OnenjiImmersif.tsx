@@ -3,6 +3,8 @@
  * schéma de la bouche, flux d'air), mélodie des tons, écriture au doigt et scènes à explorer. Aucune comparaison au français :
  * le myènè a une phonétique plus riche (implosives, aspirées, labio-palatale, tons…) — consigne de Capp. Données : noyau/phonetique.ts.
  */
+import { CarteElement } from './OnenjiCarte';
+import type { SonProps } from './OnenjiLecon';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Easing, PanResponder, Platform, Pressable, View, type GestureResponderEvent, type LayoutChangeEvent } from 'react-native';
 import Svg, { Circle, Defs, Ellipse, G, Line, LinearGradient, Path, Polyline, Rect, Stop, Text as SvgText } from 'react-native-svg';
@@ -275,7 +277,8 @@ function Decor({ scene, l, h, t }: { scene: string; l: number; h: number; t: num
 }
 
 /** Scène : on touche chaque élément pour le découvrir (mot, sens, son), puis Kak'Igonjo demande d'en retrouver trois. */
-export function SceneImmersive({ ex, onRepondre, Son }: { ex: Exercice; onRepondre: (juste: boolean) => void; Son: React.ComponentType<{ audio?: string | null; auto?: boolean }> }) {
+export function SceneImmersive({ ex, onRepondre, Son }: { ex: Exercice; onRepondre: (juste: boolean) => void; Son: React.ComponentType<SonProps> }) {
+  const [tour, setTour] = useState(0);
   const { c } = useTheme();
   const zones = useMemo(() => zonesDe(ex), [ex.id]); // eslint-disable-line react-hooks/exhaustive-deps
   const [l, setL] = useState(320); const h = Math.round(l * 0.68);
@@ -295,7 +298,7 @@ export function SceneImmersive({ ex, onRepondre, Son }: { ex: Exercice; onRepond
       }, ok ? 700 : 1300);
       return;
     }
-    setOuvert(i); setVus(v => new Set(v).add(i));
+    setTour(n => n + 1); setOuvert(i); setVus(v => new Set(v).add(i));
   };
   const lancerQuiz = () => { const ord = [...zones.keys()].sort(() => Math.random() - 0.5).slice(0, Math.min(3, zones.length)); setOuvert(null); setQuiz({ cibles: ord, i: 0, bonnes: 0 }); };
   if (!zones.length) return <View style={{ gap: 12 }}><T v="corps">Cette scène n'a pas encore d'éléments.</T><Bouton label="Continuer" onPress={() => onRepondre(true)} /></View>;
@@ -316,11 +319,7 @@ export function SceneImmersive({ ex, onRepondre, Son }: { ex: Exercice; onRepond
           );
         })}
       </View>
-      {z && !quiz && <Carte><View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14 }}>
-        <T style={{ fontSize: 40 }}>{z.illustration}</T>
-        <View style={{ flex: 1 }}><T v="titre" style={{ fontStyle: 'italic' }}>{z.mot}</T><T v="corps">« {z.sens} »</T></View>
-        {!!z.audio && <Son audio={z.audio} auto />}
-      </View></Carte>}
+      {z && !quiz && <CarteElement key={ouvert} zone={z} tour={tour} Son={Son} />}
       {!quiz && <Bouton label={vus.size >= zones.length ? 'À toi : retrouve-les' : `Encore ${zones.length - vus.size} à découvrir`} variante={vus.size >= zones.length ? 'ambre' : 'fantome'} desactive={vus.size < Math.min(zones.length, 3)} onPress={lancerQuiz} />}
     </View>
   );

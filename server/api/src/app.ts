@@ -40,6 +40,7 @@ import { registerLivres } from './livres.ts';
 import { registerPush } from './push.ts';
 import { registerAchats } from './achats.ts';
 import { registerOffre } from './offre.ts';
+import { aConvertir, assurerCopie, cheminCopie, convertirEtRattacher, effacerSon } from './sons.ts';
 import { registerMobileMoney } from './mobilemoney.ts';
 import { registerReversements } from './reversements.ts';
 import { registerNkorouna } from './nkorouna.ts';
@@ -802,6 +803,10 @@ export async function buildApp(deps: Deps): Promise<FastifyInstance> {
   });
 
   // ------------------------------------------------------------------ contributions
+  /** Copie AAC d'une voix envoyée en WebM (iPhone), sans faire attendre l'envoi. */
+  const copierSon = (chemin?: string | null) => {
+    assurerCopie(storage, chemin).catch(e => console.error('[copierSon]', e instanceof Error ? e.message : e));
+  };
   app.post('/v1/contributions', async (req, reply) => {
     const body = (req.body || {}) as Record<string, any>;
     const uid = req.auth!.uid;
@@ -834,6 +839,7 @@ export async function buildApp(deps: Deps): Promise<FastifyInstance> {
       return created[0];
     });
     notify('contributions');
+    copierSon(row.audio_storage_path);
     return reply.status(201).send(contributionRow(row));
   });
 
@@ -860,6 +866,7 @@ export async function buildApp(deps: Deps): Promise<FastifyInstance> {
       return (await q.query<any>(`SELECT * FROM contributions WHERE id = $1`, [id]))[0];
     });
     notify('contributions');
+    copierSon(row.audio_storage_path);
     return contributionRow(row);
   });
 
@@ -891,50 +898,11 @@ export async function buildApp(deps: Deps): Promise<FastifyInstance> {
       );
       audioPath = cur.audio_storage_path;
     });
-    if (audioPath) storage.remove(audioPath).catch(() => {});
+    if (audioPath) effacerSon(storage, audioPath).catch(() => {});
     notify('contributions');
     notify('users');
     return reply.status(204).send();
   });
-
-  // Attachement automatique des sons validés des mots de Ntina dans les exercices correspondants.
-  // Appelé de façon asynchrone (fire-and-forget) après chaque validation qui approuve l'audio d'un mot ntina.
-  async function attacherSonNtinaPourMot(itemId: string): Promise<void> {
-    const item = (await db.query<any>(
-      `SELECT category, data->>'myeneText' AS mot FROM items WHERE id = $1`, [itemId]))[0];
-    if (item?.category !== 'ntina_mots' || !item.mot) return;
-    const cle = (m?: string) => (m ?? '').toLowerCase().replace(/[ !?.]+$/, '');
-    const mot = cle(item.mot);
-    // Meilleur audio approuvé pour ce mot (mp4 en priorité, puis plus récent)
-    const sons = await db.query<any>(`
-      SELECT c.audio_storage_path AS audio FROM contributions c
-      JOIN users u ON u.id = c.user_id
-      WHERE c.item_id = $1
-        AND c.status IN ('approved', 'audio_approved_text_revision')
-        AND c.deleted_at IS NULL AND c.audio_storage_path IS NOT NULL
-        AND ${SQL_VOIX_AUTORISEE('u')}
-      ORDER BY (c.audio_mime_type = 'audio/mp4') DESC, c.updated_at DESC
-      LIMIT 1`, [itemId]);
-    if (!sons.length) return;
-    const audio = sons[0].audio as string;
-    // Exercices de Ntina sans son pour ce mot (lecon_id LIKE 'ntina-%')
-    const exos = await db.query<any>(
-      `SELECT id, data FROM contenus WHERE collection = 'exercices' AND deleted_at IS NULL AND data->>'lecon_id' LIKE 'ntina-%'`);
-    let changes = 0;
-    for (const e of exos) {
-      const d = e.data as Record<string, any>; let change = false;
-      if (!d.audio && cle(d.mot_myene) === mot) { d.audio = audio; change = true; }
-      for (const z of (Array.isArray(d.zones) ? d.zones : []))
-        if (!z.audio && cle(z.mot) === mot) { z.audio = audio; change = true; }
-      if (change) {
-        await db.query(
-          `UPDATE contenus SET data = $2, updated_at = clock_timestamp() WHERE collection = 'exercices' AND id = $1`,
-          [e.id, JSON.stringify(d)]);
-        changes++;
-      }
-    }
-    if (changes > 0) notify('contenus');
-  }
 
   app.post('/v1/contributions/:id/validate', async (req) => {
     const { id } = req.params as { id: string };
@@ -997,10 +965,14 @@ export async function buildApp(deps: Deps): Promise<FastifyInstance> {
     });
     notify('contributions');
     notify('users');
-    // Attachement automatique dans les leçons de Ntina si l'audio vient d'être approuvé
+    // Son approuvé : copie AAC, puis rattachement aux cours et aux cartes à découvrir (sans faire attendre le validateur)
     if ((body.status === 'approved' || body.status === 'audio_approved_text_revision') && result.contribution.audioStoragePath) {
-      attacherSonNtinaPourMot(result.contribution.itemId ?? '').catch(e =>
-        console.error('[attacherSonNtina]', e instanceof Error ? e.message : e));
+      const chemin = result.contribution.audioStoragePath;
+      assurerCopie(storage, chemin)
+        .catch(e => console.error('[copierSon]', e instanceof Error ? e.message : e))
+        .then(() => convertirEtRattacher(db, storage))
+        .then(r => { if (r.modifies) notify('contenus'); })
+        .catch(e => console.error('[attacherSon]', e instanceof Error ? e.message : e));
     }
     return result;
   });
@@ -1226,7 +1198,9 @@ export async function buildApp(deps: Deps): Promise<FastifyInstance> {
       const a = await actorOf(req);
       if (!a.isStaff && !path!.startsWith(`annonces/${a.auth.uid}/`)) fail(403, 'Accès refusé.');
     }
-    return { url: await storage.presignGet(path!, 3600), expiresIn: 3600 };
+    // Une voix en WebM est servie par sa copie AAC quand elle existe : lisible sur tous les appareils.
+    const servi = aConvertir(path) && await storage.exists(cheminCopie(path)) ? cheminCopie(path) : path!;
+    return { url: await storage.presignGet(servi, 3600), expiresIn: 3600 };
   });
 
   // ------------------------------------------------------------------ signal de modification (SSE)

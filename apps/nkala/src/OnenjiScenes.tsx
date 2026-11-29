@@ -18,6 +18,8 @@ import { useAudioPlayer } from 'expo-audio';
 import { liensDe, zonesDe, type Exercice, type LienScene, type ZoneScene } from '@nkala/noyau';
 import { Bouton, Carte, Ic, T } from './kit';
 import { usePrefs, useTheme } from './Prefs';
+import { CarteElement } from './OnenjiCarte';
+import type { SonProps } from './OnenjiLecon';
 
 /* eslint-disable @typescript-eslint/no-require-imports */
 const AMBIANCES: Record<string, number> = {
@@ -289,10 +291,12 @@ function Panorama({ scene, zones, liens, l, vus, retour, cibleCachee, jeu, onZon
 }
 
 /** Ambiance sonore en boucle, coupable ; démarre au premier toucher sur le web (lecture automatique bloquée). */
-function useAmbiance(scene: string, actif: boolean) {
+function useAmbiance(scene: string, actif: boolean, voix: boolean) {
   const lecteur = useAudioPlayer(AMBIANCES[scene] ?? AMBIANCES.lagune);
+  // L'ambiance s'efface pendant qu'une voix parle.
+  useEffect(() => { try { lecteur.volume = voix ? 0.05 : 0.35; } catch { /* */ } }, [lecteur, voix]);
   useEffect(() => {
-    try { lecteur.loop = true; lecteur.volume = 0.35; if (actif) lecteur.play(); else lecteur.pause(); } catch { /* lecteur indisponible */ }
+    try { lecteur.loop = true; if (actif) lecteur.play(); else lecteur.pause(); } catch { /* lecteur indisponible */ }
     return () => { try { lecteur.pause(); } catch { /* */ } };
   }, [lecteur, actif]);
   return () => { try { if (actif && !lecteur.playing) lecteur.play(); } catch { /* */ } };
@@ -300,7 +304,7 @@ function useAmbiance(scene: string, actif: boolean) {
 
 type Jeu = { mode: 'trouve' | 'montre' | 'manque'; cibles: number[]; i: number; bonnes: number; options?: number[]; regarder?: boolean };
 
-export function SceneRiche({ ex, onRepondre, Son }: { ex: Exercice; onRepondre: (juste: boolean) => void; Son: React.ComponentType<{ audio?: string | null; auto?: boolean }> }) {
+export function SceneRiche({ ex, onRepondre, Son }: { ex: Exercice; onRepondre: (juste: boolean) => void; Son: React.ComponentType<SonProps> }) {
   const { c } = useTheme();
   const zones = useMemo(() => zonesDe(ex), [ex.id]); // eslint-disable-line react-hooks/exhaustive-deps
   const liens = useMemo(() => liensDe(ex), [ex.id]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -315,7 +319,9 @@ export function SceneRiche({ ex, onRepondre, Son }: { ex: Exercice; onRepondre: 
   const [son, setSon] = useState(true);
   const lieu = vue !== null ? liens[vue] : null;
   const scene = lieu?.scene ?? ex.scene ?? 'lagune';
-  const relancer = useAmbiance(scene, son);
+  const [tour, setTour] = useState(0);
+  const [voix, setVoix] = useState(false);
+  const relancer = useAmbiance(scene, son, voix);
   const minuteur = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => () => { if (minuteur.current) clearTimeout(minuteur.current); }, []);
   if (!zones.length) return <View style={{ gap: 12 }}><T v="corps">Cette scène n'a pas encore d'éléments.</T><Bouton label="Continuer" onPress={() => onRepondre(true)} /></View>;
@@ -343,6 +349,7 @@ export function SceneRiche({ ex, onRepondre, Son }: { ex: Exercice; onRepondre: 
   };
   const toucher = (i: number) => {
     relancer();
+    setTour(n => n + 1);
     if (lieu) { const k = lieu.scene; setVusAilleurs(v => ({ ...v, [k]: new Set(v[k] ?? []).add(i) })); setOuvert(lieu.zones[i]); return; }
     if (jeu && (jeu.mode === 'trouve' || jeu.mode === 'montre')) {
       const ok = i === jeu.cibles[jeu.i]; setRetour({ ok, z: i });
@@ -376,7 +383,7 @@ export function SceneRiche({ ex, onRepondre, Son }: { ex: Exercice; onRepondre: 
       </View>
       <Panorama key={scene} scene={scene} zones={zonesVue} liens={lieu ? [] : liens} l={l} vus={vusVue} retour={jeu?.mode === 'manque' ? null : retour} jeu={!!jeu && !lieu}
         cibleCachee={cacheManque} onZone={toucher} onLien={i => { relancer(); setOuvert(null); setVue(i); }} />
-      {jeu?.mode === 'montre' && cibleJeu && <View style={{ alignItems: 'center' }}><Son key={jeu.i} audio={cibleJeu.audio} auto /></View>}
+      {jeu?.mode === 'montre' && cibleJeu && <View style={{ alignItems: 'center' }}><Son key={jeu.i} audio={cibleJeu.audio} auto onLecture={setVoix} /></View>}
       {jeu?.mode === 'manque' && !jeu.regarder && jeu.options && <View style={{ flexDirection: 'row', gap: 10, justifyContent: 'center' }}>
         {jeu.options.map(k => (
           <Pressable key={k} accessibilityRole="button" accessibilityLabel={zones[k].mot} onPress={() => repondreManque(k)}
@@ -385,14 +392,7 @@ export function SceneRiche({ ex, onRepondre, Son }: { ex: Exercice; onRepondre: 
           </Pressable>
         ))}
       </View>}
-      {ouvert && !jeu && <Carte><View style={{ padding: 14, gap: 8 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-          <T style={{ fontSize: 40 }}>{ouvert.illustration}</T>
-          <View style={{ flex: 1 }}><T v="titre" style={{ fontStyle: 'italic' }}>{ouvert.mot}</T><T v="corps">« {ouvert.sens} »</T></View>
-          {!!ouvert.audio && <Son audio={ouvert.audio} auto />}
-        </View>
-        {!!ouvert.phrase && <View style={{ borderTopWidth: 1, borderTopColor: c.bord, paddingTop: 8 }}><T v="corps" style={{ fontStyle: 'italic' }}>{ouvert.phrase}</T>{!!ouvert.phrase_fr && <T v="petit">« {ouvert.phrase_fr} »</T>}</View>}
-      </View></Carte>}
+      {ouvert && !jeu && <CarteElement key={`${scene}-${ouvert.mot}`} zone={ouvert} tour={tour} Son={Son} onVoix={setVoix} />}
       {fin && !lieu && <Carte><View style={{ padding: 16, gap: 6, alignItems: 'center' }}><T v="sousTitre">{fin.bonnes} / {fin.sur}</T><T v="petit">{fin.bonnes >= fin.sur * 0.6 ? 'Bravo, tu connais bien ce lieu !' : 'Regarde encore la scène, puis rejoue.'}</T></View></Carte>}
       {lieu ? <Bouton label={`Revenir`} icone="retour" variante="fantome" onPress={() => { setOuvert(null); setVue(null); }} />
         : !jeu && <>

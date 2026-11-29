@@ -1,7 +1,8 @@
 # Contexte de build : racine du dépôt (voir docker-compose.yml)
 FROM node:22-alpine
 WORKDIR /app
-RUN apk add --no-cache poppler-utils unzip
+# ffmpeg : copie AAC des voix envoyées en WebM (api/src/sons.ts)
+RUN apk add --no-cache poppler-utils unzip ffmpeg
 COPY server/package.json server/package-lock.json ./server/
 RUN cd server && npm ci --omit=dev && npm i --no-save tsx
 COPY server ./server

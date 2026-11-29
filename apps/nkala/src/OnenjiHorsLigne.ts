@@ -8,7 +8,7 @@ import { useEffect, useState } from 'react';
 import { Platform } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Directory, File, Paths } from 'expo-file-system';
-import { resoudreMedia, type Exercice } from '@nkala/noyau';
+import { ApiError, liensDe, resoudreMedia, zonesDe, type Exercice } from '@nkala/noyau';
 
 const CLE = 'nkala.onenji.horsligne.v1';
 /** source du média (colonne audio/image) -> fichier local */
@@ -43,23 +43,36 @@ export async function mediaLocal(src?: string | null): Promise<string | null> {
   try { return new File(m.fichier).exists ? m.fichier : null; } catch { return null; }
 }
 
-/** Adresse à afficher pour un média de leçon : copie locale, sinon adresse résolue (stockage signé ou https). */
-export function useMedia(src?: string | null): string | null {
-  const [uri, setUri] = useState<string | null>(null);
+/**
+ * Adresse à afficher pour un média de leçon : copie locale, sinon adresse résolue (stockage signé ou https).
+ * `refus` : statut du serveur quand l'adresse n'a pas pu être obtenue (0 = pas de réseau) ; `essai` relance la demande.
+ */
+export function useMediaEtat(src?: string | null, essai = 0): { uri: string | null; refus: number | null } {
+  const [etat, setEtat] = useState<{ src?: string | null; uri: string | null; refus: number | null }>({ uri: null, refus: null });
   useEffect(() => {
-    let annule = false; setUri(null);
+    let annule = false; setEtat({ src, uri: null, refus: null });
     if (!src) return;
     (async () => {
-      const local = await mediaLocal(src);
-      const u = local ?? await resoudreMedia(src).catch(() => null);
-      if (!annule) setUri(u || null);
+      try {
+        const u = (await mediaLocal(src)) ?? await resoudreMedia(src);
+        if (!annule) setEtat({ src, uri: u || null, refus: null });
+      } catch (e) {
+        if (!annule) setEtat({ src, uri: null, refus: e instanceof ApiError ? e.status : 0 });
+      }
     })();
     return () => { annule = true; };
-  }, [src]);
-  return uri;
+  }, [src, essai]);
+  // Jamais l'adresse du son précédent pendant que la nouvelle se charge.
+  return etat.src === src ? etat : { uri: null, refus: null };
 }
 
-const mediasDe = (ex: Exercice[]) => [...new Set(ex.flatMap(e => [e.audio, e.image]).filter((x): x is string => !!x))];
+export function useMedia(src?: string | null): string | null {
+  return useMediaEtat(src).uri;
+}
+
+/** Tous les sons et images d'exercices, cartes à découvrir et scènes voisines comprises. */
+const mediasDe = (ex: Exercice[]) => [...new Set(ex.flatMap(e => [e.audio, e.image,
+  ...[...zonesDe(e), ...liensDe(e).flatMap(l => l.zones)].flatMap(z => [z.audio, z.phrase_audio, z.image])]).filter((x): x is string => !!x))];
 
 /** Télécharge les sons et images des exercices d'une unité. Renvoie le nombre de fichiers copiés et les échecs. */
 export async function telechargerUnite(uniteId: string, exercices: Exercice[], progres?: (fait: number, total: number) => void): Promise<{ copies: number; echecs: number; total: number }> {

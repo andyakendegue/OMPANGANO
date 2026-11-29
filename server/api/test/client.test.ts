@@ -48,7 +48,8 @@ test('client : flux SSE — l\'admin modifie un item, l\'utilisateur est préven
 
 test('client : URL média présignée mise en cache ; envoi présigné', async () => {
   setTokenProvider(async () => tok('u3', 'u3@x.com'));
-  assert.equal(await resolveMediaUrl('media:recordings/u3/a.webm'), 'https://media.test/recordings/u3/a.webm');
+  // Une voix WebM est servie par sa copie AAC quand elle existe (ici le stockage simulé dit qu'elle existe).
+  assert.equal(await resolveMediaUrl('media:recordings/u3/a.webm'), 'https://media.test/recordings/u3/a.webm.m4a');
   assert.equal(await resolveMediaUrl('https://exemple.org/x.mp3'), 'https://exemple.org/x.mp3');
   assert.equal(await uploadMedia('recordings/u3/a.webm', new Blob([new Uint8Array(10)]), 'audio/webm'), false); // PUT sur /health : refusé, donc false
 });
