@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from 'react';
+import { aReenregistrer } from '../../shared/aRefaire';
 import { 
   User, 
   Award, 
@@ -112,6 +113,9 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
     () => contributions.filter(c => c.userId === currentUser?.id),
     [contributions, currentUser?.id]
   );
+  // Administrateur : les envois vides, refusés ou à refaire ne comptent pas comme des fiches enregistrées.
+  const estAdmin = currentUser?.role === 'admin';
+  const aRefaire = estAdmin ? myContributions.filter(aReenregistrer).length : 0;
   const hasAcceptedTerms = !!(currentUser?.termsAccepted && currentUser?.dataUsageAccepted);
 
   const totalContributionsCount = Math.max(myContributions.length, currentUser?.contributionsCount || 0);
@@ -801,7 +805,7 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
             <div className="flex items-center justify-between">
               <h3 className="text-sm font-bold text-white flex items-center gap-2">
                 <Mic className="w-4 h-4 text-[#f59e0b]" />
-                <span>Mes fiches enregistrées ({myContributions.length})</span>
+                <span>Mes fiches enregistrées ({myContributions.length - aRefaire}){aRefaire > 0 ? ` · ${aRefaire} à enregistrer de nouveau` : ''}</span>
               </h3>
               <span className="text-[10px] text-[#a8826d]">Une fiche enregistrée n'est plus proposée</span>
             </div>
@@ -812,6 +816,7 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
                 .map(c => {
                   const statusLabel =
                     c.offlineQueued ? 'Sur l’appareil (envoi en attente)'
+                    : estAdmin && aReenregistrer(c) ? `Jamais enregistrée (${c.audioVide ? 'fichier vide' : 'à refaire'}) : de nouveau proposée`
                     : c.status === 'pending' ? 'En attente de validation'
                     : c.status === 'approved' ? `Validée${c.rewardedXp ? ` · +${c.rewardedXp} XP` : ''}`
                     : 'Refusée';
@@ -821,7 +826,7 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
                       <div className="min-w-0">
                         <div className="text-xs text-white truncate">« {c.frenchText} »</div>
                         <div className="text-[10px] text-[#a8826d] truncate">
-                          {c.proposedSpelling || c.originalMyeneText} {c.audioUrl ? '· 🎙️' : ''} · {statusLabel}
+                          {c.proposedSpelling || c.originalMyeneText} {c.audioUrl && !c.audioVide ? '· 🎙️' : ''} · {statusLabel}
                         </div>
                       </div>
                       {canDelete && (

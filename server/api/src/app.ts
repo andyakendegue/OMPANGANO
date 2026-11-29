@@ -40,7 +40,9 @@ import { registerLivres } from './livres.ts';
 import { registerPush } from './push.ts';
 import { registerAchats } from './achats.ts';
 import { registerOffre } from './offre.ts';
-import { aConvertir, assurerCopie, cheminCopie, convertirEtRattacher, effacerSon } from './sons.ts';
+import { contributionVisible } from './synchro_contributions.ts';
+import { TAILLE_MIN_AUDIO } from '../../../shared/aRefaire.ts';
+import { aConvertir, assurerCopie, cheminCopie, cheminsValides, convertirEtRattacher, effacerSon } from './sons.ts';
 import { registerMobileMoney } from './mobilemoney.ts';
 import { registerReversements } from './reversements.ts';
 import { registerNkorouna } from './nkorouna.ts';
@@ -111,7 +113,7 @@ const ACCOUNT_STATUSES = ['active', 'flagged', 'suspended'];
 const CONTRIBUTION_SERVER_FIELDS = [
   'status', 'userId', 'rewardedXp', 'rewardedContribution', 'rewardedRecording', 'countedChallengeIds',
   'validatorId', 'validatorDisplayName', 'validatorNotes', 'validatedAt', 'spellingVerdict', 'pronunciationVerdict',
-  'audioUrl', 'createdAt', 'offlineQueued'
+  'audioUrl', 'createdAt', 'offlineQueued', 'audioVide'
 ];
 
 interface Actor {
@@ -447,7 +449,7 @@ export async function buildApp(deps: Deps): Promise<FastifyInstance> {
               count(*) FILTER (WHERE (data->>'validatedAt')::timestamptz >= now() - interval '30 days')::int AS trente_jours,
               max(data->>'validatedAt') AS derniere
          FROM contributions WHERE validator_id = $1 AND deleted_at IS NULL AND data ? 'validatedAt'`, [uid]))[0] || {};
-    const enAttente = (await db.query<any>(`SELECT count(*)::int AS n FROM contributions WHERE status = 'pending' AND deleted_at IS NULL AND user_id <> $1`, [uid]))[0]?.n || 0;
+    const enAttente = (await db.query<any>(`SELECT count(*)::int AS n FROM contributions WHERE status = 'pending' AND deleted_at IS NULL AND user_id <> $1 AND COALESCE(data->>'audioVide', 'false') <> 'true'`, [uid]))[0]?.n || 0;
     const compteur = (await db.query<any>(`SELECT validations_count FROM users WHERE id = $1`, [uid]))[0]?.validations_count || 0;
     const counts: Record<string, number> = {};
     let total = 0;
@@ -742,13 +744,19 @@ export async function buildApp(deps: Deps): Promise<FastifyInstance> {
     const { collection } = req.params as { collection: string };
     const qs = req.query as { since?: string; limit?: string; epoch?: string; order?: string; offset?: string };
     if (!isSyncTable(collection)) fail(404, 'Collection inconnue.');
-    if (collection === 'users') {
+    // Comptes et liste des administrateurs (adresses e-mail) : équipe seulement.
+    if (collection === 'users' || collection === 'admins') {
       const a = await actorOf(req);
       if (!a.isStaff) fail(403, 'Réservé aux validateurs et administrateurs.');
     }
+    // Contributions : un compte ordinaire ne reçoit pas celles des autres (synchro_contributions.ts).
+    const restreint = collection === 'contributions' && !(await actorOf(req)).isStaff;
     const limit = Math.min(Math.max(Number(qs.limit) || 1000, 1), 5000);
     // « Époque » des données : quand elle change (purge directe en base), les appareils repartent de zéro
-    const epoch = (await db.query<any>(`SELECT data->>'value' AS v FROM metrics WHERE id = 'sync_epoch'`))[0]?.v || '0';
+    // L'« époque » dépend aussi de ce que le compte a le droit de voir : les copies complètes déjà gardées sur les appareils
+    // sont ainsi abandonnées, et un compte qui change de rôle repart de zéro.
+    const epochBase = (await db.query<any>(`SELECT data->>'value' AS v FROM metrics WHERE id = 'sync_epoch'`))[0]?.v || '0';
+    const epoch = restreint ? `${epochBase}:perso1` : epochBase;
     const reset = !!qs.since && qs.epoch !== epoch;
     let sinceTs: string | null = null;
     let sinceId = '';
@@ -786,24 +794,28 @@ export async function buildApp(deps: Deps): Promise<FastifyInstance> {
         serverTime: new Date().toISOString()
       };
     }
+    // Liste restreinte : le curseur porte une empreinte de l'identifiant, jamais celui de la contribution d'un autre.
+    const cle = restreint ? 'md5(t.id)' : 't.id';
     const rows = await db.query<any>(
-      `SELECT t.*, ${CURSOR_SQL} AS _cur FROM ${collection} t
-       WHERE ($1::timestamptz IS NULL OR (t.updated_at, t.id) > ($1::timestamptz, $2::text))
-       ORDER BY t.updated_at, t.id LIMIT $3`,
+      `SELECT t.*, ${CURSOR_SQL} AS _cur, ${cle} AS _cle FROM ${collection} t
+       WHERE ($1::timestamptz IS NULL OR (t.updated_at, ${cle}) > ($1::timestamptz, $2::text))
+       ORDER BY t.updated_at, ${cle} LIMIT $3`,
       [sinceTs, sinceId, limit]
     );
     const last = rows[rows.length - 1];
     // Nombre total à télécharger (barre de progression), calculé une seule fois : sur la première page d'une synchro
     const total = rows.length === limit || sinceTs === null
       ? Number((await db.query<any>(
-          `SELECT count(*) AS n FROM ${collection} t WHERE ($1::timestamptz IS NULL OR (t.updated_at, t.id) > ($1::timestamptz, $2::text))`,
+          `SELECT count(*) AS n FROM ${collection} t WHERE ($1::timestamptz IS NULL OR (t.updated_at, ${cle}) > ($1::timestamptz, $2::text))`,
           [sinceTs, sinceId]
         ))[0].n)
       : rows.length;
     return {
       total,
-      records: rows.map(r => serializeRow(collection as SyncTable, r)),
-      cursor: last ? `${last._cur}|${last.id}` : (reset ? null : (qs.since ?? null)),
+      records: restreint
+        ? rows.map(r => contributionVisible(r, req.auth!.uid, sinceTs !== null)).filter(Boolean)
+        : rows.map(r => serializeRow(collection as SyncTable, r)),
+      cursor: last ? `${last._cur}|${last._cle}` : (reset ? null : (qs.since ?? null)),
       hasMore: rows.length === limit,
       epoch,
       reset,
@@ -867,7 +879,7 @@ export async function buildApp(deps: Deps): Promise<FastifyInstance> {
       }
       const data = cleanData(body, [...CONTRIBUTION_SERVER_FIELDS, 'itemId', 'audioStoragePath', 'audioMimeType']);
       await q.query(
-        `UPDATE contributions SET data = data || $2::jsonb,
+        `UPDATE contributions SET data = (CASE WHEN $3::text IS NULL THEN data ELSE data - 'audioVide' END) || $2::jsonb,
                 audio_storage_path = COALESCE($3, audio_storage_path), audio_mime_type = COALESCE($4, audio_mime_type)
          WHERE id = $1`,
         [id, JSON.stringify(data), body.audioStoragePath || null, str(body.audioMimeType) ? body.audioMimeType : null]
@@ -925,6 +937,7 @@ export async function buildApp(deps: Deps): Promise<FastifyInstance> {
       const cur = (await q.query<any>(`SELECT * FROM contributions WHERE id = $1 AND deleted_at IS NULL FOR UPDATE`, [id]))[0];
       if (!cur) fail(404, 'Contribution introuvable.');
       if (cur.user_id === a.auth.uid) fail(403, 'Vous ne pouvez pas valider votre propre contribution.');
+      if (cur.data?.audioVide && (body.status === 'approved' || body.status === 'audio_approved_text_revision')) fail(409, 'Enregistrement vide : il ne peut pas être validé, il est à refaire.');
       const validator = (await ensureUser(q, a.auth));
       const users = await lockUsers(q, [cur.user_id, a.auth.uid]);
       const contributor = users.get(cur.user_id);
@@ -958,6 +971,9 @@ export async function buildApp(deps: Deps): Promise<FastifyInstance> {
           JSON.stringify(patch.countedChallengeIds ?? cur.counted_challenge_ids ?? [])]
       );
       if (reward.userPatch && contributor) await applyUserPatch(q, cur.user_id, reward.userPatch);
+
+      // Changement d'avis sur une décision déjà prise : gardé au journal.
+      if (cur.status !== 'pending' && cur.status !== body.status) await journaliserAdmin(q, a.auth.uid, 'validation_revue', id, { avant: cur.status, apres: body.status, validateurPrecedent: cur.validator_id });
 
       // Compteur du validateur : une seule fois par contribution (un renvoi ne compte pas deux fois)
       const firstByThisValidator = cur.status === 'pending' || cur.validator_id !== a.auth.uid;
@@ -1193,6 +1209,7 @@ export async function buildApp(deps: Deps): Promise<FastifyInstance> {
     if (!isImage && !a.isAdmin && !voixAutorisee(userRow(await ensureUser(db, a.auth)) as any)) fail(403, MESSAGE_VOIX_REFUSEE);
     const size = Number(body.size);
     if (!Number.isFinite(size) || size <= 0) fail(400, 'Taille du fichier requise.');
+    if (!isImage && size < TAILLE_MIN_AUDIO) fail(400, 'Enregistrement vide : recommence l\'enregistrement.');
     if (size >= MAX_UPLOAD_BYTES) fail(413, 'Fichier trop volumineux (15 Mo maximum).');
     const uploadUrl = await storage.presignPut(path as string, ct, size, UPLOAD_URL_TTL_S);
     return { uploadUrl, path, headers: { 'Content-Type': ct }, expiresIn: UPLOAD_URL_TTL_S };
@@ -1205,6 +1222,14 @@ export async function buildApp(deps: Deps): Promise<FastifyInstance> {
       // Brouillon d'annonce : l'auteur ou un modérateur seulement (les annonces publiées sortent signées par /pub/annonces).
       const a = await actorOf(req);
       if (!a.isStaff && !path!.startsWith(`annonces/${a.auth.uid}/`)) fail(403, 'Accès refusé.');
+    }
+    if (path!.startsWith('recordings/')) {
+      // Voix : la sienne, ou une voix publiée (validée et autorisée) ; les autres sont réservées à l'équipe.
+      const a = await actorOf(req);
+      if (!a.isStaff && !path!.startsWith(`recordings/${a.auth.uid}/`)) {
+        const original = path!.replace(/(\.webm)\.m4a$/, '$1');
+        if (!(await cheminsValides(db, original)).has(original)) fail(403, 'Accès refusé.');
+      }
     }
     // Une voix en WebM est servie par sa copie AAC quand elle existe : lisible sur tous les appareils.
     const servi = aConvertir(path) && await storage.exists(cheminCopie(path)) ? cheminCopie(path) : path!;

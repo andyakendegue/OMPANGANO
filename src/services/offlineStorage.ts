@@ -317,10 +317,14 @@ export async function getCachedVillagesLocally(): Promise<VillageRegistry[]> {
 // Local cache helpers for Contributions, Challenges, Themes, Badges & Users (for full offline continuity)
 export function cacheContributionsLocally(contributions: Contribution[]): void {
   try {
-    // Avoid exceeding localStorage quota on base64 audio by trimming large audioUrl in localStorage mirror if needed
-    const compact = contributions.slice(0, 300);
+    // La liste est gardée en entier : la synchronisation par différences repart de cette copie, une copie tronquée faisait
+    // disparaître des écrans les contributions déjà traitées. Seuls les aperçus audio en base64 déjà envoyés sont retirés.
+    const compact = contributions.map(c => (!c.offlineQueued && c.audioUrl?.startsWith('data:') ? { ...c, audioUrl: undefined } : c));
     localStorage.setItem(LS_CONTRIBUTIONS_CACHE_KEY, JSON.stringify(compact));
-  } catch {}
+  } catch {
+    // Plus de place : mieux vaut aucune copie (tout sera retéléchargé) qu'une copie incomplète.
+    try { localStorage.removeItem(LS_CONTRIBUTIONS_CACHE_KEY); } catch {}
+  }
 }
 
 export function getCachedContributionsLocally(): Contribution[] {

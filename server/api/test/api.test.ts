@@ -327,7 +327,9 @@ test('envoi audio : dossier personnel seulement, audio seulement, 15 Mo maximum'
   assert.equal((await up(a.token, { path: 'images/x.png', contentType: 'image/png', size: 10 })).status, 403); // images : admin
   assert.equal((await up(SUPER, { path: 'images/x.png', contentType: 'image/png', size: 10 })).status, 200);
   assert.equal((await up(SUPER, { path: 'images/x.png', contentType: 'audio/webm', size: 10 })).status, 400);
-  assert.equal((await call('GET', `/v1/media/url?path=recordings/${a.uid}/i1_1.webm`, b.token)).status, 200);
+  // Voix non publiée : son auteur et l'équipe seulement (29 nov. 2026).
+  assert.equal((await call('GET', `/v1/media/url?path=recordings/${a.uid}/i1_1.webm`, b.token)).status, 403);
+  assert.equal((await call('GET', `/v1/media/url?path=recordings/${a.uid}/i1_1.webm`, a.token)).status, 200);
   assert.equal((await call('GET', '/v1/media/url?path=../etc/passwd', b.token)).status, 400);
 });
 
@@ -760,4 +762,66 @@ test('sons des cours : validé = rattaché, refusé ensuite = détaché', async 
   await attendre(chemin);
   assert.equal((await call('POST', `/v1/contributions/${c}/validate`, SUPER, { status: 'rejected' })).status, 200);
   await attendre(null);
+});
+
+test('enregistrement vide : refusé à l’envoi, impossible à valider ; le changement de décision est journalisé', async () => {
+  const voix = await newUser('vide');
+  assert.equal((await call('POST', '/v1/media/upload-url', voix.token, { path: `recordings/${voix.uid}/v.webm`, contentType: 'audio/webm', size: 5 })).status, 400);
+  const item = await newItem({ myeneText: 'Mot vide' });
+  const c = await submit(voix, item, { audioStoragePath: `recordings/${voix.uid}/v.webm`, audioMimeType: 'audio/webm', audioVide: true });
+  const marque = async () => (await db.query<any>(`SELECT data->>'audioVide' AS v FROM contributions WHERE id = $1`, [c]))[0].v;
+  assert.equal(await marque(), null, 'le client ne pose pas la marque');
+  await db.query(`UPDATE contributions SET data = data || '{"audioVide": true}'::jsonb WHERE id = $1`, [c]);
+  assert.equal((await call('POST', `/v1/contributions/${c}/validate`, SUPER, { status: 'approved' })).status, 409);
+  assert.equal((await call('POST', `/v1/contributions/${c}/validate`, SUPER, { status: 'rejected' })).status, 200);
+  await db.query(`UPDATE contributions SET data = data - 'audioVide' WHERE id = $1`, [c]);
+  assert.equal((await call('POST', `/v1/contributions/${c}/validate`, SUPER, { status: 'approved' })).status, 200);
+  const j = await db.query<any>(`SELECT detail FROM journal_admin WHERE action = 'validation_revue' AND cible = $1`, [c]);
+  assert.deepEqual([j[0].detail.avant, j[0].detail.apres], ['rejected', 'approved']);
+});
+
+test('synchronisation : un compte ordinaire ne reçoit des autres que des annotations anonymes validées', async () => {
+  const auteur = await newUser('aut'); const autre = await newUser('aut2'); const v = await newUser('vsync', { role: 'validator' });
+  const item = await newItem();
+  const c = await submit(auteur, item, { userDisplayName: 'Nom Secret', comment: 'note privée', proposedSpelling: 'Akewa', dialectVariant: 'orungu' });
+  const lire = async (t: string, q = '') => (await call('GET', `/v1/sync/contributions?limit=5000${q}`, t)).body;
+  const brut = JSON.stringify((await lire(autre.token)).records);
+  assert.ok(!brut.includes(c) && !brut.includes('Nom Secret') && !brut.includes(auteur.uid), 'en attente : rien');
+  assert.ok((await lire(auteur.token)).records.some((r: any) => r.id === c && r.comment === 'note privée'), 'les siennes en entier');
+  assert.ok((await lire(v.token)).records.some((r: any) => r.id === c), 'équipe : tout');
+  await call('POST', `/v1/contributions/${c}/validate`, v.token, { status: 'approved' });
+  const apres = await lire(autre.token);
+  const a = apres.records.find((r: any) => r.itemId === item);
+  assert.deepEqual(Object.keys(a).sort(), ['createdAt', 'dialectVariant', 'frenchText', 'id', 'itemId', 'originalMyeneText', 'proposedSpelling', 'status', 'userId']);
+  assert.equal(a.userId, '');
+  assert.ok(!JSON.stringify(apres.records).includes(auteur.uid) && !JSON.stringify(apres.records).includes('Nom Secret'));
+  await call('POST', `/v1/contributions/${c}/validate`, v.token, { status: 'rejected' });
+  const delta = await lire(autre.token, `&since=${encodeURIComponent(apres.cursor)}&epoch=${encodeURIComponent(apres.epoch)}`);
+  assert.ok(delta.records.some((r: any) => r.id === a.id && r.deletedAt), 'annotation retirée');
+  const ancien = await lire(autre.token, `&since=${encodeURIComponent(apres.cursor)}&epoch=0`);
+  assert.equal(ancien.reset, true, 'une ancienne copie complète est abandonnée');
+  assert.equal((await call('GET', '/v1/sync/admins', autre.token)).status, 403);
+});
+
+test('voix : la sienne ou une voix publiée ; les autres réservées à l’équipe ; curseur sans identifiant d’autrui', async () => {
+  const auteur = await newUser('voixa'); const autre = await newUser('voixb'); const v = await newUser('voixv', { role: 'validator' });
+  const item = await newItem();
+  const chemin = `recordings/${auteur.uid}/son.m4a`;
+  const c = await submit(auteur, item, { audioStoragePath: chemin, audioMimeType: 'audio/mp4' });
+  const lire = async (t: string) => (await call('GET', `/v1/media/url?path=${encodeURIComponent(chemin)}`, t)).status;
+  assert.equal(await lire(auteur.token), 200); assert.equal(await lire(v.token), 200); assert.equal(await lire(autre.token), 403);
+  await call('POST', `/v1/contributions/${c}/validate`, v.token, { status: 'approved' });
+  assert.equal(await lire(autre.token), 200);
+  await call('POST', `/v1/contributions/${c}/validate`, v.token, { status: 'rejected' });
+  assert.equal(await lire(autre.token), 403);
+  // Pagination d'une liste restreinte : complète, sans doublon, et le curseur ne contient aucun identifiant de contribution.
+  const vus: string[] = []; let since = '', epoch = '', pages = 0;
+  for (; pages < 500; pages++) {
+    const r = (await call('GET', `/v1/sync/contributions?limit=1${since ? `&since=${encodeURIComponent(since)}&epoch=${encodeURIComponent(epoch)}` : ''}`, auteur.token)).body;
+    assert.ok(!r.cursor || /\|[0-9a-f]{32}$/.test(r.cursor), r.cursor);
+    vus.push(...r.records.map((x: any) => x.id)); since = r.cursor ?? since; epoch = r.epoch;
+    if (!r.hasMore) break;
+  }
+  assert.ok(vus.includes(c));
+  assert.equal(new Set(vus.filter(x => !x.startsWith('ann_'))).size, vus.filter(x => !x.startsWith('ann_')).length);
 });

@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
+import { TAILLE_MIN_AUDIO } from '../../shared/aRefaire';
 import { appVersionService } from '../services/appVersionService';
 import { Mic, Square, Play, Pause, RotateCcw, Volume2, CheckCircle2, AlertCircle } from 'lucide-react';
 
@@ -137,6 +138,10 @@ export const AudioRecorder: React.FC<AudioRecorderProps> = ({
         const durationSec = Math.max(1, Math.round((Date.now() - startedAtRef.current) / 1000));
         const reader = new FileReader();
         reader.onloadend = () => {
+          if (audioBlob.size < TAILLE_MIN_AUDIO) {
+            setMicError('Enregistrement vide : aucun son capté. Recommence, en parlant après le début de l’enregistrement.');
+            return;
+          }
           const dataUrl = reader.result as string;
           setAudioUrl(dataUrl);
           onRecordingComplete(audioBlob, dataUrl, durationSec);

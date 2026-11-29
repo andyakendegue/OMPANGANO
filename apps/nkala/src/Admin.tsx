@@ -167,7 +167,7 @@ export function Moderation() {
   const visibles = useMemo(() => {
     const t = q.trim().toLowerCase();
     return (file?.records || []).filter(c =>
-      c.userId !== profil?.id &&
+      c.userId !== profil?.id && !(c.audioVide && c.status === 'pending') &&
       (tribu === 'all' || tribuDuDialecte(c.userTribe) === tribu || tribuDuDialecte(c.dialectVariant) === tribu) &&
       (!t || `${c.frenchText} ${c.originalMyeneText} ${c.proposedSpelling} ${c.proposedFrenchMeaning} ${c.secondaryMeaning} ${c.userDisplayName} ${c.userTribe}`.toLowerCase().includes(t)));
   }, [file, q, tribu, profil?.id]);

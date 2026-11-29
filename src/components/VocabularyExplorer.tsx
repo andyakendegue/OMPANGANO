@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react';
+import { fichesDejaFaites } from '../../shared/aRefaire';
 import {
   Search,
   Volume2,
@@ -103,12 +104,9 @@ export const VocabularyExplorer: React.FC<VocabularyExplorerProps> = ({
   }, [contributions]);
 
   // Fiches déjà enregistrées par l'utilisateur (quel que soit le statut, même refusées) : elles ne sont plus proposées
-  const answeredByMe = useMemo(() => {
-    const set = new Set<string>();
-    if (!currentUser?.id) return set;
-    for (const c of contributions) if (c.userId === currentUser.id && c.itemId) set.add(c.itemId);
-    return set;
-  }, [contributions, currentUser?.id]);
+  const answeredByMe = useMemo(
+    () => fichesDejaFaites(contributions, currentUser?.id, currentUser?.role === 'admin'),
+    [contributions, currentUser?.id, currentUser?.role]);
   const answeredByMeRef = useRef(answeredByMe);
   answeredByMeRef.current = answeredByMe;
 

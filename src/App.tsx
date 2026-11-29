@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, useMemo, Suspense, lazy } from 'react';
+import { fichesDejaFaites } from '../shared/aRefaire';
 import { onAuthStateChanged, signOut as fbSignOut } from 'firebase/auth';
 import { 
   auth, 
@@ -904,14 +905,14 @@ export default function App() {
         const deletedSet = getDeletedIds('contributions');
         const cached = getCachedContributionsLocally() || [];
         const isStaff = currentUserRef.current?.role === 'admin' || currentUserRef.current?.role === 'validator';
-        const { items: loaded } = await smartFetchCollection<Contribution>(
+        const { items: loaded, source } = await smartFetchCollection<Contribution>(
           'contributions',
           cached,
           { maxFirestoreFallbackDocs: isStaff ? 500 : 150 }
         );
         if (!isMounted) return;
         const filtered = loaded.filter(c => !deletedSet.has(c.id));
-        if (filtered.length > 0 || isDatabaseMarkedSeeded() || deletedSet.size > 0) {
+        if (source !== 'local-only' || filtered.length > 0 || isDatabaseMarkedSeeded() || deletedSet.size > 0) {
           setContributions(prev => {
             const loadedIds = new Set(filtered.map(c => c.id));
             const stillQueuedOffline = prev.filter(c => c.offlineQueued && !loadedIds.has(c.id) && !deletedSet.has(c.id));
@@ -1204,7 +1205,7 @@ export default function App() {
     }
     const audioMimeType = recording ? (recording.type || data.audioMimeType || 'audio/webm') : undefined;
 
-    if (data.itemId && contributions.some(c => c.userId === activeUser.id && c.itemId === data.itemId)) {
+    if (data.itemId && fichesDejaFaites(contributions, activeUser.id, activeUser.role === 'admin').has(data.itemId)) {
       alert('Vous avez déjà enregistré cette fiche : elle ne peut pas être reprise.');
       return false;
     }
@@ -2540,14 +2541,10 @@ export default function App() {
   }, [currentTab, favoriteItemIds, catalogue.version]);
 
   // Fiches déjà enregistrées par l'utilisateur, quel que soit le statut (même refusées) : jamais reproposées.
-  const answeredItemIds = useMemo(() => {
-    const set = new Set<string>();
-    if (!currentUser?.id) return set;
-    for (const c of contributions) {
-      if (c.userId === currentUser.id && c.itemId) set.add(c.itemId);
-    }
-    return set;
-  }, [contributions, currentUser?.id]);
+  // Administrateur : une fiche vide, refusée ou à refaire compte comme jamais enregistrée (shared/aRefaire.ts).
+  const answeredItemIds = useMemo(
+    () => fichesDejaFaites(contributions, currentUser?.id, currentUser?.role === 'admin'),
+    [contributions, currentUser?.id, currentUser?.role]);
 
   // Au chargement, on se place sur la première fiche non traitée (une seule fois, hors contribution de la session)
   const positionedRef = useRef(false);
@@ -2797,7 +2794,7 @@ export default function App() {
             currentTab={currentTab}
             onSelectTab={handleTabNavigation}
             userRole={currentUser?.role}
-            pendingCount={contributions.filter(c => c.status === 'pending').length}
+            pendingCount={contributions.filter(c => c.status === 'pending' && !c.audioVide).length}
           />
         )}
         {currentTab === 'crowdsource' && (
@@ -2989,7 +2986,7 @@ export default function App() {
         currentTab={currentTab}
         onSelectTab={handleTabNavigation}
         userRole={currentUser?.role}
-        pendingCount={contributions.filter(c => c.status === 'pending').length}
+        pendingCount={contributions.filter(c => c.status === 'pending' && !c.audioVide).length}
       />
 
       {/* Mandatory Onboarding & Filiation Modal (Gating if not completed) */}

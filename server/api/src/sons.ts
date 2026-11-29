@@ -70,6 +70,7 @@ export async function sonsValides(q: Queryable): Promise<Map<string, string>> {
       JOIN items i ON i.id = c.item_id JOIN users u ON u.id = c.user_id
      WHERE i.category = 'ntina_mots' AND i.deleted_at IS NULL AND c.status IN ('approved', 'audio_approved_text_revision')
        AND c.deleted_at IS NULL AND c.audio_storage_path IS NOT NULL AND ${SQL_VOIX_AUTORISEE('u')}
+       AND COALESCE(c.data->>'audioVide', 'false') <> 'true'
      ORDER BY (c.audio_mime_type = 'audio/mp4') DESC, c.updated_at DESC`);
   const sons = new Map<string, string>();
   for (const l of lignes) { const k = cleMot(l.mot); if (k && !sons.has(k)) sons.set(k, l.audio); }
@@ -118,11 +119,12 @@ export function completerSons(d: Record<string, any>, sons: Map<string, string>,
  * Enregistrements qui peuvent rester dans un cours : validés, non supprimés, et d'une voix autorisée. Un enregistrement
  * laissé au corpus par une personne qui a supprimé son compte (auteur « anonyme », donnees.ts) reste : elle l'a demandé.
  */
-export async function cheminsValides(q: Queryable | Db): Promise<Set<string>> {
+export async function cheminsValides(q: Queryable | Db, chemin?: string): Promise<Set<string>> {
   const r = await q.query<any>(`
     SELECT c.audio_storage_path AS audio FROM contributions c LEFT JOIN users u ON u.id = c.user_id
      WHERE c.status IN ('approved', 'audio_approved_text_revision') AND c.deleted_at IS NULL AND c.audio_storage_path IS NOT NULL
-       AND (c.user_id = 'anonyme' OR (u.id IS NOT NULL AND ${SQL_VOIX_AUTORISEE('u')}))`);
+       AND ($1::text IS NULL OR c.audio_storage_path = $1)
+       AND (c.user_id = 'anonyme' OR (u.id IS NOT NULL AND ${SQL_VOIX_AUTORISEE('u')}))`, [chemin ?? null]);
   return new Set(r.map(l => l.audio as string));
 }
 

@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { STATUTS_A_REFAIRE } from '../../shared/aRefaire';
 import { resolveMediaUrl } from '../data/api';
 import { 
   CheckCircle, 
@@ -38,6 +39,11 @@ interface ValidatorWorkspaceProps {
   ) => Promise<void>;
 }
 
+const LIBELLE_DECISION: Record<string, string> = {
+  approved: 'validée', rejected: 'refusée', needs_revision: 'à revoir',
+  audio_approved_text_revision: 'voix bonne, écrit à corriger', text_approved_audio_revision: 'écrit bon, voix à refaire',
+};
+
 export const ValidatorWorkspace: React.FC<ValidatorWorkspaceProps> = ({
   contributions,
   currentUser,
@@ -71,12 +77,22 @@ export const ValidatorWorkspace: React.FC<ValidatorWorkspaceProps> = ({
 
     if (audioElement) audioElement.pause();
     let playable = url;
-    try { playable = await resolveMediaUrl(url); } catch (e) { console.warn('URL audio indisponible :', e); return; }
+    const echec = (e: unknown) => { console.warn('Lecture audio impossible :', e); setPlayingAudioId(null); window.alert('Impossible de lire cet enregistrement. Vérifiez la connexion et réessayez.'); };
+    try { playable = await resolveMediaUrl(url); } catch (e) { echec(e); return; }
     const audio = new Audio(playable);
     audio.onended = () => setPlayingAudioId(null);
-    audio.play().catch(e => console.warn('Erreur lecture audio:', e));
+    audio.play().catch(echec);
     setAudioElement(audio);
     setPlayingAudioId(id);
+  };
+
+  /** Décision déjà prise et rien de modifié à l'écran : la renvoyer pourrait la remplacer par un simple refus. */
+  const inchangee = (c: Contribution) => {
+    if (c.status === 'pending') return false;
+    const e = cardEvaluations[c.id];
+    if (!e) return true;
+    const depart = etatDeDepart(c);
+    return e.spelling === depart.spelling && e.pronunciation === depart.pronunciation && e.notes === depart.notes;
   };
 
   const getEvaluationState = (c: Contribution): {
@@ -93,8 +109,19 @@ export const ValidatorWorkspace: React.FC<ValidatorWorkspaceProps> = ({
         isSubmitting: !!cardEvaluations[c.id].isSubmitting
       };
     }
+    return etatDeDepart(c);
+  };
+
+  /** Ce que la carte affiche avant toute modification : la décision enregistrée. */
+  const etatDeDepart = (c: Contribution): {
+    spelling: 'correct' | 'incorrect';
+    pronunciation: 'correct' | 'incorrect' | 'no_audio';
+    notes: string;
+    isSubmitting: boolean;
+  } => {
+    // Refus sans détail (console d'administration) : la voix n'est pas présentée comme bonne par défaut.
     const defaultPronunciation: 'correct' | 'incorrect' | 'no_audio' = 
-      !c.audioUrl ? 'no_audio' : (c.pronunciationVerdict === 'incorrect' ? 'incorrect' : 'correct');
+      !c.audioUrl ? 'no_audio' : (c.pronunciationVerdict === 'incorrect' || c.audioVide || (c.status === 'rejected' && !c.pronunciationVerdict) ? 'incorrect' : 'correct');
     const defaultSpelling: 'correct' | 'incorrect' = 
       (c.spellingVerdict === 'incorrect' || c.isSpellingCorrect === false) ? 'incorrect' : 'correct';
     return {
@@ -112,11 +139,8 @@ export const ValidatorWorkspace: React.FC<ValidatorWorkspaceProps> = ({
     isSubmitting?: boolean;
   }>) => {
     setCardEvaluations(prev => {
-      const current = prev[id] || {
-        spelling: 'correct',
-        pronunciation: 'correct',
-        notes: ''
-      };
+      const source = contributions.find(c => c.id === id);
+      const current = prev[id] || (source ? getEvaluationState(source) : { spelling: 'correct' as const, pronunciation: 'correct' as const, notes: '' });
       return {
         ...prev,
         [id]: { ...current, ...patch }
@@ -126,7 +150,8 @@ export const ValidatorWorkspace: React.FC<ValidatorWorkspaceProps> = ({
 
   const handleCommitEvaluation = async (c: Contribution) => {
     const currentEval = getEvaluationState(c);
-    updateCardEvaluation(c.id, { isSubmitting: true });
+    if (c.status !== 'pending' && !window.confirm('Cette contribution a déjà été jugée. Remplacer la décision ? Les points du contributeur seront recalculés.')) return;
+    updateCardEvaluation(c.id, { ...currentEval, isSubmitting: true });
 
     let finalStatus: ContributionStatus = 'approved';
 
@@ -152,9 +177,11 @@ export const ValidatorWorkspace: React.FC<ValidatorWorkspaceProps> = ({
   const filteredContributions = contributions.filter(c => {
     // Un validateur ne valide jamais ses propres contributions (vérifié aussi par les règles)
     if (currentUser && c.userId === currentUser.id) return false;
-    if (filterStatus === 'pending' && c.status !== 'pending') return false;
+    // Un enregistrement vide est « jamais enregistré » : rien à juger.
+    if (filterStatus === 'pending' && (c.status !== 'pending' || c.audioVide)) return false;
     if (filterStatus === 'approved' && c.status !== 'approved') return false;
-    if (filterStatus === 'rejected' && c.status !== 'rejected') return false;
+    if (filterStatus === 'rejected' && !STATUTS_A_REFAIRE.includes(c.status) && c.status !== 'audio_approved_text_revision') return false;
+    if (filterStatus === 'mine' && (!currentUser || c.validatorId !== currentUser.id || c.status === 'pending')) return false;
 
     if (tribeFilter !== 'all' && (c.userTribe || '').toLowerCase() !== tribeFilter.toLowerCase()) return false;
 
@@ -172,10 +199,16 @@ export const ValidatorWorkspace: React.FC<ValidatorWorkspaceProps> = ({
     return true;
   });
 
+  // Décisions déjà prises : les plus récentes d'abord, pour retrouver vite une erreur.
+  if (filterStatus !== 'pending') filteredContributions.sort((a, b) => (b.validatedAt || b.createdAt || '').localeCompare(a.validatedAt || a.createdAt || ''));
+
   const moreContribs = useShowMore(filteredContributions.length);
 
-  const pendingCount = contributions.filter(c => c.status === 'pending' && c.userId !== currentUser?.id).length;
-  const fullyApprovedCount = contributions.filter(c => c.status === 'approved').length;
+  const jugeables = contributions.filter(c => c.userId !== currentUser?.id);
+  const pendingCount = jugeables.filter(c => c.status === 'pending' && !c.audioVide).length;
+  const fullyApprovedCount = jugeables.filter(c => c.status === 'approved').length;
+  const refusedCount = jugeables.filter(c => STATUTS_A_REFAIRE.includes(c.status) || c.status === 'audio_approved_text_revision').length;
+  const mineCount = jugeables.filter(c => currentUser && c.validatorId === currentUser.id && c.status !== 'pending').length;
 
   return (
     <div className="w-full max-w-5xl mx-auto space-y-6 pb-20">
@@ -213,7 +246,7 @@ export const ValidatorWorkspace: React.FC<ValidatorWorkspaceProps> = ({
         </div>
 
         <div className="p-3 rounded-2xl bg-[#180d07]/90 border border-[#4a2412] text-xs text-[#d4af94]">
-          Une contribution est validée seulement si l'écrit et la prononciation sont justes. Sinon elle est refusée, définitivement : le contributeur ne peut pas la reprendre.
+          Une contribution est validée seulement si l'écrit et la prononciation sont justes. Sinon elle est refusée : le contributeur ne peut pas la reprendre. Une erreur de jugement se corrige : réécoutez dans « Mes décisions », « Validés » ou « Refusés », puis changez la décision.
         </div>
       </div>
 
@@ -243,31 +276,24 @@ export const ValidatorWorkspace: React.FC<ValidatorWorkspaceProps> = ({
       })()}
 
       {/* KPI Counters */}
-      <div className="grid grid-cols-2 gap-3 text-xs">
-        <button
-          onClick={() => setFilterStatus('pending')}
-          className={`p-3.5 rounded-2xl border text-left transition ${
-            filterStatus === 'pending'
-              ? 'bg-amber-600/30 border-amber-500 text-white'
-              : 'bg-[#180d07] border-[#3b1d10] text-[#a8826d]'
-          }`}
-        >
-          <span className="text-[11px] block">À Examiner</span>
-          <span className="text-xl font-bold text-amber-400">{pendingCount}</span>
-        </button>
-
-        <button
-          onClick={() => setFilterStatus('approved')}
-          className={`p-3.5 rounded-2xl border text-left transition ${
-            filterStatus === 'approved'
-              ? 'bg-emerald-600/30 border-emerald-500 text-white'
-              : 'bg-[#180d07] border-[#3b1d10] text-[#a8826d]'
-          }`}
-        >
-          <span className="text-[11px] block">100% Validés (Oral + Écrit)</span>
-          <span className="text-xl font-bold text-emerald-400">{fullyApprovedCount}</span>
-        </button>
-
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+        {([
+          ['pending', 'À Examiner', pendingCount, 'bg-amber-600/30 border-amber-500', 'text-amber-400'],
+          ['mine', 'Mes décisions (réécouter, changer d’avis)', mineCount, 'bg-purple-600/30 border-purple-500', 'text-purple-300'],
+          ['approved', '100% Validés (Oral + Écrit)', fullyApprovedCount, 'bg-emerald-600/30 border-emerald-500', 'text-emerald-400'],
+          ['rejected', 'Refusés ou à refaire', refusedCount, 'bg-rose-600/30 border-rose-500', 'text-rose-400'],
+        ] as const).map(([id, titre, n, actif, couleur]) => (
+          <button
+            key={id}
+            type="button"
+            aria-pressed={filterStatus === id}
+            onClick={() => setFilterStatus(id)}
+            className={`p-3.5 rounded-2xl border text-left transition ${filterStatus === id ? `${actif} text-white` : 'bg-[#180d07] border-[#3b1d10] text-[#a8826d]'}`}
+          >
+            <span className="text-[11px] block">{titre}</span>
+            <span className={`text-xl font-bold ${couleur}`}>{n}</span>
+          </button>
+        ))}
       </div>
 
       {/* Filter & Search Bar */}
@@ -313,7 +339,7 @@ export const ValidatorWorkspace: React.FC<ValidatorWorkspaceProps> = ({
       {filteredContributions.length === 0 ? (
         <div className="text-center py-12 warm-card-gradient rounded-3xl border border-[#4a2412] p-8 space-y-2">
           <CheckCircle className="w-12 h-12 text-[#22c55e] mx-auto opacity-80" />
-          <h3 className="text-base font-bold text-white">Aucune contribution en attente</h3>
+          <h3 className="text-base font-bold text-white">{filterStatus === 'pending' ? 'Aucune contribution en attente' : 'Aucune contribution dans cette liste'}</h3>
           <p className="text-xs text-[#a8826d]">
             Toutes les réponses de ce filtre ont été traitées ou aucun résultat ne correspond à la recherche.
           </p>
@@ -363,6 +389,18 @@ export const ValidatorWorkspace: React.FC<ValidatorWorkspaceProps> = ({
                     </span>
                   </div>
                 </div>
+
+                {c.status !== 'pending' && (
+                  <div className="p-2.5 rounded-xl bg-[#180d07] border border-[#4a2412] text-xs text-[#fed7aa]">
+                    Décision actuelle : <strong className="text-white">{LIBELLE_DECISION[c.status] || c.status}</strong>
+                    {c.validatedAt ? ` · ${c.validatorDisplayName || 'Validateur'}, le ${new Date(c.validatedAt).toLocaleDateString()}` : ''}
+                  </div>
+                )}
+                {c.audioVide && (
+                  <div className="p-2.5 rounded-xl bg-rose-950/40 border border-rose-500/40 text-xs text-rose-300">
+                    Enregistrement vide : aucun son. Il compte comme jamais enregistré et ne peut pas être validé.
+                  </div>
+                )}
 
                 {/* Dual Column: Écrit vs Oral */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -546,12 +584,12 @@ export const ValidatorWorkspace: React.FC<ValidatorWorkspaceProps> = ({
                   <div className="flex items-center justify-end gap-3 pt-1">
                     <button
                       type="button"
-                      disabled={currentEval.isSubmitting}
+                      disabled={currentEval.isSubmitting || inchangee(c) || (!!c.audioVide && currentEval.spelling === 'correct' && currentEval.pronunciation !== 'incorrect')}
                       onClick={() => handleCommitEvaluation(c)}
                       className="flex items-center gap-2 px-5 py-2.5 rounded-xl terracotta-gradient hover:opacity-95 text-white font-bold text-xs shadow-md transition active:scale-95 disabled:opacity-50"
                     >
                       <Check className="w-4 h-4" />
-                      <span>{currentEval.isSubmitting ? 'Validation en cours...' : 'Enregistrer la décision du Validateur'}</span>
+                      <span>{currentEval.isSubmitting ? 'Validation en cours...' : c.status === 'pending' ? 'Enregistrer la décision du Validateur' : 'Changer la décision'}</span>
                     </button>
                   </div>
                 </div>

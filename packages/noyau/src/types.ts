@@ -163,6 +163,8 @@ export type FrenchMeaningNuanceType =
   | 'sens_secondaire';
 
 export interface Contribution {
+  /** Fichier sans aucun son : compte comme jamais enregistré (shared/aRefaire.ts). Posé par le serveur. */
+  audioVide?: boolean;
   id: string;
   itemId: string;
   userId: string;
