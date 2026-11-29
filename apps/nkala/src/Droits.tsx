@@ -1,12 +1,26 @@
 import { useEffect, useState } from 'react';
-import { abonne, accesAvance, chargerDroits, chargerProfilAcces, rangPourXp, type DecisionAvancee, type DroitsUtilisateur, type DroitsServeur, type Ligne } from '@nkala/noyau';
+import { abonne, accesAvance, chargerDroits, chargerOffre, chargerProfilAcces, rangPourXp, REGLAGE_COMMERCIAL_DEFAUT, type DecisionAvancee, type DroitsUtilisateur, type DroitsServeur, type Ligne, type ReglageCommercial } from '@nkala/noyau';
 import { useAuth } from './AuthProvider';
 import { useProgres } from './Progres';
 
 let cache: { uid: string; d: DroitsServeur; t: number } | null = null;
 const abonnes = new Set<() => void>();
 /** À appeler après un achat : les droits sont relus au prochain affichage. */
-export const oublierDroits = () => { cache = null; cacheAcces = null; abonnes.forEach(f => f()); };
+export const oublierDroits = () => { cache = null; cacheAcces = null; cacheOffre = null; abonnes.forEach(f => f()); };
+
+let cacheOffre: { o: ReglageCommercial; t: number } | null = null;
+/**
+ * Mode commercial et partie gratuite (29 nov. 2026) : en mode test tout est ouvert ; en production, sans abonnement, seule la partie
+ * gratuite (paliers 1 et 2 de Ntina par défaut). Sert aux cadenas de l'affichage ; le serveur décide.
+ */
+export function useOffre(): ReglageCommercial {
+  const [o, setO] = useState<ReglageCommercial>(cacheOffre?.o ?? REGLAGE_COMMERCIAL_DEFAUT);
+  useEffect(() => {
+    if (cacheOffre && Date.now() - cacheOffre.t < 60_000) { setO(cacheOffre.o); return; }
+    chargerOffre().then(r => { cacheOffre = { o: r, t: Date.now() }; setO(r); }).catch(() => {});
+  }, []);
+  return o;
+}
 
 /** Droits de l'utilisateur courant, lus sur le serveur (abonnements, achats) ; le rôle vient du profil. Sans compte ou hors ligne : aucun droit payant. */
 export function useDroits(): DroitsUtilisateur & { abonne: boolean } {

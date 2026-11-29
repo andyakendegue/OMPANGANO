@@ -8,7 +8,7 @@ import { Linking, Platform, Pressable, View } from 'react-native';
 import { useVideoPlayer, VideoView } from 'expo-video';
 import * as ScreenCapture from 'expo-screen-capture';
 import {
-  accesChapitreVideo, accesCompletVideo, accesLecon, regleSansFormule, peutRegarderVideo, battementLecture, chargerExercices, demanderLicence, demanderKakIgonjo, ETAPES_UNITE, departAdulte, departLocuteur, etapesCouvertes, grouperParPalier, ordreDepuis, filtrerVariante, finPartieGratuite, leconOuverte, motsDesExercices, peutAcceder,
+  accesChapitreVideo, accesCompletVideo, accesLeconCommercial, regleSansFormule, peutRegarderVideo, battementLecture, chargerExercices, demanderLicence, demanderKakIgonjo, ETAPES_UNITE, departAdulte, departLocuteur, etapesCouvertes, grouperParPalier, ordreDepuis, filtrerVariante, finPartieGratuite, leconOuverte, motsDesExercices, peutAcceder,
   progressionUnite, resoudreMedia, uniteSuivante, VARIANTES_TRIBALES, type EtatLecon, type Exercice, type Lecon, type Ligne, type NiveauAcces, type Parcours, type Unite,
 } from '@nkala/noyau';
 import { texteAccueil, useAccueilKakIgonjo } from './Assistant';
@@ -18,7 +18,7 @@ import { Bouton, Carte, Ecran, Entete, EtatVide, Feuille, Ic, Mascotte, Pastille
 import { AppelForfait, estRefusForfait, texteQuestionsGratuites } from './ForfaitIa';
 import { ajouterMesMots, Bibliotheque } from './Bibliotheque';
 import { CoursDistance } from './CoursDistance';
-import { useDroits } from './Droits';
+import { useDroits, useOffre } from './Droits';
 import { useGlobale } from './Globale';
 import { ControleUnite, FinLecon, LeconRunner, libelleDialecte, TestNiveau } from './OnenjiLecon';
 import { Certificat, MesCertificats } from './OnenjiCertificat';
@@ -300,11 +300,15 @@ function ParcoursEcran({ id, D, pile }: { id: string; D: Donnees; pile: Pile }) 
   const toast = useToast();
   const { donnees } = useProgres();
   const test = useTestNiveau();
+  const offre = useOffre();
+  const droitsP = useDroits();
   const p = D.parcours.find(x => x.id === id);
   if (!p) return <Ecran><Entete titre="Parcours introuvable" retour={pile.retour} /></Ecran>;
   const unites = D.unites.filter(u => u.parcours_id === id);
   const couleur = p.couleur ?? c.accent;
   const toutesValidees = unites.length > 0 && unites.every(u => donnees.unitesValidees.includes(u.id));
+  // Offre (29 nov. 2026) : en production, sans abonnement, seule la partie gratuite (paliers 1 et 2 de Ntina par défaut).
+  const payante = (u: Unite) => accesLeconCommercial(null, u, p, offre) === 'abonnement' && !droitsP.abonne;
   let n = 0;
   return (
     <Ecran bas={40}>
@@ -317,9 +321,9 @@ function ParcoursEcran({ id, D, pile }: { id: string; D: Donnees; pile: Pile }) 
         return (
           <View key={u.id} style={{ gap: 6 }}>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}><T v="sousTitre">{u.titre}</T>
-              <View style={{ flexDirection: 'row', gap: 6 }}>{test.resultat?.uniteId === u.id && <Pastille label="Départ" couleur={c.accent} fond={c.carte} />}{lecons.length > 0 && accesLecon(lecons[0], u, unites) !== 'libre' && <Pastille label="Forfait" couleur={c.discret} fond={c.carte} />}{valide && <Pastille label="Validée" couleur={c.succes} fond={c.carte} />}</View></View>
+              <View style={{ flexDirection: 'row', gap: 6 }}>{test.resultat?.uniteId === u.id && <Pastille label="Départ" couleur={c.accent} fond={c.carte} />}{lecons.length > 0 && payante(u) && <Pastille label="Abonnement" couleur={c.discret} fond={c.carte} />}{valide && <Pastille label="Validée" couleur={c.succes} fond={c.carte} />}</View></View>
             <Barre valeur={progressionUnite(lecons, donnees)} couleur={couleur} />
-            <OutilsUnite unite={u} lecons={lecons} D={D} pile={pile} libre={lecons.length > 0 && accesLecon(lecons[0], u, unites) === 'libre'} />
+            <OutilsUnite unite={u} lecons={lecons} D={D} pile={pile} libre={lecons.length > 0 && !payante(u)} />
             <View style={{ alignItems: 'center', gap: 16, paddingVertical: 12 }}>
               {lecons.map(l => {
                 const fait = !!donnees.leconsTerminees[l.id], ouvert = leconOuverte(lecons, l.id, donnees), decalage = Math.sin(n++ * 1.1) * 56;
@@ -379,6 +383,7 @@ function OutilsUnite({ unite, lecons, D, pile, libre }: { unite: Unite; lecons: 
 
 function LeconFlux({ e, D, pile }: { e: Extract<E, { t: 'lecon' }>; D: Donnees; pile: Pile }) {
   const { terminerLecon } = useProgres();
+  const offre = useOffre();
   const test = useTestNiveau();
   const ex = D.exercices.filter(x => x.lecon_id === e.lecon.id);
   // Le test de niveau passe avant le premier cours (décision de Capp, 13 nov. 2026).
@@ -391,8 +396,8 @@ function LeconFlux({ e, D, pile }: { e: Extract<E, { t: 'lecon' }>; D: Donnees; 
       <Bouton label="Passer le test" variante="ambre" onPress={() => pile.remplacer({ t: 'test' })} />
     </Ecran>
   );
-  // Accès (15 nov. 2026) : les cours sont gratuits ; seule une leçon « reserve » (personnel) ou un rang minimal la retiennent.
-  const acces = accesLecon(e.lecon) as NiveauAcces;
+  // Accès (29 nov. 2026) : partie gratuite pour tous ; le reste avec un abonnement en mode production ; tout ouvert en mode test.
+  const acces = accesLeconCommercial(e.lecon, e.unite, e.parcours, offre) as NiveauAcces;
   return (
     <Verrou contenu={{ id: e.lecon.id, acces, roles: ['admin', 'validator'] }} regle={regleSansFormule(e.lecon as { rang_min?: unknown })}>
       <LeconRunner titre={e.lecon.titre} exercices={ex} onQuitter={pile.retour} onFin={async res => {

@@ -117,6 +117,8 @@ before(async () => {
   await runMigrations(db);
   process.env.MODULES_ACTIFS = 'ompangano,onenji,azeva,ontci,nkala';
   app = await buildApp({ db, verify, storage, corsOrigins: [], logger: !!process.env.DEBUG_TESTS, rateLimitMax: 100000, sessionSecret: 'secret-de-test-0123456789abcdef' });
+  // Sans réglage, le serveur est en mode test (tout ouvert) : ces tests vérifient les barrières de la production.
+  await call('PUT', '/v1/admin/offre', ADMIN, { mode: 'production', confirmation: 'production' });
   await call('POST', '/v1/admin/contenus/categories_annonces/import', ADMIN, { lignes: [{ id: 'logement', titre: 'Logement', quota_gratuit: 10, publie: 'oui' }, { id: 'divers', titre: 'Divers', quota_gratuit: 10, publie: 'oui' }], mode: 'ajouter' });
   await call('PUT', '/v1/admin/parametres/annonces', ADMIN, { valeur: { gratuites_mois: 1000 } });
 });

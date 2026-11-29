@@ -39,6 +39,7 @@ import { registerRadio } from './radio.ts';
 import { registerLivres } from './livres.ts';
 import { registerPush } from './push.ts';
 import { registerAchats } from './achats.ts';
+import { registerOffre } from './offre.ts';
 import { registerMobileMoney } from './mobilemoney.ts';
 import { registerReversements } from './reversements.ts';
 import { registerNkorouna } from './nkorouna.ts';
@@ -1270,6 +1271,7 @@ export async function buildApp(deps: Deps): Promise<FastifyInstance> {
   registerLivres(nk);
   registerPush(nk);
   registerAchats(nk);
+  registerOffre(nk);
   registerMobileMoney(nk);
   registerReversements(nk);
   registerNkorouna(nk);

@@ -218,6 +218,18 @@ export const adminDroits = (userId?: string) => api<Record<string, any>[]>('GET'
 export const adminAccorderDroit = (b: { userId: string; type: string; jours?: number; contenuId?: string; produitId?: string }) => api('POST', '/v1/admin/droits', b);
 export const adminAnnulerDroit = (id: number) => api('DELETE', `/v1/admin/droits/${id}`);
 
+// ------------------------------------------------------------------ offre : mode test / production, forfaits manuels (29 nov. 2026)
+export type OffreServeur = import('./formules').ReglageCommercial;
+/** Mode et partie gratuite (public, sans donnée personnelle) : sert à afficher les cadenas ; le serveur reste seul juge. */
+export const chargerOffre = () => api<OffreServeur>('GET', '/pub/offre');
+export const adminOffre = () => api<OffreServeur & { enregistre: boolean; par: string | null; depuis: string | null }>('GET', '/v1/admin/offre');
+export const adminBasculerOffre = (mode: 'test' | 'production', gratuit?: OffreServeur['gratuit']) => api<OffreServeur>('PUT', '/v1/admin/offre', { mode, confirmation: mode, ...(gratuit ? { gratuit } : {}) });
+export interface CompteTrouve { id: string; nom: string | null; email: string | null; tel: string | null }
+export const adminChercherComptes = (q: string) => api<CompteTrouve[]>('GET', `/v1/admin/comptes/recherche?q=${encodeURIComponent(q)}`);
+export interface ForfaitManuel { id: number; userId: string; nom: string | null; email: string | null; formule: string; planId: string | null; debut: string; fin: string | null; motif: string | null; etat: 'en_cours' | 'a_venir' | 'termine' | 'annule' }
+export const adminForfaits = () => api<ForfaitManuel[]>('GET', '/v1/admin/forfaits');
+export const adminAccorderForfait = (b: { userId: string; planId: string; debut: string; fin: string; motif: string; montant?: number; note?: string }) => api<{ id: number }>('POST', '/v1/admin/forfaits', b);
+
 // ------------------------------------------------------------------ duels asynchrones
 export interface Duel { id: string; seed: string; createur: string; scores: Record<string, number>; noms: Record<string, string>; termine: boolean }
 export const creerDuel = () => api<{ id: string; seed: string }>('POST', '/v1/duels');

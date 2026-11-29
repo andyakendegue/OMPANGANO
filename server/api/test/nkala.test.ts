@@ -117,6 +117,8 @@ test('modules réservés aux administrateurs : cachés au public, ouverts aux ad
 });
 
 test('leçons et parties : XP côté serveur, une seule récompense par leçon, plafond, succès', async () => {
+  // Leçon hors de la partie gratuite : le mode test (essais, 29 nov. 2026) l'ouvre à tous.
+  await call('PUT', '/v1/admin/offre', ADMIN, { mode: 'test', confirmation: 'test' });
   await call('POST', '/v1/admin/contenus/lecons/import', ADMIN, { lignes: [{ id: 'l1', unite_id: 'u1', titre: 'Bonjour', xp: 15, publie: 'oui' }], mode: 'ajouter', partiel: true });
   await call('POST', '/v1/admin/contenus/jeux/import', ADMIN, { lignes: [{ id: 'pendu', salle_id: 's', titre: 'Pendu', moteur: 'pendu', publie: 'oui' }], mode: 'ajouter', partiel: true });
   await call('POST', '/v1/admin/contenus/succes/import', ADMIN, { lignes: [{ id: 's1', titre: 'Première partie', condition: 'parties', seuil: 1, xp: 10, publie: 'oui' }], mode: 'ajouter' });
@@ -132,6 +134,7 @@ test('leçons et parties : XP côté serveur, une seule récompense par leçon, 
   assert.equal(p.body.succesDebloques.length, 1); assert.ok(p.body.xpGagne >= 10);
   const p2 = await call('POST', '/v1/jeux/partie', u.token, { jeuId: 'pendu', bonnes: 5, erreurs: 0 });
   assert.equal(p2.body.succesDebloques.length, 0, 'un succès ne se débloque qu\'une fois');
+  await call('PUT', '/v1/admin/offre', ADMIN, { mode: 'production', confirmation: 'production' });
   const prog = await call('GET', '/v1/progression', u.token);
   assert.equal(prog.body.parties, 2); assert.ok(prog.body.xp >= 25);
   const u1 = await call('POST', '/v1/progression/unite', u.token, { uniteId: 'u1', bonnes: 4, sur: 5 });
@@ -415,7 +418,7 @@ test('accès par rang et par formule : plans, rang minimal, personnel exempté',
   assert.equal((await partie('jeu-libre')).status, 200);
   assert.equal((await partie('jeu-rang3')).status, 402, 'rang 1 < 3');
   assert.equal((await partie('jeu-jeux')).status, 200, 'jeux gratuits (13 nov. 2026) : la formule citée par le jeu est ignorée');
-  assert.equal((await call('POST', '/v1/progression/lecon', u.token, { leconId: 'lecon-plan', bonnes: 1, erreurs: 0 })).status, 200, 'cours gratuits (15 nov. 2026) : la formule citée par la leçon est ignorée');
+  assert.equal((await call('POST', '/v1/progression/lecon', u.token, { leconId: 'lecon-plan', bonnes: 1, erreurs: 0 })).status, 402, 'hors partie gratuite (29 nov. 2026) : abonnement requis');
   const av = await call('POST', '/v1/acces/verifier', u.token, { collection: 'jeux', id: 'jeu-rang3' });
   assert.equal(av.body.autorise, false); assert.equal(av.body.rangMin, 3);
   // formule « jeux »

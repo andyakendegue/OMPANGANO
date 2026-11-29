@@ -3,7 +3,7 @@
  * Le client envoie ses réponses ; le serveur recalcule le score et décide de l'XP (plafonds quotidiens).
  */
 import { scorePartie, jourLocal, choixDuJour } from '../../../packages/noyau/src/moteurs.ts';
-import { terminerLecon, uniteValidee, progressionVide, majSerie, XP_LECON, accesLecon, numeroCertificat, parcoursTermine, NUMERO_CERTIFICAT, type ProgressionOnenji, type Unite } from '../../../packages/noyau/src/lecons.ts';
+import { terminerLecon, uniteValidee, progressionVide, majSerie, XP_LECON, numeroCertificat, parcoursTermine, NUMERO_CERTIFICAT, type ProgressionOnenji, type Unite } from '../../../packages/noyau/src/lecons.ts';
 import { peutAcceder, type NiveauAcces } from '../../../packages/noyau/src/acces.ts';
 import { droitsDe } from './services.ts';
 import { nouveauRang } from '../../../packages/noyau/src/rangs.ts';
@@ -11,7 +11,8 @@ import { getLevelForXp } from '../../../shared/levels.ts';
 import type { Queryable } from './db.ts';
 import { parametre, str, type Ctx } from './ctx.ts';
 import { verifierRegle } from './profil_acces.ts';
-import { regleSansFormule } from '../../../packages/noyau/src/formules.ts';
+import { regleSansFormule, accesLeconCommercial, type ReglageCommercial } from '../../../packages/noyau/src/formules.ts';
+import { lireOffre } from './offre.ts';
 import { lireJetonManche } from './azeva.ts';
 import { JEUX_GRATUITS } from '../../../packages/noyau/src/difficulte.ts';
 
@@ -47,8 +48,15 @@ async function donnerXp(q: Queryable, uid: string, xp: number) {
 }
 
 export function registerJeux({ app, db, fail, acteur, ensureUser, notify, cles }: Ctx) {
-  /** Niveau d'accès d'une leçon (même règle que l'application, `accesLecon`) : les cours sont gratuits (15 nov. 2026). */
-  const niveauLecon = (leconId: string, data: Record<string, any>): NiveauAcces => accesLecon({ ...data, id: leconId } as any) as NiveauAcces;
+  /**
+   * Niveau d'accès d'une leçon (même règle que l'application, `accesLeconCommercial`, 29 nov. 2026) : en mode test tout est
+   * libre ; en production, la partie gratuite (paliers 1 et 2 de Ntina par défaut) est libre et le reste demande un abonnement.
+   */
+  const niveauLecon = async (data: Record<string, any>, offre: ReglageCommercial): Promise<NiveauAcces> => {
+    const u = data.unite_id ? (await db.query<any>(`SELECT data FROM contenus WHERE collection = 'unites' AND id = $1 AND deleted_at IS NULL`, [String(data.unite_id)]))[0]?.data : null;
+    const p = u?.parcours_id ? (await db.query<any>(`SELECT id, data FROM contenus WHERE collection = 'parcours' AND id = $1 AND deleted_at IS NULL`, [String(u.parcours_id)]))[0] : null;
+    return accesLeconCommercial(data, u, p ? { ...p.data, id: p.id } : null, offre);
+  };
 
   // ---------------------------------------------------------------- exercices d'Onenji (collection privée, 14 nov. 2026)
   /**
@@ -61,11 +69,13 @@ export function registerJeux({ app, db, fail, acteur, ensureUser, notify, cles }
     const lecons = (await db.query<any>(`SELECT id, data FROM contenus WHERE collection = 'lecons' AND publie AND deleted_at IS NULL`)).map(x => ({ ...x.data, id: x.id }));
     const unites = (await db.query<any>(`SELECT id, data FROM contenus WHERE collection = 'unites' AND publie AND deleted_at IS NULL`)).map(x => ({ ...x.data, id: x.id }) as Unite);
     const droits = a ? await droitsDe(db, a.auth.uid, a.role) : null;
+    const offre = await lireOffre(db);
+    const parcours = new Map((await db.query<any>(`SELECT id, data FROM contenus WHERE collection = 'parcours' AND deleted_at IS NULL`)).map(x => [x.id as string, { ...x.data, id: x.id }]));
     const ouvertes = new Set<string>();
     for (const l of lecons) {
       if (a?.isStaff) { ouvertes.add(l.id); continue; }
       const u = unites.find(x => x.id === l.unite_id);
-      const niveau = accesLecon(l, u) as NiveauAcces;
+      const niveau = accesLeconCommercial(l, u, u ? parcours.get((u as any).parcours_id) : null, offre) as NiveauAcces;
       const regle = !!regleSansFormule(l).rang_min;
       const gratuite = (niveau === 'libre' || niveau === 'gratuit_avec_pub') && !regle;
       if (gratuite) { ouvertes.add(l.id); continue; }
@@ -159,11 +169,11 @@ export function registerJeux({ app, db, fail, acteur, ensureUser, notify, cles }
     const l = await db.query<any>(`SELECT data FROM contenus WHERE collection = 'lecons' AND id = $1 AND publie AND deleted_at IS NULL`, [leconId]);
     if (!l.length) return fail(404, 'Leçon introuvable.');
     { const r = await verifierRegle(db, a.auth.uid, a.isStaff, regleSansFormule(l[0].data)); if (!r.ok) return fail(402, 'Cette leçon s\'ouvre à un rang supérieur.'); }
-    // Accès des cours (15 nov. 2026) : gratuits ; seule une leçon « reserve » (personnel) reste fermée.
+    // Accès des cours (29 nov. 2026) : partie gratuite pour tous, le reste avec un abonnement (mode production).
     if (!a.isStaff) {
-      const niveau = niveauLecon(leconId, l[0].data);
+      const niveau = await niveauLecon(l[0].data, await lireOffre(db));
       const d = peutAcceder({ id: leconId, acces: niveau, roles: ['admin', 'validator'] }, await droitsDe(db, a.auth.uid, a.role));
-      if (!d.ok) return fail(402, 'Cette leçon est réservée : passe à un forfait ou achète-la.');
+      if (!d.ok) return fail(402, niveau === 'reserve' ? 'Cette leçon est réservée au personnel.' : 'Cette leçon fait partie de l\'abonnement : choisis une formule pour continuer.');
     }
     const out = await db.tx(async q => {
       await ensureUser(q, a.auth);

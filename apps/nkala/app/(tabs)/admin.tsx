@@ -10,7 +10,8 @@ import { IaAdmin, PushAdmin, RegieAdmin } from '../../src/AdminIaRegie';
 import { CoursDistanceAdmin } from '../../src/AdminCours';
 import { ReversementsAdmin } from '../../src/AdminReversements';
 import { FormulesAdmin } from '../../src/AdminFormules';
-import { NkorounaAdmin, PaiementsAdmin, ContenusAdmin, DroitsAdmin, InterrupteursAdmin, JournalAdmin, ModerationHabitants, SupervisionAdmin } from '../../src/AdminNkala';
+import { ForfaitsAdmin } from '../../src/AdminForfaits';
+import { NkorounaAdmin, PaiementsAdmin, ContenusAdmin, InterrupteursAdmin, JournalAdmin, ModerationHabitants, SupervisionAdmin } from '../../src/AdminNkala';
 
 // Quatre groupes comme AdminDashboard.tsx. Les droits sont vérifiés par le serveur ; l'onglet n'est visible que des administrateurs.
 // Contenu : fiches, thèmes, clans et villages, import CSV. Communauté : utilisateurs, défis, badges, niveaux XP. Modération : validation vocale, anti-fraude. Pilotage : vue d'ensemble, export CSV, outils base de données (audit en lecture, suppression des doublons de clans/villages sur confirmation).
@@ -32,7 +33,7 @@ export default function Administration() {
       { id: 'formules', label: 'Formules', contenu: <FormulesAdmin /> },
       { id: 'reversements', label: 'Reversements', contenu: <ReversementsAdmin /> },
       { id: 'nkorouna', label: 'Nkoruna', contenu: <NkorounaAdmin /> },
-      { id: 'droits', label: 'Abonnements', contenu: <DroitsAdmin /> },
+      { id: 'droits', label: 'Abonnements', contenu: <ForfaitsAdmin /> },
       { id: 'pilotage', label: 'Pilotage', contenu: <GroupePilotage /> },
       { id: 'moderation', label: 'Modération', contenu: <GroupeModeration /> },
       { id: 'contenu', label: 'Contenu', contenu: <Contenu /> },

@@ -20,6 +20,7 @@ import { modulesActuels } from './contenus.ts';
 import { baseApi } from './media.ts';
 import { creationsServables } from './regie.ts';
 import { profilAcces, verifierRegle } from './profil_acces.ts';
+import { modeTest } from './offre.ts';
 
 // ================================================================== IA (fournisseurs, RAG et prompt : ia.ts)
 export type { FournisseurIa } from './ia.ts';
@@ -67,7 +68,7 @@ export async function consommation(q: Queryable, uid: string, conversation: stri
 
 // ================================================================== droits
 export async function droitsDe(q: Queryable, uid: string, role?: string): Promise<DroitsUtilisateur> {
-  const r = await q.query<any>(`SELECT type, contenu_id, fin FROM droits WHERE user_id = $1 AND statut = 'actif' AND (fin IS NULL OR fin > clock_timestamp())`, [uid]);
+  const r = await q.query<any>(`SELECT type, contenu_id, fin FROM droits WHERE user_id = $1 AND statut = 'actif' AND debut <= clock_timestamp() AND (fin IS NULL OR fin > clock_timestamp())`, [uid]);
   const d: DroitsUtilisateur = { role, abonneJusque: null, achats: [], essais: {}, locations: {} };
   const achats: string[] = [];
   for (const x of r) {
@@ -78,6 +79,8 @@ export async function droitsDe(q: Queryable, uid: string, role?: string): Promis
     else if (x.type === 'location' && x.contenu_id) d.locations![x.contenu_id] = fin;
   }
   d.achats = achats;
+  // Mode test (29 nov. 2026) : chaque compte est traité comme abonné (les achats à l'unité et les Nkorouna restent à part).
+  if (await modeTest(q)) d.abonneJusque = Math.max(d.abonneJusque ?? 0, Date.now() + 86_400_000);
   return d;
 }
 
@@ -139,7 +142,7 @@ export function registerServices(ctx: Ctx) {
     const d = await droitsDe(db, a.auth.uid, a.role);
     const liste = await db.query<any>(`SELECT id, produit_id, type, contenu_id, debut, fin, source, statut FROM droits WHERE user_id = $1 ORDER BY debut DESC LIMIT 100`, [a.auth.uid]);
     const p = await profilAcces(db, a.auth.uid);
-    return { ...d, abonne: !!d.abonneJusque && d.abonneJusque > Date.now(), igolani: p.igolani, ia: p.ia, avantages: p.avantages, historique: liste };
+    return { ...d, abonne: !!d.abonneJusque && d.abonneJusque > Date.now(), igolani: p.igolani, ia: p.ia, avantages: p.avantages, modeTest: p.modeTest, historique: liste };
   });
 
   app.get('/v1/droits/acces', async (req) => { const a = await acteur(req); await ensureUser(db, a.auth); return profilAcces(db, a.auth.uid); });

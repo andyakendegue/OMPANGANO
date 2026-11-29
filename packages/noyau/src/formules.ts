@@ -91,26 +91,81 @@ export function peutRegarderVideo(niveau: string, droits: { igolani?: boolean; r
   return droits?.igolani ? { ok: true, avecPub: false } : { ok: false, motif: 'abonnement_requis' };
 }
 
-// ------------------------------------------------------------------ les trois formules (décision de Capp du 15 nov. 2026)
+// ------------------------------------------------------------------ les trois formules (modèle Netflix, décision de Capp du 28-29 nov. 2026)
 /** Réglages d'une formule (collection « plans ») : tout est modifiable dans la console (Formules). */
 export interface ReglagesFormule {
   id: string; titre: string; ordre?: number; tout?: boolean; igolani?: boolean; sans_pub?: string[];
   ia?: ModeIa; ia_questions_semaine?: number | null; avantages?: string[]; description?: string;
+  /** Nombre d'écrans connectés en même temps (modèle Netflix : 1, 2 ou 4). */
+  ecrans?: number | null;
+  /** Qualité vidéo maximale (480p, 720p, 1080p). */
+  qualite_max?: QualiteVideo | null;
 }
+export const QUALITES_VIDEO = ['480p', '720p', '1080p'] as const;
+export type QualiteVideo = typeof QUALITES_VIDEO[number];
 /**
- * Formules par défaut : chaque palier reprend le précédent. Oma : IA limitée, sans publicité (musique et annonces comprises) ;
- * Inina : + cours vidéo (Igôlani), musique hors ligne, photos 360° ; Anyambiè : tout, assistant IA complet, traducteur
- * automatique, synthèse audio, replay de la télévision et de la radio. Prix mensuels de départ : 5 000, 10 000, 20 000 F CFA.
+ * Formules par défaut (29 nov. 2026) : les trois ouvrent TOUT le contenu ; elles ne diffèrent que par le nombre d'écrans
+ * connectés et la qualité vidéo. Prix mensuels : 7 000, 12 000 et 20 000 F CFA. Les noms restent ceux de la console.
+ * Les options payées en Nkorouna (annonces, masterclass, achats à l'unité) restent à part : une formule ne les donne pas.
  */
-export const FORMULES_PAR_DEFAUT: { plan: ReglagesFormule; prix_fcfa: number }[] = [
-  { plan: { id: 'oma', titre: 'Oma', ordre: 1, ia: 'limitee', ia_questions_semaine: 30, sans_pub: ['tout'], igolani: false, avantages: [] }, prix_fcfa: 5000 },
-  { plan: { id: 'inina', titre: 'Inina', ordre: 2, ia: 'limitee', ia_questions_semaine: 30, sans_pub: ['tout'], igolani: true, avantages: ['musique_hors_ligne', 'photos_360'] }, prix_fcfa: 10_000 },
-  { plan: { id: 'anyambie', titre: 'Anyambiè', ordre: 3, tout: true, ia: 'complete', sans_pub: ['tout'], igolani: true, avantages: AVANTAGES.map(a => a.id) }, prix_fcfa: 20_000 },
+export const FORMULES_PAR_DEFAUT: { plan: ReglagesFormule; prix_fcfa: number; ancien_prix_fcfa: number }[] = [
+  { plan: { id: 'oma', titre: 'Oma', ordre: 1, tout: true, ia: 'complete', igolani: true, sans_pub: ['tout'], avantages: AVANTAGES.map(a => a.id), ecrans: 1, qualite_max: '720p', description: '1 écran · vidéo HD 720p' }, prix_fcfa: 7000, ancien_prix_fcfa: 5000 },
+  { plan: { id: 'inina', titre: 'Inina', ordre: 2, tout: true, ia: 'complete', igolani: true, sans_pub: ['tout'], avantages: AVANTAGES.map(a => a.id), ecrans: 2, qualite_max: '1080p', description: '2 écrans · vidéo Full HD 1080p' }, prix_fcfa: 12_000, ancien_prix_fcfa: 10_000 },
+  { plan: { id: 'anyambie', titre: 'Anyambiè', ordre: 3, tout: true, ia: 'complete', igolani: true, sans_pub: ['tout'], avantages: AVANTAGES.map(a => a.id), ecrans: 4, qualite_max: '1080p', description: '4 écrans · vidéo Full HD 1080p' }, prix_fcfa: 20_000, ancien_prix_fcfa: 20_000 },
 ];
+
+// ------------------------------------------------------------------ mode commercial : test ou production (29 nov. 2026)
+/**
+ * Pendant les essais et les démonstrations (mode « test »), tout est ouvert à tous ; au lancement, un administrateur bascule en
+ * « production » depuis la console : les barrières des formules s'appliquent et, sans abonnement, on ne voit que la partie
+ * gratuite. Sans réglage enregistré, c'est le mode test (décision de Capp du 29 nov. 2026) ; seul « production » ferme.
+ */
+export type ModeCommercial = 'test' | 'production';
+/** Partie gratuite des cours : une ligne = une étape (parcours.etape_vie) et ses paliers ouverts sans abonnement (unites.palier). */
+export interface PartieGratuite { etape: string; paliers: number[] }
+export interface ReglageCommercial { mode: ModeCommercial; gratuit: PartieGratuite[] }
+export const REGLAGE_COMMERCIAL_DEFAUT: ReglageCommercial = { mode: 'test', gratuit: [{ etape: 'ntina', paliers: [1, 2] }] };
+
+/** Lit un réglage enregistré (table « parametres », clé « offre ») ; toute valeur douteuse retombe sur le défaut. */
+export function reglageCommercial(v: unknown): ReglageCommercial {
+  const o = (v && typeof v === 'object' ? v : {}) as Record<string, unknown>;
+  const mode: ModeCommercial = o.mode === 'production' ? 'production' : 'test';
+  const gratuit = Array.isArray(o.gratuit)
+    ? (o.gratuit as unknown[]).flatMap(g => {
+        const x = (g && typeof g === 'object' ? g : {}) as Record<string, unknown>;
+        if (typeof x.etape !== 'string' || !/^[a-z_]{2,20}$/.test(x.etape) || !Array.isArray(x.paliers)) return [];
+        const paliers = [...new Set((x.paliers as unknown[]).map(Number).filter(n => Number.isInteger(n) && n >= 1 && n <= 20))].sort((a, b) => a - b);
+        return [{ etape: x.etape, paliers }];
+      }).slice(0, 10)
+    : REGLAGE_COMMERCIAL_DEFAUT.gratuit;
+  return { mode, gratuit };
+}
+
+/**
+ * Niveau d'accès d'une leçon selon le mode commercial. Test : tout est libre (sauf « reserve », gardé pour le personnel).
+ * Production : libre dans la partie gratuite (par défaut, les paliers 1 et 2 de Ntina), sinon abonnement.
+ */
+export function accesLeconCommercial(
+  lecon: { niveau_acces?: unknown } | null | undefined,
+  unite: { palier?: unknown } | null | undefined,
+  parcours: { etape_vie?: unknown; id?: unknown } | null | undefined,
+  r: ReglageCommercial,
+): 'libre' | 'abonnement' | 'reserve' {
+  if (lecon?.niveau_acces === 'reserve') return 'reserve';
+  if (r.mode === 'test') return 'libre';
+  const etape = String(parcours?.etape_vie ?? parcours?.id ?? '');
+  const palier = Number(unite?.palier);
+  return r.gratuit.some(g => g.etape === etape && g.paliers.includes(palier)) ? 'libre' : 'abonnement';
+}
+
 /** Ce que donne une formule, en phrases courtes, d'après ses réglages (boutique) : la description suit la console. */
 export function avantagesFormule(p: Partial<ReglagesFormule> | null | undefined): string[] {
   if (!p) return [];
   const r: string[] = [];
+  const ecrans = Math.floor(Number(p.ecrans) || 0);
+  if (ecrans > 0) r.push(`${ecrans} écran${ecrans > 1 ? 's' : ''} connecté${ecrans > 1 ? 's' : ''} en même temps`);
+  if (p.qualite_max) r.push(`Vidéo jusqu'en ${p.qualite_max}`);
+  if (p.tout) r.push('Tous les cours, toutes les étapes, toutes les parties de l\'application');
   const ia = p.tout ? 'complete' : p.ia ?? 'aucune';
   if (ia === 'complete') r.push('Kak\'Igonjo, l\'assistant IA, sans limite de questions');
   else if (ia === 'limitee') r.push(`Kak'Igonjo : ${Math.max(Number(p.ia_questions_semaine) || 0, QUESTIONS_IA_GRATUITES_SEMAINE)} questions par semaine`);

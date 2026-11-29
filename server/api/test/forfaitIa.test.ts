@@ -36,6 +36,8 @@ before(async () => {
   await runMigrations(db);
   Object.assign(process.env, { MODULES_ACTIFS: 'ompangano,onenji,azeva,ontci,nkala', FONCTIONS_ACTIVES: 'assistantIA' });
   app = await buildApp({ db, verify, storage, corsOrigins: [], logger: false, rateLimitMax: 100000, ia, sessionSecret: 'secret-de-test-0123456789abcdef' } as any);
+  // Sans réglage, le serveur est en mode test (tout ouvert) : ces tests vérifient les barrières de la production.
+  await call('PUT', '/v1/admin/offre', ADMIN, { mode: 'production', confirmation: 'production' });
   await regler('ia_quotas', { parJour: 10_000_000, parMois: 100_000_000, parConversation: 100_000 });
   await call('POST', '/v1/admin/contenus/produits/import', ADMIN, { lignes: [{ id: 'abo', titre: 'Forfait', type: 'abonnement', prix_fcfa: 1000, periode: 'mois', publie: 'oui' }], mode: 'ajouter', partiel: true });
 });

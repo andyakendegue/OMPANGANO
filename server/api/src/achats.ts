@@ -54,19 +54,34 @@ export async function accorderProduit(q: Queryable, uid: string, produitId: stri
 }
 
 /**
- * Crée les formules Oma, Inina et Anyambiè (et leur abonnement mensuel) si elles n'existent pas encore ; ne touche jamais une
- * formule déjà présente (ses réglages et son prix se modifient dans la console). Décision de Capp du 15 nov. 2026.
+ * Crée les trois formules (et leur abonnement mensuel) si elles manquent, et met les formules existantes au modèle Netflix
+ * (29 nov. 2026) : toutes ouvrent tout le contenu, avec 1, 2 ou 4 écrans et une qualité vidéo maximale. Le nom donné dans la
+ * console est gardé. Le prix passe à 7 000 / 12 000 / 20 000 F seulement s'il est encore l'ancien prix par défaut
+ * (un prix changé à la main dans la console n'est jamais écrasé).
  */
 export async function initialiserFormules(q: Queryable, par: string): Promise<string[]> {
   const crees: string[] = [];
-  for (const { plan, prix_fcfa } of FORMULES_PAR_DEFAUT) {
-    const r = await q.query(`INSERT INTO contenus (collection, id, data, publie, statut) VALUES ('plans', $1, $2, true, 'publie') ON CONFLICT (collection, id) DO NOTHING RETURNING id`,
-      [plan.id, JSON.stringify({ ...plan, id: plan.id, publie: true, rang_min: 1 })]);
-    if (r.length) crees.push(`plans/${plan.id}`);
+  for (const { plan, prix_fcfa, ancien_prix_fcfa } of FORMULES_PAR_DEFAUT) {
+    const { titre: _titre, ...modele } = plan;
+    const existant = (await q.query<any>(`SELECT data FROM contenus WHERE collection = 'plans' AND id = $1`, [plan.id]))[0];
+    if (!existant) {
+      await q.query(`INSERT INTO contenus (collection, id, data, publie, statut) VALUES ('plans', $1, $2, true, 'publie')`, [plan.id, JSON.stringify({ ...plan, id: plan.id, publie: true, rang_min: 1 })]);
+      crees.push(`plans/${plan.id}`);
+    } else if (existant.data.ecrans === undefined || existant.data.ecrans === null || existant.data.ecrans === '') {
+      // Formule de l'ancien modèle (15 nov.) : passage unique au modèle par écrans ; ensuite, la console fait foi.
+      await q.query(`UPDATE contenus SET data = data || $2::jsonb, updated_at = clock_timestamp() WHERE collection = 'plans' AND id = $1`, [plan.id, JSON.stringify(modele)]);
+      crees.push(`plans/${plan.id} (écrans)`);
+    }
     const pid = `abo-${plan.id}-mois`;
-    const r2 = await q.query(`INSERT INTO contenus (collection, id, data, publie, statut) VALUES ('produits', $1, $2, true, 'publie') ON CONFLICT (collection, id) DO NOTHING RETURNING id`,
-      [pid, JSON.stringify({ id: pid, titre: plan.titre, type: 'abonnement', prix_fcfa, periode: 'mois', plan_id: plan.id, publie: true })]);
-    if (r2.length) crees.push(`produits/${pid}`);
+    const prod = (await q.query<any>(`SELECT data FROM contenus WHERE collection = 'produits' AND id = $1`, [pid]))[0];
+    if (!prod) {
+      await q.query(`INSERT INTO contenus (collection, id, data, publie, statut) VALUES ('produits', $1, $2, true, 'publie')`,
+        [pid, JSON.stringify({ id: pid, titre: plan.titre, type: 'abonnement', prix_fcfa, periode: 'mois', plan_id: plan.id, publie: true })]);
+      crees.push(`produits/${pid}`);
+    } else if (Number(prod.data.prix_fcfa) === ancien_prix_fcfa && ancien_prix_fcfa !== prix_fcfa) {
+      await q.query(`UPDATE contenus SET data = data || $2::jsonb, updated_at = clock_timestamp() WHERE collection = 'produits' AND id = $1`, [pid, JSON.stringify({ prix_fcfa })]);
+      crees.push(`produits/${pid} (${prix_fcfa} F)`);
+    }
   }
   if (crees.length) await journaliser(q, par, 'formules_initialisees', undefined, { crees });
   return crees;

@@ -110,8 +110,11 @@ before(async () => {
   process.env.MODULES_ACTIFS = 'ompangano,onenji,azeva,ontci,nkala';
   Object.assign(process.env, { MOBILEMONEY_FOURNISSEUR: 'simulation', ACHATS_FOURNISSEUR: 'simulation', PUSH_FOURNISSEUR: 'simulation' });
   app = await buildApp({ db, verify, storage, corsOrigins: [], logger: false, rateLimitMax: 100000, sessionSecret: 'secret-de-test-0123456789abcdef' });
-  await importer('parcours', [{ id: 'pa', titre: 'Ntina', ordre: 1, publie: 'oui' }]);
-  await importer('unites', [{ id: 'pa-u1', parcours_id: 'pa', titre: 'Saluer', ordre: 1, publie: 'oui' }, { id: 'pa-u2', parcours_id: 'pa', titre: 'Être poli', ordre: 2, publie: 'oui' }]);
+  // Sans réglage, le serveur est en mode test (tout ouvert) : ces tests vérifient les barrières de la production.
+  await call('PUT', '/v1/admin/offre', ADMIN, { mode: 'production', confirmation: 'production' });
+  await importer('parcours', [{ id: 'pa', titre: 'Ntina', etape_vie: 'ntina', ordre: 1, publie: 'oui' }]);
+  // Partie gratuite (29 nov. 2026) : paliers 1 et 2 de Ntina ; le palier 3 demande un abonnement en mode production.
+  await importer('unites', [{ id: 'pa-u1', parcours_id: 'pa', titre: 'Saluer', palier: 1, ordre: 1, publie: 'oui' }, { id: 'pa-u2', parcours_id: 'pa', titre: 'Être poli', palier: 3, ordre: 2, publie: 'oui' }]);
   await importer('lecons', [{ id: 'pa-l1', unite_id: 'pa-u1', titre: 'Bonjour', publie: 'oui' }, { id: 'pa-l2', unite_id: 'pa-u2', titre: 'Merci', publie: 'oui' }, { id: 'pa-l3', unite_id: 'pa-u2', titre: 'Libre', niveau_acces: 'libre', publie: 'oui' }]);
 });
 after(async () => { await app.close(); await db.close(); for (const k of ['MODULES_ACTIFS', 'MOBILEMONEY_FOURNISSEUR', 'ACHATS_FOURNISSEUR', 'PUSH_FOURNISSEUR']) delete process.env[k]; });
@@ -130,15 +133,17 @@ test('les nouveaux types d\'exercice et la grammaire s\'importent', async () => 
   assert.ok(ids.includes('g1') && !ids.includes('g2'), 'une fiche sans source est refusée');
 });
 
-test('accès des leçons côté serveur : cours gratuits sans forfait (15 nov. 2026)', async () => {
+test('accès des leçons côté serveur : partie gratuite de Ntina, le reste avec abonnement (29 nov. 2026)', async () => {
   const u = await user();
   const lecon = (id: string) => call('POST', '/v1/progression/lecon', u.token, { leconId: id, bonnes: 3, erreurs: 0 });
-  assert.equal((await lecon('pa-l1')).status, 200);
-  assert.equal((await lecon('pa-l2')).status, 200, 'deuxième unité : gratuite aussi');
-  assert.equal((await lecon('pa-l3')).status, 200);
+  assert.equal((await lecon('pa-l1')).status, 200, 'palier 1 : gratuit');
+  assert.equal((await lecon('pa-l2')).status, 402, 'palier 3 : abonnement');
+  assert.equal((await lecon('pa-l3')).status, 402, '« niveau_acces » ne rouvre plus une leçon payante');
   await importer('produits', [{ id: 'abo', titre: 'Forfait', type: 'abonnement', prix_fcfa: 1000, periode: 'mois', publie: 'oui' }]);
+  await call('POST', '/v1/admin/droits', ADMIN, { userId: u.uid, type: 'abonnement', produitId: 'abo', jours: 30 });
+  assert.equal((await lecon('pa-l2')).status, 200, 'abonné : tout');
   await importer('lecons', [{ id: 'pa-perso', unite_id: 'pa-u2', titre: 'Personnel', niveau_acces: 'reserve', publie: 'oui' }]);
-  assert.equal((await lecon('pa-perso')).status, 402, 'leçon « reserve » : fermée au public');
+  assert.equal((await lecon('pa-perso')).status, 402, 'leçon « reserve » : fermée au public, même abonné');
 });
 
 test('certificat : refusé avant la fin, numéroté une seule fois, vérifiable publiquement', async () => {
@@ -215,15 +220,18 @@ test('planning des cours à distance : création, inscription par code (4 au plu
   assert.equal((await call('GET', `/v1/appels/planning/${tard.body.code}`, hote.token)).status, 404, 'l\'hôte annule le cours');
 });
 
-test('exercices de toutes les leçons servis sans compte (cours gratuits) ; « reserve » au personnel ; adresse des vidéos retirée', async () => {
+test('exercices : partie gratuite sans compte, le reste en mode test ou avec abonnement ; « reserve » au personnel ; adresse des vidéos retirée', async () => {
   await importer('exercices', [{ id: 'g-1', lecon_id: 'pa-l1', type: 'choix', options: 'a|b', reponse: 'a', source: 'x', ordre: 1 }, { id: 'p-1', lecon_id: 'pa-l2', type: 'choix', options: 'a|b', reponse: 'a', source: 'x', ordre: 1 }, { id: 'r-1', lecon_id: 'pa-perso', type: 'choix', options: 'a|b', reponse: 'a', source: 'x', ordre: 1 }]);
   const ids = (r: any) => r.body.lignes.map((l: { id: string }) => l.id);
   const invite = await call('GET', '/pub/onenji/exercices');
-  { const anc = await call('GET', '/pub/contenus/exercices'); assert.equal(anc.status, 200, 'versions 0.1.x'); assert.ok(ids(anc).includes('g-1') && ids(anc).includes('p-1'), 'versions 0.1.x : toutes les leçons'); }
-  assert.ok(ids(invite).includes('g-1') && ids(invite).includes('p-1') && !ids(invite).includes('r-1'), 'sans compte : toutes les leçons sauf « reserve »');
+  { const anc = await call('GET', '/pub/contenus/exercices'); assert.equal(anc.status, 200, 'versions 0.1.x'); assert.ok(ids(anc).includes('g-1') && !ids(anc).includes('p-1'), 'versions 0.1.x : partie gratuite seulement'); }
+  assert.ok(ids(invite).includes('g-1') && !ids(invite).includes('p-1') && !ids(invite).includes('r-1'), 'sans compte : partie gratuite seulement');
   const u = await user();
-  assert.ok(ids(await call('GET', '/v1/onenji/exercices', u.token)).includes('p-1'), 'compte sans forfait : leçon ouverte');
-  assert.ok(!ids(await call('GET', '/v1/onenji/exercices', u.token)).includes('r-1'));
+  assert.ok(!ids(await call('GET', '/v1/onenji/exercices', u.token)).includes('p-1'), 'compte sans forfait : palier payant fermé');
+  assert.equal((await call('PUT', '/v1/admin/offre', ADMIN, { mode: 'test', confirmation: 'test' })).status, 200);
+  assert.ok(ids(await call('GET', '/pub/onenji/exercices')).includes('p-1'), 'mode test : tout, même sans compte');
+  assert.ok(!ids(await call('GET', '/v1/onenji/exercices', u.token)).includes('r-1'), 'mode test : « reserve » reste au personnel');
+  await call('PUT', '/v1/admin/offre', ADMIN, { mode: 'production', confirmation: 'production' });
   assert.ok(ids(await call('GET', '/v1/onenji/exercices', ADMIN)).includes('r-1'), 'personnel : tout');
   await importer('cours_artisans', [{ id: 'v-url', titre: 'Avec adresse', video_url: 'https://exemple.test/v.m3u8', publie: 'oui' }]);
   const v = (await call('GET', '/pub/contenus/cours_artisans')).body.lignes.find((l: any) => l.id === 'v-url');
