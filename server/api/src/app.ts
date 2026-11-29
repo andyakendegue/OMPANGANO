@@ -361,6 +361,13 @@ export async function buildApp(deps: Deps): Promise<FastifyInstance> {
     return { revoque: true };
   });
 
+  /** Remet les sons des cours en accord avec les enregistrements : rattache les validés, détache les retirés (sans attendre). */
+  const majSons = () => {
+    convertirEtRattacher(db, storage)
+      .then(r => { if (r.modifies) notify('contenus'); })
+      .catch(e => console.error('[majSons]', e instanceof Error ? e.message : e));
+  };
+
   app.patch('/v1/me', async (req) => {
     const body = (req.body || {}) as Record<string, unknown>;
     // Champs protégés ignorés (jamais d'erreur : un ancien client peut encore les envoyer)
@@ -370,6 +377,8 @@ export async function buildApp(deps: Deps): Promise<FastifyInstance> {
       await q.query(`UPDATE users SET data = data || $2::jsonb WHERE id = $1`, [req.auth!.uid, JSON.stringify(safe)]);
       return (await q.query<any>(`SELECT * FROM users WHERE id = $1`, [req.auth!.uid]))[0];
     });
+    // Accord de voix (ou accord parental) modifié : les cours suivent.
+    if (['consentVoiceUsage', 'parentalVoiceConsent', 'legalGuardianName', 'birthDate'].some(k => k in safe)) majSons();
     return userRow(row);
   });
 
@@ -867,6 +876,7 @@ export async function buildApp(deps: Deps): Promise<FastifyInstance> {
     });
     notify('contributions');
     copierSon(row.audio_storage_path);
+    if (body.audioStoragePath) majSons();
     return contributionRow(row);
   });
 
@@ -898,7 +908,7 @@ export async function buildApp(deps: Deps): Promise<FastifyInstance> {
       );
       audioPath = cur.audio_storage_path;
     });
-    if (audioPath) effacerSon(storage, audioPath).catch(() => {});
+    if (audioPath) { effacerSon(storage, audioPath).catch(() => {}); majSons(); }
     notify('contributions');
     notify('users');
     return reply.status(204).send();
@@ -965,14 +975,12 @@ export async function buildApp(deps: Deps): Promise<FastifyInstance> {
     });
     notify('contributions');
     notify('users');
-    // Son approuvé : copie AAC, puis rattachement aux cours et aux cartes à découvrir (sans faire attendre le validateur)
-    if ((body.status === 'approved' || body.status === 'audio_approved_text_revision') && result.contribution.audioStoragePath) {
-      const chemin = result.contribution.audioStoragePath;
-      assurerCopie(storage, chemin)
+    // Tout verdict sur une voix : copie AAC si elle est approuvée, puis rattachement ou détachement dans les cours.
+    if (result.contribution.audioStoragePath) {
+      const approuve = body.status === 'approved' || body.status === 'audio_approved_text_revision';
+      (approuve ? assurerCopie(storage, result.contribution.audioStoragePath) : Promise.resolve(null))
         .catch(e => console.error('[copierSon]', e instanceof Error ? e.message : e))
-        .then(() => convertirEtRattacher(db, storage))
-        .then(r => { if (r.modifies) notify('contenus'); })
-        .catch(e => console.error('[attacherSon]', e instanceof Error ? e.message : e));
+        .then(majSons);
     }
     return result;
   });

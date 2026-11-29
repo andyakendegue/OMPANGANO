@@ -85,11 +85,14 @@ const tableau = (v: unknown): Record<string, any>[] => {
 /**
  * Complète un exercice (modifié sur place) : son du mot, des éléments de scène et des scènes voisines, son des phrases exemples.
  * Un son déjà présent est gardé, sauf un WebM dont la copie AAC existe : il est remplacé par la copie.
+ * `valides` : un enregistrement (« recordings/… ») qui n'y figure plus est détaché, puis remplacé s'il existe un autre son.
  */
-export function completerSons(d: Record<string, any>, sons: Map<string, string>, copies: Set<string>) {
-  const ajout = { exercices: 0, zones: 0, phrases: 0, convertis: 0 };
+export function completerSons(d: Record<string, any>, sons: Map<string, string>, copies: Set<string>, valides?: Set<string>) {
+  const ajout = { exercices: 0, zones: 0, phrases: 0, convertis: 0, detaches: 0 };
   let change = false;
   const poser = (o: Record<string, any>, champ: string, texte: unknown, quoi: 'exercices' | 'zones' | 'phrases') => {
+    const actuel = typeof o[champ] === 'string' ? (o[champ] as string).replace(/^media:/, '') : '';
+    if (valides && actuel.startsWith('recordings/') && !valides.has(actuel.replace(/(\.webm)\.m4a$/, '$1'))) { o[champ] = null; ajout.detaches++; change = true; }
     if (!o[champ]) {
       const son = sons.get(cleMot(texte));
       if (son) { o[champ] = son; ajout[quoi]++; change = true; }
@@ -111,18 +114,31 @@ export function completerSons(d: Record<string, any>, sons: Map<string, string>,
   return { change, ajout };
 }
 
+/**
+ * Enregistrements qui peuvent rester dans un cours : validés, non supprimés, et d'une voix autorisée. Un enregistrement
+ * laissé au corpus par une personne qui a supprimé son compte (auteur « anonyme », donnees.ts) reste : elle l'a demandé.
+ */
+export async function cheminsValides(q: Queryable | Db): Promise<Set<string>> {
+  const r = await q.query<any>(`
+    SELECT c.audio_storage_path AS audio FROM contributions c LEFT JOIN users u ON u.id = c.user_id
+     WHERE c.status IN ('approved', 'audio_approved_text_revision') AND c.deleted_at IS NULL AND c.audio_storage_path IS NOT NULL
+       AND (c.user_id = 'anonyme' OR (u.id IS NOT NULL AND ${SQL_VOIX_AUTORISEE('u')}))`);
+  return new Set(r.map(l => l.audio as string));
+}
+
 /** Applique les sons à tous les exercices de Ntina et d'Ôgendo. `essai` : compte sans écrire. */
 export async function rattacherSons(q: Queryable | Db, o: { essai?: boolean; sons?: Map<string, string>; copies: Set<string> }) {
   const sons = o.sons ?? await sonsValides(q);
+  const valides = await cheminsValides(q);
   const exos = await q.query<any>(`SELECT id, data FROM contenus WHERE collection = 'exercices' AND deleted_at IS NULL
     AND (data->>'lecon_id' LIKE 'ntina-%' OR data->>'lecon_id' LIKE 'ogendo-%')`);
-  const total = { modifies: 0, exercices: 0, zones: 0, phrases: 0, convertis: 0 };
+  const total = { modifies: 0, exercices: 0, zones: 0, phrases: 0, convertis: 0, detaches: 0 };
   for (const e of exos) {
     const d = e.data as Record<string, any>;
-    const { change, ajout } = completerSons(d, sons, o.copies);
+    const { change, ajout } = completerSons(d, sons, o.copies, valides);
     if (!change) continue;
     total.modifies++;
-    for (const k of ['exercices', 'zones', 'phrases', 'convertis'] as const) total[k] += ajout[k];
+    for (const k of ['exercices', 'zones', 'phrases', 'convertis', 'detaches'] as const) total[k] += ajout[k];
     if (!o.essai) await q.query(`UPDATE contenus SET data = $2, updated_at = clock_timestamp() WHERE collection = 'exercices' AND id = $1`, [e.id, JSON.stringify(d)]);
   }
   return total;

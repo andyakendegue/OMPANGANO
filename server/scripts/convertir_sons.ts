@@ -2,7 +2,9 @@
  * Reprise des sons déjà en base (29 nov. 2026) : copie AAC de chaque enregistrement WebM (originaux gardés), puis rattachement
  * des sons validés aux cours et aux cartes à découvrir. Idempotent.
  *
- *   --essai : compte les enregistrements à convertir, sans rien écrire.
+ * Détache aussi des cours les enregistrements supprimés, refusés ou dont l'accord de voix a été retiré.
+ *
+ *   --essai : compte les enregistrements à convertir et les sons à rattacher ou détacher, sans rien écrire.
  *
  * Sur le VPS, APRÈS une sauvegarde datée de la table contenus :
  *   docker compose exec -T api npx tsx scripts/convertir_sons.ts [--essai]

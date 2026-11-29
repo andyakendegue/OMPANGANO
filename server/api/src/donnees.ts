@@ -14,7 +14,7 @@
  *  - gardé comme preuve (journaux d'audit, 5 ans) : journal_admin, item_audit ;
  *  - une empreinte SHA-256 de l'identifiant (comptes_supprimes) refuse les jetons émis avant la suppression.
  */
-import { effacerSon } from './sons.ts';
+import { convertirEtRattacher, effacerSon } from './sons.ts';
 import { createHash } from 'node:crypto';
 import type { Queryable, Db } from './db.ts';
 import type { MediaStorage } from './storage.ts';
@@ -160,6 +160,8 @@ export function registerDonnees({ app, db, fail, acteur }: Ctx, storage: MediaSt
     if (Number(solde[0]?.s || 0) > 0 && !b.abandonnerSoldeNkorouna) return fail(409, `Il te reste ${solde[0].s} NKR. Utilise-les, ou confirme que tu y renonces (abandonnerSoldeNkorouna).`);
     const r = await db.tx(q => supprimerCompte(q, a.auth.uid, { garderEnregistrements: b.garderEnregistrements === true }));
     for (const f of r.fichiers) await effacerSon(storage, f).catch(() => {});
+    // Voix effacées : retirées des cours.
+    if (r.fichiers.length) convertirEtRattacher(db, storage).catch(e => console.error('[majSons]', e instanceof Error ? e.message : e));
     return { supprime: true, resume: r.resume };
   });
 }

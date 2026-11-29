@@ -747,3 +747,17 @@ test('GET /v1/modules : sans variable, le serveur ne dit rien ; la salle des par
     if (avant.f === undefined) delete process.env.FONCTIONS_ACTIVES; else process.env.FONCTIONS_ACTIVES = avant.f;
   }
 });
+
+test('sons des cours : validé = rattaché, refusé ensuite = détaché', async () => {
+  const voix = await newUser('voix');
+  const item = await newItem({ myeneText: 'Mot d essai', category: 'ntina_mots', theme: 'ntina_mots' });
+  const chemin = `recordings/${voix.uid}/essai.m4a`;
+  const c = await submit(voix, item, { audioStoragePath: chemin, audioMimeType: 'audio/mp4' });
+  await db.query(`INSERT INTO contenus (collection, id, data, publie) VALUES ('exercices', 'ex-son-essai', $1, true)`, [JSON.stringify({ lecon_id: 'ntina-l1', mot_myene: 'Mot d essai' })]);
+  const son = async () => (await db.query<any>(`SELECT data->>'audio' AS a FROM contenus WHERE collection = 'exercices' AND id = 'ex-son-essai'`))[0].a;
+  const attendre = async (voulu: string | null) => { for (let i = 0; i < 100 && (await son()) !== voulu; i++) await new Promise(r => setTimeout(r, 20)); assert.equal(await son(), voulu); };
+  assert.equal((await call('POST', `/v1/contributions/${c}/validate`, SUPER, { status: 'approved' })).status, 200);
+  await attendre(chemin);
+  assert.equal((await call('POST', `/v1/contributions/${c}/validate`, SUPER, { status: 'rejected' })).status, 200);
+  await attendre(null);
+});

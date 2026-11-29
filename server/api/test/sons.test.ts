@@ -62,6 +62,22 @@ test('effacement pendant une conversion : aucune copie ne réapparaît', async (
   assert.equal(objets.size, 0);
 });
 
+test('détachement : un son retiré ou refusé quitte exercice, carte et scène voisine ; un autre son valide le remplace', () => {
+  const d: Record<string, any> = {
+    mot_myene: 'mot un', audio: 'recordings/u/refuse.webm.m4a',
+    zones: [{ mot: 'sans remplaçant', audio: 'media:recordings/u/efface.webm' }, { mot: 'bon', audio: 'recordings/u/bon.webm.m4a', phrase: 'p', phrase_audio: 'recordings/u/refuse2.m4a' }],
+    liens: [{ scene: 'mer', zones: [{ mot: 'mot un', audio: 'recordings/u/refuse.webm' }, { mot: 'image', audio: 'images/son.mp3' }] }]
+  };
+  const r = completerSons(d, new Map([[cleMot('mot un'), 'recordings/u/nouveau.m4a']]), new Set(), new Set(['recordings/u/bon.webm', 'recordings/u/nouveau.m4a']));
+  assert.equal(r.ajout.detaches, 4);
+  assert.equal(d.audio, 'recordings/u/nouveau.m4a');
+  assert.equal(d.zones[0].audio, null);
+  assert.equal(d.zones[1].audio, 'recordings/u/bon.webm.m4a');
+  assert.equal(d.zones[1].phrase_audio, null);
+  assert.equal(d.liens[0].zones[0].audio, 'recordings/u/nouveau.m4a');
+  assert.equal(d.liens[0].zones[1].audio, 'images/son.mp3');
+});
+
 const ffmpeg = spawnSync('ffmpeg', ['-version']).status === 0;
 test('ffmpeg : un WebM/Opus devient un MP4 AAC', { skip: !ffmpeg && 'ffmpeg absent' }, async () => {
   const dossier = mkdtempSync(join(tmpdir(), 'son-test-'));
