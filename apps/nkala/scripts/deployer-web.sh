@@ -32,7 +32,7 @@ npx expo export --platform web --output-dir dist
 [ -s dist/index.html ] || { echo "✗ Export web vide." >&2; exit 1; }
 
 VERSION="$(date +%Y%m%d_%H%M%S)"
-echo "→ Copie vers $HOTE:$DOSSIER/$VERSION…"
+echo "→ Copie vers $HOTE:$DOSSIER/${VERSION}…"
 rsync -a dist/ "$HOTE:$DOSSIER/$VERSION/"
 
 echo "→ Bascule de la version en ligne…"
