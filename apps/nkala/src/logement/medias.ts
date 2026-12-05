@@ -101,7 +101,8 @@ async function permission(source: Source, video = false): Promise<string | null>
     const p = await ImagePicker.requestCameraPermissionsAsync();
     if (!p.granted) return "L'accès à l'appareil photo est refusé. Autorisez-le dans les réglages du téléphone.";
     if (video) { /* le micro est demandé par le sélecteur lui-même */ }
-  } else if (Platform.OS !== 'web') {
+  } else if (Platform.OS === 'ios') {
+    // Android : sélecteur de photos du système, sans autorisation (règle Google Play sur READ_MEDIA_IMAGES / READ_MEDIA_VIDEO, 5 déc. 2026).
     const p = await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (!p.granted) return "L'accès aux photos est refusé. Autorisez-le dans les réglages du téléphone.";
   }
