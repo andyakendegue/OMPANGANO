@@ -1,12 +1,13 @@
 #!/usr/bin/env node
 /**
- * Envoie le fichier de désobscurcissement (mapping.txt de R8) d'un App Bundle à Google Play, pour que la Play Console
- * désobscurcisse les plantages et les ANR (avertissement « Aucun fichier de désobscurcissement n'est associé à cet App Bundle »).
+ * Envoie un App Bundle à Google Play AVEC son fichier de désobscurcissement (mapping.txt de R8), dans la même modification :
+ * Google Play refuse d'ajouter le mapping à un bundle déjà envoyé (constat du 5 déc. 2026 sur la version 15 ; il faut alors le
+ * déposer à la main dans la Play Console). À utiliser à la place de `eas submit` pour les versions Android.
  *
- * Le mapping est récupéré de la compilation EAS (eas.json : buildArtifactPaths), puis envoyé par l'API Google Play Developer
- * avec le compte de service déjà utilisé par `eas submit` (jamais versionné : ../../../secrets_ompangano/).
+ * Le bundle (.aab) et le mapping se téléchargent depuis la compilation EAS (eas.json : buildArtifactPaths). Compte de service
+ * déjà utilisé par `eas submit` (jamais versionné : ../../../secrets_ompangano/).
  *
- * Usage : node scripts/envoyer-mapping-play.mjs <versionCode> <chemin/mapping.txt>
+ * Usage : node scripts/envoyer-mapping-play.mjs <app.aab> <mapping.txt> [piste : alpha par défaut]
  */
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -19,8 +20,8 @@ const { SignJWT, importPKCS8 } = require('jose');
 
 const PAQUET = 'nkala.essaka.engineering';
 const CLE = path.join(ici, '../../../../secrets_ompangano/enenga-ba7b6bc65fd4.json');
-const [versionCode, fichier] = process.argv.slice(2);
-if (!/^\d+$/.test(versionCode ?? '') || !fichier) { console.error('Usage : node scripts/envoyer-mapping-play.mjs <versionCode> <mapping.txt>'); process.exit(1); }
+const [bundle, fichier, piste = 'alpha'] = process.argv.slice(2);
+if (!bundle?.endsWith('.aab') || !fichier || !['internal', 'alpha', 'beta', 'production'].includes(piste)) { console.error('Usage : node scripts/envoyer-mapping-play.mjs <app.aab> <mapping.txt> [internal|alpha|beta|production]'); process.exit(1); }
 
 const compte = JSON.parse(readFileSync(CLE, 'utf8'));
 const maintenant = Math.floor(Date.now() / 1000);
@@ -40,8 +41,11 @@ const appel = async (url, init = {}) => {
   return t ? JSON.parse(t) : {};
 };
 const edit = await appel(`${api}/edits`, { method: 'POST' });
+const envoi = `https://androidpublisher.googleapis.com/upload/androidpublisher/v3/applications/${PAQUET}/edits/${edit.id}`;
+const aab = await appel(`${envoi}/bundles?uploadType=media`, { method: 'POST', headers: { 'content-type': 'application/octet-stream' }, body: readFileSync(bundle) });
+const versionCode = aab.versionCode;
 const contenu = readFileSync(fichier);
-await appel(`https://androidpublisher.googleapis.com/upload/androidpublisher/v3/applications/${PAQUET}/edits/${edit.id}/apks/${versionCode}/deobfuscationFiles/proguard?uploadType=media`,
-  { method: 'POST', headers: { 'content-type': 'application/octet-stream' }, body: contenu });
+await appel(`${envoi}/apks/${versionCode}/deobfuscationFiles/proguard?uploadType=media`, { method: 'POST', headers: { 'content-type': 'application/octet-stream' }, body: contenu });
+await appel(`${api}/edits/${edit.id}/tracks/${piste}`, { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ track: piste, releases: [{ versionCodes: [String(versionCode)], status: 'completed' }] }) });
 await appel(`${api}/edits/${edit.id}:commit`, { method: 'POST' });
-console.log(`Fichier de désobscurcissement envoyé pour la version ${versionCode} (${(contenu.length / 1e6).toFixed(1)} Mo).`);
+console.log(`Version ${versionCode} envoyée sur la piste ${piste}, avec son fichier de désobscurcissement (${(contenu.length / 1e6).toFixed(1)} Mo).`);
