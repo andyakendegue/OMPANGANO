@@ -47,3 +47,15 @@ on:
   push:
     tags: ['v*']
 ```
+
+## Envoi d'une compilation = mise à jour du site web (5 déc. 2026)
+
+Tout envoi aux magasins passe par `scripts/envoyer.sh`, qui met ensuite à jour `https://nkala.essaka.engineering` (`scripts/deployer-web.sh` : contrôle de sécurité, export Expo web, nouveau dossier daté dans `/var/www/nkala-web/` sur essaka, bascule de `current`, vérification en ligne et retour arrière automatique) :
+
+- Android : `bash scripts/envoyer.sh android <app.aab> <mapping.txt> [piste]`
+- iOS : `bash scripts/envoyer.sh ios --id <compilation>`
+- Autre envoi EAS : `bash scripts/envoyer.sh eas -p android --id <compilation>`
+
+Le site seul : `bash scripts/deployer-web.sh` (refuse s'il reste des modifications non commitées dans `apps/nkala` ou `packages/noyau`).
+
+Politique de confidentialité déclarée aux magasins : `https://essaka.engineering/nkala/confidentialite/` (liée en HTML simple depuis l'accueil d'essaka.engineering).

@@ -19,7 +19,7 @@
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false
       },
-      "privacyPolicyUrl": "https://essaka.engineering/confidentialite",
+      "privacyPolicyUrl": "https://essaka.engineering/nkala/confidentialite/",
       "googleServicesFile": "./GoogleService-Info.plist"
     },
     "android": {
