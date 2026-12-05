@@ -240,3 +240,39 @@ Sources : `../Nkala-AirtelMoney-Api/AUDIT_2026-11-28.md` (§ 5, voie A retenue),
 - Liste des services du Village traités comme physiques (Mobile Money permis dans l'application).
 
 **P0 fait le 28 nov. 2026** : `apps/nkala/src/paiementLocal.ts` (`PAIEMENT_LOCAL` = version web seulement). Dans les applications mobiles : plus de prix en FCFA, de packs de Nkoruna à acheter ni de parcours Mobile Money (boutique, place de cours, annonce supplémentaire) ; phrase iPhone « rendez-vous sur ompangano.web.app » retirée (l'iPhone affiche maintenant la même boutique qu'Android) ; texte neutre « L'achat dans l'application arrive bientôt. » à la place des boutons. Le paiement en Nkoruna reste possible partout. La version web est inchangée. Il faut une mise à jour (`eas update` ou nouvelle version) pour que les applications installées en profitent. Point ouvert : dépenser dans l'application des Nkoruna achetés sur le site n'est permis par Apple que si les packs existent aussi en achat intégré (P8).
+
+
+## Décisions du 3 décembre 2026 : écriture commune (ajout ; rien n'est retiré plus haut)
+
+Décisions de Capp (3 déc. 2026) :
+- **Nkala n'affiche que l'écriture de Rékanga** (règles v3, `_contexte/REGLES_MYENE_REFERENCE_v3.md`). Le corpus garde toutes les autres écritures (`forme_source`) pour que l'IA les reconnaisse et les ramène en v3.
+- **Tréma et apostrophe de l'indéfini (‘) réservés à l'étape Ikôkô** : c'est par là qu'on apprend le myènè soutenu. Avant Ikôkô, aucun exercice ne les demande.
+- **Réglage « Signes de lecture »** (afficher / masquer tréma et ‘) validé.
+- **Nom côté apprenant : « l'écriture commune du myènè ».**
+- **Orungu** partout (jamais *Ôrungu* : *ê, ô, u* ne commencent pas un mot, v3 § 2.1).
+- L'étude comparative (`_contexte/Etude_histoire_graphies_omyene_2026-12-03.md`) sert à l'histoire et à la vulgarisation, **jamais de référence d'écriture** ; ses formes marquées ⟨hors v3⟩ (accent grave de l'impératif, ’ d'élision) ne s'écrivent jamais.
+
+Tâches pour Claude Code (Capp ne veut pas que Claude, en conversation, code Nkala) :
+
+| N° | Tâche (taille) | Détail |
+|---|---|---|
+| E1 | Écran « Pourquoi cette écriture ? » et foire aux questions (M) | Accessible depuis Profil / Aide, depuis le premier exercice d'écriture et depuis le réglage « Signes de lecture ». Contenu dans `contenus` (modifiable dans la console, jamais en dur) : frise des six écritures (image fournie), 8 à 10 questions-réponses validées par Capp. **Prioritaire pour le lancement.** |
+| E2 | Saisie sans ponctuation automatique (S) | Tous les champs qui reçoivent du myènè : `autoCorrect={false}`, `autoCapitalize="none"`, ponctuation intelligente coupée (iOS `smartPunctuation` / `smartQuotesType="no"`, équivalent Android et web). Côté serveur : U+2019 et U+02BC reçus → ' (U+0027) ; U+2018 gardé seulement s'il vient du bouton ‘ (marqueur de saisie) ou s'il est en tête de mot dans un texte déjà validé. Tests. |
+| E3 | Barre de lettres au-dessus du clavier (M) | *ê ô ngh c j ny* toujours ; *‘* et lettres à tréma (*ä ë ï ö ü*) à l'étape Ikôkô ou quand les signes de lecture sont affichés. |
+| E4 | Normalisation des saisies (M) | Recherche, dictionnaire, traducteur, Kak'Igonjo, contributions Ompangano : texte tapé dans n'importe quelle écriture (*è, tch, dj, ñ, gn, ou*…) → v3 selon les règles § 4 (`controle_regles_myene.py normaliser`, à porter en TypeScript ou appeler côté serveur). Afficher « Écrit en écriture commune : … » sans reproche. Journal anonyme des formes anciennes reçues (fréquences) pour la campagne. |
+| E5 | Exercices d'écriture : règle de correction (M) | **À trancher par Capp.** Proposition : avant Ikôkô, une forme ancienne reconnue (*è* pour *ê*, *tch* pour *c*…) compte juste avec la forme v3 montrée ; tréma et ‘ ignorés ; à Ikôkô (« Écrire le myènè soutenu »), exigence complète, signes compris. Les dictées gardent leur barème actuel tant que Capp n'a pas tranché. |
+| E6 | Réglage « Signes de lecture » (S) | Préférence du compte (et de l'appareil hors connexion) : masquer = retirer à l'affichage le tréma (*ä*→*a*…) et ‘ dans les textes myènè ; ne jamais modifier les données. Valeur par défaut proposée : masqué à Ntina, Ogêndo, Emênô ; affiché à Ikôkô (à confirmer par Capp). |
+| E7 | Nom de l'écriture côté apprenant (S) | Textes de l'app et du site : « l'écriture commune du myènè » ; aucun nom d'auteur côté apprenant (règle existante). |
+| E8 | Cours Ikôkô « Écrire le myènè soutenu » (M, contenu) | Voir `14_programme_et_jeux/01_programme_formation_Orungu.md`, section du 3 déc. ; leçons rédigées par Claude, validées et enregistrées par Capp. Retirer des leçons d'Ogêndo et d'Emênô toute consigne qui demande ‘ ou le tréma (les montrer seulement si les signes de lecture sont affichés). |
+| E9 | Étude dans le corpus d'embeddings (S) | Envoyer `01_sources_myene/05_etudes_graphie/` sur `/opt/embeddings`. Dans `ia.ts`, `etiquetteSource` : avant la règle `/rekanga/`, une règle `/etude histoire graphies|etudes graphie/` → rang `null`, libellé « étude sur l'histoire des écritures, jamais une autorité d'écriture (formes ⟨hors v3⟩ à ne pas reproduire) » (sans cette règle, le titre ou le chemin pourrait la faire passer pour Rékanga, rang 1). |
+| E10 | Fine-tuning : reconnaissance des anciennes écritures (S, plus tard) | Ajouter au jeu d'entraînement des paires « écriture ancienne → v3 » (entrée seulement ; la cible est toujours v3), tirées de `forme_source` / `forme_normalisee` ; cohérent avec les règles § 15.3. |
+
+
+**Décisions de Capp (3 déc. 2026, 3 h)** — complètent la section précédente :
+- **E5 tranché** : avant Ikôkô, une forme ancienne reconnue compte juste et la forme v3 est montrée. **Seuls le tréma et l'apostrophe inversée ‘ relèvent d'Ikôkô**, où l'on apprend ce qu'ils représentent ; avant Ikôkô, leur absence n'est jamais comptée comme une faute.
+- **E6 tranché** : les signes de lecture sont **affichés par défaut** à toutes les étapes ; l'apprenant peut les masquer.
+- Campagne de l'écriture commune : signature « **Une langue, une écriture, tous les dialectes** » ; couleurs kaolin, charbon, rouge padouk **+ bleu ciel** ; comité validé ; association déjà partenaire à Port-Gentil : **Inongo Gore** ; pas de dates fixes (le plan s'adapte) ; les Églises ne sont pas incluses (elles travaillent en français) ; le Pr Rékanga est partant.
+
+## Décision du 5 décembre 2026 : Atelier audio de la console d'administration (ajout)
+
+Validé par Capp : un **Atelier audio** dans la console d'administration pour tester les outils audio IA (banc de voix, studio de conversion de voix, prononciation, état des services), appuyé sur les pipelines n8n (`../13_ia_fine_tuning_tokenizer_tarifs/06_pipeline_n8n/`). **Whisper retenu** pour les sous-titres en français. L'API appelle n8n par une route d'administration unique ; journal des essais (`audio_essais`). Priorités, calendrier et étapes AU0 à AU7 : `LANCEMENT_2026-12-15.md` § 9. Rien n'est codé à ce jour.

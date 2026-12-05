@@ -3,7 +3,7 @@
 # dans la configuration des workflows n8n, et l'identifiant « RunPod API » ; rien d'autre.
 FROM python:3.10-slim
 RUN apt-get update && apt-get install -y --no-install-recommends git ffmpeg libsndfile1 libportaudio2 build-essential curl && rm -rf /var/lib/apt/lists/*
-RUN pip install --no-cache-dir torch==2.4.0 torchvision==0.19.0 torchaudio==2.4.0 --index-url https://download.pytorch.org/whl/cpu
+RUN pip install --no-cache-dir torch==2.4.0 torchvision==0.19.0 torchaudio==2.4.0 --extra-index-url https://download.pytorch.org/whl/cpu
 # Seed-VC (GPL-3.0) figé sur un commit ; ses dépendances sans les trois lignes torch (version processeur installée ci-dessus)
 ARG SEEDVC_COMMIT=51383efd921027683c89e5348211d93ff12ac2a8
 RUN git clone https://github.com/Plachtaa/seed-vc.git /opt/seed-vc && git -C /opt/seed-vc checkout $SEEDVC_COMMIT \

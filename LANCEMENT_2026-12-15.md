@@ -108,3 +108,51 @@ Tout contenu en myènè suit `_contexte/REGLES_MYENE_REFERENCE_v3.md` et passe p
 **Avancement (29 nov. 2026, soir)** : cause de S1 confirmée sur simulateur iOS 26.4 (WebM : « Cannot Open » ; copie AAC : décodée en entier). **S3 en production** (pré-contrôle GET et PUT : 200 pour `nkala.essaka.engineering` ; origine inconnue : 403). **S1 et S2 codés, pas encore déployés** : `server/api/src/sons.ts`, `server/scripts/convertir_sons.ts`, `ffmpeg` dans l'image de l'API, `OnenjiCarte.tsx`, lecteur `Son`. Mise en ligne : accord de Capp, publication des changements des sons (le travail des forfaits a été publié à part, commit `153b07e`, en ligne à 3 h 36), sauvegarde de `contenus`, `convertir_sons.ts`, option `enregistrement_ntina.ts --creer-scenes` (fiches des mots et phrases à enregistrer), puis nouvelle version de l'application.
 
 **En production le 29 nov. à 3 h 57** (`d10e004`) : S1 côté serveur et sons existants convertis (138 sur 141 ; Ngwê, Ningo et Njêgô sont vides, à réenregistrer). **Reste** : écoute à confirmer sur iPhone ; nouvelle version de l'application (relecture au toucher, ambiance baissée, messages, hors ligne) ; détachement des sons retirés (codé, non déployé) ; fiches à enregistrer (11 mots, 6 phrases, non créées).
+
+
+---
+
+## 8. Écriture commune (décisions du 3 déc. 2026)
+
+Décisions de Capp : Nkala n'affiche que l'écriture de Rékanga (règles v3) ; le corpus garde toutes les autres écritures pour que l'IA les reconnaisse ; tréma et apostrophe de l'indéfini (‘) enseignés à l'étape Ikôkô (myènè soutenu), avec un réglage « Signes de lecture » ; nom public : **« l'écriture commune du myènè »** ; on écrit **Orungu** (jamais *Ôrungu*). Argumentaire : `_contexte/Etude_histoire_graphies_omyene_2026-12-03.md` (étude, jamais une référence d'écriture). Détail des tâches : `NKALA_PLAN_DEVELOPPEMENT.md`, section du 3 déc. (E1 à E10).
+
+| Point | Priorité | Ce qu'il faut faire | Qui |
+|---|---|---|---|
+| **Écran « Pourquoi cette écriture ? » + foire aux questions** | 🔴 | Écran court dans Profil / Aide et au premier exercice d'écriture : la frise des six écritures, « si tu sais écrire un SMS, tu sais écrire le myènè », 8 à 10 questions-réponses (objections du plan de communication, § « réticences »). Texte rédigé par Claude, validé par Capp, codé par Claude Code (E1). | Claude (texte), Capp, Claude Code |
+| **Champs de saisie sans ponctuation « intelligente »** | 🔴 | Couper la conversion automatique de l'apostrophe sur iPhone et Android dans tous les champs myènè ; ‘ seulement par un bouton dédié (E2). Sans cela, *y'inkala* tapé au clavier peut devenir un indéfini. | Claude Code |
+| **Barre de lettres** | 🟠 | Au-dessus du clavier dans les champs myènè : *ê ô ngh c j ny* ; *‘* et tréma visibles seulement à Ikôkô ou quand les signes de lecture sont affichés (E3). | Claude Code |
+| **Toutes les écritures acceptées à la saisie** | 🟠 | Recherche, traducteur, Kak'Igonjo, contributions : normalisation vers la v3 (règles § 4) ; on montre la forme v3 sans reprocher l'ancienne (E4). Exercices d'écriture : règle à trancher (proposition au plan de développement, E5). | Claude Code, Capp |
+| **Réglage « Signes de lecture »** | 🟠 | Afficher / masquer tréma et ‘ dans les textes (E6). | Claude Code |
+| **Nom « l'écriture commune du myènè »** dans les textes de l'app | 🟠 | Remplacer « alphabet de Rékanga » côté apprenant (aucun nom d'auteur côté apprenant, règle déjà en place) (E7). | Claude Code |
+| **Plan de communication de l'écriture commune** | 🟠 | « Écriture commune du myènè — Plan de communication » (claude.ai : https://claude.ai/artifact/BuRTdC3BygXqHaqg8hrs33). Avant le 15/12 : seulement l'écran ci-dessus ; la campagne publique commence après l'appel commun signé. | Capp, Claude |
+| **Épisode hors-série de *Wulinya myè*** « Les lettres de notre langue » | 🟢 | Ajouté au document de la série (hors-série 1) ; textes orungu à écrire par Capp. | Capp, Claude |
+| **Étude au corpus d'embeddings** | 🟢 | `01_sources_myene/05_etudes_graphie/` à envoyer sur `/opt/embeddings` au prochain passage ; règle d'étiquette dans `ia.ts` (E9). | Claude Code |
+
+
+**Décisions de Capp (3 déc. 2026, 3 h)** — complètent la section précédente :
+- **E5 tranché** : avant Ikôkô, une forme ancienne reconnue compte juste et la forme v3 est montrée. **Seuls le tréma et l'apostrophe inversée ‘ relèvent d'Ikôkô**, où l'on apprend ce qu'ils représentent ; avant Ikôkô, leur absence n'est jamais comptée comme une faute.
+- **E6 tranché** : les signes de lecture sont **affichés par défaut** à toutes les étapes ; l'apprenant peut les masquer.
+- Campagne de l'écriture commune : signature « **Une langue, une écriture, tous les dialectes** » ; couleurs kaolin, charbon, rouge padouk **+ bleu ciel** ; comité validé ; association déjà partenaire à Port-Gentil : **Inongo Gore** ; pas de dates fixes (le plan s'adapte) ; les Églises ne sont pas incluses (elles travaillent en français) ; le Pr Rékanga est partant.
+
+---
+
+## 9. Atelier audio de la console d'administration (décisions du 5 déc. 2026)
+
+**Décisions de Capp** : l'Atelier audio est validé ; **Whisper retenu** pour les sous-titres en français ; les essais commencent dès que possible. Objectif : tester les outils audio IA côté administrateurs, avant de les ouvrir à d'autres. Documents : `../12_ia_traducteur/Topo_pipelines_audio_n8n_2026-12-05.md`, `../13_ia_fine_tuning_tokenizer_tarifs/06_pipeline_n8n/00_LISEZMOI_pipeline_n8n.md`. **Rien n'est codé à ce jour côté Nkala.**
+
+**Architecture** : l'API Nkala appelle n8n (jamais l'inverse) par une route unique réservée aux administrateurs (`/v1/admin/audio/:outil`, clé du webhook côté serveur, travaux longs relevés comme `travauxIa.ts`). Écrans en JavaScript seul (pas de module natif) : ils peuvent suivre la soumission du 8/12 par mise à jour à distance.
+
+| # | Point | Priorité | Ce qu'il faut faire | Qui |
+|---|---|---|---|---|
+| **AU0** | **Mise en service des pipelines** | 🟠 | Redéployer `server/tts` (routes `/analyser`, `/convertir`) après `controle_securite.sh` ; importer les 12 workflows dans le n8n d'`essaka-llm` ; créer les 3 identifiants (webhook, RunPod, relais LLM) ; vérifier que le conteneur n8n joint `172.17.0.1:8700` et `:8002` ; essai de P0. | Claude Code, accord de Capp pour le déploiement |
+| **AU1** | **Où tournent les modèles** (décision à confirmer) | 🟠 | Sur le serveur (CPU) : ZIPA, Kokoro, analyse et conversion, n8n, et Whisper `small` ou `medium` en int8 si la mesure le permet. Sur RunPod (GPU, à la demande) : Seed-VC, VoiceDesign, plus tard Qwen3-TTS affiné. Le point d'accès Qwen3.8 ne sert pas aux modèles audio (voir le journal du 5 déc.). | Capp |
+| **AU2** | **Route et journal** | 🟠 | Route `/v1/admin/audio/:outil` ; table `audio_essais` (outil, paramètres, durée, fichier, coût estimé, note de Capp, étiquettes) ; stockage des sorties avec l'étiquette `voix_convertie` ; aucun enregistrement de personne réelle gardé sans accord. | Claude Code |
+| **AU3** | **Écran « État des services »** (P0) | 🟠 | Service de voix, relais LLM, endpoints RunPod (réutiliser `runpod.ts` et `/v1/admin/audio/etat`). | Claude Code |
+| **AU4** | **Banc de voix** (P1) | 🟠 | Un texte ou une transcription API, 3 moteurs côte à côte, curseurs vitesse et tons. | Claude Code |
+| **AU5** | **Studio de voix** (P6, P6b) | 🟠 | Enregistrer ou téléverser, choisir une voix décrite (femme âgée, fillette, garçon) ou fournie (avec case d'accord écrit), réglages de hauteur, écoute avant et après. **Premier essai : 30 s de Capp vers 3 voix cibles.** | Claude Code ; Capp enregistre |
+| **AU6** | **Prononciation** (P3) | 🟠 | Un mot, un enregistrement, note indicative et sons manquants. | Claude Code |
+| **AU7** | **Réception, export, sous-titres, dialogue** (P4, P5, P7, P8) | 🟢 | Après le lancement ; P4 sert d'abord aux 400 mots de Ntina. | Claude Code |
+
+**Calendrier** : AU0 à AU3 et AU5 d'ici le **13/12** si les points 🔴 du § 2 sont tenus (gel le 14/12). Si l'un d'eux glisse, l'Atelier cède la place et AU0 (essais en ligne de commande avec `curl`) suffit pour commencer.
+
+**À fournir par Capp** : accord pour le déploiement de `server/tts` et l'import dans n8n ; création des points d'accès RunPod (Seed-VC, VoiceDesign) ou accord pour que Claude les crée ; 30 s d'enregistrement pour le premier essai ; confirmation de la décision AU1.
