@@ -16,7 +16,7 @@ RUN mkdir -p /modele/zipa && cd /modele/zipa \
  && curl -fsSL $ZIPA/model.int8.onnx -o model.int8.onnx && curl -fsSL $ZIPA/tokens.txt -o tokens.txt \
  && echo "b1e0dd76507e8f851ad13f43f77d1f745f876b6e33c1527f2e2fed9de1f20704  model.int8.onnx" | sha256sum -c - \
  && echo "f8e042a0c9130532b22d03ec7cae2f75a23fbec70c450c31a8efb51787b2b8fe  tokens.txt" | sha256sum -c -
-COPY app.py reconnaissance.py ./
+COPY app.py reconnaissance.py outils_audio.py ./
 RUN useradd -r -u 10001 tts
 USER tts
 HEALTHCHECK --interval=60s --timeout=5s CMD curl -fs http://${LISTEN_HOST:-127.0.0.1}:${LISTEN_PORT:-8700}/sante || exit 1

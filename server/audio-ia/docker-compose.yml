@@ -1,0 +1,19 @@
+# Service audio IA du serveur (voir app.py). Déployé dans /opt/audio-ia par la veille quand server/audio-ia/ change.
+# Il faut un fichier .env à la main (jamais dans le dépôt) : AUDIO_TOKEN=<jeton long>  (le même, précédé de « Bearer », dans l'identifiant n8n « RunPod API »).
+services:
+  audio-ia:
+    build: .
+    container_name: audio-ia
+    network_mode: host          # n'écoute que sur LISTEN_HOST (passerelle Docker interne), jamais sur Internet
+    env_file: [.env]
+    environment:
+      LISTEN_HOST: ${LISTEN_HOST:-172.17.0.1}
+      LISTEN_PORT: ${LISTEN_PORT:-8710}
+      MODELE_WHISPER: ${MODELE_WHISPER:-small}     # small | medium (plus lent, plus juste)
+    volumes:
+      - ./poids/seedvc:/opt/seed-vc/checkpoints
+      - ./poids/hf:/hf
+    # Le plafond protège l'API et la base : si un modèle dépasse, c'est ce conteneur qui est arrêté, rien d'autre. 7,7 Go au total sur le serveur.
+    mem_limit: 2600m
+    cpus: 2
+    restart: unless-stopped
