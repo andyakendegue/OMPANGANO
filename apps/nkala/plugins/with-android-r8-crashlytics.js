@@ -69,6 +69,8 @@ const withR8GradleProperties = (config) =>
     };
     set('android.enableMinifyInReleaseBuilds', 'true');
     set('android.enableShrinkResourcesInReleaseBuilds', 'true');
+    // Réduction optimisée des ressources (avertissement Play Console du 5 déc. 2026 ; AGP 8.11 la propose, AGP 9 l'active par défaut).
+    set('android.r8.optimizedResourceShrinking', 'true');
     return c;
   });
 
@@ -83,9 +85,11 @@ const withCrashlyticsClasspath = (config) =>
     return c;
   });
 
-// 3. app/build.gradle : apply plugin Crashlytics
+// 3. app/build.gradle : apply plugin Crashlytics ; optimisation R8 (proguard-android-optimize.txt au lieu de proguard-android.txt,
+//    qui coupe l'optimisation : avertissement Play Console « L'optimisation n'est pas activée », 5 déc. 2026)
 const withCrashlyticsPlugin = (config) =>
   withAppBuildGradle(config, (c) => {
+    c.modResults.contents = c.modResults.contents.replace('getDefaultProguardFile("proguard-android.txt")', 'getDefaultProguardFile("proguard-android-optimize.txt")');
     if (c.modResults.contents.includes(CRASHLYTICS_PLUGIN_LINE)) return c;
     c.modResults.contents = c.modResults.contents.replace(
       "apply plugin: 'com.google.gms.google-services'",

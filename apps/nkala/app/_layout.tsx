@@ -48,7 +48,7 @@ function Pile({ auPret }: { auPret: () => void }) {
   const dedans = entree && (inscrit || (invite && !connecte));
   return (
     <>
-      <StatusBar style={clair ? 'dark' : 'light'} backgroundColor={palette.fond} />
+      <StatusBar style={clair ? 'dark' : 'light'} />
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: palette.fond } }}>
         <Stack.Protected guard={!entree}><Stack.Screen name="entree" /></Stack.Protected>
         <Stack.Protected guard={dedans && (prefs.autorisationsVues || !inscrit)}><Stack.Screen name="(tabs)" /></Stack.Protected>
