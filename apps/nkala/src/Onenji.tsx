@@ -8,7 +8,7 @@ import { Linking, Platform, Pressable, View } from 'react-native';
 import { useVideoPlayer, VideoView } from 'expo-video';
 import * as ScreenCapture from 'expo-screen-capture';
 import {
-  accesChapitreVideo, accesCompletVideo, accesLeconCommercial, regleSansFormule, peutRegarderVideo, battementLecture, chargerExercices, demanderLicence, demanderKakIgonjo, ETAPES_UNITE, departAdulte, departLocuteur, etapesCouvertes, grouperParPalier, ordreDepuis, filtrerVariante, finPartieGratuite, leconOuverte, motsDesExercices, peutAcceder,
+  accesChapitreVideo, accesCompletVideo, accesLeconCommercial, regleSansFormule, peutRegarderVideo, battementLecture, chargerExercices, demanderLicence, finLecture, demanderKakIgonjo, ETAPES_UNITE, departAdulte, departLocuteur, etapesCouvertes, grouperParPalier, ordreDepuis, filtrerVariante, finPartieGratuite, leconOuverte, motsDesExercices, peutAcceder,
   progressionUnite, resoudreMedia, uniteSuivante, VARIANTES_TRIBALES, type EtatLecon, type Exercice, type Lecon, type Ligne, type NiveauAcces, type Parcours, type Unite,
 } from '@nkala/noyau';
 import { texteAccueil, useAccueilKakIgonjo } from './Assistant';
@@ -259,6 +259,9 @@ function ChoixVariante({ visible, onClose }: { visible: boolean; onClose: () => 
       <View style={{ gap: 8, marginTop: 10 }}>
         {liste.map(([k, l]) => <Puce key={k} label={l} actif={actuelle === k} onPress={() => { regler({ variante: k }); onClose(); }} />)}
       </View>
+      <T v="petit" fort style={{ marginTop: 14 }}>Signes de lecture</T>
+      <T v="petit">Le tréma et l'apostrophe inversée ‘ aident à lire ; on les apprend à l'étape Ikôkô. Tu peux les masquer dans la barre de lettres.</T>
+      <Puce label={prefs.signesLecture !== false ? 'Affichés' : 'Masqués'} actif={prefs.signesLecture !== false} onPress={() => regler({ signesLecture: prefs.signesLecture === false })} />
     </Feuille>
   );
 }
@@ -515,6 +518,7 @@ function LecteurVideo({ id, debut, D, pile }: { id: string; debut?: number; D: D
   const [source, setSource] = useState<string | null>(null);
   const [filigrane, setFiligrane] = useState((profil?.id ?? 'invité').slice(-8));
   const [refus, setRefus] = useState<string | null>(null);
+  const [messageEcrans, setMessageEcrans] = useState('');
   const [limite, setLimite] = useState<number | null>(toutOuvert ? null : finPartieGratuite(k as any, chapitres as any));
   const [avecPub, setAvecPub] = useState(!toutOuvert);
   const [finGratuite, setFinGratuite] = useState(false);
@@ -532,8 +536,13 @@ function LecteurVideo({ id, debut, D, pile }: { id: string; debut?: number; D: D
         const adresse = l.videoUrl || k.video_url;
         if (!adresse) { setRefus('indisponible'); return; }
         setSource(/^https?:\/\//.test(adresse) ? adresse : await resoudreMedia(adresse));
-      } catch (e) { setRefus((e as { status?: number }).status === 402 ? 'reserve' : 'indisponible'); }
+      } catch (e) {
+        const st = (e as { status?: number }).status;
+        if (st === 409) { setMessageEcrans((e as Error).message); setRefus('ecrans'); return; }
+        setRefus(st === 402 ? 'reserve' : 'indisponible');
+      }
     })();
+    return () => { finLecture(); };   // l'écran se libère quand on quitte la vidéo
   }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { const t = setInterval(() => setPos({ x: 10 + Math.random() * 60, y: 10 + Math.random() * 70 }), 15000); return () => clearInterval(t); }, []);
   useEffect(() => { if (Platform.OS === 'web' || !protege) return; ScreenCapture.preventScreenCaptureAsync('video').catch(() => {}); return () => { ScreenCapture.allowScreenCaptureAsync('video').catch(() => {}); }; }, [protege]);
@@ -550,7 +559,7 @@ function LecteurVideo({ id, debut, D, pile }: { id: string; debut?: number; D: D
     const sub = player.addListener('timeUpdate', ({ currentTime }: { currentTime: number }) => { if (currentTime >= limite) { try { player.pause(); player.currentTime = Math.max(0, limite - 0.5); } catch { /* */ } setFinGratuite(true); } });
     return () => sub.remove();
   }, [player, limite, source]);
-  const motifs: Record<string, string> = { reserve: 'Ce cours s\'ouvre avec une formule qui inclut Igôlani.', compte: 'Connecte-toi pour regarder ce cours.', indisponible: 'La vidéo est indisponible pour le moment.' };
+  const motifs: Record<string, string> = { reserve: 'Ce cours s\'ouvre avec une formule qui inclut Igôlani.', compte: 'Connecte-toi pour regarder ce cours.', indisponible: 'La vidéo est indisponible pour le moment.', ecrans: messageEcrans };
   return (
     <Ecran bas={30}>
       <Entete titre={k.titre} sous={k.artisan} retour={pile.retour} />

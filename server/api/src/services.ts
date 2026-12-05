@@ -21,6 +21,7 @@ import { baseApi } from './media.ts';
 import { creationsServables } from './regie.ts';
 import { profilAcces, verifierRegle } from './profil_acces.ts';
 import { modeTest } from './offre.ts';
+import { APPAREIL_RE, droitsEcrans, libererEcran, reserverEcran } from './ecrans.ts';
 
 // ================================================================== IA (fournisseurs, RAG et prompt : ia.ts)
 export type { FournisseurIa } from './ia.ts';
@@ -161,7 +162,15 @@ export function registerServices(ctx: Ctx) {
   });
 
   /** Licence de lecture : jeton court à présenter au serveur de segments ; contient une empreinte du compte pour le filigrane. */
-  app.post('/v1/lecture/licence', async (req) => {
+  /** Fin de lecture : libère l'écran de cet appareil. */
+  app.post('/v1/lecture/fin', async (req) => {
+    const a = await acteur(req);
+    const appareil = String(req.headers['x-appareil'] ?? '');
+    if (APPAREIL_RE.test(appareil)) await libererEcran(db, a.auth.uid, appareil);
+    return { ok: true };
+  });
+
+  app.post('/v1/lecture/licence', async (req, reply) => {
     const a = await acteur(req);
     const { collection, id } = (req.body || {}) as { collection?: string; id?: string };
     if (!str(collection) || !['titres', 'chapitres', 'cours_artisans', 'chaines_tv'].includes(collection) || !str(id)) return fail(400, 'Contenu attendu.');
@@ -192,12 +201,20 @@ export function registerServices(ctx: Ctx) {
     if (!d.ok) return fail(402, 'Accès réservé : ' + d.motif);
     const r = await verifierRegle(db, a.auth.uid, a.isStaff, c[0].data);
     if (!r.ok) return fail(402, 'Accès réservé : ' + r.motif);
+    // Écrans en même temps et qualité maximale de la formule (29 nov. 2026). L'application envoie X-Appareil (identifiant tiré au hasard
+    // à l'installation) ; sans lui (anciennes versions), pas de limite d'écrans.
+    const appareil = String(req.headers['x-appareil'] ?? '');
+    const limites = await droitsEcrans(db, a.auth.uid, a.isStaff);
+    if (APPAREIL_RE.test(appareil)) {
+      const v = await reserverEcran(db, a.auth.uid, appareil, `${collection}/${id}`, limites.ecrans);
+      if (!v.ok) return reply.status(409).send({ error: `Ta formule permet ${v.limite} écran${v.limite > 1 ? 's' : ''} en même temps : une vidéo est déjà en cours sur un autre appareil. Arrête-la, ou choisis une formule avec plus d'écrans.`, code: 'ecrans', limite: v.limite, actifs: v.actifs });
+    }
     const filigrane = createHmac('sha256', cles.filigrane).update(a.auth.uid).digest('hex').slice(0, 10);
-    const jeton = await new SignJWT({ c: `${collection}/${id}`, fil: filigrane }).setProtectedHeader({ alg: 'HS256' }).setSubject(a.auth.uid).setIssuer('nkala-licence').setExpirationTime('10m').sign(new TextEncoder().encode(cles.licences));
+    const jeton = await new SignJWT({ c: `${collection}/${id}`, fil: filigrane, ...(limites.qualiteMax ? { q: limites.qualiteMax } : {}) }).setProtectedHeader({ alg: 'HS256' }).setSubject(a.auth.uid).setIssuer('nkala-licence').setExpirationTime('10m').sign(new TextEncoder().encode(cles.licences));
     const protege = c[0].data.protege === true;
     // Minutes regardées (fonds des créateurs) : un passage par licence vidéo, compté par les battements du lecteur.
     const passage = passageVideo ? await ouvrirPassage(db, a.auth.uid, collection, id, passageVideo.coursId, passageVideo.igolani, passageVideo.plans) : null;
-    return { jeton, filigrane, expireDans: 600, avecPub: d.avecPub, limiteS, passage, videoUrl: protege ? null : (c[0].data.video_url ?? null), protection: { niveau: 1, enregistrementEcranInterdit: true, segmentsChiffres: protege }, urlHls: protege ? `${baseApi(req, env)}/media/hls/${collection}/${id}.m3u8?t=${encodeURIComponent(jeton)}` : null };
+    return { jeton, filigrane, expireDans: 600, avecPub: d.avecPub, limiteS, passage, ecrans: limites.ecrans, qualiteMax: limites.qualiteMax, videoUrl: protege ? null : (c[0].data.video_url ?? null), protection: { niveau: 1, enregistrementEcranInterdit: true, segmentsChiffres: protege }, urlHls: protege ? `${baseApi(req, env)}/media/hls/${collection}/${id}.m3u8?t=${encodeURIComponent(jeton)}` : null };
   });
 
   app.get('/v1/admin/droits', async (req) => {

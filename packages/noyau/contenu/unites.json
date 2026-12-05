@@ -329,5 +329,149 @@
   "description": "Pour les parents, les enseignants et les personnes-ressources : écrire selon l'alphabet, corriger une écriture, conduire une veillée, enregistrer un ancien.",
   "ordre": 3,
   "publie": true
+ },
+ {
+  "id": "emeno-u11",
+  "parcours_id": "emeno",
+  "titre": "La famille et les jours",
+  "titre_myene": "",
+  "description": "Parler de sa famille et de ce qu'on fait chaque jour.",
+  "ordre": 11,
+  "publie": true
+ },
+ {
+  "id": "emeno-u12",
+  "parcours_id": "emeno",
+  "titre": "La maison et le village",
+  "titre_myene": "",
+  "description": "La maison, la cour, le village : les mots et les phrases pour en parler.",
+  "ordre": 12,
+  "publie": true
+ },
+ {
+  "id": "emeno-u13",
+  "parcours_id": "emeno",
+  "titre": "Le corps et la santé",
+  "titre_myene": "",
+  "description": "Dire où l'on a mal, prendre soin de soi et des autres.",
+  "ordre": 13,
+  "publie": true
+ },
+ {
+  "id": "emeno-u14",
+  "parcours_id": "emeno",
+  "titre": "Les animaux et la forêt",
+  "titre_myene": "",
+  "description": "Les bêtes de la forêt et de la savane, la chasse, la nature.",
+  "ordre": 14,
+  "publie": true
+ },
+ {
+  "id": "emeno-u15",
+  "parcours_id": "emeno",
+  "titre": "La mer, la lagune et la pêche",
+  "titre_myene": "",
+  "description": "La pirogue, le filet, le poisson : la vie au bord de l'eau.",
+  "ordre": 15,
+  "publie": true
+ },
+ {
+  "id": "emeno-u16",
+  "parcours_id": "emeno",
+  "titre": "Manger et cultiver",
+  "titre_myene": "",
+  "description": "La plantation, la cuisine, le repas.",
+  "ordre": 16,
+  "publie": true
+ },
+ {
+  "id": "emeno-u17",
+  "parcours_id": "emeno",
+  "titre": "Le temps qu'il fait",
+  "titre_myene": "",
+  "description": "La pluie, le soleil, les saisons, le jour et la nuit.",
+  "ordre": 17,
+  "publie": true
+ },
+ {
+  "id": "emeno-u18",
+  "parcours_id": "emeno",
+  "titre": "Ce que l'on ressent",
+  "titre_myene": "",
+  "description": "Dire sa joie, sa peine, son amour, sa colère, avec respect.",
+  "ordre": 18,
+  "publie": true
+ },
+ {
+  "id": "ikoko-u4",
+  "parcours_id": "ikoko",
+  "titre": "Acheter, vendre, voyager",
+  "titre_myene": "",
+  "description": "Le marché, le commerce, le voyage.",
+  "ordre": 4,
+  "publie": true
+ },
+ {
+  "id": "ikoko-u5",
+  "parcours_id": "ikoko",
+  "titre": "Apprendre et enseigner",
+  "titre_myene": "",
+  "description": "L'école, le savoir, la transmission.",
+  "ordre": 5,
+  "publie": true
+ },
+ {
+  "id": "ikoko-u6",
+  "parcours_id": "ikoko",
+  "titre": "Le mariage et la famille élargie",
+  "titre_myene": "",
+  "description": "Fiançailles, mariage, dot, alliances entre familles.",
+  "ordre": 6,
+  "publie": true
+ },
+ {
+  "id": "ikoko-u7",
+  "parcours_id": "ikoko",
+  "titre": "Clans, histoire et rites",
+  "titre_myene": "",
+  "description": "Les clans, les anciens, les cérémonies.",
+  "ordre": 7,
+  "publie": true
+ },
+ {
+  "id": "ikoko-u8",
+  "parcours_id": "ikoko",
+  "titre": "Les métiers et les outils",
+  "titre_myene": "",
+  "description": "Fabriquer, réparer, travailler de ses mains.",
+  "ordre": 8,
+  "publie": true
+ },
+ {
+  "id": "ikoko-u9",
+  "parcours_id": "ikoko",
+  "titre": "Compter, mesurer, partager",
+  "titre_myene": "",
+  "description": "Les nombres, les mesures, le partage.",
+  "ordre": 9,
+  "publie": true
+ },
+ {
+  "id": "ikoko-u10",
+  "parcours_id": "ikoko",
+  "titre": "La sagesse des proverbes",
+  "titre_myene": "",
+  "description": "Des proverbes de nos anciens : ce qu'ils disent, ce qu'ils veulent dire, quand on les emploie.",
+  "ordre": 10,
+  "publie": true
+ },
+ {
+  "id": "ikoko-u11",
+  "parcours_id": "ikoko",
+  "titre": "Les proverbes des anciens",
+  "titre_myene": "",
+  "description": "Des proverbes de nos anciens : ce qu'ils disent, ce qu'ils veulent dire, quand on les emploie.",
+  "ordre": 11,
+  "publie": true
  }
 ]

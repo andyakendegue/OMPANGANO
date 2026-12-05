@@ -17,9 +17,11 @@ export interface Prefs {
   parentsCode: string | null; limiteMinutes: number | null;
   /** Variante (dialecte) des cours d'Onênji : orungu par défaut, les autres étiquetées (audit Apprendre §8.3). */
   variante: string;
+  /** Signes de lecture (tréma, ‘ de l'indéfini) : affichés par défaut, l'apprenant peut les masquer (décision E6 de Capp, 3 déc. 2026). */
+  signesLecture: boolean;
 }
 
-const DEFAUT: Prefs = { theme: 'auto', sons: true, vibrations: true, animations: 'completes', mode: 'adulte', rappel: null, entreeVue: false, invite: false, autorisationsVues: false, parentsCode: null, limiteMinutes: null, variante: 'orungu' };
+const DEFAUT: Prefs = { theme: 'auto', sons: true, vibrations: true, animations: 'completes', mode: 'adulte', rappel: null, entreeVue: false, invite: false, autorisationsVues: false, parentsCode: null, limiteMinutes: null, variante: 'orungu', signesLecture: true };
 const CLE = 'nkala_prefs_v1';
 
 interface Etat {

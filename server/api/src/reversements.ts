@@ -5,6 +5,7 @@
  *   exceptionnelles, calcul trimestriel (noyau/reversements.ts), validation scellée (chaîne d'empreintes), export CSV,
  *   relevés personnels. Rôle : administrateur ; un bénéficiaire ne voit que ses propres relevés.
  */
+import { APPAREIL_RE, garderEcran } from './ecrans.ts';
 import { createHash, randomBytes } from 'node:crypto';
 import {
   calculerReversements, debutTrimestre, finTrimestre, validerParametresReversements, PARAMETRES_REVERSEMENTS_VIDES,
@@ -103,6 +104,8 @@ export function registerReversements({ app, db, fail, acteur }: Ctx) {
       `UPDATE lecture_passages SET secondes = secondes + LEAST($3, GREATEST(0, EXTRACT(EPOCH FROM clock_timestamp() - dernier)::int)), dernier = clock_timestamp()
        WHERE id = $1 AND user_id = $2 AND debut > clock_timestamp() - interval '6 hours' RETURNING secondes`, [passage, a.auth.uid, PLAFOND_BATTEMENT_S]);
     if (!r.length) return fail(404, 'Passage inconnu ou expiré.');
+    const appareil = String(req.headers['x-appareil'] ?? '');
+    if (APPAREIL_RE.test(appareil)) await garderEcran(db, a.auth.uid, appareil);   // l'écran reste réservé tant que la vidéo tourne
     return { secondes: Number(r[0].secondes) };
   });
   app.post('/v1/temps', async (req) => {

@@ -38,6 +38,7 @@ export const DUREES = {
   comptesSupprimes: 400,  // au-delà, plus aucun jeton émis avant la suppression ne peut être valide
   journaux: 1825,         // journal_admin, item_audit (5 ans)
   paiements: 3650,        // obligation comptable (10 ans)
+  ecrans: 30,             // écrans en cours de lecture (formules par écrans) : donnée technique, 30 jours
   // Hors base : sauvegardes chiffrées et copies faites avant une mise à jour, 2 jours en pré-production (BACKUP_GARDE_JOURS, server/backup/backup.sh)
 } as const;
 
@@ -48,7 +49,7 @@ async function tablesExistantes(q: Queryable): Promise<Set<string>> {
 
 /** Tables (et colonne) qui portent l'identifiant du compte, pour l'export. */
 const EXPORT: [string, string][] = [
-  ['progression', 'user_id'], ['scores', 'user_id'], ['votes', 'user_id'], ['droits', 'user_id'], ['paiements', 'user_id'],
+  ['progression', 'user_id'], ['scores', 'user_id'], ['votes', 'user_id'], ['droits', 'user_id'], ['paiements', 'user_id'], ['lecture_ecrans', 'user_id'],
   ['achats_recus', 'user_id'], ['certificats', 'user_id'], ['ia_chats', 'user_id'], ['ia_usage', 'user_id'], ['user_mails', 'user_id'],
   ['visit_sessions', 'user_id'], ['pub_evenements', 'user_id'], ['professeurs', 'user_id'], ['cours_planifies', 'hote_id'],
   ['nkr_comptes', 'user_id'], ['medias_annonces_envois', 'user_id'],
@@ -95,7 +96,7 @@ export async function supprimerCompte(q: Queryable, uid: string, o: OptionsSuppr
   await run('validations_anonymisees', `UPDATE contributions SET validator_id = '${ANONYME}', data = data - 'validatorDisplayName' - 'validatorId' WHERE validator_id = $1`);
 
   const effacer: [string, string][] = [
-    ['progression', 'user_id'], ['scores', 'user_id'], ['votes', 'user_id'], ['droits', 'user_id'], ['certificats', 'user_id'],
+    ['progression', 'user_id'], ['scores', 'user_id'], ['votes', 'user_id'], ['droits', 'user_id'], ['certificats', 'user_id'], ['lecture_ecrans', 'user_id'],
     ['ia_chats', 'user_id'], ['push_jetons', 'user_id'], ['user_mails', 'user_id'], ['professeurs', 'user_id'],
     ['medias_annonces_envois', 'user_id'], ['cours_planifies', 'hote_id'],
   ];
@@ -134,6 +135,7 @@ export async function purgerDonnees(db: Db): Promise<Record<string, number>> {
   await run('item_audit', 'item_audit', `DELETE FROM item_audit WHERE at < $J`, DUREES.journaux);
   await run('paiements', 'paiements', `DELETE FROM paiements WHERE created_at < $J`, DUREES.paiements);
   await run('achats_recus', 'achats_recus', `DELETE FROM achats_recus WHERE at < $J`, DUREES.paiements);
+  await run('ecrans', 'lecture_ecrans', `DELETE FROM lecture_ecrans WHERE dernier < $J`, DUREES.ecrans);
   if (t.has('purges')) await db.query(`INSERT INTO purges (detail) VALUES ($1)`, [JSON.stringify(d)]);
   return d;
 }

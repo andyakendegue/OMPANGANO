@@ -4,8 +4,9 @@
  * qui n'est délivrée qu'aux comptes ayant le droit d'accès. Les segments sont servis par des URL présignées de 2 h.
  * Le conditionnement (ffmpeg) est fait par scripts/chiffrer_media.ts avec la même dérivation de clé.
  */
+import { filtrerQualite } from './ecrans.ts';
 import { createHmac } from 'node:crypto';
-import { jwtVerify } from 'jose';
+import { decodeJwt, jwtVerify } from 'jose';
 import type { FastifyRequest } from 'fastify';
 import type { MediaStorage } from './storage.ts';
 import type { Ctx } from './ctx.ts';
@@ -50,7 +51,9 @@ export function registerMedia({ app, fail, cles, env }: Ctx, storage: MediaStora
     const t = await licence(req, collection, id);
     const brut = await storage.get?.(cheminMedia(collection, id, 'index.m3u8'));
     if (!brut) return fail(404, 'Média introuvable.');
-    const texte = await reecrirePlaylist(Buffer.from(brut).toString('utf8'), { collection, id, storage, urlCle: `${baseApi(req, env)}/media/cle/${collection}/${id}?t=${encodeURIComponent(t)}` });
+    // Qualité maximale de la formule (revendication « q » de la licence) : variantes plus hautes retirées.
+    const q = Number((decodeJwt(t) as { q?: number }).q) || null;
+    const texte = await reecrirePlaylist(filtrerQualite(Buffer.from(brut).toString('utf8'), q), { collection, id, storage, urlCle: `${baseApi(req, env)}/media/cle/${collection}/${id}?t=${encodeURIComponent(t)}` });
     return reply.header('Content-Type', 'application/vnd.apple.mpegurl').header('Cache-Control', 'no-store').send(texte);
   });
 

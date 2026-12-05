@@ -7,8 +7,7 @@ import * as Speech from 'expo-speech';
 import { useRouter } from 'expo-router';
 import {
   chargerAnnotations, chargerThemes, indexerAnnotations, INFO_TRIBUS, lireCollection, MYENE_TRIBES, tribuDuDialecte, tribusDeLaFiche,
-  type Annotation, type QuestionnaireItem, type ThemeDefinition, type VillageRegistry,
-} from '@nkala/noyau';
+  type Annotation, type QuestionnaireItem, type ThemeDefinition, type VillageRegistry, normaliserSaisieMyene } from '@nkala/noyau';
 import { useAuth } from './AuthProvider';
 import { catalogue } from './catalogue';
 import { useVersionDonnees } from './donnees';
@@ -124,7 +123,7 @@ export function Ezango({ onContribuer }: { onContribuer?: (id: string) => void }
       </View>
 
       {enChargement && total === 0 && <Chargement compact />}
-      <TextInput style={s.champ} placeholder="Chercher un mot (français ou myènè)" placeholderTextColor={couleurs.discret} value={texte} onChangeText={setTexte} autoCorrect={false} autoCapitalize="none" />
+      <TextInput style={s.champ} placeholder="Chercher un mot (français ou myènè)" placeholderTextColor={couleurs.discret} value={texte} onChangeText={t => setTexte(v => normaliserSaisieMyene(v, t))} autoCorrect={false} autoCapitalize="none" />
 
       <Text style={s.etiquette}>Filtrer par Ethnie :</Text>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>

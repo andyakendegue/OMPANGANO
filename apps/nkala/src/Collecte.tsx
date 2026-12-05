@@ -6,8 +6,7 @@ import { AudioModule, RecordingPresets, setAudioModeAsync, useAudioPlayer, useAu
 import {
   chargerDefis, chargerThemes, consentementDonne, construireContribution, voixAutorisee, dialecteDeLaTribu, MYENE, MYENE_TRIBES, NUANCES_SENS,
   FICHES_DE_SECOURS, tribuDuDialecte, VARIANTES_TRIBALES,
-  type QuestionnaireItem, type ThemeDefinition, type WeeklyChallenge,
-} from '@nkala/noyau';
+  type QuestionnaireItem, type ThemeDefinition, type WeeklyChallenge, normaliserSaisieMyene } from '@nkala/noyau';
 import { ajouterAlerte, notifierLocal } from './Alertes';
 import { useAuth } from './AuthProvider';
 import { catalogue } from './catalogue';
@@ -364,7 +363,7 @@ export function Collecte({ onGuide }: { onGuide?: () => void }) {
               {orthographe === 'propose' && (
                 <View style={{ gap: 8 }}>
                   <Text style={s.etiquette}>Votre version exacte en langue Myènè :</Text>
-                  <TextInput style={s.champ} value={proposee} onChangeText={setProposee} autoCorrect={false} placeholder={`Ex : ${MYENE.MBOLUANI.mot}...`} placeholderTextColor={couleurs.discret} />
+                  <TextInput style={s.champ} value={proposee} onChangeText={t => setProposee(v => normaliserSaisieMyene(v, t))} autoCorrect={false} placeholder={`Ex : ${MYENE.MBOLUANI.mot}...`} placeholderTextColor={couleurs.discret} />
                   <Text style={s.etiquette}>Variante tribale :</Text>
                   <View style={s.pile}>
                     {VARIANTES_TRIBALES.map(([code, nom]) => (

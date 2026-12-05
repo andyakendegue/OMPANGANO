@@ -236,7 +236,7 @@ export function Question({ ex, onRepondre, enfant }: { ex: Exercice; onRepondre:
           <T v="petit">{ex.audio ? 'Écoute autant de fois que tu veux, puis écris ce que tu entends.' : 'Écris le mot en myènè.'}</T>
         </View>
         {!!ex.mot_francais && <T v="sousTitre" style={{ textAlign: 'center' }}>« {ex.mot_francais} »</T>}
-        <Champ valeur={texte} onChange={setTexte} placeholder="Écris en myènè" auto="none" onSubmit={valider} />
+        <Champ valeur={texte} onChange={setTexte} placeholder="Écris en myènè" auto="none" onSubmit={valider} myene />
         {verifie === null ? <Bouton label="Vérifier" desactive={!texte.trim()} onPress={valider} />
           : <T v="carte" couleur={verifie ? c.succes : c.erreur} accessibilityRole="alert">{verifie ? 'Akewa ! C\'est juste.' : `On écrit : ${(ex.reponse ?? '').split('/')[0].trim()}`}</T>}
         {verifie === false && !!ex.indice && <T v="petit">{ex.indice}</T>}

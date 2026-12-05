@@ -65,3 +65,11 @@ test('profil d\'âge : date absente ou illisible = enfant (aucune publicité)', 
   assert.equal(profilAgeDepuis('2011-01-01', now), 'ado');
   assert.equal(profilAgeDepuis('1990-05-05', now), 'adulte');
 });
+
+test('saisie du myènè : l\'apostrophe du clavier redevient simple, le ‘ posé par le bouton reste', async () => {
+  const { normaliserSaisieMyene } = await import('../../../packages/noyau/src/encodage.ts');
+  assert.equal(normaliserSaisieMyene('y', 'y’'), "y'", 'apostrophe courbe de l\'iPhone');
+  assert.equal(normaliserSaisieMyene('', '‘oma'), "'oma", '‘ tapé au clavier : pas d\'indéfini');
+  assert.equal(normaliserSaisieMyene('‘om', '‘oma'), '‘oma', '‘ du bouton gardé');
+  assert.equal(normaliserSaisieMyene("y'inkal", "y'inkala"), "y'inkala");
+});

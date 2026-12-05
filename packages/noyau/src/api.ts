@@ -6,6 +6,9 @@
 let apiUrl = 'http://localhost:3001';
 export const configurerApi = (url: string) => { apiUrl = url.replace(/\/+$/, ''); };
 export const urlApi = () => apiUrl;
+/** Identifiant de cet appareil (tiré au hasard à l'installation, sans lien avec le matériel) : nombre d'écrans des formules. */
+let appareil: string | null = null;
+export const definirAppareil = (id: string | null) => { appareil = id && /^[A-Za-z0-9_-]{8,64}$/.test(id) ? id : null; };
 
 export class ApiError extends Error {
   status: number;
@@ -44,6 +47,7 @@ async function rawFetch(method: string, path: string, body: unknown, token: stri
     method,
     headers: {
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      ...(appareil ? { 'X-Appareil': appareil } : {}),
       ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
     },
     body: body !== undefined ? JSON.stringify(body) : undefined,

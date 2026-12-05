@@ -32,3 +32,22 @@ export function controlerCaracteres(avant: string, apres: string): RapportCaract
   for (const [c, n] of a) if (/[^\x00-\x7f]/.test(c) && (b.get(c) ?? 0) < n) perdus.push(c);
   return { perdus, nfdRestant: apres !== nfc(apres), suspects: /[?�]/.test(apres) && !/[?�]/.test(avant) };
 }
+
+// ------------------------------------------------------------------ saisie du myènè (écriture commune, E2 et E3, 3 déc. 2026)
+/**
+ * Apostrophes que les claviers fabriquent seuls (« ponctuation intelligente » de l'iPhone, claviers Android) : dans un champ myènè,
+ * elles redeviennent l'apostrophe simple de l'élision (y'inkala). L'apostrophe inversée de l'indéfini (‘) ne s'écrit que par le
+ * bouton de la barre de lettres : seul ce qui vient d'être tapé est converti, jamais un ‘ déjà posé par le bouton.
+ */
+const APOSTROPHES_CLAVIER = /[‘’‛ʼ´`]/g;
+export function normaliserSaisieMyene(avant: string, apres: string): string {
+  let d = 0;
+  while (d < avant.length && d < apres.length && avant[d] === apres[d]) d++;
+  let f = 0;
+  while (f < avant.length - d && f < apres.length - d && avant[avant.length - 1 - f] === apres[apres.length - 1 - f]) f++;
+  const milieu = apres.slice(d, apres.length - f).replace(APOSTROPHES_CLAVIER, "'");
+  return (apres.slice(0, d) + milieu + apres.slice(apres.length - f)).normalize('NFC');
+}
+/** Lettres de la barre au-dessus du clavier (E3) ; ‘ et tréma seulement quand les signes de lecture sont affichés (E6 : par défaut). */
+export const LETTRES_MYENE = ['ê', 'ô', 'ngh', 'c', 'j', 'ny'] as const;
+export const SIGNES_LECTURE = ['‘', 'ë', 'ï', 'ä', 'ö', 'ü'] as const;

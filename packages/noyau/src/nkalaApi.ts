@@ -113,7 +113,9 @@ export interface DroitsServeur { abonne: boolean; abonneJusque: number | null; a
 export const chargerDroits = () => api<DroitsServeur>('GET', '/v1/droits');
 export const verifierAcces = (collection: string, id: string) => api<{ autorise: boolean; avecPub: boolean; motif: string | null; niveau: string }>('POST', '/v1/acces/verifier', { collection, id });
 /** Licence de lecture. `limiteS` : seconde où s'arrête la partie gratuite d'une vidéo (null = toute la vidéo). */
-export const demanderLicence = (collection: string, id: string) => api<{ jeton: string; filigrane: string; expireDans: number; avecPub: boolean; limiteS?: number | null; videoUrl?: string | null; urlHls: string | null; passage?: string | null }>('POST', '/v1/lecture/licence', { collection, id });
+export const demanderLicence = (collection: string, id: string) => api<{ jeton: string; filigrane: string; expireDans: number; avecPub: boolean; limiteS?: number | null; videoUrl?: string | null; urlHls: string | null; passage?: string | null; ecrans?: number | null; qualiteMax?: number | null }>('POST', '/v1/lecture/licence', { collection, id });
+/** Fin de lecture : libère l'écran de cet appareil (formules par écrans). */
+export const finLecture = () => api<{ ok: boolean }>('POST', '/v1/lecture/fin').catch(() => null);
 
 // ------------------------------------------------------------------ certificats d'Onenji (numérotés, vérifiables)
 export interface CertificatOnenji { numero: string; nom: string; titre: string; parcoursId: string; le: string }

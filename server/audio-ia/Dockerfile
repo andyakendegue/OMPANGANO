@@ -14,6 +14,6 @@ COPY app.py runner.py commun_audio.py handler_vc_seedvc.py handler_asr_whisper.p
 # poids téléchargés au premier appel : /opt/seed-vc/checkpoints (Seed-VC) et /hf (Whisper) sont des volumes
 RUN useradd -r -u 10002 audioia && mkdir -p /hf /opt/seed-vc/checkpoints && chown -R audioia /hf /opt/seed-vc/checkpoints /app
 USER audioia
-ENV NUMBA_CACHE_DIR=/tmp/numba MPLCONFIGDIR=/tmp/mpl DONDO_LOCAL=1 SEEDVC_DIR=/opt/seed-vc VC_FP16=False HF_HOME=/hf WHISPER_DEVICE=cpu WHISPER_COMPUTE=int8 MODELE_WHISPER=small OMP_NUM_THREADS=2 WHISPER_THREADS=2
+ENV NUMBA_CACHE_DIR=/tmp/numba MPLCONFIGDIR=/tmp/mpl DONDO_LOCAL=1 SEEDVC_DIR=/opt/seed-vc VC_DELAI_S=1400 VC_FP16=False HF_HOME=/hf WHISPER_DEVICE=cpu WHISPER_COMPUTE=int8 MODELE_WHISPER=small OMP_NUM_THREADS=2 WHISPER_THREADS=2
 HEALTHCHECK --interval=60s --timeout=5s CMD curl -fs http://${LISTEN_HOST:-127.0.0.1}:${LISTEN_PORT:-8720}/sante || exit 1
 CMD ["python", "-u", "app.py"]

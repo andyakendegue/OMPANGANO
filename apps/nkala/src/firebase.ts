@@ -3,7 +3,7 @@ import * as FirebaseAuth from 'firebase/auth';
 import { initializeAuth, getAuth } from 'firebase/auth';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Platform } from 'react-native';
-import { configurerApi, configurerCache, jetonSessionSms, setTokenProvider } from '@nkala/noyau';
+import { configurerApi, configurerCache, definirAppareil, jetonSessionSms, setTokenProvider } from '@nkala/noyau';
 import config from './firebaseConfig';
 
 // Même projet Firebase que le web (authentification seulement ; les données sont sur le VPS).
@@ -21,6 +21,11 @@ export const auth = Platform.OS === 'web'
     })();
 
 configurerApi(process.env.EXPO_PUBLIC_API_URL || 'https://api-ompangano.essaka.engineering');
+// Identifiant de l'appareil pour le nombre d'écrans des formules (29 nov. 2026) : tiré au hasard une fois, gardé sur l'appareil, sans lien avec le matériel.
+AsyncStorage.getItem('nkala_appareil').then(async id => {
+  if (!id) { id = Array.from({ length: 24 }, () => 'abcdefghijklmnopqrstuvwxyz0123456789'[Math.floor(Math.random() * 36)]).join(''); await AsyncStorage.setItem('nkala_appareil', id); }
+  definirAppareil(id);
+}).catch(() => {});
 
 setTokenProvider(async (forceRefresh) => {
   // Session ouverte par SMS (Twilio) : jeton de l'API ; sinon jeton Firebase (Google, e-mail)

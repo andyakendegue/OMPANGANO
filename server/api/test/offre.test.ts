@@ -158,3 +158,42 @@ test('forfait manuel : entrées invalides 400, compte ou formule inconnus 404, r
   assert.equal((await call('POST', '/v1/admin/forfaits', ADMIN, { ...ok, planId: 'platine' })).status, 404);
   assert.equal((await call('GET', '/v1/admin/comptes/recherche?q=a', ADMIN)).status, 400);
 });
+
+test('écrans en même temps : la formule fixe la limite ; un écran se libère à la fin ; qualité maximale dans la licence', async () => {
+  await importer('cours_artisans', [{ id: 'film', titre: 'Film', niveau_acces: 'libre', publie: 'oui' }]);
+  const u = await user('Écrans');
+  const lic = (appareil: string) => app.inject({ method: 'POST', url: '/v1/lecture/licence', payload: { collection: 'cours_artisans', id: 'film' },
+    headers: { authorization: `Bearer ${u.token}`, 'x-appareil': appareil } }).then(r => ({ status: r.statusCode, body: r.json() }));
+  // production, sans formule : un seul écran
+  await basculer('production');
+  const a = await lic('appareil-A-123');
+  assert.equal(a.status, 200, JSON.stringify(a.body)); assert.equal(a.body.ecrans, 1); assert.equal(a.body.qualiteMax, 720);
+  const b = await lic('appareil-B-123');
+  assert.equal(b.status, 409); assert.equal(b.body.code, 'ecrans'); assert.equal(b.body.limite, 1);
+  assert.equal((await lic('appareil-A-123')).status, 200, 'le même appareil peut reprendre sa vidéo');
+  // fin de lecture sur A : B peut regarder
+  await app.inject({ method: 'POST', url: '/v1/lecture/fin', headers: { authorization: `Bearer ${u.token}`, 'x-appareil': 'appareil-A-123' } });
+  assert.equal((await lic('appareil-B-123')).status, 200);
+  // formule Inina (2 écrans, 1080p)
+  await call('POST', '/v1/admin/forfaits', ADMIN, { userId: u.uid, planId: 'inina', debut: jour(0), fin: jour(30), motif: 'testeur' });
+  const c = await lic('appareil-C-123');
+  assert.equal(c.status, 200); assert.equal(c.body.ecrans, 2); assert.equal(c.body.qualiteMax, 1080);
+  assert.equal((await lic('appareil-D-123')).status, 409, 'troisième écran refusé');
+  // sans identifiant d'appareil (anciennes versions) : pas de limite
+  assert.equal((await call('POST', '/v1/lecture/licence', u.token, { collection: 'cours_artisans', id: 'film' })).status, 200);
+  // mode test : aucune limite
+  await basculer('test');
+  assert.equal((await lic('appareil-E-123')).status, 200);
+  assert.equal((await lic('appareil-E-123')).body.ecrans, null);
+  await basculer('production');
+});
+
+test('qualité : la playlist maîtresse perd les variantes au-dessus de la formule', async () => {
+  const { filtrerQualite } = await import('../src/ecrans.ts');
+  const m = ['#EXTM3U', '#EXT-X-STREAM-INF:BANDWIDTH=800000,RESOLUTION=854x480', '480.m3u8', '#EXT-X-STREAM-INF:BANDWIDTH=2500000,RESOLUTION=1280x720', '720.m3u8',
+    '#EXT-X-STREAM-INF:BANDWIDTH=5000000,RESOLUTION=1920x1080', '1080.m3u8'].join('\n');
+  assert.deepEqual(filtrerQualite(m, 720).split('\n').filter(l => l.endsWith('.m3u8')), ['480.m3u8', '720.m3u8']);
+  assert.equal(filtrerQualite(m, null), m);
+  assert.deepEqual(filtrerQualite(m, 360).split('\n').filter(l => l.endsWith('.m3u8')), ['480.m3u8'], 'au moins une variante');
+  assert.equal(filtrerQualite('#EXTM3U\n#EXTINF:6,\nseg0.ts', 720), '#EXTM3U\n#EXTINF:6,\nseg0.ts', 'playlist simple inchangée');
+});
