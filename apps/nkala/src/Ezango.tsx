@@ -7,7 +7,10 @@ import * as Speech from 'expo-speech';
 import { useRouter } from 'expo-router';
 import {
   chargerAnnotations, chargerThemes, indexerAnnotations, INFO_TRIBUS, lireCollection, MYENE_TRIBES, tribuDuDialecte, tribusDeLaFiche,
-  type Annotation, type QuestionnaireItem, type ThemeDefinition, type VillageRegistry, normaliserSaisieMyene } from '@nkala/noyau';
+  type Annotation, type QuestionnaireItem, type ThemeDefinition, type VillageRegistry, normaliserSaisieMyene, lettresV3 } from '@nkala/noyau';
+
+/** Recherche : un mot tapé dans une ancienne écriture (tch, dj, è…) trouve aussi sa forme commune (E4, 3 déc. 2026). */
+const trouve = (texte: string, requete: string) => { const t = texte.toLowerCase(), r = requete.toLowerCase(); return t.includes(r) || t.includes(lettresV3(r)); };
 import { useAuth } from './AuthProvider';
 import { catalogue } from './catalogue';
 import { useVersionDonnees } from './donnees';
@@ -74,7 +77,7 @@ export function Ezango({ onContribuer }: { onContribuer?: (id: string) => void }
     if (seulementFavoris) {
       const tous = (await catalogue.parIds(favoris)).filter(f =>
         (tribu === 'all' || tribuDuDialecte(String(f.dialect)) === tribu) && (theme === 'all' || (f.category || f.theme || 'general') === theme) &&
-        (!requete || `${f.frenchText} ${f.myeneText} ${f.contextNotes}`.toLowerCase().includes(requete.toLowerCase())));
+        (!requete || trouve(`${f.frenchText} ${f.myeneText} ${f.contextNotes}`, requete)));
       n = tous.length; lot = tous.slice((page - 1) * PAGE, page * PAGE);
     } else {
       const base = { texte: requete, categorie: theme === 'all' ? null : theme, dialectes: dialectesDeTribu(tribu) };
@@ -83,7 +86,7 @@ export function Ezango({ onContribuer }: { onContribuer?: (id: string) => void }
       const extraIds = tribu === 'all' ? [] : [...supplementaires(tribu)];
       const extras = (await catalogue.parIds(extraIds)).filter(f =>
         (theme === 'all' || (f.category || f.theme || 'general') === theme) &&
-        (!requete || `${f.frenchText} ${f.myeneText} ${f.contextNotes}`.toLowerCase().includes(requete.toLowerCase())) &&
+        (!requete || trouve(`${f.frenchText} ${f.myeneText} ${f.contextNotes}`, requete)) &&
         tribuDuDialecte(String(f.dialect)) !== tribu);
       n = premieres + extras.length;
       const debut = (page - 1) * PAGE;

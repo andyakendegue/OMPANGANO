@@ -73,3 +73,11 @@ test('saisie du myènè : l\'apostrophe du clavier redevient simple, le ‘ pos�
   assert.equal(normaliserSaisieMyene('‘om', '‘oma'), '‘oma', '‘ du bouton gardé');
   assert.equal(normaliserSaisieMyene("y'inkal", "y'inkala"), "y'inkala");
 });
+
+test('écriture commune : une ancienne écriture compte juste avant Ikôkô (E5), pas quand les signes sont exigés', async () => {
+  const { jugerReponse } = await import('../../../packages/noyau/src/lecons.ts');
+  const ex = { id: 'x', lecon_id: 'l', type: 'saisie', reponse: 'incango' } as any;
+  assert.equal(jugerReponse(ex, 'intchango'), true, 'tch → c');
+  assert.equal(jugerReponse(ex, 'incango'), true);
+  assert.equal(jugerReponse({ ...ex, exiger_signes: true }, 'intchango'), false, 'Ikôkô : la forme commune est exigée');
+});

@@ -6,7 +6,7 @@
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { ACHAT_MOBILE_BIENTOT, PAIEMENT_LOCAL } from './paiementLocal';
-import { avantagesFormule, chargerDroits, chargerModesPaiement, chargerPortefeuilleNkr, chargerProduits, cleNkr, creerPaiement, depenserNkr, declarerPaiement, lirePaiement, normaliserTelephone, simulerPaiement, type DroitsServeur, type Paiement, type PortefeuilleNkr, type Produit, type ReglagesFormule } from '@nkala/noyau';
+import { activerCarte, avantagesFormule, chargerDroits, chargerModesPaiement, chargerPortefeuilleNkr, chargerProduits, cleNkr, creerPaiement, depenserNkr, declarerPaiement, lirePaiement, normaliserTelephone, simulerPaiement, type DroitsServeur, type Paiement, type PortefeuilleNkr, type Produit, type ReglagesFormule } from '@nkala/noyau';
 import { PortefeuilleNkorouna, formatNkr } from './Nkorouna';
 import { useAuth } from './AuthProvider';
 import { oublierDroits } from './Droits';
@@ -75,6 +75,8 @@ export function BoutiqueFeuille() {
     <Feuille visible={boutique} onClose={fermerBoutique} titre="Boutique et Nkoruna">
       {droits?.abonne && <Carte plat><View style={{ padding: 14, flexDirection: 'row', gap: 10, alignItems: 'center' }}><Ic nom="couronne" taille={22} couleur={c.accent} /><T v="carte">Abonnement actif{droits.abonneJusque ? ` jusqu'au ${new Date(droits.abonneJusque).toLocaleDateString('fr-FR')}` : ''} · plus de publicité</T></View></Carte>}
       {profil && <PortefeuilleNkorouna portefeuille={portefeuille} erreur={erreurNkr} />}
+      {/* Carte Nkala (forfait payé en liquide ou offert) : saisie sur le site seulement (Apple 3.1.1 : pas de code qui débloque un contenu dans l'app). */}
+      {PAIEMENT_LOCAL && profil && <CarteNkalaSaisie />}
       {packs.length > 0 && <>
         <T v="sousTitre">Acheter des Nkoruna</T>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
@@ -139,5 +141,26 @@ export function BoutiqueFeuille() {
       {offres?.mode === 'simulation' && <T v="petit" style={{ textAlign: 'center' }}>Mode simulation : aucun paiement réel.</T>}
       <T v="petit" style={{ textAlign: 'center' }}>Restaurer mes achats : ils se rechargent automatiquement quand tu te reconnectes.</T>
     </Feuille>
+  );
+}
+
+/** Saisie d'une carte Nkala (version web) : le forfait s'ouvre aussitôt, et aussi dans les applications (droits lus sur le serveur). */
+function CarteNkalaSaisie() {
+  const toast = useToast();
+  const [code, setCode] = useState('');
+  const [occupe, setOccupe] = useState(false);
+  const activer = async () => {
+    setOccupe(true);
+    try { const r = await activerCarte(code.trim()); toast(`Carte activée : formule ${r.formule} jusqu'au ${new Date(r.fin).toLocaleDateString('fr-FR')}.`, 'succes'); setCode(''); oublierDroits(); }
+    catch (e) { toast((e as Error).message, 'erreur'); }
+    finally { setOccupe(false); }
+  };
+  return (
+    <Carte plat><View style={{ padding: 14, gap: 8 }}>
+      <T v="carte">J'ai une carte Nkala</T>
+      <T v="petit">Saisis le code imprimé sur ta carte (NKALA-XXXXX-XXXXX) : ta formule s'ouvre aussitôt, sur le site et dans l'application.</T>
+      <Champ valeur={code} onChange={t => setCode(t.toUpperCase())} placeholder="NKALA-XXXXX-XXXXX" auto="none" maxLength={20} onSubmit={activer} />
+      <Bouton label="Activer ma carte" variante="ambre" petit charge={occupe} desactive={code.replace(/[^A-Z0-9]/gi, '').length < 10} onPress={activer} />
+    </View></Carte>
   );
 }

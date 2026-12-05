@@ -197,3 +197,30 @@ test('qualité : la playlist maîtresse perd les variantes au-dessus de la formu
   assert.deepEqual(filtrerQualite(m, 360).split('\n').filter(l => l.endsWith('.m3u8')), ['480.m3u8'], 'au moins une variante');
   assert.equal(filtrerQualite('#EXTM3U\n#EXTINF:6,\nseg0.ts', 720), '#EXTM3U\n#EXTINF:6,\nseg0.ts', 'playlist simple inchangée');
 });
+
+test('cartes Nkala : la console fabrique des codes, le client active le sien une fois ; refus 401, 403, 400, 404, 429', async () => {
+  await basculer('production');
+  const u = await user('Carte'), v = await user('Carte bis');
+  assert.equal((await call('POST', '/v1/admin/cartes', u.token, { planId: 'oma', jours: 30, nombre: 2 })).status, 403);
+  assert.equal((await call('POST', '/v1/admin/cartes', undefined, { planId: 'oma', jours: 30, nombre: 2 })).status, 401);
+  assert.equal((await call('POST', '/v1/admin/cartes', ADMIN, { planId: 'oma', jours: 0, nombre: 2 })).status, 400);
+  assert.equal((await call('POST', '/v1/admin/cartes', ADMIN, { planId: 'platine', jours: 30, nombre: 2 })).status, 404);
+  const r = await call('POST', '/v1/admin/cartes', ADMIN, { planId: 'inina', jours: 30, nombre: 2, lot: 'Revendeur Mandji' });
+  assert.equal(r.status, 201); assert.equal(r.body.codes.length, 2); assert.match(r.body.codes[0], /^NKALA-[A-Z2-9]{5}-[A-Z2-9]{5}$/);
+  assert.equal((await lecon(u.token, 'l-o1')).status, 402);
+  const ok = await call('POST', '/v1/cartes/activer', u.token, { code: r.body.codes[0].toLowerCase().replace(/-/g, ' ') });
+  assert.equal(ok.status, 200, JSON.stringify(ok.body)); assert.equal(ok.body.jours, 30); assert.equal(ok.body.formule, 'Inina');
+  assert.equal((await lecon(u.token, 'l-o1')).status, 200, 'la carte ouvre la formule');
+  assert.equal((await call('POST', '/v1/cartes/activer', v.token, { code: r.body.codes[0] })).status, 404, 'un code ne sert qu\'une fois');
+  assert.equal((await call('POST', '/v1/cartes/activer', v.token, { code: 'abc' })).status, 400);
+  const liste = (await call('GET', '/v1/admin/cartes', ADMIN)).body as any[];
+  assert.equal(liste.filter(c => c.lot === 'Revendeur Mandji' && c.statut === 'utilisee').length, 1);
+  assert.ok(!JSON.stringify(liste).includes(r.body.codes[1]), 'jamais de code en clair dans la liste');
+  // annulation d'une carte libre
+  const libre = liste.find(c => c.lot === 'Revendeur Mandji' && c.statut === 'libre');
+  assert.equal((await call('DELETE', `/v1/admin/cartes/${libre.id}`, ADMIN)).status, 204);
+  assert.equal((await call('POST', '/v1/cartes/activer', v.token, { code: r.body.codes[1] })).status, 404);
+  // recherche au hasard : bloquée après 10 échecs
+  for (let i = 0; i < 8; i++) await call('POST', '/v1/cartes/activer', v.token, { code: 'NKALA-AAAAA-AAAA' + 'BCDEFGHJ'[i] });
+  assert.equal((await call('POST', '/v1/cartes/activer', v.token, { code: 'NKALA-ZZZZZ-ZZZZZ' })).status, 429);
+});

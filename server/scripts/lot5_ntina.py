@@ -4,7 +4,7 @@
   lettres restées v2 dans le recueil corrigées (gh → g) et connectif lu selon les règles § 4 (yi nkala → y'inkala, zi ngani → z'ingani) :
   ces changements vont dans A_VALIDER_Capp_signes.csv ;
 - ‘mbolo wë ! (salut, bonjour, bonsoir) en carte « bon à savoir » ;
-- parenté : tâta poyo, mâma poyo, kâka (grand-parent), yâya (frère aîné) (règles § 3, § 9) ;
+- parenté : tâta mpolo, mâma mpolo, kâka (grand-parent), yâya (frère aîné) (règles § 3, § 9) ;
 - un exercice « dire » par leçon du palier 3 (mot déjà présent dans la leçon).
 Idempotent (identifiants nt5-*)."""
 import csv, json, os
@@ -49,9 +49,9 @@ def main():
     for e in X:  # parenté : circonflexe sur le a
         for k in ("mot_myene", "reponse", "consigne", "texte"):
             if isinstance(e.get(k), str):
-                e[k] = e[k].replace("Tata poyo", "Tâta poyo").replace("Mama poyo", "Mâma poyo").replace("tata poyo", "tâta poyo").replace("mama poyo", "mâma poyo")
+                e[k] = e[k].replace("Tata mpolo", "Tâta mpolo").replace("Mama mpolo", "Mâma mpolo").replace("tata mpolo", "tâta mpolo").replace("mama mpolo", "mâma mpolo")
         if isinstance(e.get("options"), list):
-            e["options"] = [x.replace("Tata poyo", "Tâta poyo").replace("Mama poyo", "Mâma poyo") for x in e["options"]]
+            e["options"] = [x.replace("Tata mpolo", "Tâta mpolo").replace("Mama mpolo", "Mâma mpolo") for x in e["options"]]
     # « dire » au palier 3 : un mot de la leçon
     U = json.load(open(os.path.join(C, "unites.json"), encoding="utf-8")); L = json.load(open(os.path.join(C, "lecons.json"), encoding="utf-8"))
     p3 = {u["id"] for u in U if u.get("parcours_id") == "ntina" and u.get("palier") == 3}

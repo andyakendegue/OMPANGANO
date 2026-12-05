@@ -240,7 +240,7 @@ for enonce, rep, faux, niv in [('rond|carre|rond|carre|?', 'carre', ['rond', 'tr
                                ('etoile|rond|rond|etoile|rond|rond|?', 'etoile', ['rond', 'croix'], 2), ('croix:vert|triangle:vert|croix:jaune|triangle:jaune|croix:rouge|?', 'triangle:rouge', ['croix:rouge', 'triangle:vert', 'triangle:jaune'], 3)]:
     item('les-suites', enonce, rep, FORMES, faux, niveau=niv)
 
-for my, fr in [('Rérè', 'Papa'), ('Ngwè', 'Maman'), ('Ombalo', "L'oncle"), ('Tata poyo', 'Le grand-père'), ('Mama poyo', 'La grand-mère'), ('Irônda', "L'ami, l'amie"), ('Ogôyi', 'Le beau-frère'), ('Omu-ngwè', 'Le frère')]:
+for my, fr in [('Rérè', 'Papa'), ('Ngwè', 'Maman'), ('Ombalo', "L'oncle"), ('Tata mpolo', 'Le grand-père'), ('Mama mpolo', 'La grand-mère'), ('Irônda', "L'ami, l'amie"), ('Ogôyi', 'Le beau-frère'), ('Omu-ngwè', 'Le frère')]:
     item('la-famille', my, fr, FAMILLE)
 
 LEX = 'Lexique sourcé (packages/noyau/src/lexique.ts)'

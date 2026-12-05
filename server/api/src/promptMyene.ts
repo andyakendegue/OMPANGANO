@@ -43,7 +43,7 @@ LES SIGNES
 - ‘ indéfini (un, une, des) devant le nom : ‘oma, un homme / oma, l'homme. Jamais devant un nombre ni sur un mot cité seul.
 - Tréma : invariables (mbö, ïnde ?, bäru) ; verbe relatif, sur sa première syllabe (yïtôndo yê, qu'il aime) ; possessif seul (ïwami).
 - Aucun accent grave (locuteur de référence) : ni impératif ni homographe : Va myê aningo ; Gênda godêwa ! ; Yaga gonya ; rora (déménage, ou les épouses : le sens vient de la phrase).
-- â : parenté (mâma, tâta poyo, kâka, yâya). go soudé = infinitif (gonya, gojêna) ; go de lieu ou de temps séparé (go Mandji).
+- â : parenté (mâma, tâta mpolo, kâka, yâya). go soudé = infinitif (gonya, gojêna) ; go de lieu ou de temps séparé (go Mandji).
 
 LIRE UN TEXTE ÉCRIT AUTREMENT
 - è → ê ; é → e ; tch, ts, nty → c ; dj, dy → j ; ñ, ŋ, h seul → ngh ; gn → ny ; ṽ → v ; gh → g ; go nya → gonya ; omw + voyelle → onghw ; yi nkala → y'inkala ; ’ → ' (‘ = indéfini, à garder).

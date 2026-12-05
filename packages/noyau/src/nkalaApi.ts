@@ -230,6 +230,12 @@ export interface CompteTrouve { id: string; nom: string | null; email: string | 
 export const adminChercherComptes = (q: string) => api<CompteTrouve[]>('GET', `/v1/admin/comptes/recherche?q=${encodeURIComponent(q)}`);
 export interface ForfaitManuel { id: number; userId: string; nom: string | null; email: string | null; formule: string; planId: string | null; debut: string; fin: string | null; motif: string | null; etat: 'en_cours' | 'a_venir' | 'termine' | 'annule' }
 export const adminForfaits = () => api<ForfaitManuel[]>('GET', '/v1/admin/forfaits');
+// ------------------------------------------------------------------ cartes Nkala (5 déc. 2026)
+export const activerCarte = (code: string) => api<{ formule: string; jours: number; fin: string }>('POST', '/v1/cartes/activer', { code });
+export interface CarteNkala { id: string; finCode: string; planId: string; jours: number; lot: string; statut: 'libre' | 'utilisee' | 'annulee'; creeLe: string; utiliseLe: string | null; utilisePar: string | null }
+export const adminCartes = () => api<CarteNkala[]>('GET', '/v1/admin/cartes');
+export const adminCreerCartes = (b: { planId: string; jours: number; nombre: number; lot?: string }) => api<{ codes: string[] }>('POST', '/v1/admin/cartes', b);
+export const adminAnnulerCarte = (id: string) => api('DELETE', `/v1/admin/cartes/${id}`);
 export const adminAccorderForfait = (b: { userId: string; planId: string; debut: string; fin: string; motif: string; montant?: number; note?: string }) => api<{ id: number }>('POST', '/v1/admin/forfaits', b);
 
 // ------------------------------------------------------------------ duels asynchrones

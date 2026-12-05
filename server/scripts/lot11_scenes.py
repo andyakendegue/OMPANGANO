@@ -73,8 +73,8 @@ DECORS = {
     "village": ("Dans la cour du village : la famille, les animaux, le feu. Fais glisser pour tout voir.", [
         ("nkala", "le village", "🏘️", 8, 36, 0, False, None), ("nago", "la maison", "🏠", 20, 46, 1, False, None),
         ("Rerê", "papa", "👨", 28, 62, 1, False, None), ("Ngwê", "maman", "👩", 34, 66, 1, False, None),
-        ("Onghwana", "un enfant", "🧒", 40, 78, 2, False, None), ("Tâta poyo", "le grand-père", "👴", 48, 60, 1, False, None),
-        ("Mâma poyo", "la grand-mère", "👵", 54, 64, 1, False, None), ("Yâya", "le frère aîné", "🧑", 60, 74, 2, False, None),
+        ("Onghwana", "un enfant", "🧒", 40, 78, 2, False, None), ("Tâta mpolo", "le grand-père", "👴", 48, 60, 1, False, None),
+        ("Mâma mpolo", "la grand-mère", "👵", 54, 64, 1, False, None), ("Yâya", "le frère aîné", "🧑", 60, 74, 2, False, None),
         ("ogoni", "le feu", "🔥", 44, 88, 2, False, None), ("ebongo", "le banc", "🪑", 52, 82, 2, False, None),
         ("Mbwa", "le chien", "🐕", 68, 84, 2, False, None), ("Njôgôni", "la poule", "🐔", 76, 88, 2, False, None),
         ("Mboni", "le cabri", "🐐", 84, 76, 1, False, None), ("Nyare", "le bœuf, la vache", "🐄", 92, 62, 0, False, None),

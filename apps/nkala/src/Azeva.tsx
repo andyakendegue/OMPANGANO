@@ -164,54 +164,25 @@ function Niveaux({ jeu, pile, dialecte }: { jeu: Ligne; pile: Pile; dialecte: st
   useEffect(() => { charger(); lireNiveaux(profil?.id ?? 'anon').then(n => setLocal(n[jeu.id] ?? 0)); }, [charger]); // eslint-disable-line react-hooks/exhaustive-deps
   // Les prochains niveaux sont chargés d'avance : on peut continuer à jouer sans réseau.
   useEffect(() => { if (etat) prechargerManches(jeu.id, Math.min(etat.total, (etat.invite ? Math.min(local, NIVEAUX_INVITE) : Math.max(etat.atteint, local)) + 1), dialecte, !!profil, etat.invite ? Math.max(0, NIVEAUX_INVITE - local) : 5, etat.total).catch(() => {}); }, [etat, local]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Pas de choix de niveau (décision de Capp, 5 déc. 2026) : on joue toujours le prochain niveau, la progression se fait seule.
+  const suite = etat ? (() => {
+    const at = etat.invite ? Math.min(local, NIVEAUX_INVITE) : Math.max(etat.atteint, local);
+    const pr = Math.min(etat.total, at + 1);
+    const pa = palierDuNiveau(etat.paliers, pr);
+    return { prochain: pr, acces: etat.paliers.find(p => p.id === pa.id)!.acces, bloque: etat.invite && pr > NIVEAUX_INVITE };
+  })() : null;
+  useEffect(() => { if (suite && suite.acces.ok && !suite.bloque) pile.remplacer({ t: 'jeu', jeu, niveau: suite.prochain }); }, [suite?.prochain, suite?.acces.ok, suite?.bloque]); // eslint-disable-line react-hooks/exhaustive-deps
   if (erreur) return <Ecran><Entete titre={String(jeu.titre)} retour={pile.retour} /><EtatVide icone="reseau" titre={erreur === 'reseau' ? 'Pas de connexion' : 'Jeu indisponible'} texte={erreur === 'reseau' ? 'Ce jeu n\'a encore jamais été chargé sur cet appareil. Connecte-toi une fois : ses niveaux resteront ensuite disponibles hors ligne.' : erreur} action="Réessayer" onAction={charger} /></Ecran>;
   if (!etat) return <Ecran><Entete titre={String(jeu.titre)} retour={pile.retour} /><Chargement /></Ecran>;
-  // La progression locale compte aussi (parties gagnées hors ligne, envoyées au retour du réseau).
-  const atteint = etat.invite ? Math.min(local, NIVEAUX_INVITE) : Math.max(etat.atteint, local);
-  const prochain = Math.min(etat.total, atteint + 1);
-  const palierProchain = palierDuNiveau(etat.paliers, prochain);
-  const accesProchain = etat.paliers.find(p => p.id === palierProchain.id)!.acces;
-  const bloqueInvite = etat.invite && prochain > NIVEAUX_INVITE;
-  const regles = reglesNiveau(String(jeu.moteur), prochain, palierProchain, etat.total, num(jeu.duree_s));
-  const refus = (p: EtatNiveaux['paliers'][number]) => { if (p.acces.ok) return; toast(texteRefus(p.acces, RANGS) + '.', 'info'); };
-  const jouer = (n: number) => pile.pousser({ t: 'jeu', jeu, niveau: n });
+  if (!suite || (suite.acces.ok && !suite.bloque)) return <Ecran><Entete titre={String(jeu.titre)} retour={pile.retour} /><Chargement /></Ecran>;
   return (
     <Ecran bas={40}>
-      <Entete titre={String(jeu.titre)} sous={`${atteint} niveau${atteint > 1 ? 'x' : ''} gagné${atteint > 1 ? 's' : ''} sur ${etat.total}`} retour={pile.retour} />
-      <Barre valeur={atteint / etat.total} couleur={jeu.couleur ?? c.modules.azeva} />
-      <Carte accent={jeu.couleur ?? c.modules.azeva} label="Niveau à jouer"><View style={{ padding: 18, gap: 8 }}>
-        <T v="libelle" couleur={c.modules.azeva}>{atteint >= etat.total ? 'Tous les niveaux sont gagnés' : atteint === 0 ? 'Commencer' : 'Continuer'}</T>
-        <T v="titre">Niveau {prochain}</T>
-        <T v="petit">{palierProchain.titre} · {regles.questions} question{regles.questions > 1 ? 's' : ''}{regles.dureeS ? ` · ${regles.dureeS} s` : ' · sans limite de temps'}{['ogoni', 'pendu'].includes(String(jeu.moteur)) ? ` · ${regles.erreursMax} bûches` : ''} · XP × {(regles.xpPct / 100).toFixed(2).replace(/\.?0+$/, '')}</T>
-        {bloqueInvite ? <><T v="corps">Sans compte, tu peux jouer les {NIVEAUX_INVITE} premiers niveaux. Connecte-toi pour continuer et garder ta progression.</T></>
-          : accesProchain.ok ? <Bouton label={`Jouer le niveau ${prochain}`} variante="ambre" icone="lecture" onPress={() => jouer(prochain)} />
-            : <><T v="corps">{texteRefus(accesProchain, RANGS)}.</T>{/* Jeux gratuits (13 nov. 2026) : aucune formule à proposer ici. */}</>}
+      <Entete titre={String(jeu.titre)} retour={pile.retour} />
+      <Carte accent={jeu.couleur ?? c.modules.azeva} label="Suite du jeu"><View style={{ padding: 18, gap: 8 }}>
+        {suite.bloque ? <><T v="corps">Sans compte, tu peux jouer les {NIVEAUX_INVITE} premiers niveaux. Connecte-toi pour continuer et garder ta progression.</T></>
+          : <T v="corps">{texteRefus(suite.acces, RANGS)}.</T>}
       </View></Carte>
-      <SectionTitre titre="Les paliers" />
-      {etat.paliers.map(p => {
-        const fait = Math.max(0, Math.min(atteint, p.fin) - p.niveau + 1), taille = p.fin - p.niveau + 1, courant = prochain >= p.niveau && prochain <= p.fin, deplie = ouvert === p.niveau;
-        const condition = [num(p.rang_min) > 1 ? `rang ${RANGS[num(p.rang_min) - 1]?.nom ?? p.rang_min}` : null, ].filter(Boolean);
-        return (
-          <Carte key={p.id} plat onPress={() => (p.acces.ok ? setOuvert(deplie ? null : p.niveau) : refus(p))} label={`Palier ${p.titre}, niveaux ${p.niveau} à ${p.fin}${p.acces.ok ? '' : ', verrouillé'}`} style={courant ? { borderColor: c.accent } : undefined}>
-            <View style={{ padding: 14, gap: 8 }}>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-                <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: p.acces.ok ? (jeu.couleur ?? c.modules.azeva) : c.squelette, alignItems: 'center', justifyContent: 'center' }}><Ic nom={p.acces.ok ? (fait >= taille ? 'ok' : 'etoile') : 'verrou'} taille={20} couleur={p.acces.ok ? '#170D08' : c.discret} /></View>
-                <View style={{ flex: 1 }}><T v="carte">{p.titre}</T><T v="petit">Niveaux {p.niveau} à {p.fin}{condition.length ? ` · ${condition.join(' ou ')}` : ' · libre'}</T></View>
-                <T v="petit" fort>{fait}/{taille}</T>
-              </View>
-              <Barre valeur={fait / taille} couleur={jeu.couleur ?? c.modules.azeva} hauteur={5} />
-              {!p.acces.ok && <T v="petit" couleur={c.accent}>{texteRefus(p.acces, RANGS)}</T>}
-              {!!p.description && <T v="petit">{p.description}</T>}
-              {deplie && p.acces.ok && <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
-                {Array.from({ length: Math.min(60, Math.max(0, Math.min(prochain, p.fin) - p.niveau + 1)) }, (_, i) => Math.min(prochain, p.fin) - i).map(n => (
-                  <Pressable key={n} accessibilityRole="button" accessibilityLabel={`Rejouer le niveau ${n}`} onPress={() => jouer(n)} style={{ minWidth: 46, height: 40, paddingHorizontal: 6, borderRadius: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: n === prochain ? c.accent : c.carte, borderWidth: 1, borderColor: c.bord }}><T v="petit" fort couleur={n === prochain ? c.surAccent : c.fort}>{n}</T></Pressable>))}
-                {fait === 0 && prochain < p.niveau && <T v="petit">Gagne d'abord le niveau {p.niveau - 1}.</T>}
-              </View>}
-            </View>
-          </Carte>
-        );
-      })}
-      <T v="petit" couleur={c.discret}>Chaque niveau gagné ouvre le suivant. La difficulté monte peu à peu : plus de questions, moins de temps, moins d'erreurs permises.</T>
+      <T v="petit" couleur={c.discret}>Chaque partie gagnée ouvre la suivante. La difficulté monte peu à peu : plus de questions, moins de temps, moins d'erreurs permises.</T>
     </Ecran>
   );
 }
@@ -266,10 +237,10 @@ function Resultat({ e, pile, coeurs }: { e: Extract<E, { t: 'resultat' }>; pile:
       </View>
       <EmplacementPub zone="bandeau_resultats" />
       <PubEntreEcrans zone="interstitiel_jeux" />
-      {peutSuivre && <Bouton label={`Niveau ${suivant}`} variante="ambre" icone="lecture" onPress={() => pile.remplacer({ t: 'jeu', jeu: e.jeu, niveau: suivant })} />}
+      {peutSuivre && <Bouton label="Continuer" variante="ambre" icone="lecture" onPress={() => pile.remplacer({ t: 'jeu', jeu: e.jeu, niveau: suivant })} />}
       {victoire && !peutSuivre && suivant <= e.total && <T v="corps" style={{ textAlign: 'center' }}>Connecte-toi pour jouer la suite et garder ta progression.</T>}
-      <Bouton label={victoire ? 'Rejouer ce niveau' : 'Réessayer'} variante={peutSuivre ? 'fantome' : 'ambre'} icone="lecture" onPress={() => pile.remplacer({ t: 'jeu', jeu: e.jeu, niveau: e.niveau, defiId: e.defiId })} />
-      <Bouton label="Tous les niveaux" variante="fantome" onPress={pile.retour} />
+      {!victoire && <Bouton label="Réessayer" variante="ambre" icone="lecture" onPress={() => pile.remplacer({ t: 'jeu', jeu: e.jeu, niveau: e.niveau, defiId: e.defiId })} />}
+      <Bouton label="Retour aux jeux" variante="fantome" onPress={pile.retour} />
     </Ecran>
   );
 }

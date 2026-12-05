@@ -49,7 +49,7 @@ async function tablesExistantes(q: Queryable): Promise<Set<string>> {
 
 /** Tables (et colonne) qui portent l'identifiant du compte, pour l'export. */
 const EXPORT: [string, string][] = [
-  ['progression', 'user_id'], ['scores', 'user_id'], ['votes', 'user_id'], ['droits', 'user_id'], ['paiements', 'user_id'], ['lecture_ecrans', 'user_id'],
+  ['progression', 'user_id'], ['scores', 'user_id'], ['votes', 'user_id'], ['droits', 'user_id'], ['paiements', 'user_id'], ['lecture_ecrans', 'user_id'], ['cartes_essais', 'user_id'],
   ['achats_recus', 'user_id'], ['certificats', 'user_id'], ['ia_chats', 'user_id'], ['ia_usage', 'user_id'], ['user_mails', 'user_id'],
   ['visit_sessions', 'user_id'], ['pub_evenements', 'user_id'], ['professeurs', 'user_id'], ['cours_planifies', 'hote_id'],
   ['nkr_comptes', 'user_id'], ['medias_annonces_envois', 'user_id'],
@@ -94,9 +94,10 @@ export async function supprimerCompte(q: Queryable, uid: string, o: OptionsSuppr
   const PERSO = `data - 'userId' - 'userDisplayName' - 'userTribe' - 'userPaternalClan' - 'userMaternalClan' - 'userPhotoURL' - 'userEmail'`;
   await run('contributions_anonymisees', `UPDATE contributions SET user_id = '${ANONYME}', data = ${PERSO} || '{"userDisplayName":"Anonyme"}'::jsonb WHERE user_id = $1`);
   await run('validations_anonymisees', `UPDATE contributions SET validator_id = '${ANONYME}', data = data - 'validatorDisplayName' - 'validatorId' WHERE validator_id = $1`);
+  if (t.has('cartes')) await run('cartes_anonymisees', `UPDATE cartes SET utilise_par = NULL WHERE utilise_par = $1`);
 
   const effacer: [string, string][] = [
-    ['progression', 'user_id'], ['scores', 'user_id'], ['votes', 'user_id'], ['droits', 'user_id'], ['certificats', 'user_id'], ['lecture_ecrans', 'user_id'],
+    ['progression', 'user_id'], ['scores', 'user_id'], ['votes', 'user_id'], ['droits', 'user_id'], ['certificats', 'user_id'], ['lecture_ecrans', 'user_id'], ['cartes_essais', 'user_id'],
     ['ia_chats', 'user_id'], ['push_jetons', 'user_id'], ['user_mails', 'user_id'], ['professeurs', 'user_id'],
     ['medias_annonces_envois', 'user_id'], ['cours_planifies', 'hote_id'],
   ];
@@ -136,6 +137,7 @@ export async function purgerDonnees(db: Db): Promise<Record<string, number>> {
   await run('paiements', 'paiements', `DELETE FROM paiements WHERE created_at < $J`, DUREES.paiements);
   await run('achats_recus', 'achats_recus', `DELETE FROM achats_recus WHERE at < $J`, DUREES.paiements);
   await run('ecrans', 'lecture_ecrans', `DELETE FROM lecture_ecrans WHERE dernier < $J`, DUREES.ecrans);
+  await run('cartes_essais', 'cartes_essais', `DELETE FROM cartes_essais WHERE at < $J`, DUREES.ecrans);
   if (t.has('purges')) await db.query(`INSERT INTO purges (detail) VALUES ($1)`, [JSON.stringify(d)]);
   return d;
 }

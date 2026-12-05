@@ -228,15 +228,15 @@ lc.jouer('famille-memoire', 'Mémoire de la famille')
 fin(lc)
 
 lc = lecon('ntina-l21', 'ntina-u7', 2, 'Les grands-parents et l\'oncle')
-for m, f, i in [('Tata poyo', 'le grand-père', '👴'), ('Mama poyo', 'la grand-mère', '👵'), ('Ombalo', "l'oncle (frère de maman)", None), ('Irônda', "l'ami, l'amie", None)]:
+for m, f, i in [('Tata mpolo', 'le grand-père', '👴'), ('Mama mpolo', 'la grand-mère', '👵'), ('Ombalo', "l'oncle (frère de maman)", None), ('Irônda', "l'ami, l'amie", None)]:
     lc.ecouter(m, f, S_FAM, i)
 lc.culture('Ombalo', "l'oncle maternel", "Chez les Orungu, l'oncle maternel, frère de maman, compte beaucoup : l'enfant appartient au lignage de sa mère (ozombi).",
            S_FAM + ' ; Teisserès-Dubois 1957, voc. 1 (ômbalô, oncle maternel) ; programme de formation, cycle 3 (ozombi)')
-lc.associer('Tata poyo', 'le grand-père', ['la grand-mère', "l'oncle", 'papa'], S_FAM, '👴')
-lc.associer('Mama poyo', 'la grand-mère', ['le grand-père', 'maman', "l'ami"], S_FAM, '👵')
-lc.choix("l'ami", 'Irônda', ['Ombalo', 'Tata poyo'], S_FAM)
-lc.choix("l'oncle (frère de maman)", 'Ombalo', ['Irônda', 'Mama poyo'], S_FAM)
-lc.dire('Mama poyo', 'la grand-mère', S_FAM, '👵')
+lc.associer('Tata mpolo', 'le grand-père', ['la grand-mère', "l'oncle", 'papa'], S_FAM, '👴')
+lc.associer('Mama mpolo', 'la grand-mère', ['le grand-père', 'maman', "l'ami"], S_FAM, '👵')
+lc.choix("l'ami", 'Irônda', ['Ombalo', 'Tata mpolo'], S_FAM)
+lc.choix("l'oncle (frère de maman)", 'Ombalo', ['Irônda', 'Mama mpolo'], S_FAM)
+lc.dire('Mama mpolo', 'la grand-mère', S_FAM, '👵')
 lc.jouer('famille-ogoni', 'Ogoni de la famille')
 fin(lc)
 

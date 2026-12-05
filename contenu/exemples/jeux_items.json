@@ -995,7 +995,7 @@
  {
   "id": "la-famille-04",
   "jeu_id": "la-famille",
-  "enonce": "Tata poyo",
+  "enonce": "Tata mpolo",
   "reponse": "Le grand-père",
   "leurres": [],
   "niveau": 1,
@@ -1005,7 +1005,7 @@
  {
   "id": "la-famille-05",
   "jeu_id": "la-famille",
-  "enonce": "Mama poyo",
+  "enonce": "Mama mpolo",
   "reponse": "La grand-mère",
   "leurres": [],
   "niveau": 1,

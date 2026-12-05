@@ -4,7 +4,7 @@
  */
 import { melanger, type Hasard } from './azeva';
 import { nfc } from './encodage';
-import { sansSignes } from './graphieV3';
+import { lettresV3, sansSignes } from './graphieV3';
 import type { NiveauAcces } from './acces';
 
 /**
@@ -116,7 +116,9 @@ export function jugerReponse(ex: Exercice, reponse: string | string[]): boolean 
   // Signes de Rékanga (‘, tréma, accent grave) tolérés tant que la leçon ne les enseigne pas (consigne du cursus v3, lot 2) ; les lettres restent exigées.
   if (ex.type === 'saisie' || ex.type === 'dictee') {
     const norm = (t: string) => sansPonctuation(ex.exiger_signes ? t : sansSignes(t));
-    return attendu.split('/').some(a => norm(a) === norm(donne) && norm(a) !== '');
+    // Écriture commune (E4, E5 : Capp, 3 déc. 2026) : avant Ikôkô (signes non exigés), une ancienne écriture reconnue (tch, dj, è…) compte juste.
+    const formes = ex.exiger_signes ? [donne] : [donne, lettresV3(donne)];
+    return attendu.split('/').some(a => norm(a) !== '' && formes.some(f => norm(a) === norm(f)));
   }
   return cle(donne) === cle(attendu);
 }

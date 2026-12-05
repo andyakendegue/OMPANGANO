@@ -8067,7 +8067,7 @@
   "lecon_id": "ntina-l21",
   "type": "ecouter",
   "consigne": "Écoute et répète.",
-  "mot_myene": "Tâta poyo",
+  "mot_myene": "Tâta mpolo",
   "mot_francais": "le grand-père",
   "illustration": "👴",
   "source": "[LEC] La famille",
@@ -8078,7 +8078,7 @@
   "lecon_id": "ntina-l21",
   "type": "ecouter",
   "consigne": "Écoute et répète.",
-  "mot_myene": "Mâma poyo",
+  "mot_myene": "Mâma mpolo",
   "mot_francais": "la grand-mère",
   "illustration": "👵",
   "source": "[LEC] La famille",
@@ -8119,8 +8119,8 @@
   "id": "ntina-l21-06",
   "lecon_id": "ntina-l21",
   "type": "associer",
-  "consigne": "Que veut dire « Tâta poyo » ?",
-  "mot_myene": "Tâta poyo",
+  "consigne": "Que veut dire « Tâta mpolo » ?",
+  "mot_myene": "Tâta mpolo",
   "options": [
    "le grand-père",
    "la grand-mère",
@@ -8136,8 +8136,8 @@
   "id": "ntina-l21-07",
   "lecon_id": "ntina-l21",
   "type": "associer",
-  "consigne": "Que veut dire « Mâma poyo » ?",
-  "mot_myene": "Mâma poyo",
+  "consigne": "Que veut dire « Mâma mpolo » ?",
+  "mot_myene": "Mâma mpolo",
   "options": [
    "la grand-mère",
    "le grand-père",
@@ -8157,7 +8157,7 @@
   "options": [
    "Irônda",
    "Ombalo",
-   "Tâta poyo"
+   "Tâta mpolo"
   ],
   "reponse": "Irônda",
   "source": "[LEC] La famille",
@@ -8171,7 +8171,7 @@
   "options": [
    "Ombalo",
    "Irônda",
-   "Mâma poyo"
+   "Mâma mpolo"
   ],
   "reponse": "Ombalo",
   "source": "[LEC] La famille",
@@ -8181,8 +8181,8 @@
   "id": "ntina-l21-10",
   "lecon_id": "ntina-l21",
   "type": "dire",
-  "consigne": "Dis « Mâma poyo » à voix haute.",
-  "mot_myene": "Mâma poyo",
+  "consigne": "Dis « Mâma mpolo » à voix haute.",
+  "mot_myene": "Mâma mpolo",
   "mot_francais": "la grand-mère",
   "illustration": "👵",
   "source": "[LEC] La famille",
@@ -15674,7 +15674,7 @@
      {
       "x": 48,
       "y": 60,
-      "mot": "Tâta poyo",
+      "mot": "Tâta mpolo",
       "sens": "le grand-père",
       "illustration": "👴",
       "plan": 1
@@ -15682,7 +15682,7 @@
      {
       "x": 54,
       "y": 64,
-      "mot": "Mâma poyo",
+      "mot": "Mâma mpolo",
       "sens": "la grand-mère",
       "illustration": "👵",
       "plan": 1
@@ -15982,7 +15982,7 @@
    {
     "x": 48,
     "y": 60,
-    "mot": "Tâta poyo",
+    "mot": "Tâta mpolo",
     "sens": "le grand-père",
     "illustration": "👴",
     "plan": 1
@@ -15990,7 +15990,7 @@
    {
     "x": 54,
     "y": 64,
-    "mot": "Mâma poyo",
+    "mot": "Mâma mpolo",
     "sens": "la grand-mère",
     "illustration": "👵",
     "plan": 1
@@ -16797,7 +16797,7 @@
    {
     "x": 48,
     "y": 60,
-    "mot": "Tâta poyo",
+    "mot": "Tâta mpolo",
     "sens": "le grand-père",
     "illustration": "👴",
     "plan": 1
@@ -16805,7 +16805,7 @@
    {
     "x": 54,
     "y": 64,
-    "mot": "Mâma poyo",
+    "mot": "Mâma mpolo",
     "sens": "la grand-mère",
     "illustration": "👵",
     "plan": 1
@@ -17762,7 +17762,7 @@
      {
       "x": 48,
       "y": 60,
-      "mot": "Tâta poyo",
+      "mot": "Tâta mpolo",
       "sens": "le grand-père",
       "illustration": "👴",
       "plan": 1
@@ -17770,7 +17770,7 @@
      {
       "x": 54,
       "y": 64,
-      "mot": "Mâma poyo",
+      "mot": "Mâma mpolo",
       "sens": "la grand-mère",
       "illustration": "👵",
       "plan": 1
@@ -18110,7 +18110,7 @@
      {
       "x": 48,
       "y": 60,
-      "mot": "Tâta poyo",
+      "mot": "Tâta mpolo",
       "sens": "le grand-père",
       "illustration": "👴",
       "plan": 1
@@ -18118,7 +18118,7 @@
      {
       "x": 54,
       "y": 64,
-      "mot": "Mâma poyo",
+      "mot": "Mâma mpolo",
       "sens": "la grand-mère",
       "illustration": "👵",
       "plan": 1
@@ -18454,7 +18454,7 @@
      {
       "x": 48,
       "y": 60,
-      "mot": "Tâta poyo",
+      "mot": "Tâta mpolo",
       "sens": "le grand-père",
       "illustration": "👴",
       "plan": 1
@@ -18462,7 +18462,7 @@
      {
       "x": 54,
       "y": 64,
-      "mot": "Mâma poyo",
+      "mot": "Mâma mpolo",
       "sens": "la grand-mère",
       "illustration": "👵",
       "plan": 1
@@ -18760,7 +18760,7 @@
      {
       "x": 48,
       "y": 60,
-      "mot": "Tâta poyo",
+      "mot": "Tâta mpolo",
       "sens": "le grand-père",
       "illustration": "👴",
       "plan": 1
@@ -18768,7 +18768,7 @@
      {
       "x": 54,
       "y": 64,
-      "mot": "Mâma poyo",
+      "mot": "Mâma mpolo",
       "sens": "la grand-mère",
       "illustration": "👵",
       "plan": 1
@@ -19104,7 +19104,7 @@
      {
       "x": 48,
       "y": 60,
-      "mot": "Tâta poyo",
+      "mot": "Tâta mpolo",
       "sens": "le grand-père",
       "illustration": "👴",
       "plan": 1
@@ -19112,7 +19112,7 @@
      {
       "x": 54,
       "y": 64,
-      "mot": "Mâma poyo",
+      "mot": "Mâma mpolo",
       "sens": "la grand-mère",
       "illustration": "👵",
       "plan": 1
@@ -19448,7 +19448,7 @@
      {
       "x": 48,
       "y": 60,
-      "mot": "Tâta poyo",
+      "mot": "Tâta mpolo",
       "sens": "le grand-père",
       "illustration": "👴",
       "plan": 1
@@ -19456,7 +19456,7 @@
      {
       "x": 54,
       "y": 64,
-      "mot": "Mâma poyo",
+      "mot": "Mâma mpolo",
       "sens": "la grand-mère",
       "illustration": "👵",
       "plan": 1
@@ -19792,7 +19792,7 @@
      {
       "x": 48,
       "y": 60,
-      "mot": "Tâta poyo",
+      "mot": "Tâta mpolo",
       "sens": "le grand-père",
       "illustration": "👴",
       "plan": 1
@@ -19800,7 +19800,7 @@
      {
       "x": 54,
       "y": 64,
-      "mot": "Mâma poyo",
+      "mot": "Mâma mpolo",
       "sens": "la grand-mère",
       "illustration": "👵",
       "plan": 1
@@ -19964,7 +19964,7 @@
    {
     "x": 48,
     "y": 60,
-    "mot": "Tâta poyo",
+    "mot": "Tâta mpolo",
     "sens": "le grand-père",
     "illustration": "👴",
     "plan": 1
@@ -19972,7 +19972,7 @@
    {
     "x": 54,
     "y": 64,
-    "mot": "Mâma poyo",
+    "mot": "Mâma mpolo",
     "sens": "la grand-mère",
     "illustration": "👵",
     "plan": 1
@@ -20827,7 +20827,7 @@
    {
     "x": 48,
     "y": 60,
-    "mot": "Tâta poyo",
+    "mot": "Tâta mpolo",
     "sens": "le grand-père",
     "illustration": "👴",
     "plan": 1
@@ -20835,7 +20835,7 @@
    {
     "x": 54,
     "y": 64,
-    "mot": "Mâma poyo",
+    "mot": "Mâma mpolo",
     "sens": "la grand-mère",
     "illustration": "👵",
     "plan": 1
@@ -21810,7 +21810,7 @@
      {
       "x": 48,
       "y": 60,
-      "mot": "Tâta poyo",
+      "mot": "Tâta mpolo",
       "sens": "le grand-père",
       "illustration": "👴",
       "plan": 1
@@ -21818,7 +21818,7 @@
      {
       "x": 54,
       "y": 64,
-      "mot": "Mâma poyo",
+      "mot": "Mâma mpolo",
       "sens": "la grand-mère",
       "illustration": "👵",
       "plan": 1

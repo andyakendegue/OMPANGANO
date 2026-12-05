@@ -5,7 +5,8 @@
  */
 import { useCallback, useEffect, useState } from 'react';
 import { View } from 'react-native';
-import { adminAccorderForfait, adminAnnulerDroit, adminChercherComptes, adminForfaits, adminLignes, type CompteTrouve, type ForfaitManuel } from '@nkala/noyau';
+import { adminAccorderForfait, adminAnnulerCarte, adminAnnulerDroit, adminCartes, adminChercherComptes, adminCreerCartes, adminForfaits, adminLignes, type CarteNkala, type CompteTrouve, type ForfaitManuel } from '@nkala/noyau';
+import { Share } from 'react-native';
 import { Bouton, Carte, Champ, EtatVide, Pastille, Puce, Rangee, SectionTitre, T, useConfirmer, useToast } from './kit';
 import { useTheme } from './Prefs';
 import { DroitsAdmin, Sombre } from './AdminNkala';
@@ -120,9 +121,55 @@ export function ForfaitsAdmin() {
         </View></Carte>
       ))}
 
+      <CartesNkala plans={plans} />
+
       <SectionTitre titre="Autres droits (achat, essai, location)" />
       <DroitsAdmin />
       {dialogue}
     </Sombre>
+  );
+}
+
+/** Cartes Nkala : codes à vendre en liquide ou à offrir ; saisis par le client sur le site. Les codes ne s'affichent qu'à leur création. */
+function CartesNkala({ plans }: { plans: { id: string; titre: string; ecrans?: number }[] }) {
+  const { c } = useTheme();
+  const toast = useToast();
+  const [planId, setPlanId] = useState('');
+  const [jours, setJours] = useState('30');
+  const [nombre, setNombre] = useState('10');
+  const [lot, setLot] = useState('');
+  const [codes, setCodes] = useState<string[] | null>(null);
+  const [liste, setListe] = useState<CarteNkala[]>([]);
+  const charger = useCallback(() => adminCartes().then(setListe).catch(() => {}), []);
+  useEffect(() => { charger(); }, [charger]);
+  useEffect(() => { if (!planId && plans[0]) setPlanId(plans[0].id); }, [plans, planId]);
+  const creer = async () => {
+    try { const r = await adminCreerCartes({ planId, jours: Number(jours), nombre: Number(nombre), lot: lot.trim() || undefined }); setCodes(r.codes); charger(); }
+    catch (e) { toast((e as Error).message, 'erreur'); }
+  };
+  const libres = liste.filter(x => x.statut === 'libre').length, utilisees = liste.filter(x => x.statut === 'utilisee').length;
+  return (
+    <View style={{ gap: 10 }}>
+      <SectionTitre titre="Cartes Nkala" />
+      <T v="petit">Des codes à imprimer pour les revendeurs ou à offrir. Le client saisit son code sur le site (Boutique) ; la formule s'ouvre aussitôt pour la durée choisie. Les codes ne sont montrés qu'une fois : copie-les ou partage-les tout de suite.</T>
+      <Rangee>{plans.map(p => <Puce key={p.id} label={p.titre} actif={planId === p.id} onPress={() => setPlanId(p.id)} />)}</Rangee>
+      <View style={{ flexDirection: 'row', gap: 8 }}>
+        <View style={{ flex: 1 }}><Champ valeur={jours} onChange={t => setJours(t.replace(/\D/g, ''))} clavier="number-pad" label="Durée (jours)" /></View>
+        <View style={{ flex: 1 }}><Champ valeur={nombre} onChange={t => setNombre(t.replace(/\D/g, ''))} clavier="number-pad" label="Nombre (200 au plus)" /></View>
+      </View>
+      <Champ valeur={lot} onChange={t => setLot(t.slice(0, 60))} label="Lot (revendeur, événement)" />
+      <Bouton label="Créer les cartes" variante="ambre" desactive={!planId || !Number(jours) || !Number(nombre)} onPress={creer} />
+      {codes && <Carte plat><View style={{ padding: 12, gap: 6 }}>
+        <T v="carte">{codes.length} code{codes.length > 1 ? 's' : ''} créé{codes.length > 1 ? 's' : ''}</T>
+        <T v="petit" selectable>{codes.join('\n')}</T>
+        <Bouton label="Partager ou copier" petit large={false} variante="fantome" onPress={() => Share.share({ message: codes.join('\n') }).catch(() => {})} />
+      </View></Carte>}
+      <T v="petit" couleur={c.discret}>{liste.length} carte{liste.length > 1 ? 's' : ''} · {libres} libre{libres > 1 ? 's' : ''} · {utilisees} utilisée{utilisees > 1 ? 's' : ''}</T>
+      {liste.filter(x => x.statut === 'libre').slice(0, 30).map(x => (
+        <View key={x.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+          <T v="petit" style={{ flex: 1 }}>…{x.finCode} · {plans.find(p => p.id === x.planId)?.titre ?? x.planId} · {x.jours} j{x.lot ? ` · ${x.lot}` : ''}</T>
+          <Bouton label="Annuler" petit large={false} variante="fantome" onPress={() => adminAnnulerCarte(x.id).then(charger).catch(e => toast((e as Error).message, 'erreur'))} />
+        </View>))}
+    </View>
   );
 }

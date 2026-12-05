@@ -1,0 +1,24 @@
+[
+ {
+  "id": "emeno",
+  "titre": "Emênô",
+  "titre_myene": "Emênô",
+  "etape_vie": "emeno",
+  "cycle": 3,
+  "description": "13 à 20 ans. Les familles de mots, dire « de », raconter, les nouvelles du pays, le sens caché des proverbes, notre histoire et bien écrire ; puis la vie de tous les jours : la famille, la maison et le village, le corps et la santé, la forêt, la mer et la pêche, manger et cultiver, le temps qu'il fait, ce que l'on ressent.",
+  "couleur": "#C85A32",
+  "ordre": 3,
+  "publie": true
+ },
+ {
+  "id": "ikoko",
+  "titre": "Ikôkô",
+  "titre_myene": "Ikôkô",
+  "etape_vie": "ikoko",
+  "cycle": 4,
+  "description": "21 ans et plus. Trois entrées : « Premiers échanges » pour l'adulte qui débute, « Je parle, j'apprends à écrire » pour celui qui parle déjà, « Transmetteurs » pour les parents, enseignants et personnes-ressources ; puis acheter et voyager, apprendre et enseigner, le mariage et la famille élargie, les clans et les rites, les métiers, compter et partager, et la sagesse des proverbes.",
+  "couleur": "#B45309",
+  "ordre": 4,
+  "publie": true
+ }
+]
