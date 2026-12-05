@@ -23,7 +23,7 @@ import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 HOTE = os.environ.get('LISTEN_HOST', '127.0.0.1')
-PORT = int(os.environ.get('LISTEN_PORT', '8710'))
+PORT = int(os.environ.get('LISTEN_PORT', '8720'))
 JETON = os.environ.get('AUDIO_TOKEN', '')
 POINTS = {'whisper': 'handler_asr_whisper', 'seedvc': 'handler_vc_seedvc'}
 DELAI_TRAVAIL_S = int(os.environ.get('AUDIO_DELAI_TRAVAIL_S', '1500'))
