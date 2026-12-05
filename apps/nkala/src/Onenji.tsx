@@ -19,6 +19,7 @@ import { AppelForfait, estRefusForfait, texteQuestionsGratuites } from './Forfai
 import { ajouterMesMots, Bibliotheque } from './Bibliotheque';
 import { CoursDistance } from './CoursDistance';
 import { useDroits, useOffre } from './Droits';
+import { LienPourquoiEcriture } from './PourquoiEcriture';
 import { useGlobale } from './Globale';
 import { ControleUnite, FinLecon, LeconRunner, libelleDialecte, TestNiveau } from './OnenjiLecon';
 import { Certificat, MesCertificats } from './OnenjiCertificat';
@@ -262,6 +263,7 @@ function ChoixVariante({ visible, onClose }: { visible: boolean; onClose: () => 
       <T v="petit" fort style={{ marginTop: 14 }}>Signes de lecture</T>
       <T v="petit">Le tréma et l'apostrophe inversée ‘ aident à lire ; on les apprend à l'étape Ikôkô. Tu peux les masquer dans la barre de lettres.</T>
       <Puce label={prefs.signesLecture !== false ? 'Affichés' : 'Masqués'} actif={prefs.signesLecture !== false} onPress={() => regler({ signesLecture: prefs.signesLecture === false })} />
+      <LienPourquoiEcriture />
     </Feuille>
   );
 }

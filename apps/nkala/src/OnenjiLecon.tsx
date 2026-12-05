@@ -11,6 +11,7 @@ import { useMedia, useMediaEtat } from './OnenjiHorsLigne';
 import { CarteSon, CarteTon, EntreeAnimee, Illustration, MelodieTonale, MontreMoi, QuelSon, Tracer } from './OnenjiImmersif';
 import { consignes, KakIgonjoFeuille, useIaCours } from './KakIgonjoCours';
 import { SceneRiche } from './OnenjiScenes';
+import { LienPourquoiEcriture } from './PourquoiEcriture';
 import { noterReponse } from './OnenjiEtat';
 import { Confettis } from './Confettis';
 import { Bouton, Carte, Champ, Chargement, Ecran, Ic, Mascotte, Onde, Barre, T, Visuel } from './kit';
@@ -237,6 +238,7 @@ export function Question({ ex, onRepondre, enfant }: { ex: Exercice; onRepondre:
         </View>
         {!!ex.mot_francais && <T v="sousTitre" style={{ textAlign: 'center' }}>« {ex.mot_francais} »</T>}
         <Champ valeur={texte} onChange={setTexte} placeholder="Écris en myènè" auto="none" onSubmit={valider} myene />
+        <LienPourquoiEcriture />
         {verifie === null ? <Bouton label="Vérifier" desactive={!texte.trim()} onPress={valider} />
           : <T v="carte" couleur={verifie ? c.succes : c.erreur} accessibilityRole="alert">{verifie ? 'Akewa ! C\'est juste.' : `On écrit : ${(ex.reponse ?? '').split('/')[0].trim()}`}</T>}
         {verifie === false && !!ex.indice && <T v="petit">{ex.indice}</T>}
