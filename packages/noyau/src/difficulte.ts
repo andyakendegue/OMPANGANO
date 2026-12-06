@@ -15,7 +15,13 @@ import { avecCache } from './cache';
 import type { CasePlateau, MotJeu } from './moteurs';
 import type { Moteur } from './contenu/schemas';
 
+/** Niveaux de la courbe de difficulté : elle monte jusqu'au niveau 1000, puis reste à son plus haut. */
 export const NIVEAUX_PAR_JEU = 1000;
+/**
+ * Aucun jeu n'a de dernier niveau (décision de Capp, 6 déc. 2026 : « les utilisateurs ne doivent jamais avoir l'impression d'avoir fait le tour »).
+ * On continue après le niveau 1000 : difficulté au plus haut, contenu toujours tiré à nouveau (et les nombres continuent de grandir).
+ */
+export const NIVEAUX_SANS_FIN = 1_000_000_000;
 /** Sans compte : essai libre sur les premiers niveaux seulement. */
 export const NIVEAUX_INVITE = 5;
 
@@ -35,17 +41,18 @@ export interface ReglesManche { niveau: number; titre: string; questions: number
 
 const TITRES = ['Éveil', 'Premiers pas', 'Découverte', 'Apprenti', 'Habile', 'Savant', 'Ancien', 'Maître'];
 const DEBUTS = [1, 51, 151, 301, 451, 601, 751, 901];
-export const nombreNiveaux = (jeu: Record<string, any> | null | undefined) => { const n = Number(jeu?.niveaux); return Number.isInteger(n) && n >= 1 && n <= 5000 ? n : NIVEAUX_PAR_JEU; };
+/** Nombre de niveaux d'un jeu : sans fin, quel que soit le réglage `niveaux` d'une ancienne fiche. */
+export const nombreNiveaux = (_jeu?: Record<string, any> | null) => NIVEAUX_SANS_FIN;
 
 /** Paliers par défaut : huit tranches ouvertes par les huit rangs. Aucune formule ni achat n'est exigé sans décision de l'administration. */
-export function paliersParDefaut(jeuId: string, total = NIVEAUX_PAR_JEU): Palier[] {
-  const k = total / NIVEAUX_PAR_JEU;
-  const debuts = [...new Set(DEBUTS.map(d => Math.max(1, Math.round((d - 1) * k) + 1)))];
+export function paliersParDefaut(jeuId: string, total = NIVEAUX_SANS_FIN): Palier[] {
+  // Les sept premiers paliers suivent la courbe des 1000 premiers niveaux ; le dernier (« Maître ») ne finit jamais.
+  const debuts = DEBUTS.filter(d => d <= total);
   return debuts.map((d, i) => ({ id: `${jeuId}--p${i + 1}`, jeu_id: jeuId, niveau: d, fin: (debuts[i + 1] ?? total + 1) - 1, titre: TITRES[i], rang_min: i + 1, plans: [], produit_id: null, defaut: true }));
 }
 
 /** Paliers d'un jeu : les lignes publiées de « jeux_niveaux » (triées, bornées), sinon les paliers par défaut. Le premier palier commence toujours au niveau 1. */
-export function paliersDuJeu(jeuId: string, lignes: readonly Record<string, any>[] | null | undefined, total = NIVEAUX_PAR_JEU): Palier[] {
+export function paliersDuJeu(jeuId: string, lignes: readonly Record<string, any>[] | null | undefined, total = NIVEAUX_SANS_FIN): Palier[] {
   const l = (lignes ?? []).filter(x => x.jeu_id === jeuId && Number(x.niveau) >= 1 && Number(x.niveau) <= total)
     .map(x => ({ ...x, niveau: Math.floor(Number(x.niveau)) })).sort((a, b) => a.niveau - b.niveau) as NiveauJeu[];
   if (!l.length) return paliersParDefaut(jeuId, total);
@@ -56,18 +63,19 @@ export const palierDuNiveau = (paliers: Palier[], n: number): Palier => [...pali
 
 const borne = (v: number, min: number, max: number) => Math.max(min, Math.min(max, Math.round(v)));
 const impose = (v: unknown): number | null => { const n = Number(v); return v != null && v !== '' && Number.isFinite(n) && n >= 0 ? n : null; };
-const BASE: Record<string, number> = { ogoni: 3, pendu: 3, anagramme: 3, mots_meles: 4, mots_croises: 3, mots_fleches: 3, memoire: 3, syllabes: 3, dictee: 3, qcm: 4, ordre: 4, plateau: 6, quiz: 4, relier: 3, classer: 5, sequence: 1, trous: 3, compter: 4, rythme: 3, zones: 4, suites: 3, chemin: 4 };
-const PLAFOND: Record<string, number> = { ogoni: 8, pendu: 8, anagramme: 8, mots_meles: 8, mots_croises: 7, mots_fleches: 7, memoire: 8, syllabes: 8, dictee: 8, qcm: 12, ordre: 10, plateau: 12, quiz: 12, relier: 7, classer: 14, sequence: 4, trous: 10, compter: 12, rythme: 8, zones: 12, suites: 10, chemin: 12 };
+const BASE: Record<string, number> = { ogoni: 3, pendu: 3, anagramme: 3, mots_meles: 4, mots_croises: 3, mots_fleches: 3, memoire: 3, syllabes: 3, dictee: 3, qcm: 4, ordre: 4, plateau: 6, quiz: 4, relier: 3, classer: 5, sequence: 1, trous: 3, compter: 4, rythme: 3, zones: 4, suites: 3, chemin: 4, imagier: 4, compte_images: 4, lettres: 4, bulles: 1, paniers: 6 };
+const PLAFOND: Record<string, number> = { ogoni: 8, pendu: 8, anagramme: 8, mots_meles: 8, mots_croises: 7, mots_fleches: 7, memoire: 8, syllabes: 8, dictee: 8, qcm: 12, ordre: 10, plateau: 12, quiz: 12, relier: 7, classer: 14, sequence: 4, trous: 10, compter: 12, rythme: 8, zones: 12, suites: 10, chemin: 12, imagier: 10, compte_images: 10, lettres: 10, bulles: 3, paniers: 14 };
 /** Secondes accordées par question quand le temps devient limité (à partir du deuxième quart des niveaux). */
-const SECONDES: Record<string, number> = { ogoni: 40, pendu: 40, anagramme: 30, mots_meles: 40, mots_croises: 60, mots_fleches: 60, memoire: 20, syllabes: 25, dictee: 0, qcm: 18, ordre: 30, plateau: 0, quiz: 18, relier: 14, classer: 9, sequence: 45, trous: 20, compter: 14, rythme: 0, zones: 12, suites: 18, chemin: 10 };
+const SECONDES: Record<string, number> = { ogoni: 40, pendu: 40, anagramme: 30, mots_meles: 40, mots_croises: 60, mots_fleches: 60, memoire: 20, syllabes: 25, dictee: 0, qcm: 18, ordre: 30, plateau: 0, quiz: 18, relier: 14, classer: 9, sequence: 45, trous: 20, compter: 14, rythme: 0, zones: 12, suites: 18, chemin: 10, imagier: 0, compte_images: 0, lettres: 0, bulles: 0, paniers: 0 };
 
 /**
  * Réglages du niveau n (1 à total) : progression continue, avec les valeurs imposées par le palier quand il en a.
  * `d` va de 0 (niveau 1) à 1 (dernier niveau) ; la montée est plus rapide au début (racine), pour que les 100 premiers niveaux se sentent.
  */
-export function reglesNiveau(moteur: string, n: number, palier: NiveauJeu | null | undefined, total = NIVEAUX_PAR_JEU, dureeJeu = 0): ReglesManche {
+export function reglesNiveau(moteur: string, n: number, palier: NiveauJeu | null | undefined, total = NIVEAUX_SANS_FIN, dureeJeu = 0): ReglesManche {
   const niveau = borne(n, 1, total);
-  const d = total > 1 ? Math.sqrt((niveau - 1) / (total - 1)) : 0;
+  // La courbe se mesure toujours sur les 1000 premiers niveaux ; au-delà, la difficulté reste au plus haut (le jeu, lui, continue).
+  const d = Math.sqrt((Math.min(niveau, NIVEAUX_PAR_JEU) - 1) / (NIVEAUX_PAR_JEU - 1));
   const base = BASE[moteur] ?? 4, plafond = PLAFOND[moteur] ?? 10;
   const questions = impose(palier?.questions) || borne(base + d * (plafond - base), 1, 30);
   let duree = impose(palier?.duree_s);
@@ -146,7 +154,7 @@ export const chargerNiveaux = (jeuId: string, connecte: boolean) =>
   avecCache(`niveaux:${jeuId}:${connecte ? 'compte' : 'invite'}`, () => api<EtatNiveaux>('GET', `${connecte ? '/v1' : '/pub'}/jeux/${encodeURIComponent(jeuId)}/niveaux`));
 
 /** Précharge en arrière-plan les prochains niveaux (5 par défaut) pour pouvoir continuer sans réseau. Les niveaux refusés sont ignorés. */
-export async function prechargerManches(jeuId: string, depuis: number, dialecte: string, connecte: boolean, combien = 5, total = NIVEAUX_PAR_JEU) {
+export async function prechargerManches(jeuId: string, depuis: number, dialecte: string, connecte: boolean, combien = 5, total = NIVEAUX_SANS_FIN) {
   for (let n = depuis; n < depuis + combien && n <= total; n++) {
     try { await ouvrirManche(jeuId, n, dialecte, connecte); } catch { break; }
   }

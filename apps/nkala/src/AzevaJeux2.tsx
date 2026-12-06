@@ -16,6 +16,7 @@ import { Bouton, Carte, Champ, Ic, T } from './kit';
 import { Son } from './OnenjiLecon';
 import { useTheme } from './Prefs';
 import { jouerSon } from './sons';
+import { JeuPetits } from './AzevaJeux3';
 
 const titre = (p: PropsJeu) => String(p.jeu.titre);
 const son = (ok: boolean) => { try { jouerSon(ok ? 'succes' : 'erreur'); } catch { /* son facultatif */ } };
@@ -509,6 +510,7 @@ export function JeuSuite(p: PropsJeu) {
     case 'rythme': return <RythmeJeu {...p} />;
     case 'zones': return <ZonesJeu {...p} />;
     case 'chemin': return <CheminJeu {...p} />;
+    case 'imagier': case 'compte_images': case 'lettres': case 'bulles': case 'paniers': return <JeuPetits {...p} />;
     default: return <SansContenu titre={titre(p)} onQuitter={p.onQuitter} texte="Ce type de jeu demande une version plus récente de l'application." />;
   }
 }

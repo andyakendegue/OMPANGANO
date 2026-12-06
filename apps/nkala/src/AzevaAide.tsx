@@ -11,7 +11,7 @@ import { FeuDeBois } from './FeuDeBois';
 import { Bouton, T } from './kit';
 import { useTheme } from './Prefs';
 
-type Schema = 'feu' | 'cercle' | 'grille' | 'croises' | 'cartes' | 'syllabes' | 'ecoute' | 'choix' | 'ordre' | 'de' | 'paires' | 'categories' | 'trou' | 'compter' | 'tambours' | 'corps' | 'formes' | 'chemin';
+type Schema = 'feu' | 'cercle' | 'grille' | 'croises' | 'cartes' | 'syllabes' | 'ecoute' | 'choix' | 'ordre' | 'de' | 'paires' | 'categories' | 'trou' | 'compter' | 'tambours' | 'corps' | 'formes' | 'chemin' | 'images' | 'lettre' | 'bulles' | 'paniers' | 'compter_images';
 interface Aide { schema: Schema; but: string; etapes: string[] }
 
 export const AIDES: Record<string, Aide> = {
@@ -37,6 +37,11 @@ export const AIDES: Record<string, Aide> = {
   zones: { schema: 'corps', but: 'Touche la bonne partie du dessin.', etapes: ['Lis le mot en myènè.', 'Touche le rond placé sur la bonne partie.', 'Vert : c\'est juste. Rouge : le bon rond s\'allume.'] },
   suites: { schema: 'formes', but: 'Trouve la forme qui continue la suite.', etapes: ['Regarde la suite : elle se répète.', 'Touche la forme qui vient à la place du « ? ».', 'Regarde bien la forme, la couleur et la taille.'] },
   chemin: { schema: 'chemin', but: 'Guide le personnage jusqu\'à la maison.', etapes: ['Lis le mot : il dit où aller.', 'Touche la flèche qui correspond.', 'Juste : le personnage avance d\'une case.'] },
+  imagier: { schema: 'images', but: 'Trouve l\'image du mot.', etapes: ['Lis le mot (et écoute-le quand il a sa voix).', 'Touche la bonne image.', 'Juste : on passe seul au mot suivant.'] },
+  compte_images: { schema: 'compter_images', but: 'Compte les images, puis choisis le nombre.', etapes: ['Compte les images une à une.', 'Touche le nombre écrit en myènè.', 'Plus tu avances, plus il y a d\'images.'] },
+  lettres: { schema: 'lettre', but: 'Découvre une lettre, puis retrouve-la dans les mots.', etapes: ['Regarde la nouvelle lettre et le mot qui la montre.', 'Touche « Je joue ».', 'Touche le mot qui commence par la lettre (ou qui la contient).'] },
+  bulles: { schema: 'bulles', but: 'Attrape les bulles qui portent la lettre.', etapes: ['Regarde la lettre à attraper.', 'Des bulles montent : touche seulement celles qui ont la lettre.', 'Une bulle ratée s\'envole ; une mauvaise bulle compte comme une erreur.'] },
+  paniers: { schema: 'paniers', but: 'Range chaque image dans son panier.', etapes: ['Regarde l\'image et lis son nom.', 'Touche le panier où elle va.', 'Juste : on passe seul à l\'image suivante.'] },
 };
 
 const DOIGT = '👆';
@@ -118,13 +123,13 @@ function SchemaAnime({ schema }: { schema: Schema }) {
       </View>); }
     case 'trou': { const k = pas % 3; return (
       <View style={{ alignItems: 'center', gap: 10 }}>
-        <View style={{ flexDirection: 'row', gap: 6, alignItems: 'center' }}><T v="corps" fort>Nago</T><View style={{ minWidth: 70, height: 34, borderRadius: 8, borderBottomWidth: 3, borderColor: jaune, alignItems: 'center', justifyContent: 'center', backgroundColor: k === 2 ? c.succes + '33' : 'transparent' }}><T v="corps" fort>{k === 2 ? 'ntcharo' : ''}</T></View></View>
-        {rangee(['mbani', 'ntcharo', 'otani'].map((x, i) => colonne(x, k === 1 && i === 1, i, 68)))}
+        <View style={{ flexDirection: 'row', gap: 6, alignItems: 'center' }}><T v="corps" fort>Nago</T><View style={{ minWidth: 70, height: 34, borderRadius: 8, borderBottomWidth: 3, borderColor: jaune, alignItems: 'center', justifyContent: 'center', backgroundColor: k === 2 ? c.succes + '33' : 'transparent' }}><T v="corps" fort>{k === 2 ? 'ncaro' : ''}</T></View></View>
+        {rangee(['mbani', 'ncaro', 'otani'].map((x, i) => colonne(x, k === 1 && i === 1, i, 68)))}
       </View>); }
     case 'compter': { const k = pas % 4; return (
       <View style={{ alignItems: 'center', gap: 10 }}>
         {rangee([0, 1, 2].map(i => <View key={i} style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: i < Math.min(3, k + 1) ? '#8B4A22' : c.squelette, borderWidth: 2, borderColor: i === k ? jaune : 'transparent' }} />), 8)}
-        {rangee(['mbani', 'ntcharo', 'nayi'].map((x, i) => colonne(x, k === 3 && i === 1, i, 68)))}
+        {rangee(['mbani', 'ncaro', 'nayi'].map((x, i) => colonne(x, k === 3 && i === 1, i, 68)))}
       </View>); }
     case 'tambours': { const k = pas % 7, seq = [0, 1, 0], joue = k < 3 ? seq[k] : k >= 4 ? seq[k - 4] : -1; return (
       <View style={{ alignItems: 'center', gap: 8 }}>
@@ -133,7 +138,7 @@ function SchemaAnime({ schema }: { schema: Schema }) {
       </View>); }
     case 'corps': { const k = pas % 3; return (
       <View style={{ alignItems: 'center', gap: 6 }}>
-        <T v="corps" fort style={{ fontStyle: 'italic' }}>Ewondjo</T>
+        <T v="corps" fort style={{ fontStyle: 'italic' }}>Ewonjo</T>
         <View style={{ width: 90, height: 110, alignItems: 'center' }}>
           <View style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: '#8B5A3C' }} />
           <View style={{ width: 46, height: 62, borderRadius: 14, backgroundColor: '#FDFAF7', borderWidth: 1, borderColor: c.bord, marginTop: 2 }} />
@@ -146,6 +151,33 @@ function SchemaAnime({ schema }: { schema: Schema }) {
       <View style={{ alignItems: 'center', gap: 12 }}>
         {rangee([forme(true, 0), forme(false, 1), forme(true, 2), k === 2 ? forme(false, 3, true) : <View key={3} style={{ width: 28, height: 28, borderRadius: 5, borderWidth: 2, borderStyle: 'dashed', borderColor: c.fort, alignItems: 'center', justifyContent: 'center' }}><T v="petit" fort>?</T></View>], 8)}
         {rangee([true, false].map((r, i) => <View key={i} style={{ alignItems: 'center', gap: 4 }}>{forme(r, i)}{doigt(k === 1 && i === 1)}</View>), 22)}
+      </View>); }
+    case 'images': { const k = pas % 3, im = ['🐢', '🏠', '🐟']; return (
+      <View style={{ alignItems: 'center', gap: 8 }}>
+        <T v="corps" fort style={{ fontStyle: 'italic' }}>ekaga</T>
+        {rangee(im.map((x, i) => <View key={i} style={{ alignItems: 'center' }}><View style={{ width: 54, height: 54, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: k === 2 && i === 0 ? c.succes + '55' : c.carte, borderWidth: 2, borderColor: k >= 1 && i === 0 ? jaune : c.bord }}><T style={{ fontSize: 30, lineHeight: 36 }}>{x}</T></View>{doigt(k === 1 && i === 0)}</View>), 10)}
+      </View>); }
+    case 'compter_images': { const k = pas % 4; return (
+      <View style={{ alignItems: 'center', gap: 10 }}>
+        {rangee([0, 1, 2].map(i => <T key={i} style={{ fontSize: 30, lineHeight: 36, opacity: i <= k ? 1 : 0.35 }}>🐟</T>), 8)}
+        {rangee(['mbani', 'raro', 'nayi'].map((x, i) => colonne(x, k === 3 && i === 1, i, 68, k === 3 && i === 1)))}
+      </View>); }
+    case 'lettre': { const k = pas % 4; return (
+      <View style={{ alignItems: 'center', gap: 8 }}>
+        <View style={{ width: 52, height: 52, borderRadius: 14, backgroundColor: jaune, alignItems: 'center', justifyContent: 'center' }}><T v="sousTitre" couleur="#170D08">e</T></View>
+        {rangee([['🐢', 'ekaga'], ['🏠', 'nago']].map(([x, m], i) => <View key={i} style={{ alignItems: 'center' }}><View style={{ width: 70, height: 66, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: k >= 2 && i === 0 ? c.succes + '55' : c.carte, borderWidth: 2, borderColor: c.bord }}><T style={{ fontSize: 26, lineHeight: 32 }}>{x}</T><T v="petit" fort>{m}</T></View>{doigt(k === 1 && i === 0)}</View>), 12)}
+      </View>); }
+    case 'bulles': { const k = pas % 4; return (
+      <View style={{ alignItems: 'center', gap: 6 }}>
+        <View style={{ width: 160, height: 110, borderRadius: 16, backgroundColor: '#2F7FD1' + '22', overflow: 'hidden' }}>
+          {[['a', 20, 0], ['ny', 70, 1], ['a', 115, 2]].map(([l, x, d], i) => { const y = 80 - ((k + Number(d)) % 4) * 26; const prise = i === 0 && k === 3; return prise ? null : <View key={i} style={{ position: 'absolute', left: Number(x), top: y, width: 36, height: 36, borderRadius: 18, backgroundColor: i === 1 ? '#2F7FD1' : '#F59E0B', alignItems: 'center', justifyContent: 'center' }}><T v="petit" fort couleur="#FFFFFF">{l}</T></View>; })}
+          {k === 2 && <T v="sousTitre" style={{ position: 'absolute', left: 26, top: 50 }}>{DOIGT}</T>}
+        </View>
+      </View>); }
+    case 'paniers': { const k = pas % 3; return (
+      <View style={{ alignItems: 'center', gap: 8 }}>
+        <T style={{ fontSize: 34, lineHeight: 40, opacity: k === 2 ? 0.3 : 1 }}>🐢</T>
+        {rangee([['🐾', 'Animaux'], ['🍽️', 'À manger']].map(([x, t], i) => <View key={i} style={{ alignItems: 'center' }}><View style={{ width: 80, height: 62, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: k === 2 && i === 0 ? c.succes + '55' : c.carte, borderWidth: 2, borderColor: jaune }}><T style={{ fontSize: 24, lineHeight: 30 }}>{x}</T><T v="petit">{t}</T></View>{doigt(k === 1 && i === 0)}</View>), 12)}
       </View>); }
     case 'chemin': { const k = pas % 3; return (
       <View style={{ alignItems: 'center', gap: 8 }}>

@@ -8,15 +8,16 @@ import { createHmac, timingSafeEqual } from 'node:crypto';
 import { accesAuNiveau, accesNiveau, NIVEAUX_INVITE, nombreNiveaux, palierDuNiveau, paliersDuJeu, reglesNiveau, type ItemJeu, type Palier, type ReglesManche } from '../../../packages/noyau/src/difficulte.ts';
 import { graineJour, hasardGraine, lettres } from '../../../packages/noyau/src/moteurs.ts';
 import { melanger } from '../../../packages/noyau/src/azeva.ts';
+import { bornesACompter } from '../../../packages/noyau/src/moteurs3.ts';
 import type { Queryable } from './db.ts';
 import { str, type Ctx } from './ctx.ts';
 import { profilAcces } from './profil_acces.ts';
 
 /** Long pour permettre de jouer hors ligne une manche préchargée et d'envoyer le résultat au retour du réseau. */
 const DUREE_JETON_MS = 14 * 24 * 3600_000;
-const MOTEURS_MOTS = new Set(['ogoni', 'pendu', 'anagramme', 'mots_meles', 'mots_croises', 'mots_fleches', 'memoire', 'plateau', 'relier']);
+const MOTEURS_MOTS = new Set(['ogoni', 'pendu', 'anagramme', 'mots_meles', 'mots_croises', 'mots_fleches', 'memoire', 'plateau', 'relier', 'imagier', 'lettres', 'bulles', 'paniers']);
 const MOTEURS_FICHES = new Set(['qcm', 'ordre', 'plateau']);
-const MOTEURS_SANS_ITEMS = new Set(['ogoni', 'pendu', 'anagramme', 'mots_meles', 'mots_croises', 'mots_fleches', 'memoire', 'qcm', 'ordre', 'dictee', 'plateau']);
+const MOTEURS_SANS_ITEMS = new Set(['ogoni', 'pendu', 'anagramme', 'mots_meles', 'mots_croises', 'mots_fleches', 'memoire', 'qcm', 'ordre', 'dictee', 'plateau', 'imagier', 'lettres', 'bulles', 'paniers']);
 
 const liste = (v: unknown): string[] => (Array.isArray(v) ? v.map(String) : str(v) && v ? v.split('|').map(x => x.trim()) : []).filter(Boolean);
 const ligne = (r: any) => ({ ...r.data, id: r.id });
@@ -72,12 +73,16 @@ export async function tirerContenu(q: Queryable, jeu: Record<string, any> & { id
   if (MOTEURS_MOTS.has(moteur)) {
     const themes = liste(jeu.theme);
     const r = await q.query<any>(`SELECT id, data FROM contenus WHERE collection = 'mots_jeux' AND publie AND deleted_at IS NULL AND owner_id IS NULL`);
-    let mots = r.map(ligne).filter(m => (!themes.length || themes.includes(String(m.theme ?? ''))) && dansDialecte(m.dialecte, dialecte));
+    // Jeux des petits (`images: true`) : seulement les mots qui ont une image et une catégorie (les mots abstraits n'en ont pas).
+    const avecImage = jeu.images === true;
+    let mots = r.map(ligne).filter(m => (!themes.length || themes.includes(String(m.theme ?? ''))) && dansDialecte(m.dialecte, dialecte)
+      && (!avecImage || (!!(m.image || m.illustration) && !!m.categorie)));
     const faciles = mots.filter(m => niveauOk(m.niveau));
     if (faciles.length >= 4) mots = faciles;
     // Juste ce qu'il faut pour la manche (et quelques mots de plus pour les leurres et les lettres du clavier), jamais toute la banque.
-    const besoin = Math.min(40, regles.questions * 3 + 6);
-    out.mots = melanger(mots, hasard).slice(0, besoin).map(m => ({ id: m.id, myene: String(m.myene), francais: String(m.francais), theme: m.theme ?? null, niveau: m.niveau ?? null, audio: m.audio ?? null, image: m.image ?? null }));
+    const besoin = avecImage ? 60 : Math.min(40, regles.questions * 3 + 6);
+    out.mots = melanger(mots, hasard).slice(0, besoin).map(m => ({ id: m.id, myene: String(m.myene), francais: String(m.francais), theme: m.theme ?? null, niveau: m.niveau ?? null, audio: m.audio ?? null,
+      image: m.image || m.illustration || null, ...(m.categorie ? { categorie: String(m.categorie) } : {}) }));
     if (jeu.corpus === true && dialecte) {
       const f = await q.query<any>(
         `SELECT id, data->>'myeneText' AS m, data->>'frenchText' AS f FROM items WHERE deleted_at IS NULL AND status = 'active' AND dialect = $1
@@ -104,8 +109,16 @@ export async function tirerContenu(q: Queryable, jeu: Record<string, any> & { id
       const groupes = melanger([...new Set(items.map(i => i.groupe || 'suite'))], hasard).slice(0, regles.questions);
       out.items = items.filter(i => groupes.includes(i.groupe || 'suite'));
     } else {
-      const faciles = items.filter(i => niveauOk(i.niveau));
-      if (faciles.length >= Math.min(4, items.length)) items = faciles;
+      if (moteur === 'compte_images') {
+        // Compter : les nombres du niveau (de plus en plus grands, sans fin), pas le niveau de contenu.
+        const [min, max] = bornesACompter(regles.niveau);
+        const dansBornes = items.filter(i => { const k = Number(i.extra?.nombre); return k >= min && k <= max; });
+        // Au-delà des nombres enregistrés : les plus grands qu'on a (le jeu ne s'arrête jamais).
+        items = dansBornes.length ? dansBornes : [...items].sort((a, b) => Number(b.extra?.nombre) - Number(a.extra?.nombre)).slice(0, 40);
+      } else {
+        const faciles = items.filter(i => niveauOk(i.niveau));
+        if (faciles.length >= Math.min(4, items.length)) items = faciles;
+      }
       // Les questions de la manche, plus de quoi fabriquer des leurres : jamais toute la banque d'un coup.
       out.items = melanger(items, hasard).slice(0, Math.min(40, regles.questions * 3 + 6));
     }
@@ -135,7 +148,8 @@ export function registerAzeva({ app, db, fail, acteur, cles }: Ctx) {
     const total = nombreNiveaux(jeu.data);
     const paliers = await paliersDe(db, jeuId, total);
     // Sans compte, la progression n'est pas connue du serveur : les premiers niveaux sont tous ouverts, les suivants demandent un compte.
-    const atteint = personnel ? total : uid ? Number((await db.query<any>(`SELECT data->'niveauxGagnes'->>$2 AS n FROM progression WHERE user_id = $1`, [uid, jeuId]))[0]?.n ?? 0) : NIVEAUX_INVITE;
+    // Le personnel n'est jamais bloqué (voir la manche), mais sa progression est la vraie : sinon il démarrait au dernier niveau (« niveau 1000 »).
+    const atteint = uid ? Number((await db.query<any>(`SELECT data->'niveauxGagnes'->>$2 AS n FROM progression WHERE user_id = $1`, [uid, jeuId]))[0]?.n ?? 0) : NIVEAUX_INVITE;
     return { jeu, profil, total, atteint, paliers: paliers.map(p => ({ ...p, acces: personnel ? { ok: true as const } : accesNiveau(p, profil) })) };
   };
   const sortie = (e: Awaited<ReturnType<typeof etatNiveaux>>, invite: boolean) => ({ total: e.total, atteint: invite ? 0 : Math.min(e.atteint, e.total), invite, paliers: e.paliers });

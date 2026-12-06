@@ -6,7 +6,7 @@
 import { melanger, type Hasard } from './azeva';
 import { nfc } from './encodage';
 
-export interface MotJeu { id: string; myene: string; francais: string; theme?: string; niveau?: number; audio?: string | null; image?: string | null; dialecte?: string }
+export interface MotJeu { id: string; myene: string; francais: string; theme?: string; niveau?: number; audio?: string | null; image?: string | null; dialecte?: string; /** Catégorie pour les petits (animaux, nourriture…) : jeu des paniers. */ categorie?: string | null }
 
 /** Lettre de comparaison : minuscule, NFC, sans espace ; les accents sont conservés (ô ≠ o en myènè). */
 export const normMot = (t: string) => nfc(t).toLowerCase().replace(/\s+/g, '');

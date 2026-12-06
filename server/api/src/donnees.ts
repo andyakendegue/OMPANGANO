@@ -39,6 +39,7 @@ export const DUREES = {
   journaux: 1825,         // journal_admin, item_audit (5 ans)
   paiements: 3650,        // obligation comptable (10 ans)
   ecrans: 30,             // écrans en cours de lecture (formules par écrans) : donnée technique, 30 jours
+  essaisAudio: 90,        // essais de l'Atelier audio (administrateurs) : paramètres et sons produits, 90 jours (purge dans atelierAudio.ts, qui efface aussi les fichiers)
   // Hors base : sauvegardes chiffrées et copies faites avant une mise à jour, 2 jours en pré-production (BACKUP_GARDE_JOURS, server/backup/backup.sh)
 } as const;
 
@@ -52,7 +53,7 @@ const EXPORT: [string, string][] = [
   ['progression', 'user_id'], ['scores', 'user_id'], ['votes', 'user_id'], ['droits', 'user_id'], ['paiements', 'user_id'], ['lecture_ecrans', 'user_id'], ['cartes_essais', 'user_id'],
   ['achats_recus', 'user_id'], ['certificats', 'user_id'], ['ia_chats', 'user_id'], ['ia_usage', 'user_id'], ['user_mails', 'user_id'],
   ['visit_sessions', 'user_id'], ['pub_evenements', 'user_id'], ['professeurs', 'user_id'], ['cours_planifies', 'hote_id'],
-  ['nkr_comptes', 'user_id'], ['medias_annonces_envois', 'user_id'],
+  ['nkr_comptes', 'user_id'], ['medias_annonces_envois', 'user_id'], ['audio_essais', 'par'],
 ];
 
 export async function exporterDonnees(q: Queryable, uid: string, storage: MediaStorage): Promise<Record<string, unknown>> {
@@ -90,6 +91,12 @@ export async function supprimerCompte(q: Queryable, uid: string, o: OptionsSuppr
     const audios = await q.query<any>(`SELECT id, audio_storage_path FROM contributions WHERE user_id = $1 AND audio_storage_path IS NOT NULL`, [uid]);
     fichiers.push(...audios.map(a => a.audio_storage_path as string));
     await run('enregistrements_effaces', `UPDATE contributions SET deleted_at = COALESCE(deleted_at, clock_timestamp()), audio_storage_path = NULL, audio_mime_type = NULL, data = data - 'audioUrl' - 'audioStoragePath' WHERE user_id = $1 AND audio_storage_path IS NOT NULL`);
+  }
+  // Essais de l'Atelier audio (administrateurs) : les sons produits sont effacés avec le compte.
+  if (t.has('audio_essais')) {
+    const sons = await q.query<any>(`SELECT sortie_cle FROM audio_essais WHERE par = $1 AND sortie_cle IS NOT NULL`, [uid]);
+    fichiers.push(...sons.map(x => x.sortie_cle as string));
+    await run('essais_audio', `DELETE FROM audio_essais WHERE par = $1`);
   }
   const PERSO = `data - 'userId' - 'userDisplayName' - 'userTribe' - 'userPaternalClan' - 'userMaternalClan' - 'userPhotoURL' - 'userEmail'`;
   await run('contributions_anonymisees', `UPDATE contributions SET user_id = '${ANONYME}', data = ${PERSO} || '{"userDisplayName":"Anonyme"}'::jsonb WHERE user_id = $1`);

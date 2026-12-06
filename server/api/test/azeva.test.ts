@@ -8,7 +8,7 @@ import { createPgliteDb, runMigrations, type Db } from '../src/db.ts';
 import type { MediaStorage } from '../src/storage.ts';
 import { importerExemples, dossierExemples } from '../src/exemples.ts';
 import { creerJetonManche, lireJetonManche } from '../src/azeva.ts';
-import { accesAuNiveau, paliersDuJeu, paliersParDefaut, reglesNiveau, NIVEAUX_PAR_JEU } from '../../../packages/noyau/src/difficulte.ts';
+import { accesAuNiveau, paliersDuJeu, paliersParDefaut, reglesNiveau, NIVEAUX_SANS_FIN } from '../../../packages/noyau/src/difficulte.ts';
 import { genererGrilleMots, grilleReussie, casesDuMot, nouvelleMemoire, questionItem, nouvellesSuites, suiteReussie, lireRythme, rythmeJuste, couperTrou, tracerChemin, PAS, positionZone } from '../../../packages/noyau/src/moteurs2.ts';
 
 let db: Db, app: FastifyInstance;
@@ -50,7 +50,8 @@ test('azeva : manche servie par niveau, essai sans compte limité, niveau suivan
   assert.ok(m1.body.items.length < 17 || m1.body.regles.questions * 3 + 6 >= 17, 'jamais toute la banque si elle dépasse le tirage');
   assert.deepEqual((await call('POST', '/pub/jeux/touche-ta-tete/manche', undefined, { niveau: 1 })).body.items.map((i: any) => i.id), m1.body.items.map((i: any) => i.id), 'même niveau, même contenu');
   assert.equal((await call('POST', '/pub/jeux/touche-ta-tete/manche', undefined, { niveau: 6 })).status, 401, 'sans compte : 5 niveaux');
-  assert.equal((await call('POST', '/pub/jeux/touche-ta-tete/manche', undefined, { niveau: 1001 })).status, 404);
+  assert.equal((await call('POST', '/pub/jeux/touche-ta-tete/manche', undefined, { niveau: 1001 })).status, 401, 'le niveau 1001 existe (aucun dernier niveau) ; sans compte, il est fermé');
+  assert.equal((await call('POST', '/pub/jeux/touche-ta-tete/manche', undefined, { niveau: -3 })).status, 404);
 
   const t = tok('joueur1'); await call('GET', '/v1/me', t);
   assert.equal((await call('POST', '/v1/jeux/touche-ta-tete/manche', t, { niveau: 2 })).status, 409, 'il faut gagner le niveau 1');
@@ -59,7 +60,7 @@ test('azeva : manche servie par niveau, essai sans compte limité, niveau suivan
   assert.equal(p.status, 200, JSON.stringify(p.body)); assert.equal(p.body.niveau, 1); assert.equal(p.body.niveauxGagnes['touche-ta-tete'], 1);
   assert.equal((await call('POST', '/v1/jeux/touche-ta-tete/manche', t, { niveau: 2 })).status, 200);
   const n = await call('GET', '/v1/jeux/touche-ta-tete/niveaux', t);
-  assert.equal(n.body.total, NIVEAUX_PAR_JEU); assert.equal(n.body.atteint, 1); assert.equal(n.body.paliers.length, 8);
+  assert.equal(n.body.total, NIVEAUX_SANS_FIN, 'aucun dernier niveau'); assert.equal(n.body.atteint, 1); assert.equal(n.body.paliers.length, 8);
   // Une partie sans jeton (ou avec le jeton d'un autre jeu) ne fait pas avancer au-delà du niveau 1.
   const autre = await call('POST', '/v1/jeux/partie', t, { jeuId: 'touche-ta-tete', bonnes: 4, erreurs: 0, manche: 'faux.jeton' });
   assert.equal(autre.body.niveau, 1);
@@ -93,7 +94,9 @@ test('difficulté : 1000 niveaux qui montent, paliers par défaut et imposés', 
   assert.ok(reglesNiveau('ogoni', 1, null).erreursMax > reglesNiveau('ogoni', 1000, null).erreursMax, 'moins de bûches à la fin');
   assert.equal(reglesNiveau('ogoni', 900, { id: 'x', jeu_id: 'x', niveau: 801, titre: 'x', erreurs_max: 3 }).erreursMax, 3);
   const d = paliersParDefaut('j');
-  assert.equal(d.length, 8); assert.equal(d[0].niveau, 1); assert.equal(d.at(-1)!.fin, 1000);
+  assert.equal(d.length, 8); assert.equal(d[0].niveau, 1); assert.equal(d.at(-1)!.fin, NIVEAUX_SANS_FIN, 'le dernier palier ne finit jamais');
+  assert.deepEqual(reglesNiveau('quiz', 5000, null).questions, r1000.questions, 'après 1000 : difficulté au plus haut, le jeu continue');
+  assert.equal(reglesNiveau('quiz', 5000, null).titre, 'Niveau 5000');
   const p = paliersDuJeu('j', [{ jeu_id: 'j', niveau: 5, titre: 'A' }, { jeu_id: 'j', niveau: 200, titre: 'B', plans: ['complet'] }]);
   assert.equal(p[0].niveau, 1, 'le premier palier commence au niveau 1'); assert.equal(p[0].fin, 199);
   assert.equal(accesAuNiveau(250, p, 249, { rang: 8, plans: [], tout: false, achats: [] }).ok, true, 'jeux gratuits : la formule du palier est ignorée');
@@ -120,4 +123,14 @@ test('moteurs : grilles croisées, mémoire, questions, suites, rythme, trous, c
   const fin = c.chemin.reduce((p, d) => [p[0] + PAS[d][0], p[1] + PAS[d][1]] as [number, number], c.depart);
   assert.deepEqual(fin, c.arrivee);
   assert.deepEqual(positionZone({ id: 'z', enonce: 'Ewondjo', reponse: 'tete', leurres: [] }), { x: 50, y: 10 });
+});
+
+test('azeva : le personnel commence au niveau 1 (vraie progression), sans jamais être bloqué', async () => {
+  const uid = 'capp-admin-niveaux';
+  const t = tok(uid); await call('GET', '/v1/me', t);
+  await db.query(`INSERT INTO admins (id, data) VALUES ($1, '{"role":"admin"}') ON CONFLICT (id) DO NOTHING`, [uid]);
+  const n = await call('GET', '/v1/jeux/touche-ta-tete/niveaux', t);
+  assert.equal(n.status, 200);
+  assert.equal(n.body.atteint, 0, 'avant : le personnel « avait gagné » tous les niveaux et démarrait au dernier');
+  assert.equal((await call('POST', '/v1/jeux/touche-ta-tete/manche', t, { niveau: 1200 })).status, 200, 'le personnel peut tout de même ouvrir n\'importe quel niveau');
 });

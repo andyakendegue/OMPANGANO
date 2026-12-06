@@ -44,6 +44,26 @@ await db.query(`INSERT INTO regie_annonceurs (id, nom, contact) VALUES ('demo-an
 await db.query(`INSERT INTO regie_campagnes (id, annonceur_id, nom, statut, plafond_jour) VALUES ('demo-ca','demo-an','Campagne d''exemple','active',0) ON CONFLICT DO NOTHING`);
 for (const [i, zone] of ['bandeau_accueil', 'annonce_dans_liste', 'annonce_en_tete', 'bandeau_apprendre', 'bandeau_catalogue', 'bandeau_resultats', 'recompense_coeur', 'bandeau_lecteur', 'partout_bandeau', 'partout_plein_ecran'].entries())
   await sem('pub_creations', `demo-pub-${i}`, { zone, campagne_id: 'demo-ca', annonceur: 'Commerce exemple', titre: 'Votre commerce ici : parlez-en à la régie Nkala', texte_alt: 'Publicité d\'exemple', format: zone === 'annonce_dans_liste' ? 'natif' : zone === 'partout_plein_ecran' ? 'plein_ecran' : 'bandeau', cta: 'Découvrir' });
+// La cour des petits (6 déc. 2026, comme le lot 17 de la production) : cinq moteurs neufs, quelques mots illustrés, de quoi compter.
+await sem('salles', 'petits', { titre: 'La cour des petits', icone: 'etoile', ordre: 0, couleur: '#F59E0B', description: 'Pour les 3 à 8 ans : images, nombres, lettres, bulles et paniers.' });
+for (const [i, [m, f, img, cat]] of ([['ekaga', 'la tortue', '🐢', 'animaux'], ['ekuru', 'le hibou', '🦉', 'animaux'], ['nkêma', 'le singe', '🐒', 'animaux'], ['ngozo', 'le perroquet', '🦜', 'animaux'],
+  ['ilosi', 'un citron', '🍋', 'nourriture'], ['mpêmba', 'le pain', '🍞', 'nourriture'], ['oresi', 'le riz', '🍚', 'nourriture'], ['nyôndô', 'l\'oignon', '🧅', 'nourriture'],
+  ['iguge', 'la porte', '🚪', 'maison'], ['kopu', 'la tasse', '☕', 'maison'], ['otondo', 'le panier', '🧺', 'maison'], ['nônce', 'la chambre', '🛏️', 'maison']] as const).entries())
+  await sem('mots_jeux', `demo-petits-${i}`, { myene: m, francais: f, illustration: img, categorie: cat, theme: 'petits', niveau: 1, exemple: true });
+const COMPTE = ['môri', 'mbani', 'raro', 'nayi', 'otani', 'orowa', 'orwagenomo', 'enanayi', 'enogomi', 'igomi'];
+for (const [i, r] of COMPTE.entries()) for (const [k, img] of ['🐟', '🍋', '⭐'].entries())
+  await sem('jeux_items', `demo-ci-${i + 1}-${k}`, { jeu_id: 'petits-compte-images', enonce: img, reponse: r, leurres: COMPTE.filter((_, j) => j !== i && Math.abs(j - i) <= 3), indice: String(i + 1), extra: { nombre: i + 1 }, niveau: i < 5 ? 1 : i < 7 ? 2 : 3 });
+for (const j of [
+  { id: 'petits-imagier', ordre: 1, titre: 'L\'imagier', moteur: 'imagier', consigne: 'Touche la bonne image.' },
+  { id: 'petits-compte-images', ordre: 2, titre: 'Compte avec les images', moteur: 'compte_images', consigne: 'Combien y en a-t-il ?' },
+  { id: 'petits-lettres', ordre: 3, titre: 'Mes premières lettres', moteur: 'lettres', consigne: 'Découvre la lettre, puis retrouve-la.' },
+  { id: 'petits-bulles', ordre: 4, titre: 'Les bulles de lettres', moteur: 'bulles', consigne: 'Attrape les bulles qui portent la lettre.' },
+  { id: 'petits-paniers', ordre: 5, titre: 'Les paniers', moteur: 'paniers', consigne: 'Range chaque image dans son panier.', paniers: [{ categorie: 'animaux', titre: 'Les animaux', image: '🐾' }, { categorie: 'nourriture', titre: 'À manger et à boire', image: '🍽️' }, { categorie: 'maison', titre: 'Dans la maison', image: '🏠' }] },
+]) await sem('jeux', j.id, { ...j, salle_id: 'petits', mode_enfant: true, images: true, duree_s: 0, couleur: '#F59E0B', theme: ['petits'] });
+// Cinématiques (6 déc. 2026) : fiche d'essai ; sa vidéo se dépose avec scripts/conditionner_hls.ts --local puis un envoi vers /demo-media.
+await db.query(`DELETE FROM contenus WHERE collection = 'cinematiques' AND id = 'demo-veillee-ouverture'`);
+await sem('cinematiques', 'demo-veillee-video', { titre: 'Veillée d\'essai', moment: 'etape_ouverture', parcours_id: 'ntina', cadre: 'veillee', epoque: 'origines', exemple: true, video: 'media/cinematiques/demo-veillee-video/',
+  repliques: [{ debut: 0, fin: 4, francais: 'Approche-toi du feu, mon enfant.' }, { debut: 4, fin: 8, francais: 'Ce soir, je te raconte d\'où vient notre peuple.' }] });
 // Formules Oma, Inina, Anyambiè (15 nov. 2026) ; les anciennes « Nkala Plus » de la démo sont dépubliées.
 await initialiserFormules(db, 'demo');
 await db.query(`UPDATE contenus SET publie = false WHERE collection = 'produits' AND id IN ('abo-mensuel', 'abo-annuel')`);

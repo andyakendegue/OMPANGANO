@@ -1,4 +1,5 @@
 /** Console : assistant IA (prompt système, RAG, embeddings, RunPod), régie publicitaire, notifications poussées. */
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useCallback, useEffect, useState } from 'react';
 import { View } from 'react-native';
 import {
@@ -15,6 +16,8 @@ import {
 import { Sombre } from './AdminNkala';
 import { Bouton, Carte, Champ, Chargement, EtatVide, Pastille, Puce, Rangee, SectionTitre, T, useToast } from './kit';
 import { useTheme } from './Prefs';
+import { useAuth } from './AuthProvider';
+import { useProgres } from './Progres';
 
 const Ligne = ({ a, b }: { a: string; b: string }) => <View style={{ flexDirection: 'row', gap: 8 }}><T v="petit" style={{ width: 110 }}>{a}</T><T v="corps" style={{ flex: 1 }}>{b}</T></View>;
 const erreur = (toast: ReturnType<typeof useToast>) => (e: unknown) => toast((e as Error).message, 'erreur');
@@ -332,8 +335,11 @@ function MemoireAdmin({ ko }: { ko: (e: unknown) => void }) {
 // ------------------------------------------------------------------ réinitialisation de progression
 function ResetProgressionAdmin({ ko }: { ko: (e: unknown) => void }) {
   const toast = useToast();
-  const [portee, setPortee] = useState<'tout' | 'scores' | 'jeux'>('scores');
+  const { profil } = useAuth();
+  const { recharger } = useProgres();
+  const [portee, setPortee] = useState<'tout' | 'scores' | 'jeux' | 'cours' | 'niveaux_jeux'>('cours');
   const [uid, setUid] = useState('');
+  const [parcours, setParcours] = useState('');
   const [jeuxIds, setJeuxIds] = useState('');
   const [confirmer, setConfirmer] = useState(false);
   const [log, setLog] = useState<{ id: number; utilisateur_id: string | null; par: string; portee: string; created_at: string }[]>([]);
@@ -343,10 +349,14 @@ function ResetProgressionAdmin({ ko }: { ko: (e: unknown) => void }) {
   return (
     <>
       <SectionTitre titre="Réinitialisation de progression" action="Actualiser l'historique" onAction={chargerLog} />
-      <T v="petit">Utile en phase de test pour effacer des scores enregistrés avec des exercices sans audio. Portée « tout » réinitialise scores, XP et progression. « scores » efface seulement les scores de jeux. « jeux » cible des jeux précis.</T>
-      <Rangee>{(['scores', 'tout', 'jeux'] as const).map(p => <Puce key={p} label={p} actif={portee === p} onPress={() => setPortee(p)} />)}</Rangee>
-      <Champ valeur={uid} onChange={setUid} placeholder="ID utilisateur (vide = tous les utilisateurs)" auto="none" />
-      {portee === 'jeux' && <Champ valeur={jeuxIds} onChange={setJeuxIds} placeholder="IDs des jeux séparés par des virgules" auto="none" />}
+      <T v="petit">« Cours » : leçons terminées et unités validées remises à zéro (tout, ou un seul parcours) pour retenter des leçons déjà passées ; XP, rang, série et jeux gardés. « Niveaux des jeux » : on reprend au niveau 1 (tous les jeux ou ceux listés), scores et XP gardés. « Scores » efface les scores de jeux ; « jeux » ceux de jeux précis ; « tout » efface scores, XP et toute la progression.</T>
+      <Rangee>{([['cours', 'Cours'], ['niveaux_jeux', 'Niveaux des jeux'], ['scores', 'Scores'], ['jeux', 'Scores de jeux précis'], ['tout', 'Tout']] as const).map(([p, l]) => <Puce key={p} label={l} actif={portee === p} onPress={() => setPortee(p)} />)}</Rangee>
+      <Rangee>
+        <View style={{ flex: 1 }}><Champ valeur={uid} onChange={setUid} placeholder="ID utilisateur (vide = tous les utilisateurs)" auto="none" /></View>
+        {!!profil?.id && <Puce label="Moi" actif={uid === profil.id} onPress={() => setUid(profil.id)} />}
+      </Rangee>
+      {portee === 'cours' && <Champ valeur={parcours} onChange={setParcours} placeholder="Parcours (ntina, ogendo, emeno, ikoko…) ; vide = tous" auto="none" />}
+      {(portee === 'jeux' || portee === 'niveaux_jeux') && <Champ valeur={jeuxIds} onChange={setJeuxIds} placeholder={portee === 'niveaux_jeux' ? 'IDs des jeux séparés par des virgules (vide = tous)' : 'IDs des jeux séparés par des virgules'} auto="none" />}
       {toutLesMonde && (
         <Rangee>
           <Puce label={confirmer ? '☑ Je confirme la réinitialisation de TOUS les utilisateurs' : '☐ Cocher pour confirmer (tous les utilisateurs)'} actif={confirmer} onPress={() => setConfirmer(v => !v)} />
@@ -357,16 +367,22 @@ function ResetProgressionAdmin({ ko }: { ko: (e: unknown) => void }) {
         variante={toutLesMonde ? 'brique' : undefined}
         desactive={toutLesMonde && !confirmer}
         onPress={() => {
-          const ids = portee === 'jeux' && jeuxIds.trim() ? jeuxIds.split(',').map(s => s.trim()).filter(Boolean) : undefined;
+          const ids = (portee === 'jeux' || portee === 'niveaux_jeux') && jeuxIds.trim() ? jeuxIds.split(',').map(s => s.trim()).filter(Boolean) : undefined;
           adminUtilisateursResetProgression({
             portee,
             utilisateur_id: uid.trim() || undefined,
             jeux_ids: ids,
+            parcours_id: portee === 'cours' && parcours.trim() ? parcours.trim() : undefined,
             confirmer: toutLesMonde ? true : undefined,
           }).then(r => {
             toast(`${r.affectes} utilisateur(s) réinitialisé(s).`, 'succes');
             setConfirmer(false);
             chargerLog();
+            if (!uid.trim() || uid.trim() === profil?.id) {
+              recharger().catch(() => {});
+              // Niveaux des jeux gardés aussi sur l'appareil (Azeva.tsx) : effacés pour repartir du niveau 1 ici aussi.
+              if ((portee === 'niveaux_jeux' || portee === 'tout') && profil?.id) AsyncStorage.removeItem(`nkala_niveaux_v2_${profil.id}`).catch(() => {});
+            }
           }).catch(ko);
         }}
       />

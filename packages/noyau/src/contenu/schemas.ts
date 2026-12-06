@@ -44,7 +44,8 @@ const source: Champ = { nom: 'source', type: 'texte', aide: 'Source du contenu (
 
 /** Moteurs de jeu d'Azeva (un écran par moteur dans l'application ; le contenu vient toujours du serveur). */
 export const MOTEURS = ['ogoni', 'pendu', 'anagramme', 'mots_meles', 'mots_croises', 'mots_fleches', 'memoire', 'syllabes', 'dictee', 'qcm', 'ordre', 'plateau',
-  'quiz', 'relier', 'classer', 'sequence', 'trous', 'compter', 'rythme', 'zones', 'suites', 'chemin'] as const;
+  'quiz', 'relier', 'classer', 'sequence', 'trous', 'compter', 'rythme', 'zones', 'suites', 'chemin',
+  'imagier', 'compte_images', 'lettres', 'bulles', 'paniers'] as const;
 export type Moteur = typeof MOTEURS[number];
 
 export const SCHEMAS: SchemaContenu[] = [
@@ -118,6 +119,19 @@ export const SCHEMAS: SchemaContenu[] = [
     { nom: 'texte', type: 'long', requis: true, aide: 'Texte du chapitre (paragraphes séparés par une ligne vide).' }, ordre,
     { nom: 'glossaire', type: 'json', aide: 'Mots expliqués : [{"mot":"pirogue","sens":"barque creusée dans un tronc"}].' },
     { nom: 'questions', type: 'json', aide: 'Quiz du chapitre (sinon généré) : [{"enonce":"…","options":["a","b","c"],"bonne":0}].' }, publie] },
+  { id: 'cinematiques', module: 'onenji', titre: 'Cinématiques de Kak\'Igonjo', description: 'Courtes veillées au coin du feu (6 déc. 2026) : Kak\'Igonjo ouvre et ferme les étapes, les unités et, si l\'on veut, les leçons. Ouverture : un morceau de l\'histoire du peuple et le sens de ce qui va être appris ; clôture : les félicitations et ce qui attend désormais. Toutes sont des vidéos servies par le serveur en streaming adaptatif (scripts/conditionner_hls.ts) ; une fiche sans vidéo ne se joue pas ; l\'élève peut toujours passer. Guide : livrables/cinematiques/.', champs: [
+    id, { nom: 'titre', type: 'texte', requis: true, aide: 'Titre (console et galerie « Les veillées »).', exemple: 'Ntina · La mère Myènè' },
+    { nom: 'moment', type: 'choix', requis: true, choix: ['accueil', 'etape_ouverture', 'etape_cloture', 'unite_ouverture', 'unite_cloture', 'lecon_ouverture', 'lecon_cloture'], aide: 'Quand elle se joue. Sans parcours, unité ni leçon : cinématique générique de ce moment (par exemple les félicitations de fin de leçon).', exemple: 'etape_ouverture' },
+    { nom: 'parcours_id', type: 'texte', ref: 'parcours', aide: 'Étape concernée (moments etape_…, et pour ranger les autres).' },
+    { nom: 'unite_id', type: 'texte', ref: 'unites', aide: 'Unité concernée (moments unite_…).' },
+    { nom: 'lecon_id', type: 'texte', ref: 'lecons', aide: 'Leçon concernée (moments lecon_…).' },
+    { nom: 'video', type: 'texte', aide: 'Rempli par le serveur quand la vidéo est conditionnée (scripts/conditionner_hls.ts … --fiche) : ne pas saisir. Vide : la cinématique ne se joue pas encore.' },
+    { nom: 'affiche', type: 'url', aide: 'Image d\'attente (première image de la vidéo).' },
+    { nom: 'repliques', type: 'json', aide: 'Sous-titres de la vidéo : [{"debut":0,"fin":4,"myene":"…","francais":"…"}]. Myènè en écriture commune, source obligatoire.' },
+    { nom: 'duree_s', type: 'entier', aide: 'Durée en secondes (étape 90 au plus, unité 45, leçon 20).', exemple: '60' },
+    { nom: 'cadre', type: 'choix', choix: ['veillee', 'hors_cadre'], aide: 'veillee : au coin du feu (la règle) ; hors_cadre : Kak\'Igonjo quitte le feu quand le sujet s\'y prête (marché, pirogue, mangrove…), une fois sur quatre au plus.', exemple: 'veillee' },
+    { nom: 'epoque', type: 'choix', choix: ['origines', 'societe', 'navires', 'colonisation', 'independance', 'demain', 'aucune'], aide: 'Époque de Wulinya myê racontée (fil de l\'histoire du peuple).', exemple: 'origines' },
+    { nom: 'source', type: 'texte', aide: 'Sources du récit et des phrases myènè (interne, jamais montré à l\'élève).' }, ordre, publie] },
   { id: 'grammaire', module: 'onenji', titre: 'Fiches de grammaire', description: 'Fiches courtes (conjugaison, classes nominales, pronoms, nombres…) lisibles dans Ezango et depuis les leçons. Chaque exemple myènè porte sa source.', champs: [
     id, { nom: 'titre', type: 'texte', requis: true, aide: 'Titre de la fiche.', exemple: 'Les classes nominales' },
     { nom: 'categorie', type: 'choix', choix: ['conjugaison', 'classes_nominales', 'pronoms', 'nombres', 'phrase', 'prononciation', 'autre'], aide: 'Rubrique.', exemple: 'classes_nominales' },

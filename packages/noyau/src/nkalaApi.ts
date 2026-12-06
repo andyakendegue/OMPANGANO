@@ -292,7 +292,7 @@ export const adminIaValiderCorrection = (id: number) => api<{ ok: boolean }>('PO
 export interface MemoireUtilisateurAdmin { utilisateur_id: string; resume: string; mise_a_jour: string }
 export const adminIaMemoire = () => api<MemoireUtilisateurAdmin[]>('GET', '/v1/admin/ia/memoire');
 export const adminIaSupprimerMemoire = (uid: string) => api('DELETE', `/v1/admin/ia/memoire/${encodeURIComponent(uid)}`);
-export const adminUtilisateursResetProgression = (p: { portee: 'tout' | 'scores' | 'jeux'; utilisateur_id?: string; jeux_ids?: string[]; confirmer?: boolean }) => api<{ ok: boolean; affectes: number }>('POST', '/v1/admin/utilisateurs/reset-progression', p);
+export const adminUtilisateursResetProgression = (p: { portee: 'tout' | 'scores' | 'jeux' | 'cours' | 'niveaux_jeux'; utilisateur_id?: string; jeux_ids?: string[]; confirmer?: boolean; parcours_id?: string }) => api<{ ok: boolean; affectes: number }>('POST', '/v1/admin/utilisateurs/reset-progression', p);
 export const adminUtilisateursResetLog = () => api<{ id: number; utilisateur_id: string | null; par: string; portee: string; created_at: string }[]>('GET', '/v1/admin/utilisateurs/reset-progression');
 export const adminRunpodEtat = () => api<{ simule: boolean; pods: any[]; endpoints: any[]; volumes: any[]; erreur?: string }>('GET', '/v1/admin/runpod/etat');
 export const adminRunpodPod = (id: string, action: 'start' | 'stop' | 'restart') => api('POST', `/v1/admin/runpod/pods/${encodeURIComponent(id)}/${action}`);
@@ -394,3 +394,27 @@ export const adminPayerReleve = (id: string, reference: string) => api('POST', `
 export const adminExportReversementsCsv = (id: string) => apiTexte(`/v1/admin/reversements/calculs/${id}/export.csv`);
 export const adminFraisPaiement = (id: string, f: { encaisse_fcfa?: number; frais_fcfa?: number; commission_fcfa?: number; taxe_fcfa?: number; rembourse_fcfa?: number }) => api('PATCH', `/v1/admin/paiements/${id}/frais`, f);
 export const mesReleves = () => api<ReleveApi[]>('GET', '/v1/reversements/mes-releves');
+
+// ------------------------------------------------------------------ Atelier audio de la console (AU2 à AU6, 6 déc. 2026)
+export type OutilAudio = 'synthese' | 'conversion-voix' | 'prononciation' | 'reception';
+export interface EssaiAudio {
+  id: string; par: string; outil: OutilAudio; parametres: Record<string, any>; statut: 'en_cours' | 'fini' | 'echec'; resultat: Record<string, any> | null;
+  a_son: boolean; son_url?: string | null; duree_ms: number | null; cout_estime: number | null; note: number | null; etiquettes: string[]; commentaire: string | null; erreur: string | null; created_at: string;
+}
+export const adminAudioServices = () => api<Record<string, any>>('GET', '/v1/admin/audio/services');
+export const adminAudioEssayer = (outil: OutilAudio, parametres: Record<string, unknown>) => api<{ id: string; statut: string }>('POST', '/v1/admin/audio/essais', { outil, parametres });
+export const adminAudioEssais = (outil?: OutilAudio) => api<{ essais: EssaiAudio[] }>('GET', `/v1/admin/audio/essais${outil ? `?outil=${outil}` : ''}`);
+export const adminAudioEssai = (id: string) => api<EssaiAudio>('GET', `/v1/admin/audio/essais/${encodeURIComponent(id)}`);
+export const adminAudioNoter = (id: string, b: { note?: number | null; etiquettes?: string[]; commentaire?: string }) => api<{ ok: true }>('PATCH', `/v1/admin/audio/essais/${encodeURIComponent(id)}`, b);
+export const adminAudioSupprimer = (id: string) => api<{ ok: true }>('DELETE', `/v1/admin/audio/essais/${encodeURIComponent(id)}`);
+
+// ------------------------------------------------------------------ Cinématiques de Kak'Igonjo : console (6 déc. 2026)
+export interface VideoCinematiqueAdmin { dossier: string; titre: string; statut: 'envoi' | 'conditionnement' | 'pret' | 'echec'; duree_s?: number; qualites?: string[]; erreur?: string; le: string }
+export interface FicheCinematiqueAdmin { id: string; titre: string; moment: string; parcours_id?: string; unite_id?: string; lecon_id?: string; publie: boolean; dossier: string | null; ordre?: number }
+export const etatCinematiques = () => api<{ actives: boolean }>('GET', '/pub/cinematiques/etat');
+export const adminCinematiques = () => api<{ reglage: { actives: boolean; videos: VideoCinematiqueAdmin[] }; fiches: FicheCinematiqueAdmin[]; catalogue: string[] }>('GET', '/v1/admin/cinematiques');
+export const adminCinematiquesReglage = (actives: boolean) => api<{ ok: true }>('PUT', '/v1/admin/cinematiques/reglage', { actives });
+export const adminCinematiqueModifier = (id: string, b: { publie?: boolean; video?: string | null }) => api<{ ok: true }>('PATCH', `/v1/admin/cinematiques/${encodeURIComponent(id)}`, b);
+export const adminCinematiquesToutes = (video: string) => api<{ crees: number; total: number }>('POST', '/v1/admin/cinematiques/toutes', { video });
+export const adminCinematiqueEnvoi = (b: { titre: string; taille: number; type: string }) => api<{ dossier: string; url: string }>('POST', '/v1/admin/cinematiques/videos', b);
+export const adminCinematiqueConditionner = (dossier: string) => api<{ statut: string }>('POST', `/v1/admin/cinematiques/videos/${encodeURIComponent(dossier)}/conditionner`);

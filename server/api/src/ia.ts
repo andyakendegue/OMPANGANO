@@ -791,12 +791,16 @@ export function registerIaAdmin(ctx: Ctx) {
    */
   app.post('/v1/admin/utilisateurs/reset-progression', async (req) => {
     const a = await admin(req);
-    const { utilisateur_id, portee = 'tout', jeux_ids, confirmer } = (req.body || {}) as {
+    const { utilisateur_id, portee = 'tout', jeux_ids, confirmer, parcours_id } = (req.body || {}) as {
       utilisateur_id?: string;
-      portee?: 'tout' | 'scores' | 'jeux';
+      portee?: 'tout' | 'scores' | 'jeux' | 'cours' | 'niveaux_jeux';
       jeux_ids?: string[];
       confirmer?: boolean;
+      parcours_id?: string;
     };
+    if (!['tout', 'scores', 'jeux', 'cours', 'niveaux_jeux'].includes(portee)) return fail(400, 'Portée inconnue.');
+    if (utilisateur_id !== undefined && !/^[A-Za-z0-9_.:@-]{1,128}$/.test(utilisateur_id)) return fail(400, 'Identifiant d\'utilisateur invalide.');
+    if (parcours_id !== undefined && !/^[A-Za-z0-9_-]{1,80}$/.test(parcours_id)) return fail(400, 'Parcours invalide.');
     // Reset global : exiger confirmation explicite
     if (!utilisateur_id && !confirmer) return fail(400, 'Pour réinitialiser tous les utilisateurs, envoie confirmer: true.');
 
@@ -804,7 +808,23 @@ export function registerIaAdmin(ctx: Ctx) {
       const filtre = utilisateur_id ? `WHERE user_id = $1` : '';
       const params = utilisateur_id ? [utilisateur_id] : [];
 
-      if (portee === 'jeux' && jeux_ids?.length) {
+      if (portee === 'cours') {
+        // Cours (6 déc. 2026, pour retenter des leçons déjà passées) : leçons terminées et unités validées, de tout ou d'un parcours.
+        // Les XP, le rang, la série, les jeux et le test de niveau ne bougent pas.
+        if (parcours_id) {
+          const unites = (await q.query<any>(`SELECT id FROM contenus WHERE collection = 'unites' AND data->>'parcours_id' = $1`, [parcours_id])).map(r => r.id as string);
+          const lecons = unites.length ? (await q.query<any>(`SELECT id FROM contenus WHERE collection = 'lecons' AND data->>'unite_id' = ANY($1)`, [unites])).map(r => r.id as string) : [];
+          await q.query(`UPDATE progression SET data = jsonb_set(jsonb_set(data, '{leconsTerminees}', coalesce((SELECT jsonb_object_agg(k, v) FROM jsonb_each(coalesce(data->'leconsTerminees', '{}'::jsonb)) e(k, v) WHERE NOT (k = ANY($2::text[]))), '{}'::jsonb)),
+            '{unitesValidees}', coalesce((SELECT jsonb_agg(u) FROM jsonb_array_elements_text(coalesce(data->'unitesValidees', '[]'::jsonb)) u WHERE NOT (u = ANY($3::text[]))), '[]'::jsonb))
+            ${utilisateur_id ? 'WHERE user_id = $1' : 'WHERE $1::text IS NULL'}`, [utilisateur_id ?? null, lecons, unites]);
+        } else {
+          await q.query(`UPDATE progression SET data = data || '{"leconsTerminees":{},"unitesValidees":[]}'::jsonb ${filtre}`, params);
+        }
+      } else if (portee === 'niveaux_jeux') {
+        // Niveaux des jeux : on recommence au niveau 1 (tous les jeux, ou ceux listés) ; scores et XP gardés.
+        if (jeux_ids?.length) await q.query(`UPDATE progression SET data = jsonb_set(data, '{niveauxGagnes}', coalesce(data->'niveauxGagnes', '{}'::jsonb) - $2::text[]) ${utilisateur_id ? 'WHERE user_id = $1' : 'WHERE $1::text IS NULL'}`, [utilisateur_id ?? null, jeux_ids]);
+        else await q.query(`UPDATE progression SET data = data || '{"niveauxGagnes":{}}'::jsonb ${filtre}`, params);
+      } else if (portee === 'jeux' && jeux_ids?.length) {
         await q.query(
           `DELETE FROM scores WHERE jeu_id = ANY($1::text[])${utilisateur_id ? ' AND user_id = $2' : ''}`,
           utilisateur_id ? [jeux_ids, utilisateur_id] : [jeux_ids]
@@ -825,10 +845,10 @@ export function registerIaAdmin(ctx: Ctx) {
         `INSERT INTO ia_reset_progression (utilisateur_id, par, portee, jeux_ids) VALUES ($1,$2,$3,$4)`,
         [utilisateur_id ?? null, a.auth.uid, portee, jeux_ids ?? null]
       );
-      await journaliser(q, a.auth.uid, 'reset_progression', utilisateur_id ?? 'tous', { portee, jeux_ids });
+      await journaliser(q, a.auth.uid, 'reset_progression', utilisateur_id ?? 'tous', { portee, jeux_ids, parcours_id });
 
       const compte = utilisateur_id ? 1 : Number((await q.query<any>(`SELECT count(*) AS n FROM users`))[0].n);
-      return { ok: true, utilisateurs: compte, portee };
+      return { ok: true, utilisateurs: compte, affectes: compte, portee };
     });
   });
 

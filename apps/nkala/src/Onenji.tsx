@@ -33,6 +33,7 @@ import { EmplacementPub, FilAvecPubs, PubEntreEcrans, useSansPublicite } from '.
 import { useContenus } from './useContenu';
 import { useSurchargeModule, useTempsOnglet } from './Mesure';
 import { Verrou } from './Verrou';
+import { useMomentCinematique, VeilleesDeLEtape } from './Cinematique';
 
 type E =
   | { t: 'hub' } | { t: 'parcours'; id: string } | { t: 'lecon'; lecon: Lecon; unite: Unite; parcours: Parcours }
@@ -151,8 +152,12 @@ function Hub({ D, pile }: { D: Donnees; pile: Pile }) {
   const { xp, rang, donnees } = useProgres();
   const { c } = useTheme();
   const choisir = (o: SousOnglet) => { dernierSousOnglet = o; setOnglet(o); };
+  // Cinématique d'accueil : Kak'Igonjo allume le feu, la première fois qu'on ouvre « Apprendre ».
+  const cine = useMomentCinematique();
+  useEffect(() => { if (cine.pret) cine.jouer('accueil', {}); }, [cine.pret]); // eslint-disable-line react-hooks/exhaustive-deps
   // En-tête commun : titre et recherche, puis les trois onglets juste dessous.
   const entete = <>
+    {cine.element}
     <Entete titre="Apprendre" sous={`${rang.rang.nom} · ${xp} XP`} droite={<Pastille label={`🔥 ${donnees.serie ?? 0}`} couleur={c.accent} fond={c.carte} />} />
     <OngletsApprendre actif={onglet} choisir={choisir} />
   </>;
@@ -308,16 +313,21 @@ function ParcoursEcran({ id, D, pile }: { id: string; D: Donnees; pile: Pile }) 
   const offre = useOffre();
   const droitsP = useDroits();
   const p = D.parcours.find(x => x.id === id);
-  if (!p) return <Ecran><Entete titre="Parcours introuvable" retour={pile.retour} /></Ecran>;
   const unites = D.unites.filter(u => u.parcours_id === id);
-  const couleur = p.couleur ?? c.accent;
   const toutesValidees = unites.length > 0 && unites.every(u => donnees.unitesValidees.includes(u.id));
+  // Cinématiques de Kak'Igonjo : la veillée d'ouverture à la première visite de l'étape, celle de clôture quand toutes ses unités sont validées.
+  const cine = useMomentCinematique();
+  useEffect(() => { if (cine.pret && p) cine.jouer(toutesValidees ? 'etape_cloture' : 'etape_ouverture', { parcoursId: id }); }, [cine.pret, id, toutesValidees]); // eslint-disable-line react-hooks/exhaustive-deps
+  if (!p) return <Ecran><Entete titre="Parcours introuvable" retour={pile.retour} /></Ecran>;
+  const couleur = p.couleur ?? c.accent;
   // Offre (29 nov. 2026) : en production, sans abonnement, seule la partie gratuite (paliers 1 et 2 de Ntina par défaut).
   const payante = (u: Unite) => accesLeconCommercial(null, u, p, offre) === 'abonnement' && !droitsP.abonne;
   let n = 0;
   return (
     <Ecran bas={40}>
       <Entete titre={p.titre} sous={p.description ?? undefined} retour={pile.retour} />
+      {cine.element}
+      <VeilleesDeLEtape parcoursId={id} />
       {unites.length === 0 && <EtatVide mascotte titre="Parcours en préparation" texte="Les unités arrivent bientôt." />}
       {grouperParPalier(unites).map((g, gi) => <View key={g.titre ?? `g${gi}`} style={{ gap: 12 }}>{g.titre && <SectionTitre titre={g.titre} />}{g.unites.map(u => {
         const lecons = D.lecons.filter(l => l.unite_id === u.id);
@@ -391,6 +401,17 @@ function LeconFlux({ e, D, pile }: { e: Extract<E, { t: 'lecon' }>; D: Donnees; 
   const offre = useOffre();
   const test = useTestNiveau();
   const ex = D.exercices.filter(x => x.lecon_id === e.lecon.id);
+  const { donnees } = useProgres();
+  // Cinématiques : l'ouverture de l'unité avant sa première leçon, puis celle de la leçon ; à la fin, la clôture de la leçon.
+  const cine = useMomentCinematique();
+  const [ouverture, setOuverture] = useState(false);
+  const cible = { parcoursId: e.parcours.id, uniteId: e.unite.id, leconId: e.lecon.id };
+  useEffect(() => {
+    if (!cine.pret || ouverture || (test.pret && !test.resultat)) return;
+    const debutUnite = !D.lecons.some(l => l.unite_id === e.unite.id && donnees.leconsTerminees[l.id]);
+    const lecon = () => cine.jouer('lecon_ouverture', cible, () => setOuverture(true));
+    if (debutUnite) cine.jouer('unite_ouverture', cible, lecon); else lecon();
+  }, [cine.pret, test.pret, test.resultat]); // eslint-disable-line react-hooks/exhaustive-deps
   // Le test de niveau passe avant le premier cours (décision de Capp, 13 nov. 2026).
   if (test.pret && !test.resultat) return (
     <Ecran contenu={{ alignItems: 'center' }}>
@@ -403,20 +424,30 @@ function LeconFlux({ e, D, pile }: { e: Extract<E, { t: 'lecon' }>; D: Donnees; 
   );
   // Accès (29 nov. 2026) : partie gratuite pour tous ; le reste avec un abonnement en mode production ; tout ouvert en mode test.
   const acces = accesLeconCommercial(e.lecon, e.unite, e.parcours, offre) as NiveauAcces;
+  if (!ouverture) return <Ecran>{cine.element}<Chargement /></Ecran>;
   return (
+    <>
+    {cine.element}
     <Verrou contenu={{ id: e.lecon.id, acces, roles: ['admin', 'validator'] }} regle={regleSansFormule(e.lecon as { rang_min?: unknown })}>
       <LeconRunner titre={e.lecon.titre} exercices={ex} onQuitter={pile.retour} onFin={async res => {
         const r = await terminerLecon(e.lecon, res.bonnes, res.erreurs);
         // « Mes mots » nourri par les leçons : les mots de la leçon rejoignent le carnet (sans doublon).
         ajouterMesMots(motsDesExercices(ex), `Leçon · ${e.lecon.titre}`).catch(() => 0);
-        pile.remplacer({ t: 'fin', lecon: e.lecon, res, xp: r.xpGagne, parcoursId: e.parcours.id });
+        cine.jouer('lecon_cloture', cible, () => pile.remplacer({ t: 'fin', lecon: e.lecon, res, xp: r.xpGagne, parcoursId: e.parcours.id }));
       }} />
     </Verrou>
+    </>
   );
 }
 function ControleFlux({ unite, exercices, pile, parcoursId }: { unite: Unite; exercices: Exercice[]; pile: Pile; parcoursId: string }) {
   const { validerUnite } = useProgres();
-  return <ControleUnite unite={unite} exercices={exercices} onQuitter={pile.retour} onFin={async (b, s) => { const r = await validerUnite(unite.id, b, s); pile.remplacer({ t: 'finUnite', unite, bonnes: b, sur: s, valide: r.valide, parcoursId }); }} />;
+  const cine = useMomentCinematique();
+  return <>{cine.element}<ControleUnite unite={unite} exercices={exercices} onQuitter={pile.retour} onFin={async (b, s) => {
+    const r = await validerUnite(unite.id, b, s);
+    const suite = () => pile.remplacer({ t: 'finUnite', unite, bonnes: b, sur: s, valide: r.valide, parcoursId });
+    // Unité validée : la veillée de clôture de l'unité (félicitations, ce qui attend).
+    if (r.valide) cine.jouer('unite_cloture', { parcoursId, uniteId: unite.id }, suite); else suite();
+  }} /></>;
 }
 // ------------------------------------------------------------------ Igôlani : la vidéothèque (41-43)
 /** Tous les cours vidéo (collection « cours_artisans ») rangés par catégorie ; les artisans ne sont qu'une catégorie. */

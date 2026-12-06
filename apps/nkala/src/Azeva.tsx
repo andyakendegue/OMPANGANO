@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Modal, Pressable, Share, View } from 'react-native';
 import {
   appliquerTemps, attenteCoeur, bonneReponse, chargerClassementJeux, chargerDefiDuJour, chargerNiveaux, creerDuel, DIALECTES, etatInitial, etoiles, fonctionActive, jouerDuel,
-  lireDuel, mauvaiseReponse, NIVEAUX_INVITE, ouvrirManche, prechargerManches, palierDuNiveau, peutJouer, questionsDuel, RANGS, reglesNiveau, REGLES, demanderPub, reclamerRecompensePub, signalerPub, texteRefus,
+  lireDuel, mauvaiseReponse, NIVEAUX_INVITE, NIVEAUX_SANS_FIN, ouvrirManche, prechargerManches, palierDuNiveau, peutJouer, questionsDuel, RANGS, reglesNiveau, REGLES, demanderPub, reclamerRecompensePub, signalerPub, texteRefus,
   type CreationPub, type Duel, type EtatJeu, type EtatNiveaux, type Ligne, type LigneClassementJeux, type Manche, type QuestionDuel,
 } from '@nkala/noyau';
 import { useAuth } from './AuthProvider';
@@ -30,7 +30,8 @@ type E =
 const num = (v: unknown) => Number(v) || 0;
 const clefEtoiles = (uid: string) => `nkala_etoiles_${uid}`;
 /** Plus haut niveau gagné par jeu, gardé sur l'appareil (le serveur fait foi pour un compte ; sans compte, c'est la seule trace). */
-const clefNiveaux = (uid: string) => `nkala_niveaux_${uid}`;
+// v2 (6 déc. 2026) : les anciennes valeurs du personnel étaient faussées (« niveau 1000 ») ; le serveur fait foi pour un compte.
+const clefNiveaux = (uid: string) => `nkala_niveaux_v2_${uid}`;
 const lireNiveaux = (uid: string): Promise<Record<string, number>> => AsyncStorage.getItem(clefNiveaux(uid)).then(v => (v ? JSON.parse(v) : {})).catch(() => ({}));
 
 /** Les cœurs et les points du joueur (clé de stockage historique conservée : la progression des joueurs reste). */
@@ -206,7 +207,7 @@ function JeuxFlux({ e, dialecte, pile, coeurs, etat }: { e: Extract<E, { t: 'jeu
   return (
     <JeuRunner jeu={e.jeu} manche={manche} dialecte={dialecte} couleur={e.jeu.couleur ?? c.modules.azeva} coeurs={etat.coeurs}
       onQuitter={pile.retour} onBonne={coeurs.bonne} onErreur={coeurs.erreur}
-      onFin={async r => { const x = await enregistrerPartie({ jeuId: e.jeu.id, bonnes: r.bonnes, erreurs: r.erreurs, secondesRestantes: r.secondesRestantes, serie: r.serie, defiId: e.defiId, manche: manche.jeton }); pile.remplacer({ t: 'resultat', jeu: e.jeu, niveau: e.niveau, total: num(e.jeu.niveaux) || 1000, r, score: x.score, xp: x.xpGagne, defiId: e.defiId }); }} />
+      onFin={async r => { const x = await enregistrerPartie({ jeuId: e.jeu.id, bonnes: r.bonnes, erreurs: r.erreurs, secondesRestantes: r.secondesRestantes, serie: r.serie, defiId: e.defiId, manche: manche.jeton }); pile.remplacer({ t: 'resultat', jeu: e.jeu, niveau: e.niveau, total: NIVEAUX_SANS_FIN, r, score: x.score, xp: x.xpGagne, defiId: e.defiId }); }} />
   );
 }
 

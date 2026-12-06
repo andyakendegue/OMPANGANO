@@ -41,6 +41,8 @@ import { registerPush } from './push.ts';
 import { registerAchats } from './achats.ts';
 import { registerOffre } from './offre.ts';
 import { registerCartes } from './cartes.ts';
+import { registerAtelierAudio } from './atelierAudio.ts';
+import { registerCinematiquesVideo } from './cinematiquesVideo.ts';
 import { contributionVisible } from './synchro_contributions.ts';
 import { TAILLE_MIN_AUDIO } from '../../../shared/aRefaire.ts';
 import { aConvertir, assurerCopie, cheminCopie, cheminsValides, convertirEtRattacher, effacerSon } from './sons.ts';
@@ -1274,6 +1276,8 @@ export async function buildApp(deps: Deps): Promise<FastifyInstance> {
   registerSupervision(nk);
   registerMedia(nk, storage);
   registerDonnees(nk, storage);
+  registerAtelierAudio(nk, storage);
+  registerCinematiquesVideo(nk, storage);
   registerRegie(nk);
   registerRadio(nk);
   registerLivres(nk);

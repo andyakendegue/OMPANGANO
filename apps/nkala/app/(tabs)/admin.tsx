@@ -11,6 +11,8 @@ import { CoursDistanceAdmin } from '../../src/AdminCours';
 import { ReversementsAdmin } from '../../src/AdminReversements';
 import { FormulesAdmin } from '../../src/AdminFormules';
 import { ForfaitsAdmin } from '../../src/AdminForfaits';
+import { AtelierAudioAdmin } from '../../src/AdminAudio';
+import { CinematiquesAdmin } from '../../src/AdminCinematiques';
 import { NkorounaAdmin, PaiementsAdmin, ContenusAdmin, InterrupteursAdmin, JournalAdmin, ModerationHabitants, SupervisionAdmin } from '../../src/AdminNkala';
 
 // Quatre groupes comme AdminDashboard.tsx. Les droits sont vérifiés par le serveur ; l'onglet n'est visible que des administrateurs.
@@ -24,6 +26,8 @@ export default function Administration() {
       { id: 'supervision', label: 'Supervision', contenu: <SupervisionAdmin /> },
       { id: 'contenus', label: 'Contenus (CSV/JSON)', contenu: <ContenusAdmin /> },
       { id: 'ia', label: 'Assistant IA', contenu: <IaAdmin /> },
+      { id: 'audio', label: 'Atelier audio', contenu: <AtelierAudioAdmin /> },
+      { id: 'cinematiques', label: 'Cinématiques', contenu: <CinematiquesAdmin /> },
       { id: 'regie', label: 'Régie pub', contenu: <RegieAdmin /> },
       { id: 'push', label: 'Notifications', contenu: <PushAdmin /> },
       { id: 'interrupteurs', label: 'Interrupteurs', contenu: <InterrupteursAdmin /> },

@@ -35,6 +35,8 @@ export * from './rangs';
 export * from './telephone';
 export * from './moteurs';
 export * from './moteurs2';
+export * from './moteurs3';
+export * from './cinematiques';
 export * from './difficulte';
 export * from './lecons';
 export * from './phonetique';

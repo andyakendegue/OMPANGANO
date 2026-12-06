@@ -21,7 +21,7 @@ export const cleContenu = (secret: string, collection: string, id: string): Buff
 export const cheminMedia = (collection: string, id: string, fichier: string) => `media/${collection}/${id}/${fichier}`;
 
 /** Adresse publique de l'API (PUBLIC_API_URL, sinon celle de la requête derrière le proxy). */
-export const baseApi = (req: FastifyRequest, env: NodeJS.ProcessEnv) => (env.PUBLIC_API_URL || `${req.protocol}://${req.hostname}`).replace(/\/+$/, '');
+export const baseApi = (req: FastifyRequest, env: NodeJS.ProcessEnv) => (env.PUBLIC_API_URL || `${req.protocol}://${(req as { host?: string }).host ?? req.hostname}`).replace(/\/+$/, '');
 
 /** Réécrit la liste de lecture : clé → adresse de licence, segments → URL présignées. */
 export async function reecrirePlaylist(texte: string, o: { collection: string; id: string; urlCle: string; storage: MediaStorage; ttlS?: number }): Promise<string> {
