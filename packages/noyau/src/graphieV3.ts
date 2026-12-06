@@ -13,10 +13,10 @@ export const VERSION_REGLES_V3 = 'DONDO v3.3 (22 nov. 2026)';
 
 /**
  * Lettres et suites qui n'existent pas en v3 (règles § 2.2 et alphabet de Rékanga : è, é, tch, ts, ȼ, dj, dy, ñ, ṽ, v̂, gh, gn ;
- * et, rappel de Capp du 6 déc. 2026, **ni h, ni q, ni x** : le h n'existe que dans les lettres ngh, sh, jh ; ch, tx, thc sont des
- * anciennes façons d'écrire c).
+ * et, rappel de Capp du 6 déc. 2026, **ni h, ni q, ni x** : le h n'existe que dans la lettre ngh (onghwana) ; plus de sh ni de jh,
+ * écrits c et j ; ch, tx, thc sont des anciennes façons d'écrire c).
  */
-export const LETTRES_V2 = /è|é|tch|dj|dy|ṽ|v̂|ñ|ȼ|(?<!n)gh|gn|(?<!\p{L})n?ts|(?<![ngsj])h|q|x|ch|tx/iu;
+export const LETTRES_V2 = /è|é|tch|dj|dy|ṽ|v̂|ñ|ȼ|(?<!n)gh|gn|(?<!\p{L})n?ts|(?<!ng)h|q|x|ch|tx/iu;
 /** Même contrôle sans h, q, x, ch : pour les champs où une option peut être un mot français (« Doux », « haute » dans un exercice de sons). */
 export const LETTRES_V2_MIXTE = /è|é|tch|dj|dy|ṽ|v̂|ñ|ȼ|(?<!n)gh|gn|(?<!\p{L})n?ts|tx/iu;
 /** Suites de consonnes v2 rares en français : contrôlées aussi dans les textes français qui citent des mots myènè. */
@@ -59,6 +59,7 @@ function convertirLettres(s: string): string {
     // gh → g, mais jamais dans la lettre ngh (nghomba) ; avant ñ → ngh, qui produit un gh voulu
     [/(?<![nN])gh/g, 'g'], [/(?<![\p{L}])Gh/gu, 'G'], [/gn/g, 'ny'], [/Gn/g, 'Ny'],
     // anciennes façons d'écrire c : nthc, ntx, nch → nc ; thc, tx → c (Ntxuga, y'inthcuga, Nchigo → Ncuga, y'incuga, Ncigo)
+    [/sh/g, 'c'], [/Sh/g, 'C'], [/jh/g, 'j'], [/Jh/g, 'J'], // sh → c, jh → j (Capp, 6 déc. 2026)
     [/nthc/g, 'nc'], [/Nthc/g, 'Nc'], [/ntx/g, 'nc'], [/Ntx/g, 'Nc'], [/nch/g, 'nc'], [/Nch/g, 'Nc'], [/thc/g, 'c'], [/tx/g, 'c'], [/Tx/g, 'C'],
     [/ñ/g, 'ngh'], [/Ñ/g, 'Ngh'], [/v̂|ṽ/g, 'v'], [/V̂|Ṽ/g, 'V'], [/ȼ/g, 'c'], [/Ȼ/g, 'C'],
     [/è/g, 'ê'], [/È/g, 'Ê'], [/é/g, 'e'], [/É/g, 'E'],

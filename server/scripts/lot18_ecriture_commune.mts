@@ -18,6 +18,8 @@ export const CORRECTIONS: Record<string, string> = {
   ogholo: 'ogolo', agholo: 'agolo', ntogholo: 'ntogolo', oghaso: 'ogaso', homba: 'nghomba', hango: 'nghango', handi: 'nghandi',
   ntxuga: 'ncuga', inthcuga: 'incuga', nthcuga: 'ncuga', nchigo: 'ncigo', intcho: 'inco', ewondjo: 'ewonjo', ntcharo: 'ncaro',
   'ndjègèlu': 'njêgêlu',
+  // réponses de Capp du 6 déc. 2026 (liste à valider) ; Raponda-Walker : fidi-fidi p. 156, Adônge p. 9
+  oghni: 'ogoni', revhuni: 'revuni', 'nchô': 'ncô', 'oghoï': 'ogoï', 'hdi-fidi': 'fidi-fidi', 'hdónge': 'adônge',
   // è → ê, é → e (jeux des cours de Ntina et des salles du corps, de la famille, des nombres)
   'ekèï-kèï': 'ekêï-kêï', 'erwagénomo': 'erwagenomo', 'ewèrè': 'ewêrê', 'iké': 'ike', 'itwé': 'itwe', 'ngwè': 'ngwê', 'nkèyi': 'nkêyi',
   'olèngwani': 'olêngwani', 'ompélé': 'ompele', 'ompéndé': 'ompende', 'impéndé': 'impende', 'omu-ngwè': 'omu-ngwê', 'oméno': 'omeno', 'iméno': 'imeno',
@@ -25,7 +27,7 @@ export const CORRECTIONS: Record<string, string> = {
   'nè': 'nê', 'myè': 'myê', 'akéwa': 'akewa', 'salé': 'sale', 'nyéza': 'nyeza', 'nyèmbwè': 'nyêmbwê',
 };
 /** Mots à l'ancienne écriture dont la forme juste n'est pas sûre : laissés tels quels, soumis à Capp. */
-export const A_VALIDER = ['Ompurha', 'revhuni', 'oghni', 'Hdónge', 'Hdi-fidi', 'Hômbina', 'Haa', 'oghoï', 'nchô'];
+export const A_VALIDER = ['Hômbina', 'Haa'];   // Ompurha : mauvaise lecture de « Wao ipêsi » (RW p. 210), corrigée à part
 /** « salé » est aussi un mot français : corrigé seulement dans les champs de jeux où il est myènè (salutations). */
 const SEULEMENT_JEUX = new Set(['salé']);
 

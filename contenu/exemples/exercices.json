@@ -11526,9 +11526,9 @@
   "id": "le-l22-01",
   "lecon_id": "ogendo-l22",
   "type": "cours",
-  "consigne": "ny, sh, jh, ngh",
-  "texte": "Certains sons s'écrivent avec plusieurs lettres. ny : nyama, la viande. ngh se fait au fond de la bouche : nghomba, le porc-épic ; nghango, le médicament ; nghandi, la jalousie. sh et jh sont rares.",
-  "conseil": "Ces lettres ne se séparent jamais : ny, ngh, sh, jh font chacune un seul son.",
+  "consigne": "ny, ngh",
+  "texte": "Certains sons s'écrivent avec plusieurs lettres. ny : nyama, la viande. ngh se fait au fond de la bouche : nghomba, le porc-épic ; nghango, le médicament ; nghandi, la jalousie.",
+  "conseil": "Ces lettres ne se séparent jamais : ny et ngh font chacune un seul son.",
   "source": "Règles de référence v3.3 (§ 2 lettres, § 9 mots décidés par Capp) ; alphabet de Rékanga",
   "ordre": 1
  },

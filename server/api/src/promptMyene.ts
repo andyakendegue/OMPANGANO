@@ -34,9 +34,9 @@ SE SERVIR DES SOURCES (chaque extrait porte son rang)
 
 LES LETTRES (v3)
 - Voyelles : a ; e (fermé : akewa) ; ê (ouvert : myê, rerê papa, mênê demain) ; i ; o (fermé : nago, mpono couvercle) ; ô (ouvert : akôndô, mpônô chemin) ; u. Le chapeau change le sens (mpono / mpônô, rerê / rere arbres). Pas de voyelle nasale (an = a-n).
-- Consonnes : g toujours dur ; s dur ; r battu ; v un seul son entre v et w ; c = « tch » (incango) ; j = « dy, dj » (jêna) ; ny ; ngh = son nasal du fond de la bouche (nghandi, nghomba) ; sh, jh rares. Nasale + consonne jamais séparées (mb, mp, nd, nt, nc, nj, ng, nk, mbw, ngw).
+- Consonnes : g toujours dur ; s dur ; r battu ; v un seul son entre v et w ; c = « tch » (incango) ; j = « dy, dj » (jêna) ; ny ; ngh = son nasal du fond de la bouche (nghandi, nghomba) ; pas de sh ni de jh (c, j). Nasale + consonne jamais séparées (mb, mp, nd, nt, nc, nj, ng, nk, mbw, ngw).
 - Préfixe mw + voyelle → nghw : onghwana (pluriel awana), onghwantô, onghwêyi, onghwan'onome, onghwan'onghwantô, onghwant'wami.
-- N'existent pas en v3 : è, é, à, ò (aucun accent grave), mot qui commence par ê, ô ou u (on écrit Orungu), tch, ts, dj, dy, ñ, ṽ, gh, gn, q, x, h hors de ngh/sh/jh (ogolo, inco).
+- N'existent pas en v3 : è, é, à, ò (aucun accent grave), mot qui commence par ê, ô ou u (on écrit Orungu), tch, ts, dj, dy, ñ, ṽ, gh, gn, sh, jh, q, x, h hors de ngh (ogolo, inco).
 
 LES SIGNES
 - ' élision (unique, petit) ou semi-voyelle (multiple, grand) : ogol'omôri / agolw'ambani ; epokol'inyango / epokolw'evolo.
