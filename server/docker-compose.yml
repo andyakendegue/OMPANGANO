@@ -35,6 +35,9 @@ services:
       context: ..            # racine du dépôt : l'API importe shared/ et src/types
       dockerfile: server/api/Dockerfile
     restart: unless-stopped
+    # n8n (atelier audio) : le nom public du serveur se résout sur 127.0.1.1 dans le conteneur ; on l'envoie vers l'hôte (Caddy de n8n, port 443)
+    extra_hosts:
+      - "vmi3526572.contaboserver.net:host-gateway"
     depends_on:
       postgres: { condition: service_healthy }
       garage: { condition: service_started }

@@ -102,6 +102,21 @@ function SourceSon({ titre, uri, onUri }: { titre: string; uri: string | null; o
   );
 }
 
+/** Rappel (décision du 5 déc.) : ce qui dépend de RunPod (calcul trop lourd pour le processeur du serveur) n'est pas à utiliser tant que le point d'accès n'est pas branché. */
+function AvisRunpod({ portee }: { portee: 'etat' | 'banc' | 'studio' }) {
+  const { c } = useTheme();
+  const texte = portee === 'studio'
+    ? "À ne pas utiliser pour le moment : la conversion de voix (Seed-VC) dépend de RunPod. Sur le serveur, 3 s de son demandent environ 12 minutes, et 30 s sont hors de portée. Elle sera utilisable quand le point d'accès RunPod sera branché."
+    : portee === 'banc'
+      ? "Qwen3-TTS et Parler-TTS dépendent de RunPod : à ne pas utiliser pour le moment. Seul Kokoro est fiable ; les deux autres répondent avec Kokoro."
+      : "Dépendent de RunPod, à ne pas utiliser pour le moment : conversion de voix (Seed-VC), voix décrite (VoiceDesign), moteurs Qwen3-TTS et Parler-TTS. Tournent sur le serveur : synthèse Kokoro, prononciation, réception des enregistrements, reconnaissance des sons, sous-titres (Whisper).";
+  return (
+    <Carte style={{ padding: 12, borderWidth: 1, borderColor: c.erreur }}>
+      <T v="petit" fort>{texte}</T>
+    </Carte>
+  );
+}
+
 // ------------------------------------------------------------------ AU3 : état des services
 function EtatServices() {
   const { c } = useTheme();
@@ -126,6 +141,7 @@ function EtatServices() {
           <T v="petit" style={{ marginTop: 8 }}>Moteur de voix par défaut : {e.moteur_tts_defaut ?? 'kokoro'} · modèle de langue : {e.modele_llm ?? '—'}</T>
         </Carte>
       )}
+      <AvisRunpod portee="etat" />
       <Bouton label="Actualiser" icone="refresh" variante="fantome" charge={charge} onPress={lire} />
     </View>
   );
@@ -154,6 +170,7 @@ function BancDeVoix() {
   };
   return (
     <View style={{ gap: 12 }}>
+      <AvisRunpod portee="banc" />
       <Champ label="Texte en myènè" valeur={texte} onChange={setTexte} placeholder="ekaga" myene maxLength={300} />
       <Champ label="Ou transcription API, avec les tons (prioritaire)" valeur={api} onChange={setApi} placeholder="[èkáɣà]" maxLength={300} />
       <T v="libelle">Voix</T><Rangee>{VOIX_BANC.map(v => <Puce key={v} label={v} actif={voix === v} onPress={() => setVoix(v)} />)}</Rangee>
@@ -210,6 +227,7 @@ function StudioDeVoix() {
   const pret = !!source && (mode === 'decrite' || (!!reference && accord));
   return (
     <View style={{ gap: 12 }}>
+      <AvisRunpod portee="studio" />
       <SourceSon titre="1. Le son de départ (30 s suffisent)" uri={source} onUri={setSource} />
       <T v="carte">2. La voix cible</T>
       <Rangee><Puce label="Voix décrite" actif={mode === 'decrite'} onPress={() => setMode('decrite')} /><Puce label="Voix fournie" actif={mode === 'fournie'} onPress={() => setMode('fournie')} /></Rangee>
