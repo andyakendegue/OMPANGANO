@@ -37,6 +37,26 @@ type Corps = Record<string, unknown>;
 const nombre = (v: unknown, min: number, max: number, defaut: number) => (typeof v === 'number' && Number.isFinite(v) ? Math.min(max, Math.max(min, v)) : defaut);
 const texte = (v: unknown, max: number) => (str(v) ? v.trim().slice(0, max) : '');
 
+/**
+ * Ce que l'atelier peut réellement faire, d'après l'état rendu par n8n (workflow P0). Kokoro dépend du service de voix ; les autres moteurs et la
+ * conversion dépendent d'un point d'accès configuré. La conversion (Seed-VC) n'est praticable que sur RunPod : sur le processeur du serveur,
+ * 3 s de son demandent environ 12 minutes. `AUDIO_CALCUL=runpod` (à poser quand le point d'accès RunPod remplace le service du serveur) l'autorise.
+ */
+export function moteursDisponibles(etat: Record<string, any>): { calcul: 'serveur' | 'runpod'; moteurs: Record<string, boolean> } {
+  const calcul = process.env.AUDIO_CALCUL === 'runpod' ? 'runpod' : 'serveur';
+  const ok = (nom: string) => (Array.isArray(etat.endpoints_runpod) ? etat.endpoints_runpod : []).some((x: any) => x?.nom === nom && x?.etat === 'ok');
+  return {
+    calcul,
+    moteurs: {
+      kokoro: etat.service_voix?.etat === 'ok',
+      qwen3: ok('tts_qwen3'),
+      parler: ok('tts_parler'),
+      voixdecrite: ok('voicedesign'),
+      conversion: ok('vc_seedvc') && calcul === 'runpod',
+    },
+  };
+}
+
 /** Valide les paramètres d'un outil (liste blanche) ; renvoie le corps envoyé à n8n et ce qu'on garde dans le journal (jamais le son). */
 export function validerEssai(outil: string, p: Corps, fail: (s: number, m: string) => never): { corps: Corps; garde: Corps } {
   const son = (cle: string, requis = true) => {
@@ -126,7 +146,8 @@ export function registerAtelierAudio({ app, db, fail, acteur, env }: Ctx, storag
     try {
       const r = await fetch(`${base()}/dondo/audio/etat`, { headers: { 'X-Cle-DONDO': cle() }, signal: AbortSignal.timeout(20_000) });
       if (!r.ok) return { branche: true, joignable: false, statut: r.status };
-      return { branche: true, joignable: true, ...((await r.json()) as object) };
+      const etat = (await r.json()) as Record<string, any>;
+      return { branche: true, joignable: true, ...etat, ...moteursDisponibles(etat) };
     } catch { return { branche: true, joignable: false }; }
   });
 

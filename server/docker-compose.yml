@@ -116,6 +116,8 @@ services:
       # Atelier audio de la console (atelierAudio.ts) : webhooks n8n (https) et leur clé (fichier /opt/ompangano/secrets/n8n_audio.env, recopiée dans .env)
       N8N_AUDIO_URL: ${N8N_AUDIO_URL:-}
       N8N_AUDIO_KEY: ${N8N_AUDIO_KEY:-}
+      # « runpod » quand le point d'accès RunPod remplace le service du serveur : autorise la conversion de voix dans l'atelier (sinon trop lente)
+      AUDIO_CALCUL: ${AUDIO_CALCUL:-serveur}
       # Recherche web de Kak'Igonjo (server/searxng, déployé dans /opt/searxng) : http://172.17.0.1:8710 sur le serveur
       SEARXNG_URL: ${SEARXNG_URL:-}
       BIBLIOTHEQUE_DIR: /data/bibliotheque

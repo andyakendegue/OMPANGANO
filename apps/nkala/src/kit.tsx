@@ -174,7 +174,10 @@ export function Champ({ valeur, onChange, placeholder, icone, secret, clavier, l
   const [f, setF] = useState(false);
   const sel = useRef({ start: valeur.length, end: valeur.length });
   const ref = useRef<TextInput>(null);
-  const changer = (t: string) => onChange(myene || sons === 'graphie' ? normaliserSaisieMyene(valeur, t) : sons === 'api' ? t.normalize('NFC') : t);
+  // Valeur connue du champ : si elle change sans que l'utilisateur ait tapé (transcription calculée depuis la graphie), le curseur passe à la fin.
+  const connu = useRef(valeur);
+  useEffect(() => { if (valeur !== connu.current) { sel.current = { start: valeur.length, end: valeur.length }; connu.current = valeur; } }, [valeur]);
+  const changer = (t: string) => { const v = myene || sons === 'graphie' ? normaliserSaisieMyene(valeur, t) : sons === 'api' ? t.normalize('NFC') : t; connu.current = v; onChange(v); };
   const champ = (
     <View style={[{ minHeight: 56, borderRadius: 16, backgroundColor: c.carte, borderWidth: 1.5, borderColor: f ? c.accent : c.bord, flexDirection: 'row', alignItems: lignes ? 'flex-start' : 'center', gap: 10, paddingHorizontal: 16, paddingVertical: lignes ? 12 : 0 }, style]}>
       {icone && <Ic nom={icone} taille={20} couleur={c.discret} />}
@@ -187,6 +190,7 @@ export function Champ({ valeur, onChange, placeholder, icone, secret, clavier, l
   if (sons) {
     const insererSonIci = (x: string) => {
       const r = insererSon(valeur, sel.current, x);
+      connu.current = r.texte;
       onChange(r.texte);
       sel.current = { start: r.curseur, end: r.curseur };
       ref.current?.focus();
@@ -236,14 +240,15 @@ export function ClavierSons({ familles, onSon }: { familles: FamilleSons[]; onSo
           </Pressable>
         ))}
       </ScrollView>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+      {/* ScrollView immobile : sur téléphone, un toucher hors d'une vue défilante qui ne « garde pas les touchers » ne sert qu'à fermer le clavier (la touche n'écrivait rien). */}
+      <ScrollView scrollEnabled={false} keyboardShouldPersistTaps="always" contentContainerStyle={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
         {(courante?.touches ?? []).map(k => (
           <Pressable key={k.s} onPress={() => onSon(k.s)} accessibilityRole="button" accessibilityLabel={k.nom ?? `signe ${k.s}`}
             style={[touche, { backgroundColor: c.carte, borderColor: c.bord }]}>
             <Text style={{ fontFamily: polices.corps, fontSize: 18, color: c.fort }}>{k.vue ?? k.s}</Text>
           </Pressable>
         ))}
-      </View>
+      </ScrollView>
     </View>
   );
 }

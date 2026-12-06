@@ -102,19 +102,30 @@ function SourceSon({ titre, uri, onUri }: { titre: string; uri: string | null; o
   );
 }
 
-/** Rappel (décision du 5 déc.) : ce qui dépend de RunPod (calcul trop lourd pour le processeur du serveur) n'est pas à utiliser tant que le point d'accès n'est pas branché. */
-function AvisRunpod({ portee }: { portee: 'etat' | 'banc' | 'studio' }) {
+/** État des services, lu une fois pour tous les onglets (relu après 60 s ou à la demande). */
+type EtatAtelier = { moteurs?: Record<string, boolean>; calcul?: string } | null;
+let cacheEtat: { t: number; v: EtatAtelier } | null = null;
+function useMoteurs(): EtatAtelier {
+  const [e, setE] = useState<EtatAtelier>(cacheEtat?.v ?? null);
+  useEffect(() => {
+    if (cacheEtat && Date.now() - cacheEtat.t < 60_000) { setE(cacheEtat.v); return; }
+    let vivant = true;
+    adminAudioServices().then((r: any) => { cacheEtat = { t: Date.now(), v: r }; if (vivant) setE(r); }).catch(() => {});
+    return () => { vivant = false; };
+  }, []);
+  return e;
+}
+const NOMS_MOTEURS: Record<string, string> = { kokoro: 'Kokoro', qwen3: 'Qwen3-TTS', parler: 'Parler-TTS' };
+
+/** Une ligne, seulement si un service manque : ce qui n'est pas branché (RunPod) ne se choisit pas. */
+function AvisServices({ portee }: { portee: 'banc' | 'studio' }) {
   const { c } = useTheme();
-  const texte = portee === 'studio'
-    ? "À ne pas utiliser pour le moment : la conversion de voix (Seed-VC) dépend de RunPod. Sur le serveur, 3 s de son demandent environ 12 minutes, et 30 s sont hors de portée. Elle sera utilisable quand le point d'accès RunPod sera branché."
-    : portee === 'banc'
-      ? "Qwen3-TTS et Parler-TTS dépendent de RunPod : à ne pas utiliser pour le moment. Seul Kokoro est fiable ; les deux autres répondent avec Kokoro."
-      : "Dépendent de RunPod, à ne pas utiliser pour le moment : conversion de voix (Seed-VC), voix décrite (VoiceDesign), moteurs Qwen3-TTS et Parler-TTS. Tournent sur le serveur : synthèse Kokoro, prononciation, réception des enregistrements, reconnaissance des sons, sous-titres (Whisper).";
-  return (
-    <Carte style={{ padding: 12, borderWidth: 1, borderColor: c.erreur }}>
-      <T v="petit" fort>{texte}</T>
-    </Carte>
-  );
+  const e = useMoteurs();
+  if (!e?.moteurs) return null;
+  const m = e.moteurs;
+  const manque = portee === 'banc' ? ['qwen3', 'parler'].filter(k => !m[k]).map(k => NOMS_MOTEURS[k]) : m.conversion ? [] : ['conversion de voix'];
+  if (!manque.length) return null;
+  return <T v="petit" style={{ color: c.discret }}>Pas encore branché (RunPod) : {manque.join(', ')}.</T>;
 }
 
 // ------------------------------------------------------------------ AU3 : état des services
@@ -141,7 +152,6 @@ function EtatServices() {
           <T v="petit" style={{ marginTop: 8 }}>Moteur de voix par défaut : {e.moteur_tts_defaut ?? 'kokoro'} · modèle de langue : {e.modele_llm ?? '—'}</T>
         </Carte>
       )}
-      <AvisRunpod portee="etat" />
       <Bouton label="Actualiser" icone="refresh" variante="fantome" charge={charge} onPress={lire} />
     </View>
   );
@@ -188,12 +198,17 @@ function BancDeVoix() {
   const [vitesse, setVitesse] = useState(1);
   const [tons, setTons] = useState<'accent' | 'fleches' | 'aucun'>('accent');
   const [res, setRes] = useState<Record<string, EssaiAudio | 'en_cours' | null>>({});
+  const [choisis, setChoisis] = useState<string[]>(['kokoro']);
+  const etat = useMoteurs();
+  const dispo = (m: string) => !etat?.moteurs || !!etat.moteurs[m];
+  const actifs = MOTEURS.filter(m => choisis.includes(m) && dispo(m));
+  const basculer = (m: string) => { if (dispo(m)) setChoisis(l => (l.includes(m) ? l.filter(x => x !== m) : [...l, m])); };
   const k = useEssai();
   const lancer = async () => {
     setRes({});
     try {
-      // Les trois moteurs l'un après l'autre : le serveur n'accepte que deux essais à la fois.
-      for (const m of MOTEURS) {
+      // Les moteurs choisis l'un après l'autre : le serveur n'accepte que deux essais à la fois.
+      for (const m of actifs) {
         setRes(r => ({ ...r, [m]: 'en_cours' }));
         const e = await k.lancer('synthese', { ...(texte.trim() ? { texte } : {}), ...(api.trim() ? { api } : {}), moteur: m, voix, vitesse, tons });
         setRes(r => ({ ...r, [m]: e }));
@@ -202,18 +217,19 @@ function BancDeVoix() {
   };
   return (
     <View style={{ gap: 12 }}>
-      <AvisRunpod portee="banc" />
+      <AvisServices portee="banc" />
       <Champ label="Texte en myènè" valeur={texte} onChange={ph.setTexte} placeholder="ekaga" sons="graphie" maxLength={300} />
       <Champ label="Transcription API, avec les tons (calculée, modifiable, prioritaire)" valeur={api} onChange={ph.setApi} placeholder="[èkáɣà]" sons="api" maxLength={300} />
       <OriginesTons ph={ph} />
+      <T v="libelle">Moteurs à essayer</T><Rangee>{MOTEURS.map(m => <Puce key={m} label={dispo(m) ? NOMS_MOTEURS[m] : `${NOMS_MOTEURS[m]} · non branché`} actif={actifs.includes(m)} onPress={() => basculer(m)} />)}</Rangee>
       <T v="libelle">Voix</T><Rangee>{VOIX_BANC.map(v => <Puce key={v} label={v} actif={voix === v} onPress={() => setVoix(v)} />)}</Rangee>
       <T v="libelle">Vitesse</T><Rangee>{[0.7, 0.85, 1, 1.15, 1.3].map(v => <Puce key={v} label={`× ${v}`} actif={vitesse === v} onPress={() => setVitesse(v)} />)}</Rangee>
       <T v="libelle">Tons</T><Rangee>{(['accent', 'fleches', 'aucun'] as const).map(t => <Puce key={t} label={t === 'accent' ? 'Par la hauteur' : t === 'fleches' ? 'Flèches' : 'Sans tons'} actif={tons === t} onPress={() => setTons(t)} />)}</Rangee>
-      <Bouton label="Essayer les trois moteurs" icone="musique" variante="ambre" charge={k.charge} desactive={!texte.trim() && !api.trim()} onPress={lancer} />
+      <Bouton label={actifs.length > 1 ? `Essayer les ${actifs.length} moteurs` : 'Essayer'} icone="musique" variante="ambre" charge={k.charge} desactive={(!texte.trim() && !api.trim()) || !actifs.length} onPress={lancer} />
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
-        {MOTEURS.map(m => { const r = res[m]; return (
+        {actifs.map(m => { const r = res[m]; return (
           <Carte key={m} style={{ padding: 12, gap: 6, flexGrow: 1, minWidth: 150, width: '30%' }}>
-            <T v="carte">{m}</T>
+            <T v="carte">{NOMS_MOTEURS[m]}</T>
             {r === 'en_cours' ? <T v="petit">En cours…</T> : !r ? <T v="petit">—</T> : r.statut === 'echec' ? <T v="petit">Échec : {r.erreur}</T> : (
               <>
                 {r.resultat?.moteur_secours && <Pastille label={`secours : ${r.resultat?.moteur_tts}`} />}
@@ -224,7 +240,6 @@ function BancDeVoix() {
             )}
           </Carte>); })}
       </View>
-      <T v="petit">Seul Kokoro tourne aujourd'hui : les deux autres moteurs répondent avec Kokoro (« secours ») tant qu'ils ne sont pas affinés et branchés.</T>
     </View>
   );
 }
@@ -257,10 +272,12 @@ function StudioDeVoix() {
       }
     } catch (e) { toast(erreur(e)); }
   };
-  const pret = !!source && (mode === 'decrite' || (!!reference && accord));
+  const etat = useMoteurs();
+  const conversionOk = !etat?.moteurs || !!etat.moteurs.conversion;
+  const pret = conversionOk && !!source && (mode === 'decrite' || (!!reference && accord));
   return (
     <View style={{ gap: 12 }}>
-      <AvisRunpod portee="studio" />
+      <AvisServices portee="studio" />
       <SourceSon titre="1. Le son de départ (30 s suffisent)" uri={source} onUri={setSource} />
       <T v="carte">2. La voix cible</T>
       <Rangee><Puce label="Voix décrite" actif={mode === 'decrite'} onPress={() => setMode('decrite')} /><Puce label="Voix fournie" actif={mode === 'fournie'} onPress={() => setMode('fournie')} /></Rangee>
@@ -275,7 +292,7 @@ function StudioDeVoix() {
       )}
       <T v="libelle">Hauteur (demi-tons)</T><Rangee>{[-4, -2, 0, 2, 4].map(d => <Puce key={d} label={d > 0 ? `+${d}` : String(d)} actif={demi === d} onPress={() => setDemi(d)} />)}</Rangee>
       <Bouton label="Convertir" icone="musique" variante="ambre" charge={k.charge} desactive={!pret} onPress={() => convertir(false)} />
-      {mode === 'decrite' && <Bouton label="Essayer les trois voix (femme âgée, fillette, garçon)" variante="fantome" desactive={!source || k.charge} onPress={() => convertir(true)} />}
+      {mode === 'decrite' && <Bouton label="Essayer les trois voix (femme âgée, fillette, garçon)" variante="fantome" desactive={!conversionOk || !source || k.charge} onPress={() => convertir(true)} />}
       {k.charge && <T v="petit">La conversion tourne sur le serveur : compte plusieurs minutes par voix.</T>}
       {sorties.map((s, i) => (
         <Carte key={i} style={{ padding: 12, gap: 6 }}>
