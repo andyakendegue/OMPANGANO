@@ -83,7 +83,7 @@ export const NOM_ASSISTANT = "Kak'Igonjo";
  * Message de bienvenue (formule donnée par Capp). Modifiable depuis la console : collection « Messages », type « kakigonjo »
  * (le premier publié) ; {prénom} y est remplacé par le prénom de l'utilisateur, ou retiré s'il est inconnu.
  */
-export const ACCUEIL_KAKIGONJO = "Mbolo {prénom} ! Myè no Kak'Igonjo. Wulinya myè, de quoi as-tu besoin ?";
+export const ACCUEIL_KAKIGONJO = "Mbolo {prénom} ! Myê no Kak'Igonjo. Wulinya myê, de quoi as-tu besoin ?";
 export function texteAccueil(modele: string | null | undefined, prenom?: string | null): string {
   const p = (prenom ?? '').trim().split(/\s+/)[0];
   return (modele?.trim() || ACCUEIL_KAKIGONJO).replace(/\s*\{\s*pr[ée]nom\s*\}/gi, p ? ` ${p}` : '');

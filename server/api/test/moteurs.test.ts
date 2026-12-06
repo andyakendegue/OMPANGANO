@@ -35,7 +35,7 @@ test('contenus : conversion des types, références, doublons, source myènè', 
     { id: 'e1', lecon_id: 'l1', type: 'associer', options: 'a|b|c', reponse: 'a', mot_myene: 'Mbolo', source: '[LEC]' },
     { id: 'e1', lecon_id: 'l1', type: 'associer' },
     { id: 'e 3', lecon_id: 'l1', type: 'inconnu' },
-    { id: 'e4', lecon_id: 'zzz', type: 'ecouter', mot_myene: 'Akéwa' },
+    { id: 'e4', lecon_id: 'zzz', type: 'ecouter', mot_myene: 'Akewa' },
   ], { lecons: new Set(['l1']) });
   assert.equal(r.valides, 2);
   assert.deepEqual(r.lignes[0].options, ['a', 'b', 'c']);
@@ -44,6 +44,13 @@ test('contenus : conversion des types, références, doublons, source myènè', 
   assert.ok(r.erreurs.some(e => e.champ === 'id' && /invalide/.test(e.message)));
   assert.ok(r.avertissements.some(a => /référence inconnue/.test(a.message)));
   assert.ok(r.avertissements.some(a => /sans source/.test(a.message)), 'tout mot myènè doit porter sa source');
+  // Écriture commune (Capp, 6 déc. 2026) : l'ancienne écriture est refusée à l'import (gh, tch, è, é, h, q, x…).
+  for (const vieux of ['Ogholo', 'Intcho', 'Akéwa', 'Homba', 'Ntxuga']) {
+    const v = validerLignes(s, [{ id: 'v1', lecon_id: 'l1', type: 'ecouter', mot_myene: vieux, source: '[LEC]' }]);
+    assert.equal(v.valides, 0, vieux); assert.match(v.erreurs[0].message, /ancienne écriture/);
+  }
+  assert.equal(validerLignes(s, [{ id: 'v2', lecon_id: 'l1', type: 'ecouter', mot_myene: 'Ogolo nghomba inco', source: '[LEC]' }]).valides, 1, 'ngh reste admis');
+  assert.equal(validerLignes(schemaDe('mots_jeux')!, [{ id: 'm1', myene: 'Ogholo', francais: 'le pied' }]).valides, 0);
   const b = validerTexte('lieux', 'id,categorie_id,nom,latitude,publie\nl1,c1,Marché,"-0,7193",oui\nl2,c1,Autre,abc,non', {});
   assert.equal(b.lignes[0].latitude, -0.7193); assert.equal(b.lignes[0].publie, true); assert.ok(b.erreurs.some(e => e.champ === 'latitude'));
   assert.equal(validerTexte('inconnue', '[]').erreurs.length, 1);

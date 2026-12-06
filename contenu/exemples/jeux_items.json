@@ -35,35 +35,35 @@
  {
   "id": "singulier-pluriel-04",
   "jeu_id": "singulier-pluriel",
-  "enonce": "« Oméno » (le doigt) : au pluriel ?",
-  "reponse": "Iméno",
+  "enonce": "« Omeno » (le doigt) : au pluriel ?",
+  "reponse": "Imeno",
   "leurres": [],
   "niveau": 1,
   "source": "[LEC] Le Corps humain",
   "publie": true,
-  "indice": "Oméno → Iméno"
+  "indice": "Omeno → Imeno"
  },
  {
   "id": "singulier-pluriel-05",
   "jeu_id": "singulier-pluriel",
-  "enonce": "« Ogholo » (le pied) : au pluriel ?",
-  "reponse": "Agholo",
+  "enonce": "« Ogolo » (le pied) : au pluriel ?",
+  "reponse": "Agolo",
   "leurres": [],
   "niveau": 2,
   "source": "[LEC] Le Corps humain",
   "publie": true,
-  "indice": "Ogholo → Agholo"
+  "indice": "Ogolo → Agolo"
  },
  {
   "id": "singulier-pluriel-06",
   "jeu_id": "singulier-pluriel",
-  "enonce": "« Ompéndé » (la jambe) : au pluriel ?",
-  "reponse": "Impéndé",
+  "enonce": "« Ompende » (la jambe) : au pluriel ?",
+  "reponse": "Impende",
   "leurres": [],
   "niveau": 2,
   "source": "[LEC] Le Corps humain",
   "publie": true,
-  "indice": "Ompéndé → Impéndé"
+  "indice": "Ompende → Impende"
  },
  {
   "id": "singulier-pluriel-07",
@@ -90,13 +90,13 @@
  {
   "id": "singulier-pluriel-09",
   "jeu_id": "singulier-pluriel",
-  "enonce": "« Éréré » (l'arbre) : au pluriel ?",
-  "reponse": "Iréré",
+  "enonce": "« Erere » (l'arbre) : au pluriel ?",
+  "reponse": "Irere",
   "leurres": [],
   "niveau": 1,
   "source": "[LEC] La Nature",
   "publie": true,
-  "indice": "Éréré → Iréré"
+  "indice": "Erere → Irere"
  },
  {
   "id": "singulier-pluriel-10",
@@ -112,7 +112,7 @@
  {
   "id": "touche-ta-tete-01",
   "jeu_id": "touche-ta-tete",
-  "enonce": "Ewondjo",
+  "enonce": "Ewonjo",
   "reponse": "tete",
   "leurres": [],
   "niveau": 1,
@@ -123,7 +123,7 @@
  {
   "id": "touche-ta-tete-02",
   "jeu_id": "touche-ta-tete",
-  "enonce": "Itwé",
+  "enonce": "Itwe",
   "reponse": "cheveux",
   "leurres": [],
   "niveau": 2,
@@ -134,7 +134,7 @@
  {
   "id": "touche-ta-tete-03",
   "jeu_id": "touche-ta-tete",
-  "enonce": "Intcho",
+  "enonce": "Inco",
   "reponse": "oeil",
   "leurres": [],
   "niveau": 1,
@@ -156,7 +156,7 @@
  {
   "id": "touche-ta-tete-05",
   "jeu_id": "touche-ta-tete",
-  "enonce": "Ompélé",
+  "enonce": "Ompele",
   "reponse": "cou",
   "leurres": [],
   "niveau": 1,
@@ -178,7 +178,7 @@
  {
   "id": "touche-ta-tete-07",
   "jeu_id": "touche-ta-tete",
-  "enonce": "Ndjègèlu",
+  "enonce": "Njêgêlu",
   "reponse": "menton",
   "leurres": [],
   "niveau": 2,
@@ -233,7 +233,7 @@
  {
   "id": "touche-ta-tete-12",
   "jeu_id": "touche-ta-tete",
-  "enonce": "Oméno",
+  "enonce": "Omeno",
   "reponse": "doigt",
   "leurres": [],
   "niveau": 2,
@@ -255,7 +255,7 @@
  {
   "id": "touche-ta-tete-14",
   "jeu_id": "touche-ta-tete",
-  "enonce": "Ompéndé",
+  "enonce": "Ompende",
   "reponse": "jambe",
   "leurres": [],
   "niveau": 1,
@@ -277,7 +277,7 @@
  {
   "id": "touche-ta-tete-16",
   "jeu_id": "touche-ta-tete",
-  "enonce": "Ogholo",
+  "enonce": "Ogolo",
   "reponse": "pied",
   "leurres": [],
   "niveau": 1,
@@ -299,7 +299,7 @@
  {
   "id": "range-la-case-01",
   "jeu_id": "range-la-case",
-  "enonce": "Ewondjo",
+  "enonce": "Ewonjo",
   "reponse": "Le corps",
   "leurres": [],
   "niveau": 1,
@@ -310,7 +310,7 @@
  {
   "id": "range-la-case-02",
   "jeu_id": "range-la-case",
-  "enonce": "Itwé",
+  "enonce": "Itwe",
   "reponse": "Le corps",
   "leurres": [],
   "niveau": 1,
@@ -321,7 +321,7 @@
  {
   "id": "range-la-case-03",
   "jeu_id": "range-la-case",
-  "enonce": "Intcho",
+  "enonce": "Inco",
   "reponse": "Le corps",
   "leurres": [],
   "niveau": 1,
@@ -343,7 +343,7 @@
  {
   "id": "range-la-case-05",
   "jeu_id": "range-la-case",
-  "enonce": "Ompélé",
+  "enonce": "Ompele",
   "reponse": "Le corps",
   "leurres": [],
   "niveau": 1,
@@ -376,7 +376,7 @@
  {
   "id": "range-la-case-08",
   "jeu_id": "range-la-case",
-  "enonce": "Onèmè",
+  "enonce": "Onêmê",
   "reponse": "Le corps",
   "leurres": [],
   "niveau": 1,
@@ -464,7 +464,7 @@
  {
   "id": "range-la-case-16",
   "jeu_id": "range-la-case",
-  "enonce": "Windè",
+  "enonce": "Windê",
   "reponse": "La maison",
   "leurres": [],
   "niveau": 1,
@@ -519,7 +519,7 @@
  {
   "id": "range-la-case-21",
   "jeu_id": "range-la-case",
-  "enonce": "Onêmbè",
+  "enonce": "Onêmbê",
   "reponse": "La nourriture",
   "leurres": [],
   "niveau": 1,
@@ -574,7 +574,7 @@
  {
   "id": "range-la-case-26",
   "jeu_id": "range-la-case",
-  "enonce": "Ewèrè",
+  "enonce": "Ewêrê",
   "reponse": "La nourriture",
   "leurres": [],
   "niveau": 1,
@@ -585,7 +585,7 @@
  {
   "id": "range-la-case-27",
   "jeu_id": "range-la-case",
-  "enonce": "Iké",
+  "enonce": "Ike",
   "reponse": "La nourriture",
   "leurres": [],
   "niveau": 1,
@@ -617,7 +617,7 @@
   "id": "compte-avec-moi-03",
   "jeu_id": "compte-avec-moi",
   "enonce": "3",
-  "reponse": "Ntcharo",
+  "reponse": "Ncaro",
   "leurres": [],
   "niveau": 1,
   "source": "[LEC] Comptons ; forme ntcharo : Corrections de Capp, 31 oct. 2026 (00_CORRECTIONS_Capp_2026-10-31.md)",
@@ -657,7 +657,7 @@
   "id": "compte-avec-moi-07",
   "jeu_id": "compte-avec-moi",
   "enonce": "7",
-  "reponse": "Erwagénomo",
+  "reponse": "Erwagenomo",
   "leurres": [],
   "niveau": 2,
   "source": "[LEC] Comptons",
@@ -722,7 +722,7 @@
  {
   "id": "suite-des-nombres-03",
   "jeu_id": "suite-des-nombres",
-  "enonce": "Ntcharo",
+  "enonce": "Ncaro",
   "reponse": "3",
   "leurres": [],
   "niveau": 1,
@@ -774,7 +774,7 @@
  {
   "id": "suite-des-nombres-07",
   "jeu_id": "suite-des-nombres",
-  "enonce": "Erwagénomo",
+  "enonce": "Erwagenomo",
   "reponse": "7",
   "leurres": [],
   "niveau": 2,
@@ -827,7 +827,7 @@
   "id": "marche-aux-nombres-01",
   "jeu_id": "marche-aux-nombres",
   "enonce": "Nago ___ (trois maisons)",
-  "reponse": "ntcharo",
+  "reponse": "ncaro",
   "leurres": [
    "mbani",
    "nayi",
@@ -836,7 +836,7 @@
   "niveau": 1,
   "source": "Corrections de Capp, 31 oct. 2026 (00_CORRECTIONS_Capp_2026-10-31.md) §2",
   "publie": true,
-  "indice": "Nago ntcharo : trois maisons"
+  "indice": "Nago ncaro : trois maisons"
  },
  {
   "id": "marche-aux-nombres-02",
@@ -965,7 +965,7 @@
  {
   "id": "la-famille-01",
   "jeu_id": "la-famille",
-  "enonce": "Rérè",
+  "enonce": "Rerê",
   "reponse": "Papa",
   "leurres": [],
   "niveau": 1,
@@ -975,7 +975,7 @@
  {
   "id": "la-famille-02",
   "jeu_id": "la-famille",
-  "enonce": "Ngwè",
+  "enonce": "Ngwê",
   "reponse": "Maman",
   "leurres": [],
   "niveau": 1,
@@ -1035,7 +1035,7 @@
  {
   "id": "la-famille-08",
   "jeu_id": "la-famille",
-  "enonce": "Omu-ngwè",
+  "enonce": "Omu-ngwê",
   "reponse": "Le frère",
   "leurres": [],
   "niveau": 1,
@@ -1049,7 +1049,7 @@
   "reponse": "Mbolo",
   "leurres": [
    "Mbôluani",
-   "Akéwa",
+   "Akewa",
    "Kôkôlô"
   ],
   "niveau": 1,
@@ -1063,7 +1063,7 @@
   "reponse": "Mbôluani",
   "leurres": [
    "Mbolo",
-   "Akéwa",
+   "Akewa",
    "Yaga"
   ],
   "niveau": 1,
@@ -1074,9 +1074,9 @@
   "id": "salue-comme-il-faut-03",
   "jeu_id": "salue-comme-il-faut",
   "enonce": "Quelqu'un arrive : tu lui souhaites la bienvenue.",
-  "reponse": "Salé",
+  "reponse": "Sale",
   "leurres": [
-   "Akéwa",
+   "Akewa",
    "Kôkôlô",
    "Yaga"
   ],
@@ -1088,10 +1088,10 @@
   "id": "salue-comme-il-faut-04",
   "jeu_id": "salue-comme-il-faut",
   "enonce": "Tu remercies.",
-  "reponse": "Akéwa",
+  "reponse": "Akewa",
   "leurres": [
    "Mbolo",
-   "Salé",
+   "Sale",
    "Kôkôlô"
   ],
   "niveau": 1,
@@ -1104,9 +1104,9 @@
   "enonce": "Tu demandes quelque chose poliment.",
   "reponse": "Kôkôlô",
   "leurres": [
-   "Akéwa",
+   "Akewa",
    "Mbolo",
-   "Salé"
+   "Sale"
   ],
   "niveau": 1,
   "source": "[LEC] Formules de politesse ; Lexique sourcé (packages/noyau/src/lexique.ts)",
@@ -1118,8 +1118,8 @@
   "enonce": "Tu appelles quelqu'un : « Viens ! »",
   "reponse": "Yaga",
   "leurres": [
-   "Salé",
-   "Akéwa",
+   "Sale",
+   "Akewa",
    "Mbôluani"
   ],
   "niveau": 1,
@@ -1130,9 +1130,9 @@
   "id": "salue-comme-il-faut-07",
   "jeu_id": "salue-comme-il-faut",
   "enonce": "Tu t'excuses.",
-  "reponse": "Nyéza myè",
+  "reponse": "Nyeza myê",
   "leurres": [
-   "Akéwa",
+   "Akewa",
    "Yaga",
    "Mbolo"
   ],
@@ -1143,7 +1143,7 @@
  {
   "id": "classes-d-age-01",
   "jeu_id": "classes-d-age",
-  "enonce": "Ekèï-kèï",
+  "enonce": "Ekêï-kêï",
   "reponse": "1",
   "leurres": [],
   "niveau": 1,
@@ -1182,7 +1182,7 @@
  {
   "id": "classes-d-age-04",
   "jeu_id": "classes-d-age",
-  "enonce": "Olèngwani",
+  "enonce": "Olêngwani",
   "reponse": "4",
   "leurres": [],
   "niveau": 1,
@@ -1221,7 +1221,7 @@
  {
   "id": "classes-d-age-07",
   "jeu_id": "classes-d-age",
-  "enonce": "Onèró",
+  "enonce": "Onêro",
   "reponse": "7",
   "leurres": [],
   "niveau": 1,
@@ -1248,7 +1248,7 @@
   "id": "devinettes-01",
   "jeu_id": "devinettes",
   "enonce": "Nago nogo-pa, ompombana fô ! (Une maison sans portes ?)",
-  "reponse": "Iké (l'œuf)",
+  "reponse": "Ike (l'œuf)",
   "leurres": [
    "Nago (la maison)",
    "Owaro (la pirogue)",
@@ -1261,12 +1261,12 @@
  {
   "id": "devinettes-02",
   "jeu_id": "devinettes",
-  "enonce": "Anaga ngwè mo, w'ayènana ? (Deux enfants de même mère qui ne se voient jamais ?)",
+  "enonce": "Anaga ngwê mo, w'ayênana ? (Deux enfants de même mère qui ne se voient jamais ?)",
   "reponse": "Aroyi (les oreilles)",
   "leurres": [
-   "Intcho (l'œil)",
+   "Inco (l'œil)",
    "Agô (les bras)",
-   "Agholo (les pieds)"
+   "Agolo (les pieds)"
   ],
   "niveau": 1,
   "source": "[LEC] LES DEVINETTES EN OMYENE",
@@ -1275,7 +1275,7 @@
  {
   "id": "devinettes-03",
   "jeu_id": "devinettes",
-  "enonce": "Winô nè : « Mpyo ! » Winô nè : « Nkèyi ». (L'un a chaud, l'autre a froid ?)",
+  "enonce": "Winô nê : « Mpyo ! » Winô nê : « Nkêyi ». (L'un a chaud, l'autre a froid ?)",
   "reponse": "Owaro (la pirogue)",
   "leurres": [
    "Ogoni (le feu)",

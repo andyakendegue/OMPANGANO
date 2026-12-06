@@ -1,5 +1,6 @@
 import { csvVersObjets } from './csv';
 import { schemaDe, type Champ, type SchemaContenu } from './schemas';
+import { controlerAffiche, ecartsExercice } from '../graphieV3';
 
 export interface ErreurLigne { ligne: number; champ?: string; message: string }
 export interface RapportImportContenu {
@@ -69,9 +70,19 @@ export function validerLignes(schema: SchemaContenu, brutes: Record<string, unkn
     // Règle du corpus : tout contenu myènè porte sa source.
     if ((sortie.mot_myene || sortie.myene) && !sortie.source && schema.champs.some(c => c.nom === 'source'))
       rapport.avertissements.push({ ligne, champ: 'source', message: 'mot myènè sans source : à compléter avant publication' });
+    // Écriture commune (alphabet de Rékanga) : un champ myènè à l'ancienne écriture (tch, dj, gh, è, é, h, q, x…) est refusé.
+    for (const e of ecartsEcriture(schema.id, sortie)) { rapport.erreurs.push({ ligne, champ: e.champ, message: `ancienne écriture : « ${e.extrait} » (règles de référence v3, § 2)` }); ok = false; }
     if (ok) { rapport.valides++; rapport.lignes.push(sortie); }
   });
   return rapport;
+}
+
+/** Écarts d'écriture des champs myènè d'une ligne (exercices : contrôle complet ; banque de mots des jeux : le mot). */
+export function ecartsEcriture(collection: string, l: Record<string, unknown>) {
+  const v2 = (e: { regle: string }) => e.regle === 'lettre_v2' || e.regle === 'accent_grave';
+  if (collection === 'exercices') return ecartsExercice(l).filter(v2);
+  if (collection === 'mots_jeux') return controlerAffiche('myene', l.myene as string, true).filter(v2);
+  return [];
 }
 
 /** Texte brut (CSV ou JSON) → rapport. Le format est détecté : « [ » ou « { » = JSON. */

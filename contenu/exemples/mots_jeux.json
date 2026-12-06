@@ -11,7 +11,7 @@
  },
  {
   "id": "m-akewa",
-  "myene": "Akéwa",
+  "myene": "Akewa",
   "francais": "Merci",
   "theme": "salutations",
   "niveau": 1,
@@ -71,7 +71,7 @@
  },
  {
   "id": "m-sale",
-  "myene": "Salé",
+  "myene": "Sale",
   "francais": "Bienvenue",
   "theme": "salutations",
   "niveau": 1,
@@ -81,7 +81,7 @@
  },
  {
   "id": "corps-ewondjo",
-  "myene": "Ewondjo",
+  "myene": "Ewonjo",
   "francais": "La tête",
   "theme": "corps",
   "niveau": 2,
@@ -91,7 +91,7 @@
  },
  {
   "id": "corps-itwe",
-  "myene": "Itwé",
+  "myene": "Itwe",
   "francais": "Les cheveux",
   "theme": "corps",
   "niveau": 1,
@@ -101,7 +101,7 @@
  },
  {
   "id": "corps-intcho",
-  "myene": "Intcho",
+  "myene": "Inco",
   "francais": "L'œil",
   "theme": "corps",
   "niveau": 2,
@@ -121,7 +121,7 @@
  },
  {
   "id": "corps-ompele",
-  "myene": "Ompélé",
+  "myene": "Ompele",
   "francais": "Le cou",
   "theme": "corps",
   "niveau": 2,
@@ -151,7 +151,7 @@
  },
  {
   "id": "corps-oneme",
-  "myene": "Onèmè",
+  "myene": "Onêmê",
   "francais": "La langue",
   "theme": "corps",
   "niveau": 1,
@@ -211,7 +211,7 @@
  },
  {
   "id": "corps-omeno",
-  "myene": "Oméno",
+  "myene": "Omeno",
   "francais": "Le doigt",
   "theme": "corps",
   "niveau": 1,
@@ -231,7 +231,7 @@
  },
  {
   "id": "corps-ompende",
-  "myene": "Ompéndé",
+  "myene": "Ompende",
   "francais": "La jambe",
   "theme": "corps",
   "niveau": 2,
@@ -251,7 +251,7 @@
  },
  {
   "id": "corps-ogholo",
-  "myene": "Ogholo",
+  "myene": "Ogolo",
   "francais": "Le pied",
   "theme": "corps",
   "niveau": 2,
@@ -291,7 +291,7 @@
  },
  {
   "id": "corps-ndjegelu",
-  "myene": "Ndjègèlu",
+  "myene": "Njêgêlu",
   "francais": "Le menton",
   "theme": "corps",
   "niveau": 3,
@@ -361,7 +361,7 @@
  },
  {
   "id": "maison-winde",
-  "myene": "Windè",
+  "myene": "Windê",
   "francais": "La fenêtre",
   "theme": "maison",
   "niveau": 1,
@@ -591,7 +591,7 @@
  },
  {
   "id": "animaux-homba",
-  "myene": "Homba",
+  "myene": "Nghomba",
   "francais": "Le porc-épic",
   "theme": "animaux",
   "niveau": 1,
@@ -691,7 +691,7 @@
  },
  {
   "id": "aliments-onembe",
-  "myene": "Onêmbè",
+  "myene": "Onêmbê",
   "francais": "Le miel",
   "theme": "aliments",
   "niveau": 2,
@@ -741,7 +741,7 @@
  },
  {
   "id": "aliments-ewere",
-  "myene": "Ewèrè",
+  "myene": "Ewêrê",
   "francais": "Le poisson",
   "theme": "aliments",
   "niveau": 1,
@@ -751,7 +751,7 @@
  },
  {
   "id": "aliments-ike",
-  "myene": "Iké",
+  "myene": "Ike",
   "francais": "L'œuf",
   "theme": "aliments",
   "niveau": 1,
@@ -841,7 +841,7 @@
  },
  {
   "id": "famille-rere",
-  "myene": "Rérè",
+  "myene": "Rerê",
   "francais": "Papa",
   "theme": "famille",
   "niveau": 1,
@@ -851,7 +851,7 @@
  },
  {
   "id": "famille-ngwe",
-  "myene": "Ngwè",
+  "myene": "Ngwê",
   "francais": "Maman",
   "theme": "famille",
   "niveau": 1,
@@ -891,7 +891,7 @@
  },
  {
   "id": "nombres-ntcharo",
-  "myene": "Ntcharo",
+  "myene": "Ncaro",
   "francais": "Trois",
   "theme": "nombres",
   "niveau": 2,

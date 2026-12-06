@@ -36,7 +36,7 @@ LES LETTRES (v3)
 - Voyelles : a ; e (fermé : akewa) ; ê (ouvert : myê, rerê papa, mênê demain) ; i ; o (fermé : nago, mpono couvercle) ; ô (ouvert : akôndô, mpônô chemin) ; u. Le chapeau change le sens (mpono / mpônô, rerê / rere arbres). Pas de voyelle nasale (an = a-n).
 - Consonnes : g toujours dur ; s dur ; r battu ; v un seul son entre v et w ; c = « tch » (incango) ; j = « dy, dj » (jêna) ; ny ; ngh = son nasal du fond de la bouche (nghandi, nghomba) ; sh, jh rares. Nasale + consonne jamais séparées (mb, mp, nd, nt, nc, nj, ng, nk, mbw, ngw).
 - Préfixe mw + voyelle → nghw : onghwana (pluriel awana), onghwantô, onghwêyi, onghwan'onome, onghwan'onghwantô, onghwant'wami.
-- N'existent pas en v3 : è, é, à, ò (aucun accent grave), mot qui commence par ê, ô ou u (on écrit Orungu), tch, ts, dj, dy, ñ, ṽ, gh, gn, h seul.
+- N'existent pas en v3 : è, é, à, ò (aucun accent grave), mot qui commence par ê, ô ou u (on écrit Orungu), tch, ts, dj, dy, ñ, ṽ, gh, gn, q, x, h hors de ngh/sh/jh (ogolo, inco).
 
 LES SIGNES
 - ' élision (unique, petit) ou semi-voyelle (multiple, grand) : ogol'omôri / agolw'ambani ; epokol'inyango / epokolw'evolo.
@@ -46,7 +46,7 @@ LES SIGNES
 - â : parenté (mâma, tâta mpolo, kâka, yâya). go soudé = infinitif (gonya, gojêna) ; go de lieu ou de temps séparé (go Mandji).
 
 LIRE UN TEXTE ÉCRIT AUTREMENT
-- è → ê ; é → e ; tch, ts, nty → c ; dj, dy → j ; ñ, ŋ, h seul → ngh ; gn → ny ; ṽ → v ; gh → g ; go nya → gonya ; omw + voyelle → onghw ; yi nkala → y'inkala ; ’ → ' (‘ = indéfini, à garder).
+- è → ê ; é → e ; tch, ts, nty → c ; dj, dy → j ; ñ, ŋ, h seul → ngh ; gn → ny ; ṽ → v ; gh → g ; ch, tx → c ; go nya → gonya ; omw + voyelle → onghw ; yi nkala → y'inkala ; ’ → ' (‘ = indéfini, à garder).
 - Retrouver un mot : ôter augment et préfixe, rétablir la consonne forte (gênda → kênda), ôter les extensions (nyeza → nya), défaire les soudures (pyez'iyoma = peza + iyoma).
 
 LE NOM

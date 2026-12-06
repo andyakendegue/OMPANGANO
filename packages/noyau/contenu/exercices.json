@@ -1243,16 +1243,6 @@
   "ordre": 14
  },
  {
-  "id": "nl8-son-15",
-  "lecon_id": "ntina-l8",
-  "type": "son",
-  "consigne": "Observe le lieu d'articulation et le flux d'air, écoute, répète.",
-  "graphie": "h",
-  "source": "Ambouroue 2007, p. 12-18 ; [LEC] Comment écrire l'Omyènè ; RÈGLES DONDO § 2.2",
-  "ordre": 15,
-  "publie": false
- },
- {
   "id": "nl8-qs-16",
   "lecon_id": "ntina-l8",
   "type": "quel_son",
@@ -8382,7 +8372,7 @@
   "lecon_id": "ntina-l23",
   "type": "ecouter",
   "consigne": "Écoute et répète.",
-  "mot_myene": "Homba",
+  "mot_myene": "Nghomba",
   "mot_francais": "le porc-épic",
   "illustration": "🦔",
   "source": "[LEC] Animaux du Gabon",
@@ -16324,7 +16314,7 @@
      {
       "x": 24,
       "y": 84,
-      "mot": "homba",
+      "mot": "nghomba",
       "sens": "le porc-épic",
       "illustration": "🦔",
       "plan": 2,
@@ -17139,7 +17129,7 @@
      {
       "x": 24,
       "y": 84,
-      "mot": "homba",
+      "mot": "nghomba",
       "sens": "le porc-épic",
       "illustration": "🦔",
       "plan": 2,
@@ -17641,7 +17631,7 @@
    {
     "x": 24,
     "y": 84,
-    "mot": "homba",
+    "mot": "nghomba",
     "sens": "le porc-épic",
     "illustration": "🦔",
     "plan": 2,
@@ -20354,7 +20344,7 @@
      {
       "x": 24,
       "y": 84,
-      "mot": "homba",
+      "mot": "nghomba",
       "sens": "le porc-épic",
       "illustration": "🦔",
       "plan": 2,
@@ -21203,7 +21193,7 @@
      {
       "x": 24,
       "y": 84,
-      "mot": "homba",
+      "mot": "nghomba",
       "sens": "le porc-épic",
       "illustration": "🦔",
       "plan": 2,
@@ -34054,9 +34044,9 @@
   "lecon_id": "ikoko-l22",
   "type": "ecouter",
   "consigne": "Écoute et répète.",
-  "mot_myene": "Ompurha winô mênyônô dê ti gor'oga.",
+  "mot_myene": "Wao ipêsi mênyônô dê ti gor'oga.",
   "mot_francais": "Ils exposèrent cette affaire au roi. (mpongwè)",
-  "source": "Raponda-Walker 1995, Dictionnaire mpongwé-français, p. 209 (s.v. Ipèdyè)",
+  "source": "Raponda-Walker 1995, Dictionnaire mpongwé-français, p. 210 (s.v. Ipêsi)",
   "ordre": 3,
   "dialecte": "mpongwe"
  },
@@ -34114,8 +34104,8 @@
   "id": "k2-22-08",
   "lecon_id": "ikoko-l22",
   "type": "associer",
-  "consigne": "Que veut dire « Ompurha winô mênyônô dê ti gor'oga. » ?",
-  "mot_myene": "Ompurha winô mênyônô dê ti gor'oga.",
+  "consigne": "Que veut dire « Wao ipêsi mênyônô dê ti gor'oga. » ?",
+  "mot_myene": "Wao ipêsi mênyônô dê ti gor'oga.",
   "options": [
    "Ancienne alliance.",
    "La veille d'une fête.",
@@ -34123,7 +34113,7 @@
    "Croire fermement."
   ],
   "reponse": "Ils exposèrent cette affaire au roi.",
-  "source": "Raponda-Walker 1995, Dictionnaire mpongwé-français, p. 209 (s.v. Ipèdyè)",
+  "source": "Raponda-Walker 1995, Dictionnaire mpongwé-français, p. 210 (s.v. Ipêsi)",
   "ordre": 8,
   "dialecte": "mpongwe"
  },
@@ -34230,16 +34220,16 @@
   "type": "ordre",
   "consigne": "Remets les mots dans l'ordre : « Ils exposèrent cette affaire au roi »",
   "options": [
-   "winô",
+   "ipêsi",
    "ti",
-   "Ompurha",
+   "Wao",
    "dê",
    "mênyônô",
    "gor'oga."
   ],
-  "reponse": "Ompurha winô mênyônô dê ti gor'oga.",
+  "reponse": "Wao ipêsi mênyônô dê ti gor'oga.",
   "mot_francais": "Ils exposèrent cette affaire au roi.",
-  "source": "Raponda-Walker 1995, Dictionnaire mpongwé-français, p. 209 (s.v. Ipèdyè)",
+  "source": "Raponda-Walker 1995, Dictionnaire mpongwé-français, p. 210 (s.v. Ipêsi)",
   "ordre": 15,
   "dialecte": "mpongwe"
  },
@@ -34282,15 +34272,15 @@
   "lecon_id": "ikoko-l22",
   "type": "trou",
   "consigne": "Complète : « Ils exposèrent cette affaire au roi »",
-  "mot_myene": "___ winô mênyônô dê ti gor'oga.",
+  "mot_myene": "Wao ___ mênyônô dê ti gor'oga.",
   "options": [
    "M'pa",
    "Ivêi",
-   "Ompurha"
+   "ipêsi"
   ],
-  "reponse": "Ompurha",
+  "reponse": "ipêsi",
   "mot_francais": "Ils exposèrent cette affaire au roi.",
-  "source": "Raponda-Walker 1995, Dictionnaire mpongwé-français, p. 209 (s.v. Ipèdyè)",
+  "source": "Raponda-Walker 1995, Dictionnaire mpongwé-français, p. 210 (s.v. Ipêsi)",
   "ordre": 18,
   "dialecte": "mpongwe"
  },
@@ -37061,8 +37051,8 @@
   "lecon_id": "ikoko-l33",
   "type": "proverbe",
   "consigne": "Un proverbe",
-  "mot_myene": "Nkango yi nthcuga, y'avali jôgu go dalie nce môri.",
-  "mot_francais": "Le fruit nthcuga, prisé des éléphants, fit un jour virer de bord le chef de la troupe.",
+  "mot_myene": "Nkango yi ncuga, y'avali jôgu go dalie nce môri.",
+  "mot_francais": "Le fruit ncuga, prisé des éléphants, fit un jour virer de bord le chef de la troupe.",
   "texte": "Lis-le à voix haute, puis demande-toi dans quelle situation un ancien le dirait.",
   "source": "Leçons omyènè, 04_tradition_orale/Proverbes O.docx (+ Mbya y.docx) (PRV-0024)",
   "ordre": 6
@@ -37112,7 +37102,7 @@
   "consigne": "Que dit ce proverbe : « Eswangongo olunda gi bowa, vend'ibow'isê sa mana, ê dagina ka nyongê. » ?",
   "mot_myene": "Eswangongo olunda gi bowa, vend'ibow'isê sa mana, ê dagina ka nyongê.",
   "options": [
-   "Le fruit nthcuga, prisé des éléphants, fit un jour virer de bord le chef de la troupe.",
+   "Le fruit ncuga, prisé des éléphants, fit un jour virer de bord le chef de la troupe.",
    "Tu parles avec un imbécile : descends avec lui dans les moindres détails.",
    "L'eswangongo, oiseau aux belles plumes, se les arrache pour faire le nid de ses petits : tant qu'il vit, la gloire de ses plumes lui importe peu."
   ],
@@ -37128,7 +37118,7 @@
   "mot_myene": "M'onaga re juwa ni nkele.",
   "options": [
    "Celui-ci pleure, celui-là aussi : ils ne s'essuient pas mutuellement les larmes.",
-   "Le fruit nthcuga, prisé des éléphants, fit un jour virer de bord le chef de la troupe.",
+   "Le fruit ncuga, prisé des éléphants, fit un jour virer de bord le chef de la troupe.",
    "Une eau saumâtre n'est pas improductive."
   ],
   "reponse": "Une eau saumâtre n'est pas improductive.",
@@ -37170,14 +37160,14 @@
   "id": "k2-33-14",
   "lecon_id": "ikoko-l33",
   "type": "associer",
-  "consigne": "Que dit ce proverbe : « Nkango yi nthcuga, y'avali jôgu go dalie nce môri. » ?",
-  "mot_myene": "Nkango yi nthcuga, y'avali jôgu go dalie nce môri.",
+  "consigne": "Que dit ce proverbe : « Nkango yi ncuga, y'avali jôgu go dalie nce môri. » ?",
+  "mot_myene": "Nkango yi ncuga, y'avali jôgu go dalie nce môri.",
   "options": [
    "Celui-ci pleure, celui-là aussi : ils ne s'essuient pas mutuellement les larmes.",
-   "Le fruit nthcuga, prisé des éléphants, fit un jour virer de bord le chef de la troupe.",
+   "Le fruit ncuga, prisé des éléphants, fit un jour virer de bord le chef de la troupe.",
    "Rakata est mort de faim en comptant sur le manguier suivant."
   ],
-  "reponse": "Le fruit nthcuga, prisé des éléphants, fit un jour virer de bord le chef de la troupe.",
+  "reponse": "Le fruit ncuga, prisé des éléphants, fit un jour virer de bord le chef de la troupe.",
   "source": "Leçons omyènè, 04_tradition_orale/Proverbes O.docx (+ Mbya y.docx) (PRV-0024)",
   "ordre": 14
  },
@@ -37240,7 +37230,7 @@
   "lecon_id": "ikoko-l34",
   "type": "proverbe",
   "consigne": "Un proverbe",
-  "mot_myene": "Ntxuga y' alugu y'agogwe go nago, om' anivi yo agogunya yo.",
+  "mot_myene": "Ncuga y' alugu y'agogwe go nago, om' anivi yo agogunya yo.",
   "mot_francais": "La touque d'eau-de-vie ne sort pas de la case si son propriétaire ne la fait pas sortir.",
   "texte": "Lis-le à voix haute, puis demande-toi dans quelle situation un ancien le dirait.",
   "source": "Grammaire mpongwè (Gautier), Grammaire_de_la_langue_mpongwe_e.pdf, p. 127 (PRV-0115)",
@@ -37332,8 +37322,8 @@
   "id": "k2-34-09",
   "lecon_id": "ikoko-l34",
   "type": "associer",
-  "consigne": "Que dit ce proverbe : « Ntxuga y' alugu y'agogwe go nago, om' anivi yo agogunya yo. » ?",
-  "mot_myene": "Ntxuga y' alugu y'agogwe go nago, om' anivi yo agogunya yo.",
+  "consigne": "Que dit ce proverbe : « Ncuga y' alugu y'agogwe go nago, om' anivi yo agogunya yo. » ?",
+  "mot_myene": "Ncuga y' alugu y'agogwe go nago, om' anivi yo agogunya yo.",
   "options": [
    "On a tailladé la peau, une plaie est venue : c'est toi qui as ouvert la blessure.",
    "La touque d'eau-de-vie ne sort pas de la case si son propriétaire ne la fait pas sortir.",
@@ -38680,7 +38670,7 @@
   "type": "proverbe",
   "consigne": "Un proverbe",
   "mot_myene": "Za g'ivongo, zê re tulino nyêmbwê.",
-  "mot_francais": "Ne fais pas du nyèmbwè pour du poisson que tu n'as pas encore pêché.",
+  "mot_francais": "Ne fais pas du nyêmbwê pour du poisson que tu n'as pas encore pêché.",
   "texte": "Lis-le à voix haute, puis demande-toi dans quelle situation un ancien le dirait.",
   "source": "Leçons omyènè, 04_tradition_orale/Proverbes O.docx (+ Mbya y.docx) (PRV-0002)",
   "ordre": 3
@@ -38739,7 +38729,7 @@
   "options": [
    "Si quelqu'un dit du mal de toi, ne te prends pas la tête : les guêpes piquent toujours les fleurs les plus belles.",
    "Le rat fouisseur n'est pas beau.",
-   "Ne fais pas du nyèmbwè pour du poisson que tu n'as pas encore pêché."
+   "Ne fais pas du nyêmbwê pour du poisson que tu n'as pas encore pêché."
   ],
   "reponse": "Si quelqu'un dit du mal de toi, ne te prends pas la tête : les guêpes piquent toujours les fleurs les plus belles.",
   "source": "Leçons omyènè, 04_tradition_orale/PROVERBES.docx (PRV-0079)",
@@ -38768,11 +38758,11 @@
   "consigne": "Que dit ce proverbe : « Za g'ivongo, zê re tulino nyêmbwê. » ?",
   "mot_myene": "Za g'ivongo, zê re tulino nyêmbwê.",
   "options": [
-   "Ne fais pas du nyèmbwè pour du poisson que tu n'as pas encore pêché.",
+   "Ne fais pas du nyêmbwê pour du poisson que tu n'as pas encore pêché.",
    "Le cochon ne fouille pas le champ du voisin, seulement celui de sa mère.",
    "Dans la pirogue d'autrui, ne prends pas tes aises."
   ],
-  "reponse": "Ne fais pas du nyèmbwè pour du poisson que tu n'as pas encore pêché.",
+  "reponse": "Ne fais pas du nyêmbwê pour du poisson que tu n'as pas encore pêché.",
   "source": "Leçons omyènè, 04_tradition_orale/Proverbes O.docx (+ Mbya y.docx) (PRV-0002)",
   "ordre": 10
  },
@@ -38799,7 +38789,7 @@
   "mot_myene": "Mbolo yi nkala re kênda ni mango.",
   "options": [
    "Dans la pirogue d'autrui, ne prends pas tes aises.",
-   "Ne fais pas du nyèmbwè pour du poisson que tu n'as pas encore pêché.",
+   "Ne fais pas du nyêmbwê pour du poisson que tu n'as pas encore pêché.",
    "Un vieillard ne court pas."
   ],
   "reponse": "Un vieillard ne court pas.",
@@ -38813,7 +38803,7 @@
   "consigne": "Que dit ce proverbe : « Mbumba n'imbumba ge menane. » ?",
   "mot_myene": "Mbumba n'imbumba ge menane.",
   "options": [
-   "Ne fais pas du nyèmbwè pour du poisson que tu n'as pas encore pêché.",
+   "Ne fais pas du nyêmbwê pour du poisson que tu n'as pas encore pêché.",
    "Deux fétiches mbumba ne sont pas faits pour vivre ensemble.",
    "Dans la pirogue d'autrui, ne prends pas tes aises."
   ],
@@ -38847,7 +38837,7 @@
   "id": "k2-40-15",
   "lecon_id": "ikoko-l40",
   "type": "ordre",
-  "consigne": "Remets le proverbe dans l'ordre : « Ne fais pas du nyèmbwè pour du poisson que tu n'as pas encore pêché »",
+  "consigne": "Remets le proverbe dans l'ordre : « Ne fais pas du nyêmbwê pour du poisson que tu n'as pas encore pêché »",
   "options": [
    "tulino",
    "g'ivongo,",
@@ -38857,7 +38847,7 @@
    "re"
   ],
   "reponse": "Za g'ivongo, zê re tulino nyêmbwê.",
-  "mot_francais": "Ne fais pas du nyèmbwè pour du poisson que tu n'as pas encore pêché.",
+  "mot_francais": "Ne fais pas du nyêmbwê pour du poisson que tu n'as pas encore pêché.",
   "source": "Leçons omyènè, 04_tradition_orale/Proverbes O.docx (+ Mbya y.docx) (PRV-0002)",
   "ordre": 15
  },

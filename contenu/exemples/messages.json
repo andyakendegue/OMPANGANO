@@ -16,7 +16,7 @@
  {
   "id": "msg-victoire",
   "type": "victoire",
-  "texte": "Akéwa ! Bien joué.",
+  "texte": "Akewa ! Bien joué.",
   "ton": "tu",
   "publie": true
  },
@@ -30,7 +30,7 @@
  {
   "id": "msg-kakigonjo",
   "type": "kakigonjo",
-  "texte": "Mbolo {prénom} ! Myè no Kak'Igonjo. Wulinya myè, de quoi as-tu besoin ?",
+  "texte": "Mbolo {prénom} ! Myê no Kak'Igonjo. Wulinya myê, de quoi as-tu besoin ?",
   "ton": "tu",
   "publie": true
  }

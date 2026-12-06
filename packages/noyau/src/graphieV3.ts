@@ -11,8 +11,14 @@
 /** Version des règles appliquées par ce module. */
 export const VERSION_REGLES_V3 = 'DONDO v3.3 (22 nov. 2026)';
 
-/** Lettres et suites qui n'existent plus en v3 (règles § 2.2 : è, é, tch, ts, ȼ, dj, dy, ñ, ṽ, v̂, gh, gn ; h seul). */
-export const LETTRES_V2 = /è|é|tch|dj|dy|ṽ|v̂|ñ|ȼ|(?<!n)gh|gn|(?<!\p{L})n?ts/iu;
+/**
+ * Lettres et suites qui n'existent pas en v3 (règles § 2.2 et alphabet de Rékanga : è, é, tch, ts, ȼ, dj, dy, ñ, ṽ, v̂, gh, gn ;
+ * et, rappel de Capp du 6 déc. 2026, **ni h, ni q, ni x** : le h n'existe que dans les lettres ngh, sh, jh ; ch, tx, thc sont des
+ * anciennes façons d'écrire c).
+ */
+export const LETTRES_V2 = /è|é|tch|dj|dy|ṽ|v̂|ñ|ȼ|(?<!n)gh|gn|(?<!\p{L})n?ts|(?<![ngsj])h|q|x|ch|tx/iu;
+/** Même contrôle sans h, q, x, ch : pour les champs où une option peut être un mot français (« Doux », « haute » dans un exercice de sons). */
+export const LETTRES_V2_MIXTE = /è|é|tch|dj|dy|ṽ|v̂|ñ|ȼ|(?<!n)gh|gn|(?<!\p{L})n?ts|tx/iu;
 /** Suites de consonnes v2 rares en français : contrôlées aussi dans les textes français qui citent des mots myènè. */
 export const SUITES_V2 = /tch|(?<!a)dj|dy|ṽ|ñ|ȼ|(?<!n)gh/i; // « adjectif » est du français
 
@@ -50,7 +56,10 @@ function convertirLettres(s: string): string {
     [/ntch/g, 'nc'], [/Ntch/g, 'Nc'], [/tch/g, 'c'], [/Tch/g, 'C'],
     [/nts(?=[aeiouêôâ])/g, 'nc'], [/Nts(?=[aeiouêôâ])/g, 'Nc'], [/(?<![\p{L}])ts(?=[aeiouêôâ])/gu, 'c'], [/(?<![\p{L}])Ts(?=[aeiouêôâ])/gu, 'C'],
     [/nd[jy]/g, 'nj'], [/Nd[jy]/g, 'Nj'], [/d[jy]/g, 'j'], [/D[jy]/g, 'J'],
-    [/gh/g, 'g'], [/Gh/g, 'G'], [/gn/g, 'ny'], [/Gn/g, 'Ny'], // avant ñ → ngh, qui produit un gh voulu
+    // gh → g, mais jamais dans la lettre ngh (nghomba) ; avant ñ → ngh, qui produit un gh voulu
+    [/(?<![nN])gh/g, 'g'], [/(?<![\p{L}])Gh/gu, 'G'], [/gn/g, 'ny'], [/Gn/g, 'Ny'],
+    // anciennes façons d'écrire c : nthc, ntx, nch → nc ; thc, tx → c (Ntxuga, y'inthcuga, Nchigo → Ncuga, y'incuga, Ncigo)
+    [/nthc/g, 'nc'], [/Nthc/g, 'Nc'], [/ntx/g, 'nc'], [/Ntx/g, 'Nc'], [/nch/g, 'nc'], [/Nch/g, 'Nc'], [/thc/g, 'c'], [/tx/g, 'c'], [/Tx/g, 'C'],
     [/ñ/g, 'ngh'], [/Ñ/g, 'Ngh'], [/v̂|ṽ/g, 'v'], [/V̂|Ṽ/g, 'V'], [/ȼ/g, 'c'], [/Ȼ/g, 'C'],
     [/è/g, 'ê'], [/È/g, 'Ê'], [/é/g, 'e'], [/É/g, 'E'],
   ];
@@ -105,7 +114,7 @@ const mots = (s: string) => s.match(/[\p{L}\p{M}'’‘-]+/gu) ?? [];
  * Contrôle d'un texte affiché à l'apprenant. `myene` : le champ est en myènè (toutes les lettres v2 sont interdites) ;
  * sinon (texte français), seules les suites v2 rares en français (tch, dj, dy, ṽ, ñ, gh) sont signalées.
  */
-export function controlerAffiche(champ: string, texte: string | null | undefined, myene: boolean): Ecart[] {
+export function controlerAffiche(champ: string, texte: string | null | undefined, myene: boolean, mixte = false): Ecart[] {
   const t = NFC(String(texte ?? ''));
   if (!t.trim()) return [];
   const res: Ecart[] = [];
@@ -114,7 +123,7 @@ export function controlerAffiche(champ: string, texte: string | null | undefined
   const c = t.match(CROCHETS); if (c) res.push({ champ, regle: 'crochets', extrait: c[0] });
   // Règles v3.6 : aucun accent grave dans un texte myènè (è, à, ì, ò, ù, ề, ồ).
   if (myene) { const g = mots(t).find(m => /[àèìòùềồ]/i.test(m) && !FRANCAIS_ADMIS.has(m.toLocaleLowerCase('fr')) && !(m.length === 1)); if (g) res.push({ champ, regle: 'accent_grave', extrait: g }); }
-  const rx = myene ? LETTRES_V2 : SUITES_V2;
+  const rx = myene ? (mixte ? LETTRES_V2_MIXTE : LETTRES_V2) : SUITES_V2;
   // Dans un texte français, « tch », « dy », « dj » seuls disent comment se prononce c ou j (règles § 2.2) : admis.
   const fautif = mots(t).find(m => rx.test(graveImperatifOte(m)) && !FRANCAIS_ADMIS.has(m.toLocaleLowerCase('fr')) && !(m.length === 1 && !myene) && !(!myene && /^(tch|dy|dj)$/i.test(m)));
   if (fautif) res.push({ champ, regle: 'lettre_v2', extrait: fautif });
@@ -132,10 +141,10 @@ export function ecartsExercice(e: Record<string, any>): Ecart[] {
   r.push(...controlerAffiche('graphie', e.graphie, true));
   for (const o of Array.isArray(e.options) ? e.options : []) {
     if (e.type === 'son' || (e.type === 'ton' && String(o).includes('='))) { const [mot, sens] = String(o).split('=').map(x => x.trim()); r.push(...controlerAffiche('options', mot, true), ...controlerAffiche('options', sens, false)); }
-    else r.push(...controlerAffiche('options', o, optionsMyene));
+    else r.push(...controlerAffiche('options', o, optionsMyene, true));
   }
   const reponseMyene = optionsMyene || e.type === 'dictee';
-  for (const rep of String(e.reponse ?? '').split('/')) r.push(...controlerAffiche('reponse', rep, reponseMyene));
+  for (const rep of String(e.reponse ?? '').split('/')) r.push(...controlerAffiche('reponse', rep, reponseMyene, e.type !== 'dictee'));
   for (const z of Array.isArray(e.zones) ? e.zones : []) r.push(...controlerAffiche('zones', z?.mot, true), ...controlerAffiche('zones', z?.sens, false));
   for (const k of ['consigne', 'mot_francais', 'indice', 'texte', 'conseil']) r.push(...controlerAffiche(k, e[k], false));
   return r;

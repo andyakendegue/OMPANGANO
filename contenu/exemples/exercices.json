@@ -1243,16 +1243,6 @@
   "ordre": 14
  },
  {
-  "id": "nl8-son-15",
-  "lecon_id": "ntina-l8",
-  "type": "son",
-  "consigne": "Observe le lieu d'articulation et le flux d'air, écoute, répète.",
-  "graphie": "h",
-  "source": "Ambouroue 2007, p. 12-18 ; [LEC] Comment écrire l'Omyènè ; RÈGLES DONDO § 2.2",
-  "ordre": 15,
-  "publie": false
- },
- {
   "id": "nl8-qs-16",
   "lecon_id": "ntina-l8",
   "type": "quel_son",
@@ -8382,7 +8372,7 @@
   "lecon_id": "ntina-l23",
   "type": "ecouter",
   "consigne": "Écoute et répète.",
-  "mot_myene": "Homba",
+  "mot_myene": "Nghomba",
   "mot_francais": "le porc-épic",
   "illustration": "🦔",
   "source": "[LEC] Animaux du Gabon",
@@ -16324,7 +16314,7 @@
      {
       "x": 24,
       "y": 84,
-      "mot": "homba",
+      "mot": "nghomba",
       "sens": "le porc-épic",
       "illustration": "🦔",
       "plan": 2,
@@ -17139,7 +17129,7 @@
      {
       "x": 24,
       "y": 84,
-      "mot": "homba",
+      "mot": "nghomba",
       "sens": "le porc-épic",
       "illustration": "🦔",
       "plan": 2,
@@ -17641,7 +17631,7 @@
    {
     "x": 24,
     "y": 84,
-    "mot": "homba",
+    "mot": "nghomba",
     "sens": "le porc-épic",
     "illustration": "🦔",
     "plan": 2,
@@ -20354,7 +20344,7 @@
      {
       "x": 24,
       "y": 84,
-      "mot": "homba",
+      "mot": "nghomba",
       "sens": "le porc-épic",
       "illustration": "🦔",
       "plan": 2,
@@ -21203,7 +21193,7 @@
      {
       "x": 24,
       "y": 84,
-      "mot": "homba",
+      "mot": "nghomba",
       "sens": "le porc-épic",
       "illustration": "🦔",
       "plan": 2,
