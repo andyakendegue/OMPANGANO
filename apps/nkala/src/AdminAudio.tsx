@@ -8,7 +8,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { AudioModule, RecordingPresets, setAudioModeAsync, useAudioPlayer, useAudioPlayerStatus, useAudioRecorder } from 'expo-audio';
 import * as DocumentPicker from 'expo-document-picker';
-import { adminAudioEssai, adminAudioEssais, adminAudioEssayer, adminAudioNoter, adminAudioServices, adminAudioSupprimer, type EssaiAudio, type OutilAudio } from '@nkala/noyau';
+import { adminAudioEssai, adminAudioEssais, adminAudioEssayer, adminAudioNoter, adminAudioServices, adminAudioSupprimer, libelleOrigineTon, phonieDepuisGraphie, type EssaiAudio, type MotPhonie, type OutilAudio } from '@nkala/noyau';
 import { Bouton, Carte, Champ, EtatVide, Ic, Pastille, Puce, Rangee, SectionTitre, T, useConfirmer, useToast } from './kit';
 import { useTheme } from './Prefs';
 
@@ -147,11 +147,43 @@ function EtatServices() {
   );
 }
 
+/**
+ * AU9 : la transcription API se remplit seule depuis la graphie, avec les tons de la table quand ils sont connus. Le champ reste
+ * modifiable : dès qu'on y touche, il n'est plus recalculé (bouton pour reprendre le calcul).
+ */
+function usePhonie() {
+  const [texte, setTexteBrut] = useState('');
+  const [api, setApiBrut] = useState('');
+  const [touche, setTouche] = useState(false);
+  const [mots, setMots] = useState<MotPhonie[]>([]);
+  const setTexte = (t: string) => {
+    setTexteBrut(t);
+    const p = t.trim() ? phonieDepuisGraphie(t) : { api: '', mots: [] };
+    setMots(p.mots);
+    if (!touche) setApiBrut(p.api);
+  };
+  const setApi = (a: string) => { setApiBrut(a); setTouche(true); };
+  const recalculer = () => { setTouche(false); setApiBrut(texte.trim() ? phonieDepuisGraphie(texte).api : ''); };
+  return { texte, setTexte, api, setApi, touche, mots, recalculer };
+}
+function OriginesTons({ ph }: { ph: ReturnType<typeof usePhonie> }) {
+  const { c } = useTheme();
+  if (!ph.mots.length) return null;
+  return (
+    <View style={{ gap: 4 }}>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+        {ph.mots.map((m, i) => <Pastille key={i} label={`${m.ecrit} : ${libelleOrigineTon(m)}`} couleur={m.aVerifier ? c.discret : c.succes} fond={c.carte} />)}
+      </View>
+      {ph.touche && <Bouton label="Recalculer depuis la graphie" petit large={false} variante="fantome" onPress={ph.recalculer} />}
+    </View>
+  );
+}
+
 // ------------------------------------------------------------------ AU4 : banc de voix (trois moteurs côte à côte)
 function BancDeVoix() {
   const toast = useToast();
-  const [texte, setTexte] = useState('');
-  const [api, setApi] = useState('');
+  const ph = usePhonie();
+  const { texte, api } = ph;
   const [voix, setVoix] = useState(VOIX_BANC[0]);
   const [vitesse, setVitesse] = useState(1);
   const [tons, setTons] = useState<'accent' | 'fleches' | 'aucun'>('accent');
@@ -171,8 +203,9 @@ function BancDeVoix() {
   return (
     <View style={{ gap: 12 }}>
       <AvisRunpod portee="banc" />
-      <Champ label="Texte en myènè" valeur={texte} onChange={setTexte} placeholder="ekaga" myene maxLength={300} />
-      <Champ label="Ou transcription API, avec les tons (prioritaire)" valeur={api} onChange={setApi} placeholder="[èkáɣà]" maxLength={300} />
+      <Champ label="Texte en myènè" valeur={texte} onChange={ph.setTexte} placeholder="ekaga" sons="graphie" maxLength={300} />
+      <Champ label="Transcription API, avec les tons (calculée, modifiable, prioritaire)" valeur={api} onChange={ph.setApi} placeholder="[èkáɣà]" sons="api" maxLength={300} />
+      <OriginesTons ph={ph} />
       <T v="libelle">Voix</T><Rangee>{VOIX_BANC.map(v => <Puce key={v} label={v} actif={voix === v} onPress={() => setVoix(v)} />)}</Rangee>
       <T v="libelle">Vitesse</T><Rangee>{[0.7, 0.85, 1, 1.15, 1.3].map(v => <Puce key={v} label={`× ${v}`} actif={vitesse === v} onPress={() => setVitesse(v)} />)}</Rangee>
       <T v="libelle">Tons</T><Rangee>{(['accent', 'fleches', 'aucun'] as const).map(t => <Puce key={t} label={t === 'accent' ? 'Par la hauteur' : t === 'fleches' ? 'Flèches' : 'Sans tons'} actif={tons === t} onPress={() => setTons(t)} />)}</Rangee>
@@ -259,14 +292,17 @@ function StudioDeVoix() {
 // ------------------------------------------------------------------ AU6 : prononciation
 function Prononciation() {
   const toast = useToast();
-  const [mot, setMot] = useState('');
+  const ph = usePhonie();
+  const mot = ph.texte;
   const [son, setSon] = useState<string | null>(null);
   const k = useEssai();
-  const noter = async () => { try { await k.lancer('prononciation', { mot, audio_base64: await enBase64(son!) }); } catch (e) { toast(erreur(e)); } };
+  const noter = async () => { try { await k.lancer('prononciation', { mot, ...(ph.api.trim() ? { api_attendue: ph.api.trim() } : {}), audio_base64: await enBase64(son!) }); } catch (e) { toast(erreur(e)); } };
   const r = k.essai?.resultat;
   return (
     <View style={{ gap: 12 }}>
-      <Champ label="Le mot à dire" valeur={mot} onChange={setMot} placeholder="ekaga" myene maxLength={80} />
+      <Champ label="Le mot à dire" valeur={mot} onChange={ph.setTexte} placeholder="ekaga" sons="graphie" maxLength={80} />
+      <Champ label="Prononciation attendue (API, avec les tons ; calculée, modifiable)" valeur={ph.api} onChange={ph.setApi} placeholder="[èkáɣà]" sons="api" maxLength={120} />
+      <OriginesTons ph={ph} />
       <SourceSon titre="L'enregistrement" uri={son} onUri={setSon} />
       <Bouton label="Noter la prononciation" icone="micro" variante="ambre" charge={k.charge} desactive={!mot.trim() || !son} onPress={noter} />
       {k.essai?.statut === 'echec' && <T v="petit">Échec : {k.essai.erreur}</T>}

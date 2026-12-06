@@ -12,7 +12,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Ellipse, Path, Rect } from 'react-native-svg';
 import { usePrefs, useTheme } from './Prefs';
 import { degrades, marque, ombres, polices, rayons, texte as styles } from './theme';
-import { LETTRES_MYENE, SIGNES_LECTURE, normaliserSaisieMyene } from '@nkala/noyau';
+import { FAMILLES_API, FAMILLES_GRAPHIE, LETTRES_MYENE, SIGNES_LECTURE, insererSon, normaliserSaisieMyene, type FamilleSons } from '@nkala/noyau';
 import { VieilOrungu } from './KakIgonjo';
 
 // ------------------------------------------------------------------ icônes sémantiques → Ionicons
@@ -163,24 +163,36 @@ export function Anneau({ valeur, taille = 64, epaisseur = 7, couleur, children }
 }
 
 // ------------------------------------------------------------------ champs
-export function Champ({ valeur, onChange, placeholder, icone, secret, clavier, lignes, auto, maxLength, onSubmit, focus, style, label, myene }: {
+export function Champ({ valeur, onChange, placeholder, icone, secret, clavier, lignes, auto, maxLength, onSubmit, focus, style, label, myene, sons }: {
   valeur: string; onChange: (t: string) => void; placeholder?: string; icone?: string; secret?: boolean; clavier?: KeyboardTypeOptions; lignes?: number; auto?: 'none' | 'sentences' | 'words'; maxLength?: number; onSubmit?: () => void; focus?: boolean; style?: StyleProp<ViewStyle>; label?: string;
   /** Champ où l'on écrit du myènè : pas de ponctuation « intelligente » ni de correction, barre de lettres au-dessus (E2, E3). */
   myene?: boolean;
+  /** Clavier complet des sons (Atelier audio, AU8) : « graphie » (v3 et autres alphabets) ou « api » (symboles et tons). Propre au champ. */
+  sons?: 'graphie' | 'api';
 }) {
   const { c } = useTheme();
   const [f, setF] = useState(false);
   const sel = useRef({ start: valeur.length, end: valeur.length });
-  const changer = (t: string) => onChange(myene ? normaliserSaisieMyene(valeur, t) : t);
+  const ref = useRef<TextInput>(null);
+  const changer = (t: string) => onChange(myene || sons === 'graphie' ? normaliserSaisieMyene(valeur, t) : sons === 'api' ? t.normalize('NFC') : t);
   const champ = (
     <View style={[{ minHeight: 56, borderRadius: 16, backgroundColor: c.carte, borderWidth: 1.5, borderColor: f ? c.accent : c.bord, flexDirection: 'row', alignItems: lignes ? 'flex-start' : 'center', gap: 10, paddingHorizontal: 16, paddingVertical: lignes ? 12 : 0 }, style]}>
       {icone && <Ic nom={icone} taille={20} couleur={c.discret} />}
-      <TextInput accessibilityLabel={label ?? placeholder} value={valeur} onChangeText={changer} placeholder={placeholder}
+      <TextInput ref={ref} accessibilityLabel={label ?? placeholder} value={valeur} onChangeText={changer} placeholder={placeholder}
         autoCorrect={myene ? false : undefined} spellCheck={myene ? false : undefined} onSelectionChange={e => { sel.current = e.nativeEvent.selection; }} placeholderTextColor={c.discret} secureTextEntry={secret} keyboardType={clavier} multiline={!!lignes} numberOfLines={lignes}
         autoCapitalize={auto ?? 'none'} maxLength={maxLength} onSubmitEditing={onSubmit} autoFocus={focus} onFocus={() => setF(true)} onBlur={() => setF(false)}
         style={[{ flex: 1, fontFamily: polices.corps, fontSize: 16, color: c.fort, minHeight: lignes ? lignes * 22 : 54 }, Platform.OS === 'web' ? ({ outlineStyle: 'none' } as unknown as TextStyle) : null]} />
     </View>
   );
+  if (sons) {
+    const insererSonIci = (x: string) => {
+      const r = insererSon(valeur, sel.current, x);
+      onChange(r.texte);
+      sel.current = { start: r.curseur, end: r.curseur };
+      ref.current?.focus();
+    };
+    return <View style={{ gap: 6 }}>{label ? <T v="libelle">{label}</T> : null}<ClavierSons familles={sons === 'api' ? FAMILLES_API : FAMILLES_GRAPHIE} onSon={insererSonIci} />{champ}</View>;
+  }
   if (!myene) return champ;
   const inserer = (l: string) => {
     const { start, end } = sel.current;
@@ -205,6 +217,34 @@ export function BarreLettres({ onLettre }: { onLettre: (l: string) => void }) {
         </Pressable>
       ))}
     </ScrollView>
+  );
+}
+
+/** Clavier des sons par familles (AU8) : une rangée de familles, puis les touches de la famille choisie. */
+export function ClavierSons({ familles, onSon }: { familles: FamilleSons[]; onSon: (s: string) => void }) {
+  const { c } = useTheme();
+  const [fam, setFam] = useState(familles[0]?.id);
+  const courante = familles.find(x => x.id === fam) ?? familles[0];
+  const touche = { minWidth: 40, height: 38, paddingHorizontal: 8, borderRadius: 10, borderWidth: 1, alignItems: 'center', justifyContent: 'center' } as const;
+  return (
+    <View style={{ gap: 6 }}>
+      <ScrollView horizontal keyboardShouldPersistTaps="always" showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
+        {familles.map(x => (
+          <Pressable key={x.id} onPress={() => setFam(x.id)} accessibilityRole="tab" accessibilityState={{ selected: x.id === courante?.id }}
+            style={{ paddingHorizontal: 10, height: 30, borderRadius: 15, justifyContent: 'center', backgroundColor: x.id === courante?.id ? c.accent : c.carte, borderWidth: 1, borderColor: c.bord }}>
+            <Text style={{ fontFamily: polices.corps, fontSize: 13, color: x.id === courante?.id ? c.surAccent : c.fort }}>{x.titre}</Text>
+          </Pressable>
+        ))}
+      </ScrollView>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+        {(courante?.touches ?? []).map(k => (
+          <Pressable key={k.s} onPress={() => onSon(k.s)} accessibilityRole="button" accessibilityLabel={k.nom ?? `signe ${k.s}`}
+            style={[touche, { backgroundColor: c.carte, borderColor: c.bord }]}>
+            <Text style={{ fontFamily: polices.corps, fontSize: 18, color: c.fort }}>{k.vue ?? k.s}</Text>
+          </Pressable>
+        ))}
+      </View>
+    </View>
   );
 }
 

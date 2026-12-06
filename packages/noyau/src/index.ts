@@ -53,3 +53,5 @@ export * from './lecture';
 export * from './logement';
 export * from './donneesPerso';
 export * from './annonces';
+export * from './clavierSons';
+export * from './tons';

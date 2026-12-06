@@ -3,14 +3,15 @@
  * L'API Nkala relaie vers le service de synthèse interne (server/tts, écoute sur la passerelle Docker) :
  *   POST /v1/audio/synthese { api?: "[m̩bólò]", texte?: "Mbolo", voix?, vitesse?, tons? } → audio/wav
  *   - `api` : transcription phonétique avec tons (prioritaire : c'est elle qui dit le mot juste) ;
- *   - `texte` : graphie DONDO, convertie sans tons (apiDepuisGraphie) quand la transcription manque.
+ *   - `texte` : graphie v3, convertie quand la transcription manque : tons de la table (lots A et B) quand le mot y est,
+ *     règle de l'impératif (accent grave), sinon sons sans tons (phonieDepuisGraphie, TON2 du 6 déc. 2026).
  *   POST /v1/audio/phonemes  → ce que le modèle lira (contrôle, sans calcul audio)
  *   GET  /v1/admin/audio/etat → état du service et voix disponibles
  * Variable : TTS_URL (http://172.17.0.1:8700 sur le serveur). Sans elle : 503, rien d'autre ne casse.
  */
 import { createHash } from 'node:crypto';
 import { aAvantage } from '../../../packages/noyau/src/formules.ts';
-import { apiDepuisGraphie } from '../../../packages/noyau/src/phonetique.ts';
+import { phonieDepuisGraphie } from '../../../packages/noyau/src/tons.ts';
 import { profilAcces } from './profil_acces.ts';
 import { str, type Ctx } from './ctx.ts';
 
@@ -31,7 +32,7 @@ export function registerSynthese({ app, db, fail, acteur, env }: Ctx) {
   };
 
   const demande = (b: any) => {
-    const api = str(b?.api) && b.api.trim() ? b.api.trim() : str(b?.texte) && b.texte.trim() ? apiDepuisGraphie(b.texte) : '';
+    const api = str(b?.api) && b.api.trim() ? b.api.trim() : str(b?.texte) && b.texte.trim() ? phonieDepuisGraphie(b.texte).api : '';
     if (!api) fail(400, 'Transcription (api) ou texte attendu.');
     if (api.length > MAX_CAR) fail(400, `${MAX_CAR} caractères au plus.`);
     return { api, voix: str(b?.voix) ? b.voix.slice(0, 40) : undefined, vitesse: typeof b?.vitesse === 'number' ? b.vitesse : undefined, tons: ['accent', 'fleches', 'aucun'].includes(b?.tons) ? b.tons : undefined };

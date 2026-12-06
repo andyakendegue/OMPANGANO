@@ -29,9 +29,12 @@ test('contrôleur : repère chaque catégorie, laisse passer le v3 et le frança
   assert.equal(controlerAffiche('m', "Wê bel'incango nde ?", true).length, 0);
   assert.equal(controlerAffiche('m', 'Ndjôgu', true)[0]?.regle, 'lettre_v2');
   assert.equal(controlerAffiche('m', 'nghomba', true).length, 0, 'ngh est une lettre v3');
-  assert.equal(controlerAffiche('m', 'vèra', true)[0]?.regle, 'accent_grave', 'règles v3.6 : plus d\'accent grave (vêra)');
+  assert.equal(controlerAffiche('m', 'vèra', true).length, 0, 'v3.10 : è sur la première voyelle = impératif d\'un verbe en e');
+  assert.equal(controlerAffiche('m', 'ròra', true).length, 0, 'v3.10 : accent grave de l\'impératif rétabli');
+  assert.equal(controlerAffiche('m', 'Gềnda godêwa !', true).length, 0);
+  assert.equal(controlerAffiche('m', 'rorà', true)[0]?.regle, 'accent_grave', 'grave seulement sur la première voyelle');
   assert.equal(controlerAffiche('m', 'vêra', true).length, 0);
-  assert.equal(controlerAffiche('m', 'rerè', true)[0]?.regle, 'accent_grave', 'è : jamais en v3.6');
+  assert.notEqual(controlerAffiche('m', 'rerè', true).length, 0, 'è ailleurs que sur la première voyelle : ancien ê');
   assert.equal(controlerAffiche('m', 'Ogholo', true)[0]?.regle, 'lettre_v2');
   assert.equal(controlerAffiche('t', 'Écoute et répète.', false).length, 0, 'é du français admis');
   assert.equal(controlerAffiche('t', 'Le mot « intchango »', false)[0]?.regle, 'lettre_v2', 'tch cité dans un texte français');

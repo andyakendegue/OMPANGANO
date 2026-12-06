@@ -15,6 +15,7 @@ import { useAuth } from './AuthProvider';
 import { catalogue } from './catalogue';
 import { useVersionDonnees } from './donnees';
 import { couleurs, stylesDyn } from './theme';
+import { MelodieDuMot } from './OnenjiImmersif';
 
 const PAGE = 40; // même taille de page que le site web
 
@@ -194,6 +195,8 @@ export function Ezango({ onContribuer }: { onContribuer?: (id: string) => void }
             <Text style={s.discret}>Ethnie {tribuDuDialecte(String(f.dialect))} · {f.recordingsCount || 0} voix enregistrées</Text>
             <Text style={s.myene}>{f.myeneText}</Text>
             {!!f.phoneticApi && <Text style={s.discret}>[{f.phoneticApi}]</Text>}
+            {/* TON2 : la mélodie du mot (transcription de la fiche, sinon table des tons), pour les mots courts. */}
+            {String(f.myeneText || '').trim().split(/\s+/).length <= 3 && <MelodieDuMot mot={f.myeneText} transcription={f.phoneticApi ? `[${String(f.phoneticApi).replace(/^\[|\]$/g, '')}]` : null} largeur={240} />}
             {!!variante && variante !== f.myeneText && <Text style={s.variante}>Variante Ethnie {tribu} : <Text style={{ fontWeight: '900' }}>{variante}</Text></Text>}
             {!!nuance && (
               <View style={{ gap: 2 }}>

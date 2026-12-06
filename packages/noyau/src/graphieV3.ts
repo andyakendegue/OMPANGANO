@@ -9,7 +9,7 @@
  */
 
 /** Version des règles appliquées par ce module. */
-export const VERSION_REGLES_V3 = 'DONDO v3.3 (22 nov. 2026)';
+export const VERSION_REGLES_V3 = 'DONDO v3.10 (6 déc. 2026)';
 
 /**
  * Lettres et suites qui n'existent pas en v3 (règles § 2.2 et alphabet de Rékanga : è, é, tch, ts, ȼ, dj, dy, ñ, ṽ, v̂, gh, gn ;
@@ -92,13 +92,14 @@ const GRAVES: Record<string, string> = { a: 'à', e: 'è', i: 'ì', o: 'ò', u: 
 /** Sens français d'un impératif (« râpe ! », « essuie ! ») ; les formules (« Au revoir ! », « Bienvenue ! ») n'en sont pas. */
 export const sensImperatif = (sens?: string | null) => /!\s*$/.test(sens ?? '') && !/^(au revoir|bienvenue|merci|bonjour|bonsoir|salut)/i.test((sens ?? '').trim());
 /**
- * Règles v3.6 (Capp, 22 nov. 2026, soir) : plus aucun accent grave, l'impératif s'écrit sans signe. La fonction rend le mot
- * tel quel (gardée pour les appels existants) ; l'ancien comportement (accent sur la première voyelle) est désactivé.
+ * Règles v3.10 (Capp, 6 déc. 2026) : **l'accent grave est rétabli** (Rékanga 2022 § 4.4) : ton bas initial de l'impératif, sur la
+ * première voyelle (*ròra*, déménage / *rora*, les épouses). Il avait été supprimé le 22 nov. (v3.6). Un mot de plusieurs mots
+ * ou déjà accentué est rendu tel quel.
  */
 export function accentImperatif(mot: string): string {
-  return mot;
+  return accentImperatifV35(mot);
 }
-/** Ancien accent de l'impératif (v3.3 à v3.5), pour mémoire et pour lire les anciens textes. */
+/** Accent de l'impératif (v3.3 à v3.5, rétabli en v3.10) : grave sur la première voyelle. */
 export function accentImperatifV35(mot: string): string {
   if (/[àèìòùềồ]/.test(mot) || /\s/.test(mot.trim())) return mot;
   const i = [...mot].findIndex(ch => ch.toLowerCase() in GRAVES);
@@ -108,6 +109,14 @@ export function accentImperatifV35(mot: string): string {
   return NFC(l.join(''));
 }
 
+/** Accent grave ailleurs que sur la première voyelle du mot, ou plusieurs accents graves (règles v3.10, § 3 et § 6.5). */
+export function graveMalPlace(mot: string): boolean {
+  const l = [...mot.normalize('NFC')];
+  const graves = l.map((ch, i) => (/[àèìòùềồ]/i.test(ch) ? i : -1)).filter(i => i >= 0);
+  if (!graves.length) return false;
+  const premiere = l.findIndex(ch => /[aeiouêôâàèìòùềồäëïöü]/i.test(ch));
+  return graves.length > 1 || graves[0] !== premiere;
+}
 /** Mots d'un texte (lettres et diacritiques), pour ignorer les mots français admis. */
 const mots = (s: string) => s.match(/[\p{L}\p{M}'’‘-]+/gu) ?? [];
 
@@ -122,8 +131,9 @@ export function controlerAffiche(champ: string, texte: string | null | undefined
   const a = t.match(AUTEURS); if (a) res.push({ champ, regle: 'auteur', extrait: a[0] });
   const s = t.match(RX_TERMES); if (s) res.push({ champ, regle: 'terme_specialiste', extrait: s[1] });
   const c = t.match(CROCHETS); if (c) res.push({ champ, regle: 'crochets', extrait: c[0] });
-  // Règles v3.6 : aucun accent grave dans un texte myènè (è, à, ì, ò, ù, ề, ồ).
-  if (myene) { const g = mots(t).find(m => /[àèìòùềồ]/i.test(m) && !FRANCAIS_ADMIS.has(m.toLocaleLowerCase('fr')) && !(m.length === 1)); if (g) res.push({ champ, regle: 'accent_grave', extrait: g }); }
+  // Règles v3.10 : l'accent grave (à, ì, ò, ù, ề, ồ) ne se met que sur la première voyelle du mot (ton bas de l'impératif,
+  // homographes) ; è n'est admis que sur la première voyelle (impératif d'un verbe en e : graveImperatifOte), ailleurs c'est l'ancien ê.
+  if (myene) { const g = mots(t).find(m => graveMalPlace(m) && !FRANCAIS_ADMIS.has(m.toLocaleLowerCase('fr'))); if (g) res.push({ champ, regle: 'accent_grave', extrait: g }); }
   const rx = myene ? (mixte ? LETTRES_V2_MIXTE : LETTRES_V2) : SUITES_V2;
   // Dans un texte français, « tch », « dy », « dj » seuls disent comment se prononce c ou j (règles § 2.2) : admis.
   const fautif = mots(t).find(m => rx.test(graveImperatifOte(m)) && !FRANCAIS_ADMIS.has(m.toLocaleLowerCase('fr')) && !(m.length === 1 && !myene) && !(!myene && /^(tch|dy|dj)$/i.test(m)));

@@ -160,7 +160,7 @@ test('traducteur : JSON lu, mots non attestés signalés, phrase composée « à
   assert.equal(p.body.source, 'nyama');
 });
 
-test('synthèse audio : réservée à l\'avantage synthese_audio, API prioritaire, texte converti sans tons, cache', async () => {
+test('synthèse audio : réservée à l\'avantage synthese_audio, API prioritaire, texte converti (tons de la table quand le mot y est), cache', async () => {
   const u = tok('apprenant', 'a@x.com');
   await call('GET', '/v1/me', u);
   assert.equal((await call('POST', '/v1/audio/synthese', u, { texte: 'Mbolo' })).status, 402, 'sans la formule qui l\'inclut');
@@ -168,7 +168,7 @@ test('synthèse audio : réservée à l\'avantage synthese_audio, API prioritair
   assert.equal(r.status, 200); assert.equal(r.headers['content-type'], 'audio/wav'); assert.equal(r.raw.toString(), 'RIFF....WAVE');
   assert.equal(recus.at(-1).corps.api, '[m̩bólò]');
   await call('POST', '/v1/audio/synthese', ADMIN, { texte: 'Nyeza myê' });
-  assert.equal(recus.at(-1).corps.api, '[ɲeza mjɛ]');
+  assert.equal(recus.at(-1).corps.api, '[ɲeza mjɛ́]');
   const n = recus.length;
   await call('POST', '/v1/audio/synthese', ADMIN, { texte: 'Nyeza myê' });
   assert.equal(recus.length, n, 'deuxième demande servie par le cache');

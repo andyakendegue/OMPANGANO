@@ -8,7 +8,7 @@ import type { SonProps } from './OnenjiLecon';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Easing, PanResponder, Platform, Pressable, View, type GestureResponderEvent, type LayoutChangeEvent } from 'react-native';
 import Svg, { Circle, Defs, Ellipse, G, Line, LinearGradient, Path, Polyline, Rect, Stop, Text as SvgText } from 'react-native-svg';
-import { exempleComplet, exemplesSon, graphieDondo, melodie, phonemeDe, zonesDe, type Exercice, type Hauteur, type Phoneme, type ZoneScene } from '@nkala/noyau';
+import { exempleComplet, exemplesSon, graphieDondo, melodie, phonemeDe, phonieDepuisGraphie, zonesDe, type Exercice, type Hauteur, type Phoneme, type ZoneScene } from '@nkala/noyau';
 import { Bouton, Carte, Ic, T, Visuel, useBloquerDefilement } from './kit';
 import { useMedia } from './OnenjiHorsLigne';
 import { usePrefs, useTheme } from './Prefs';
@@ -131,6 +131,22 @@ export function MelodieTonale({ transcription, largeur = 300 }: { transcription:
   );
 }
 
+/**
+ * TON2 (Capp, 6 déc. 2026 : les tons sont présentés) : la mélodie d'un mot, d'après sa transcription du contenu, sinon d'après la
+ * table des tons. Jamais de symbole ni de crochet pour l'apprenant ; un ton non attesté est dit « ton à vérifier ».
+ */
+export function MelodieDuMot({ mot, transcription, largeur = 220 }: { mot?: string | null; transcription?: string | null; largeur?: number }) {
+  const { c } = useTheme();
+  const tr = useMemo(() => {
+    if (transcription) return transcription;
+    if (!mot?.trim()) return null;
+    const p = phonieDepuisGraphie(mot);
+    return p.mots.every(m => !m.aVerifier) ? p.api : null;
+  }, [mot, transcription]);
+  if (!tr) return mot?.trim() ? <T v="petit" style={{ color: c.discret }}>Ton à vérifier</T> : null;
+  return <MelodieTonale transcription={tr} largeur={largeur} />;
+}
+
 // ------------------------------------------------------------------ cartes
 /**
  * Carte d'un son : la lettre en graphie v3, le geste dit simplement, le schéma animé (bouche ou lieu) et des exemples.
@@ -165,6 +181,7 @@ export function CarteSon({ ex, enfant, onSuite, Son }: { ex: Exercice; enfant: b
             <View style={{ flex: 1 }}>
               {!!e.mot && <T v="carte" style={{ fontStyle: 'italic' }}>{e.mot}</T>}
               <T v="petit">« {e.sens} »</T>
+              <MelodieDuMot mot={e.mot} transcription={e.phonetique} largeur={220} />
             </View>
           </View></Carte>
         ))}
@@ -182,7 +199,7 @@ export function CarteTon({ ex, onSuite }: { ex: Exercice; onSuite: () => void })
   return (
     <View style={{ gap: 14 }} onLayout={(e: LayoutChangeEvent) => setW(Math.min(420, e.nativeEvent.layout.width))}>
       {!!(ex.mot_myene || ex.phonetique) && <T v="titre" style={{ textAlign: 'center', fontStyle: 'italic' }}>{ex.mot_myene || graphieDondo(ex.phonetique)}</T>}
-      {!!ex.phonetique && <View style={{ alignItems: 'center' }}><MelodieTonale transcription={ex.phonetique} largeur={w} /></View>}
+      {!!(ex.phonetique || ex.mot_myene) && <View style={{ alignItems: 'center' }}><MelodieDuMot mot={ex.mot_myene} transcription={ex.phonetique} largeur={w} /></View>}
       {!!ex.mot_francais && <T v="corps" style={{ textAlign: 'center' }}>« {ex.mot_francais} »</T>}
       {!!ex.texte && <Carte plat><View style={{ padding: 12 }}><T v="corps">{ex.texte}</T></View></Carte>}
       {paires.map((p, i) => (

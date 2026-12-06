@@ -281,7 +281,8 @@ export const graphieV3DepuisTranscription = graphieDondo;
 /**
  * Sens inverse : transcription phonétique (API) d'un texte écrit en graphie v3, pour la synthèse vocale (règles v3.3 ; plan du 22 nov. :
  * la fonction qui prépare la prononciation passe en v3). Les tons ne s'écrivent pas, sauf l'accent grave de l'impératif, rendu
- * comme ton bas. Lettres : c → tʃ, nc → ntʃ, j → dʒ, nj → ndʒ, ngh → ŋ, ny → ɲ, sh → ʃ, jh → ʒ, ê → ɛ, ô → ɔ, v → β (un seul son),
+ * comme ton bas (règles v3.10, 6 déc. 2026). Lettres : c → tʃ, nc → ntʃ, j → dʒ, nj → ndʒ, ngh → ŋ, ny → ɲ, ê → ɛ, ô → ɔ, v → β (un seul son),
+ * anciennes écritures lues comme en v3.9 : sh → c (tʃ), jh → j (dʒ), h seul (hors ngh) ignoré ;
  * r → ɾ, y → j ; b, d implosives sauf après une nasale ; g → ɣ sauf après une nasale ; p, t avec un souffle devant u.
  * Signes : ‘ (indéfini) et tréma ignorés ; â des termes de parenté → a ; l'apostrophe d'élision lie les mots.
  * Ex. « Mbolo » → [mbolo] ; « Nyeza myê » → [ɲeza mjɛ] ; « onghwana w'inkala » → [oŋwana wiŋkala] ; « Gềnda ! » → [ɣɛ̀nda].
@@ -290,7 +291,7 @@ export function apiDepuisGraphie(texte?: string | null): string {
   let t = ` ${(texte ?? '').normalize('NFC').toLocaleLowerCase('fr')} `.replace(/[‘’']/g, '').replace(/[«»"“”()!?.,;:]/g, ' ');
   // accent grave (ton bas de l'impératif) mis à part, puis lettres
   t = t.normalize('NFD').replace(/[\u0308]/g, '').replace(/\u0300/g, '\uE000').normalize('NFC');
-  t = t.replace(/ngh/g, 'ŋ').replace(/nc/g, 'ntʃ').replace(/c/g, 'tʃ').replace(/jh/g, 'ʒ').replace(/sh/g, 'ʃ').replace(/nj/g, 'ndʒ').replace(/j/g, 'dʒ')
+  t = t.replace(/ngh/g, 'ŋ').replace(/sh/g, 'c').replace(/jh/g, 'j').replace(/h/g, '').replace(/nc/g, 'ntʃ').replace(/c/g, 'tʃ').replace(/nj/g, 'ndʒ').replace(/j/g, 'dʒ')
     .replace(/ny/g, 'ɲ').replace(/n(?=[gk])/g, 'ŋ').replace(/v/g, 'β')
     .replace(/(?<![mŋn])b/g, 'ɓ').replace(/(?<![mŋn])d(?!ʒ)/g, 'ɗ').replace(/(?<![ŋ])g/g, 'ɣ').replace(/g/g, 'ɡ')
     .replace(/p(?=u)/g, 'pʰ').replace(/t(?=u)/g, 'tʰ')
@@ -300,7 +301,7 @@ export function apiDepuisGraphie(texte?: string | null): string {
 }
 /** Exemple complet pour l'apprenant : écriture, transcription (tons) et sens ; l'écriture vient de la transcription quand le corpus ne la donne pas. */
 export function exempleComplet(e: { mot?: string | null; phonetique?: string | null; sens: string }): { mot: string; phonetique: string | null; sens: string; ecritureDeduite: boolean } {
-  // Règles v3.6 : plus d'accent grave à l'impératif (accentImperatif rend le mot tel quel).
+  // Règles v3.10 : accent grave rétabli sur la première voyelle de l'impératif.
   const imp = (m: string) => sensImperatif(e.sens) ? accentImperatif(m) : m;
   const mot = (e.mot ?? '').trim().replace(/\s*!$/, '');
   if (mot || !e.phonetique) return { mot: imp(mot), phonetique: e.phonetique ?? null, sens: e.sens, ecritureDeduite: false };

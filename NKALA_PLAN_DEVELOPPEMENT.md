@@ -276,3 +276,16 @@ Tâches pour Claude Code (Capp ne veut pas que Claude, en conversation, code Nka
 ## Décision du 5 décembre 2026 : Atelier audio de la console d'administration (ajout)
 
 Validé par Capp : un **Atelier audio** dans la console d'administration pour tester les outils audio IA (banc de voix, studio de conversion de voix, prononciation, état des services), appuyé sur les pipelines n8n (`../13_ia_fine_tuning_tokenizer_tarifs/06_pipeline_n8n/`). **Whisper retenu** pour les sous-titres en français. L'API appelle n8n par une route d'administration unique ; journal des essais (`audio_essais`). Priorités, calendrier et étapes AU0 à AU7 : `LANCEMENT_2026-12-15.md` § 9. Rien n'est codé à ce jour.
+
+### Ajout du 6 décembre 2026 : clavier des sons dans l'Atelier audio (AU8)
+
+Demande de Capp : tous les sons et signes du pense-bête (`../_contexte/PENSE_BETE_sons_et_signes_myene.md`) à ajouter à la liste de lettres des onglets **Prononciation** et **Banc de voix**. **Bogue** : dans le Banc de voix, seul le champ de la graphie est rempli par la liste ; le champ de la transcription phonétique n'a pas de liste. À corriger : une liste par champ, qui écrit dans le champ actif. À coder par la session de code qui a ajouté l'Atelier audio. Détail : `LANCEMENT_2026-12-15.md` § 9, AU8. Pas encore codé.
+
+### Ajout du 6 décembre 2026 : accent grave rétabli, tons présentés (TON1 à TON3)
+
+Décisions de Capp : **l'accent grave est rétabli** (ton bas de l'impératif, homographes ; règles v3.10) ; **les tons sont présentés** à l'apprenant. À faire avant le lancement : mettre à jour **tous les mots concernés dans tout le corpus** (embedding, fine-tuning, applications) ; afficher les tons ; **brancher la table « mot → type tonal »** préparée dans `../_contexte/tons/` (45 mots d'Ambouroue, règles des noms et des verbes). Détail : `LANCEMENT_2026-12-15.md` § 9, TON1 à TON3.
+
+
+### État du 6 décembre 2026 (après-midi, Claude Code) : AU8, AU9, TON1 à TON3 codés
+
+AU8 (clavier des sons par champ, bogue du champ API corrigé), AU9 (phonie calculée, v3.10, origine des tons), TON3 (table A et B branchée ; C non), TON2 (mélodie pour l'apprenant, synthèse vocale) et TON1 côté code et contenus livrés (lot 19). Restent : TON1 côté corpus (phrases, lexique, Wulinya myè, RAG, fine-tuning), TON4 (relecture du lot C par Capp). Détail : `../_contexte/JOURNAL.md`.

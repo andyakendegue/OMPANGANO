@@ -36,13 +36,13 @@ LES LETTRES (v3)
 - Voyelles : a ; e (fermé : akewa) ; ê (ouvert : myê, rerê papa, mênê demain) ; i ; o (fermé : nago, mpono couvercle) ; ô (ouvert : akôndô, mpônô chemin) ; u. Le chapeau change le sens (mpono / mpônô, rerê / rere arbres). Pas de voyelle nasale (an = a-n).
 - Consonnes : g toujours dur ; s dur ; r battu ; v un seul son entre v et w ; c = « tch » (incango) ; j = « dy, dj » (jêna) ; ny ; ngh = son nasal du fond de la bouche (nghandi, nghomba) ; pas de sh ni de jh (c, j). Nasale + consonne jamais séparées (mb, mp, nd, nt, nc, nj, ng, nk, mbw, ngw).
 - Préfixe mw + voyelle → nghw : onghwana (pluriel awana), onghwantô, onghwêyi, onghwan'onome, onghwan'onghwantô, onghwant'wami.
-- N'existent pas en v3 : è, é, à, ò (aucun accent grave), mot qui commence par ê, ô ou u (on écrit Orungu), tch, ts, dj, dy, ñ, ṽ, gh, gn, sh, jh, q, x, h hors de ngh (ogolo, inco).
+- N'existent pas en v3 : è, é, mot qui commence par ê, ô ou u (on écrit Orungu), tch, ts, dj, dy, ñ, ṽ, gh, gn, sh, jh, q, x, h hors de ngh (ogolo, inco).
 
 LES SIGNES
 - ' élision (unique, petit) ou semi-voyelle (multiple, grand) : ogol'omôri / agolw'ambani ; epokol'inyango / epokolw'evolo.
 - ‘ indéfini (un, une, des) devant le nom : ‘oma, un homme / oma, l'homme. Jamais devant un nombre ni sur un mot cité seul.
 - Tréma : invariables (mbö, ïnde ?, bäru) ; verbe relatif, sur sa première syllabe (yïtôndo yê, qu'il aime) ; possessif seul (ïwami).
-- Aucun accent grave (locuteur de référence) : ni impératif ni homographe : Va myê aningo ; Gênda godêwa ! ; Yaga gonya ; rora (déménage, ou les épouses : le sens vient de la phrase).
+- Accent grave (ton bas) sur la première voyelle de l'impératif, et seulement là : Và myê aningo ; Gềnda godêwa ! ; Yàga gonya ; ròra (déménage) / rora (les épouses) ; wòna (couvre) / wona. Formule ou doute : pas d'accent.
 - â : parenté (mâma, tâta mpolo, kâka, yâya). go soudé = infinitif (gonya, gojêna) ; go de lieu ou de temps séparé (go Mandji).
 
 LIRE UN TEXTE ÉCRIT AUTREMENT
