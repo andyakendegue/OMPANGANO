@@ -14928,14 +14928,15 @@
   "id": "em-10-05",
   "lecon_id": "emeno-l10",
   "type": "choix",
-  "consigne": "Laquelle est juste pour « l'enfant » ?",
+  "consigne": "Chez les Orungu, les Nkomi et les Mpongwè, comment dit-on « l'enfant » ?",
   "options": [
    "onghwana",
    "omwana"
   ],
   "reponse": "onghwana",
   "source": "Règles de référence v3.3 § 2-4, § 12",
-  "ordre": 5
+  "ordre": 5,
+  "explication": "Les Orungu, les Nkomi et les Mpongwè disent onghwana ; les Galoa disent omwana."
  },
  {
   "id": "em-10-06",
@@ -15312,14 +15313,15 @@
   "id": "ik-l7-05",
   "lecon_id": "ikoko-l7",
   "type": "choix",
-  "consigne": "Laquelle est juste pour « l'enfant » ?",
+  "consigne": "Chez les Orungu, les Nkomi et les Mpongwè, comment dit-on « l'enfant » ?",
   "options": [
    "onghwana",
    "omwana"
   ],
   "reponse": "onghwana",
   "source": "Règles de référence v3.3 § 2-4, § 12",
-  "ordre": 5
+  "ordre": 5,
+  "explication": "Les Orungu, les Nkomi et les Mpongwè disent onghwana ; les Galoa disent omwana."
  },
  {
   "id": "ik-l7-06",
@@ -15837,7 +15839,7 @@
      {
       "x": 70,
       "y": 70,
-      "mot": "civo",
+      "mot": "ncivo",
       "sens": "le rouge (poisson)",
       "illustration": "🐠",
       "plan": 1,
@@ -33357,7 +33359,7 @@
   "type": "choix",
   "consigne": "Comment dit-on « Fournir une dot » ?",
   "options": [
-   "Omwanto ê jêna wao.",
+   "Onghwanto ê jêna wao.",
    "Pa ikwêliki.",
    "Jon'ijomba"
   ],
@@ -33793,7 +33795,7 @@
   "lecon_id": "ikoko-l21",
   "type": "ecouter",
   "consigne": "Écoute et répète.",
-  "mot_myene": "Ntcugu yi pono n'iêti.",
+  "mot_myene": "Ncugu yi pono n'iêti.",
   "mot_francais": "La veille d'une fête. (mpongwè)",
   "source": "Raponda-Walker 1995, Dictionnaire mpongwé-français, p. 518 (s.v. Pombyavombyaga)",
   "ordre": 5,
@@ -33865,8 +33867,8 @@
   "id": "k2-21-10",
   "lecon_id": "ikoko-l21",
   "type": "associer",
-  "consigne": "Que veut dire « Ntcugu yi pono n'iêti. » ?",
-  "mot_myene": "Ntcugu yi pono n'iêti.",
+  "consigne": "Que veut dire « Ncugu yi pono n'iêti. » ?",
+  "mot_myene": "Ncugu yi pono n'iêti.",
   "options": [
    "La veille d'une fête.",
    "La suite ou les sujets d'un chef.",
@@ -33885,7 +33887,7 @@
   "consigne": "Comment dit-on « La croix est formée de deux pièces de bois placées en travers l'une sur l'autre » ?",
   "options": [
    "Krusu yi re rere wanirelangano.",
-   "Ntcugu yi pono n'iêti.",
+   "Ncugu yi pono n'iêti.",
    "‘Krusu ndire."
   ],
   "reponse": "Krusu yi re rere wanirelangano.",
@@ -33900,7 +33902,7 @@
   "consigne": "Comment dit-on « Le roi a donné son consentement » ?",
   "options": [
    "Oga amêkêli.",
-   "Ntcugu yi pono n'iêti.",
+   "Ncugu yi pono n'iêti.",
    "Ega raza raro."
   ],
   "reponse": "Oga amêkêli.",
@@ -33964,11 +33966,11 @@
   "consigne": "Remets les mots dans l'ordre : « La veille d'une fête »",
   "options": [
    "n'iêti.",
-   "Ntcugu",
+   "Ncugu",
    "yi",
    "pono"
   ],
-  "reponse": "Ntcugu yi pono n'iêti.",
+  "reponse": "Ncugu yi pono n'iêti.",
   "mot_francais": "La veille d'une fête.",
   "source": "Raponda-Walker 1995, Dictionnaire mpongwé-français, p. 518 (s.v. Pombyavombyaga)",
   "ordre": 16,
@@ -37747,7 +37749,7 @@
   "lecon_id": "ikoko-l36",
   "type": "proverbe",
   "consigne": "Un proverbe",
-  "mot_myene": "Intcovino ê nwa'gago igowi.",
+  "mot_myene": "Incovino ê nwa'gago igowi.",
   "mot_francais": "Pendant le sommeil, on ne fait pas la guerre.",
   "texte": "Lis-le à voix haute, puis demande-toi dans quelle situation un ancien le dirait.",
   "source": "Grammaire mpongwè (Gautier), Grammaire_de_la_langue_mpongwe_e.pdf, p. 121 (PRV-0095)",
@@ -37770,7 +37772,7 @@
   "lecon_id": "ikoko-l36",
   "type": "proverbe",
   "consigne": "Un proverbe",
-  "mot_myene": "Nkungu wang'ê ne mbila, orêma gore ntcovi.",
+  "mot_myene": "Nkungu wang'ê ne mbila, orêma gore ncovi.",
   "mot_francais": "Même si le vautour mange des graines de palme, son cœur est aux fruits du raphia.",
   "texte": "Lis-le à voix haute, puis demande-toi dans quelle situation un ancien le dirait.",
   "source": "Grammaire mpongwè (Gautier), Grammaire_de_la_langue_mpongwe_e.pdf, p. 176 (PRV-0141)",
@@ -37854,8 +37856,8 @@
   "id": "k2-36-13",
   "lecon_id": "ikoko-l36",
   "type": "associer",
-  "consigne": "Que dit ce proverbe : « Intcovino ê nwa'gago igowi. » ?",
-  "mot_myene": "Intcovino ê nwa'gago igowi.",
+  "consigne": "Que dit ce proverbe : « Incovino ê nwa'gago igowi. » ?",
+  "mot_myene": "Incovino ê nwa'gago igowi.",
   "options": [
    "Pendant le sommeil, on ne fait pas la guerre.",
    "La chose s'est améliorée, l'œuf est cassé.",

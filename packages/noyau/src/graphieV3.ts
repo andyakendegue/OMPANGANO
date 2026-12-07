@@ -181,7 +181,7 @@ export const ERREURS_A_EVITER: { faux: RegExp; juste: string }[] = [
   { faux: /\bagom'(ambani|araro|anayi|atani) m'/i, juste: "Igomi ny'itondo ambani" },
   { faux: /\bIgomi gni\b/i, juste: "Igomi ny'imboni" },
   { faux: /\bmbongo\b/i, juste: 'nkambi' },
-  { faux: /\b[oô]mwana\b/i, juste: 'onghwana' },
+  { faux: /\b[oô]mwana\b/i, juste: 'onghwana' },   // langue commune, orungu, nkomi et mpongwè ; les Galoa disent omwana (Capp, 7 déc. 2026) : ne pas appliquer à un texte galwa
   { faux: /\banaga pyezo\b/i, juste: 'anaga wa vïezo iyoma' },
   { faux: /\bonghwant'iwami\b/i, juste: "onghwant'wami" },
   // Règles v3.4 (Capp, 22 nov. 2026, soir) : re… pa = action finie, jamais un état ; Ibanga we ; phrase relevée incompréhensible.
