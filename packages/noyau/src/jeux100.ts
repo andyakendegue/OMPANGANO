@@ -407,11 +407,13 @@ export const JEUX100: Jeu100[] = [
   J(51, 'La Botanique et la Pharmacopée', JA, '18-30', 'Reconnaître les plantes et leurs usages.', 'Associer deux plantes sans danger.', 'plante, usage', ['theme_nature_plantes_pharmacopee'], (c, f) => phraseSens(c, f, 'Que dit ce savoir sur la plante ?')),
   J(52, 'Le Cryptographe des Variantes Dialectales', JA, '18-30', 'Passer d\'une variante à l\'autre.', 'Textes anciens, archaïsmes.', 'variante source et cible', ['theme_lexique_variantes_dialectales'], (c, f) => phraseSens(c, f, 'Que veut dire cette forme dialectale ?')),
   J(53, 'L\'Optimisation des Routes Fluviales', JA, '18-30', 'Trouver le plus court circuit entre villages.', 'Fenêtres de marée, charges.', 'villages, distances', ['theme_deplacements_lieux'], (c, f) => {
-    const V = ['A', 'B', 'C', 'D'].slice(0, f > 0.5 ? 4 : 3); const d: Record<string, number> = {}; const dist = (x: string, y: string) => d[[x, y].sort().join('')] ??= entre(c.hasard, 2, 20);
+    const V = ['A', 'B', 'C', 'D', 'E'].slice(0, f > 0.6 ? 5 : 4); const d: Record<string, number> = {}; const dist = (x: string, y: string) => d[[x, y].sort().join('')] ??= entre(c.hasard, 2, 20);
     const perms = (l: string[]): string[][] => (l.length <= 1 ? [l] : l.flatMap((x, i) => perms([...l.slice(0, i), ...l.slice(i + 1)]).map(p => [x, ...p])));
-    const tours = perms(V.slice(1)).map(p => ['A', ...p, 'A']); const long = (t: string[]) => t.slice(1).reduce((s, x, i) => s + dist(t[i], x), 0);
+    // Un circuit et son sens inverse ont la même longueur : on n'en garde qu'un (le 2e village avant l'avant-dernier).
+    const tours = perms(V.slice(1)).filter(p => p[0] < p[p.length - 1]).map(p => ['A', ...p, 'A']); const long = (t: string[]) => t.slice(1).reduce((s, x, i) => s + dist(t[i], x), 0);
     tours.sort((a, b) => long(a) - long(b)); const best = tours[0];
     const tab = V.flatMap((x, i) => V.slice(i + 1).map(y => `${x}–${y} : ${dist(x, y)} km`)).join(' ; ');
+    if (tours.length > 1 && long(tours[1]) === long(best)) return null; // deux circuits ex æquo : on tire d'autres distances
     return choix(c.hasard, 'Quel circuit est le plus court ?', best.join(' → '), tours.slice(1).map(t => t.join(' → ')), Math.min(tours.length, nbOptions(f, 2, 4)), { enonce: `Départ et retour à A. ${tab}.`, indice: 'Additionne les distances de chaque circuit.' });
   }),
   J(54, 'La Balance de la Justice Réparatrice', JA, '18-30', 'Réparer un tort sans humilier.', 'Plusieurs familles, paix durable.', 'tort, réparation', [], (c, f) => situation(c, f, 'Quelle réparation est juste ?', DILEMMES)),
