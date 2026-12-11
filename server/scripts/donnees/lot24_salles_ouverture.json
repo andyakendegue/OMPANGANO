@@ -1,0 +1,777 @@
+{
+ "nouvelle_salle": {
+  "id": "savoirs",
+  "titre": "Savoirs et métiers",
+  "description": "Forge, leviers, nasses, pêche, conservation : les savoir-faire du pays.",
+  "icone": "hammer",
+  "couleur": "#B45309",
+  "ordre": 7.5,
+  "publie": true
+ },
+ "salles_a_retirer": [
+  "cat-enfants",
+  "cat-adolescents",
+  "cat-jeunes-adultes",
+  "cat-adultes",
+  "cat-anciens",
+  "cat-famille"
+ ],
+ "jeux": [
+  {
+   "id": "cat-001",
+   "salle_id": "petits",
+   "ouvert_par": "libre"
+  },
+  {
+   "id": "cat-002",
+   "salle_id": "petits",
+   "ouvert_par": "libre"
+  },
+  {
+   "id": "cat-008",
+   "salle_id": "mots",
+   "ouvert_par": "ntina:unites:1"
+  },
+  {
+   "id": "cat-010",
+   "salle_id": "mots",
+   "ouvert_par": "ntina:unites:2"
+  },
+  {
+   "id": "cat-013",
+   "salle_id": "mots",
+   "ouvert_par": "ntina:paliers:1"
+  },
+  {
+   "id": "cat-017",
+   "salle_id": "mots",
+   "ouvert_par": "ntina:unites:1"
+  },
+  {
+   "id": "cat-022",
+   "salle_id": "mots",
+   "ouvert_par": "ogendo:unites:1"
+  },
+  {
+   "id": "cat-025",
+   "salle_id": "mots",
+   "ouvert_par": "ogendo:unites:2"
+  },
+  {
+   "id": "cat-035",
+   "salle_id": "mots",
+   "ouvert_par": "ogendo:unites:4"
+  },
+  {
+   "id": "cat-040",
+   "salle_id": "mots",
+   "ouvert_par": "ogendo:unites:1"
+  },
+  {
+   "id": "cat-041",
+   "salle_id": "mots",
+   "ouvert_par": "ogendo:unites:6"
+  },
+  {
+   "id": "cat-052",
+   "salle_id": "mots",
+   "ouvert_par": "ogendo:termine"
+  },
+  {
+   "id": "cat-068",
+   "salle_id": "mots",
+   "ouvert_par": "emeno:unites:12"
+  },
+  {
+   "id": "cat-071",
+   "salle_id": "mots",
+   "ouvert_par": "emeno:termine"
+  },
+  {
+   "id": "cat-080",
+   "salle_id": "mots",
+   "ouvert_par": "ikoko:unites:1"
+  },
+  {
+   "id": "cat-084",
+   "salle_id": "mots",
+   "ouvert_par": "emeno:unites:1"
+  },
+  {
+   "id": "cat-097",
+   "salle_id": "mots",
+   "ouvert_par": "ntina:unites:1"
+  },
+  {
+   "id": "cat-100",
+   "salle_id": "mots",
+   "ouvert_par": "ntina:unites:1"
+  },
+  {
+   "id": "cat-014",
+   "salle_id": "corps",
+   "ouvert_par": "ntina:unites:2"
+  },
+  {
+   "id": "cat-019",
+   "salle_id": "maison",
+   "ouvert_par": "ntina:paliers:1"
+  },
+  {
+   "id": "cat-043",
+   "salle_id": "maison",
+   "ouvert_par": "ogendo:unites:6"
+  },
+  {
+   "id": "cat-064",
+   "salle_id": "maison",
+   "ouvert_par": "emeno:unites:12"
+  },
+  {
+   "id": "cat-089",
+   "salle_id": "maison",
+   "ouvert_par": "emeno:unites:3"
+  },
+  {
+   "id": "cat-003",
+   "salle_id": "nature",
+   "ouvert_par": "ntina:unites:1"
+  },
+  {
+   "id": "cat-005",
+   "salle_id": "nature",
+   "ouvert_par": "ntina:unites:2"
+  },
+  {
+   "id": "cat-007",
+   "salle_id": "nature",
+   "ouvert_par": "ntina:paliers:1"
+  },
+  {
+   "id": "cat-016",
+   "salle_id": "nature",
+   "ouvert_par": "ntina:unites:1"
+  },
+  {
+   "id": "cat-018",
+   "salle_id": "nature",
+   "ouvert_par": "ntina:unites:2"
+  },
+  {
+   "id": "cat-021",
+   "salle_id": "nature",
+   "ouvert_par": "ogendo:unites:2"
+  },
+  {
+   "id": "cat-026",
+   "salle_id": "nature",
+   "ouvert_par": "ogendo:unites:4"
+  },
+  {
+   "id": "cat-029",
+   "salle_id": "nature",
+   "ouvert_par": "ogendo:unites:1"
+  },
+  {
+   "id": "cat-034",
+   "salle_id": "nature",
+   "ouvert_par": "ogendo:unites:2"
+  },
+  {
+   "id": "cat-038",
+   "salle_id": "nature",
+   "ouvert_par": "ogendo:unites:4"
+  },
+  {
+   "id": "cat-045",
+   "salle_id": "nature",
+   "ouvert_par": "ogendo:termine"
+  },
+  {
+   "id": "cat-051",
+   "salle_id": "nature",
+   "ouvert_par": "ogendo:unites:6"
+  },
+  {
+   "id": "cat-058",
+   "salle_id": "nature",
+   "ouvert_par": "ogendo:termine"
+  },
+  {
+   "id": "cat-067",
+   "salle_id": "nature",
+   "ouvert_par": "emeno:termine"
+  },
+  {
+   "id": "cat-073",
+   "salle_id": "nature",
+   "ouvert_par": "ikoko:unites:1"
+  },
+  {
+   "id": "cat-078",
+   "salle_id": "nature",
+   "ouvert_par": "emeno:unites:12"
+  },
+  {
+   "id": "cat-082",
+   "salle_id": "nature",
+   "ouvert_par": "emeno:unites:6"
+  },
+  {
+   "id": "cat-086",
+   "salle_id": "nature",
+   "ouvert_par": "emeno:unites:1"
+  },
+  {
+   "id": "cat-093",
+   "salle_id": "nature",
+   "ouvert_par": "ntina:unites:1"
+  },
+  {
+   "id": "cat-006",
+   "salle_id": "nombres",
+   "ouvert_par": "ntina:paliers:1"
+  },
+  {
+   "id": "cat-009",
+   "salle_id": "nombres",
+   "ouvert_par": "ntina:unites:1"
+  },
+  {
+   "id": "cat-011",
+   "salle_id": "nombres",
+   "ouvert_par": "ntina:unites:2"
+  },
+  {
+   "id": "cat-023",
+   "salle_id": "nombres",
+   "ouvert_par": "ogendo:unites:1"
+  },
+  {
+   "id": "cat-032",
+   "salle_id": "nombres",
+   "ouvert_par": "ogendo:unites:2"
+  },
+  {
+   "id": "cat-033",
+   "salle_id": "nombres",
+   "ouvert_par": "ogendo:unites:4"
+  },
+  {
+   "id": "cat-042",
+   "salle_id": "nombres",
+   "ouvert_par": "ogendo:unites:6"
+  },
+  {
+   "id": "cat-047",
+   "salle_id": "nombres",
+   "ouvert_par": "ogendo:termine"
+  },
+  {
+   "id": "cat-053",
+   "salle_id": "nombres",
+   "ouvert_par": "ogendo:unites:6"
+  },
+  {
+   "id": "cat-059",
+   "salle_id": "nombres",
+   "ouvert_par": "ogendo:termine"
+  },
+  {
+   "id": "cat-062",
+   "salle_id": "nombres",
+   "ouvert_par": "emeno:termine"
+  },
+  {
+   "id": "cat-095",
+   "salle_id": "nombres",
+   "ouvert_par": "ntina:unites:1"
+  },
+  {
+   "id": "cat-024",
+   "salle_id": "savoirs",
+   "ouvert_par": "ogendo:unites:1"
+  },
+  {
+   "id": "cat-027",
+   "salle_id": "savoirs",
+   "ouvert_par": "ogendo:unites:2"
+  },
+  {
+   "id": "cat-031",
+   "salle_id": "savoirs",
+   "ouvert_par": "ogendo:unites:4"
+  },
+  {
+   "id": "cat-036",
+   "salle_id": "savoirs",
+   "ouvert_par": "ogendo:unites:1"
+  },
+  {
+   "id": "cat-055",
+   "salle_id": "savoirs",
+   "ouvert_par": "ogendo:unites:6"
+  },
+  {
+   "id": "cat-069",
+   "salle_id": "savoirs",
+   "ouvert_par": "ikoko:unites:1"
+  },
+  {
+   "id": "cat-075",
+   "salle_id": "savoirs",
+   "ouvert_par": "emeno:unites:12"
+  },
+  {
+   "id": "cat-004",
+   "salle_id": "famille",
+   "ouvert_par": "ntina:paliers:1"
+  },
+  {
+   "id": "cat-012",
+   "salle_id": "famille",
+   "ouvert_par": "ntina:unites:1"
+  },
+  {
+   "id": "cat-015",
+   "salle_id": "famille",
+   "ouvert_par": "ntina:unites:2"
+  },
+  {
+   "id": "cat-028",
+   "salle_id": "famille",
+   "ouvert_par": "ogendo:unites:2"
+  },
+  {
+   "id": "cat-039",
+   "salle_id": "famille",
+   "ouvert_par": "ogendo:unites:4"
+  },
+  {
+   "id": "cat-050",
+   "salle_id": "famille",
+   "ouvert_par": "ogendo:termine"
+  },
+  {
+   "id": "cat-054",
+   "salle_id": "famille",
+   "ouvert_par": "ogendo:unites:6"
+  },
+  {
+   "id": "cat-056",
+   "salle_id": "famille",
+   "ouvert_par": "ogendo:termine"
+  },
+  {
+   "id": "cat-060",
+   "salle_id": "famille",
+   "ouvert_par": "ogendo:unites:6"
+  },
+  {
+   "id": "cat-061",
+   "salle_id": "famille",
+   "ouvert_par": "emeno:termine"
+  },
+  {
+   "id": "cat-065",
+   "salle_id": "famille",
+   "ouvert_par": "ikoko:unites:1"
+  },
+  {
+   "id": "cat-070",
+   "salle_id": "famille",
+   "ouvert_par": "emeno:unites:12"
+  },
+  {
+   "id": "cat-072",
+   "salle_id": "famille",
+   "ouvert_par": "emeno:termine"
+  },
+  {
+   "id": "cat-077",
+   "salle_id": "famille",
+   "ouvert_par": "ikoko:unites:1"
+  },
+  {
+   "id": "cat-088",
+   "salle_id": "famille",
+   "ouvert_par": "emeno:unites:3"
+  },
+  {
+   "id": "cat-090",
+   "salle_id": "famille",
+   "ouvert_par": "emeno:unites:6"
+  },
+  {
+   "id": "cat-091",
+   "salle_id": "famille",
+   "ouvert_par": "ntina:unites:1"
+  },
+  {
+   "id": "cat-092",
+   "salle_id": "famille",
+   "ouvert_par": "ntina:unites:1"
+  },
+  {
+   "id": "cat-020",
+   "salle_id": "oralite",
+   "ouvert_par": "ntina:paliers:1"
+  },
+  {
+   "id": "cat-030",
+   "salle_id": "oralite",
+   "ouvert_par": "ogendo:unites:1"
+  },
+  {
+   "id": "cat-037",
+   "salle_id": "oralite",
+   "ouvert_par": "ogendo:unites:2"
+  },
+  {
+   "id": "cat-044",
+   "salle_id": "oralite",
+   "ouvert_par": "ogendo:termine"
+  },
+  {
+   "id": "cat-046",
+   "salle_id": "oralite",
+   "ouvert_par": "ogendo:unites:6"
+  },
+  {
+   "id": "cat-048",
+   "salle_id": "oralite",
+   "ouvert_par": "ogendo:termine"
+  },
+  {
+   "id": "cat-049",
+   "salle_id": "oralite",
+   "ouvert_par": "ogendo:unites:6"
+  },
+  {
+   "id": "cat-057",
+   "salle_id": "oralite",
+   "ouvert_par": "ogendo:termine"
+  },
+  {
+   "id": "cat-063",
+   "salle_id": "oralite",
+   "ouvert_par": "emeno:unites:12"
+  },
+  {
+   "id": "cat-066",
+   "salle_id": "oralite",
+   "ouvert_par": "emeno:termine"
+  },
+  {
+   "id": "cat-074",
+   "salle_id": "oralite",
+   "ouvert_par": "ikoko:unites:1"
+  },
+  {
+   "id": "cat-076",
+   "salle_id": "oralite",
+   "ouvert_par": "emeno:unites:12"
+  },
+  {
+   "id": "cat-079",
+   "salle_id": "oralite",
+   "ouvert_par": "emeno:termine"
+  },
+  {
+   "id": "cat-081",
+   "salle_id": "oralite",
+   "ouvert_par": "emeno:unites:1"
+  },
+  {
+   "id": "cat-083",
+   "salle_id": "oralite",
+   "ouvert_par": "emeno:unites:3"
+  },
+  {
+   "id": "cat-085",
+   "salle_id": "oralite",
+   "ouvert_par": "emeno:unites:6"
+  },
+  {
+   "id": "cat-087",
+   "salle_id": "oralite",
+   "ouvert_par": "emeno:unites:1"
+  },
+  {
+   "id": "cat-094",
+   "salle_id": "oralite",
+   "ouvert_par": "ntina:unites:1"
+  },
+  {
+   "id": "cat-098",
+   "salle_id": "oralite",
+   "ouvert_par": "ntina:unites:1"
+  },
+  {
+   "id": "cat-099",
+   "salle_id": "oralite",
+   "ouvert_par": "ntina:unites:1"
+  },
+  {
+   "id": "cat-096",
+   "salle_id": "societe",
+   "ouvert_par": "ntina:unites:1"
+  },
+  {
+   "id": "memoire",
+   "ouvert_par": "ntina:unites:1"
+  },
+  {
+   "id": "quiz",
+   "ouvert_par": "ntina:unites:2"
+  },
+  {
+   "id": "habille-le-squelette",
+   "ouvert_par": "ntina:paliers:1"
+  },
+  {
+   "id": "touche-ta-tete",
+   "ouvert_par": "ntina:unites:1"
+  },
+  {
+   "id": "puzzle-du-corps",
+   "ouvert_par": "ntina:unites:2"
+  },
+  {
+   "id": "maison-memoire",
+   "ouvert_par": "ntina:paliers:1"
+  },
+  {
+   "id": "maison-relier",
+   "ouvert_par": "ntina:unites:1"
+  },
+  {
+   "id": "animaux-relier",
+   "ouvert_par": "ntina:unites:2"
+  },
+  {
+   "id": "animaux-memoire",
+   "ouvert_par": "ntina:paliers:1"
+  },
+  {
+   "id": "nature-memoire",
+   "ouvert_par": "ntina:unites:1"
+  },
+  {
+   "id": "compte-avec-moi",
+   "ouvert_par": "ntina:unites:2"
+  },
+  {
+   "id": "nombres-relier",
+   "ouvert_par": "ntina:paliers:1"
+  },
+  {
+   "id": "nombres-memoire",
+   "ouvert_par": "ntina:unites:1"
+  },
+  {
+   "id": "la-famille",
+   "ouvert_par": "ntina:unites:2"
+  },
+  {
+   "id": "famille-memoire",
+   "ouvert_par": "ntina:paliers:1"
+  },
+  {
+   "id": "pendu",
+   "ouvert_par": "ntina:paliers:2"
+  },
+  {
+   "id": "anagrammes",
+   "ouvert_par": "ntina:termine"
+  },
+  {
+   "id": "mots-meles",
+   "ouvert_par": "ntina:paliers:2"
+  },
+  {
+   "id": "singulier-pluriel",
+   "ouvert_par": "ntina:termine"
+  },
+  {
+   "id": "ogoni-corps",
+   "ouvert_par": "ntina:paliers:2"
+  },
+  {
+   "id": "corps-anagrammes",
+   "ouvert_par": "ntina:termine"
+  },
+  {
+   "id": "corps-meles",
+   "ouvert_par": "ntina:paliers:2"
+  },
+  {
+   "id": "corps-pluriels",
+   "ouvert_par": "ntina:termine"
+  },
+  {
+   "id": "range-la-case",
+   "ouvert_par": "ntina:paliers:2"
+  },
+  {
+   "id": "maison-ogoni",
+   "ouvert_par": "ntina:termine"
+  },
+  {
+   "id": "maison-anagrammes",
+   "ouvert_par": "ntina:paliers:2"
+  },
+  {
+   "id": "maison-meles",
+   "ouvert_par": "ntina:termine"
+  },
+  {
+   "id": "animaux-ogoni",
+   "ouvert_par": "ntina:paliers:2"
+  },
+  {
+   "id": "animaux-anagrammes",
+   "ouvert_par": "ntina:termine"
+  },
+  {
+   "id": "animaux-meles",
+   "ouvert_par": "ntina:paliers:2"
+  },
+  {
+   "id": "le-jardin",
+   "ouvert_par": "ntina:termine"
+  },
+  {
+   "id": "les-fruits",
+   "ouvert_par": "ntina:paliers:2"
+  },
+  {
+   "id": "aliments-memoire",
+   "ouvert_par": "ntina:termine"
+  },
+  {
+   "id": "suite-des-nombres",
+   "ouvert_par": "ntina:paliers:2"
+  },
+  {
+   "id": "marche-aux-nombres",
+   "ouvert_par": "ntina:termine"
+  },
+  {
+   "id": "les-suites",
+   "ouvert_par": "ntina:paliers:2"
+  },
+  {
+   "id": "nombres-ogoni",
+   "ouvert_par": "ntina:termine"
+  },
+  {
+   "id": "nombres-anagrammes",
+   "ouvert_par": "ntina:paliers:2"
+  },
+  {
+   "id": "salue-comme-il-faut",
+   "ouvert_par": "ntina:termine"
+  },
+  {
+   "id": "salutations-memoire",
+   "ouvert_par": "ntina:paliers:2"
+  },
+  {
+   "id": "famille-ogoni",
+   "ouvert_par": "ntina:termine"
+  },
+  {
+   "id": "classes-d-age",
+   "ouvert_par": "ntina:paliers:2"
+  },
+  {
+   "id": "dictee",
+   "ouvert_par": "ogendo:unites:4"
+  },
+  {
+   "id": "phrases",
+   "ouvert_par": "ogendo:unites:1"
+  },
+  {
+   "id": "mots-croises",
+   "ouvert_par": "ogendo:unites:2"
+  },
+  {
+   "id": "mots-fleches",
+   "ouvert_par": "ogendo:unites:4"
+  },
+  {
+   "id": "corps-croises",
+   "ouvert_par": "ogendo:unites:1"
+  },
+  {
+   "id": "maison-fleches",
+   "ouvert_par": "ogendo:unites:2"
+  },
+  {
+   "id": "maison-croises",
+   "ouvert_par": "ogendo:unites:4"
+  },
+  {
+   "id": "animaux-croises",
+   "ouvert_par": "ogendo:unites:1"
+  },
+  {
+   "id": "animaux-fleches",
+   "ouvert_par": "ogendo:unites:2"
+  },
+  {
+   "id": "lire-le-ciel",
+   "ouvert_par": "ogendo:unites:4"
+  },
+  {
+   "id": "le-rythme",
+   "ouvert_par": "ogendo:unites:1"
+  },
+  {
+   "id": "cartes-memoire",
+   "ouvert_par": "ogendo:unites:6"
+  },
+  {
+   "id": "anagrammes-eclair",
+   "ouvert_par": "ogendo:termine"
+  },
+  {
+   "id": "grande-grille",
+   "ouvert_par": "ogendo:unites:6"
+  },
+  {
+   "id": "grands-croises",
+   "ouvert_par": "ogendo:termine"
+  },
+  {
+   "id": "complete-le-proverbe",
+   "ouvert_par": "ogendo:unites:6"
+  },
+  {
+   "id": "grand-jeu",
+   "ouvert_par": "ogendo:termine"
+  },
+  {
+   "id": "petits-lettres",
+   "ouvert_par": "libre"
+  },
+  {
+   "id": "petits-imagier",
+   "ouvert_par": "libre"
+  },
+  {
+   "id": "petits-bulles",
+   "ouvert_par": "libre"
+  },
+  {
+   "id": "petits-compte-images",
+   "ouvert_par": "libre"
+  },
+  {
+   "id": "petits-paniers",
+   "ouvert_par": "libre"
+  }
+ ]
+}

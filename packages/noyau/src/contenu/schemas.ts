@@ -151,6 +151,7 @@ export const SCHEMAS: SchemaContenu[] = [
   { id: 'jeux', module: 'azeva', titre: 'Jeux', description: 'Jeux du hall ; le moteur détermine le fonctionnement. Le contenu d\'une partie est tiré par le serveur à chaque manche.', champs: [
     id, { nom: 'salle_id', type: 'texte', requis: true, ref: 'salles', aide: 'Salle.' }, { nom: 'titre', type: 'texte', requis: true, aide: 'Titre.' },
     { nom: 'moteur', type: 'choix', requis: true, choix: [...MOTEURS], aide: 'Moteur de jeu.', exemple: 'ogoni' },
+    { nom: 'ouvert_par', type: 'texte', aide: 'Ouverture par les cours : « libre », « ntina:unites:2 », « ntina:paliers:1 », « ogendo:termine »… (vide = libre). Tout le jeu se voit ; on y joue quand la condition est remplie (le test de niveau compte).', exemple: 'ntina:unites:1' },
     { nom: 'description', type: 'texte', aide: 'Description.' }, { nom: 'consigne', type: 'texte', aide: 'Consigne affichée pendant la partie.' }, couleur,
     { nom: 'icone', type: 'texte', aide: 'Nom d\'icône.' }, { nom: 'duree_s', type: 'entier', aide: 'Durée de la partie (secondes, 0 = sans limite) ; un niveau peut la remplacer.' },
     { nom: 'theme', type: 'liste', aide: 'Thèmes des « mots_jeux » utilisés, séparés par | (vide = tous).', exemple: 'corps' },

@@ -14,7 +14,7 @@ import { Bouton, Carte, Chargement, Ecran, Entete, EtatVide, Flamme, Ic, Mascott
 import { usePile } from './Pile';
 import { usePrefs, useTheme } from './Prefs';
 import { useProgres } from './Progres';
-import { useRegle } from './Droits';
+import { useOuvertureJeux, useRegle } from './Droits';
 import { useGlobale } from './Globale';
 import { EmplacementPub, PubEntreEcrans } from './Pub';
 import { useContenus } from './useContenu';
@@ -130,6 +130,7 @@ function Hall({ D, pile, etat, dialecte, setDialecte }: { D: Donnees; pile: Pile
 function Salle({ id, D, pile }: { id: string; D: Donnees; pile: Pile }) {
   const { c } = useTheme();
   const juger = useRegle();
+  const ouvert = useOuvertureJeux();
   const { ouvrirBoutique } = useGlobale();
   const toast = useToast();
   const { profil } = useAuth();
@@ -141,13 +142,13 @@ function Salle({ id, D, pile }: { id: string; D: Donnees; pile: Pile }) {
     <Ecran bas={40}>
       <Entete titre={s?.titre ?? 'Salle'} sous={s?.description} retour={pile.retour} />
       {jeux.length === 0 && <EtatVide mascotte titre="Salle en préparation" />}
-      {jeux.map(j => (
-        <Carte key={j.id} onPress={() => { const r = juger({ rang_min: j.rang_min }); if (r.ok) pile.pousser({ t: 'niveaux', jeu: j }); else if (r.motif === 'rang_requis') toast(`Ce jeu s'ouvre au rang ${RANGS[r.rangMin - 1]?.nom ?? r.rangMin}.`, 'info'); else pile.pousser({ t: 'niveaux', jeu: j }); }} label={j.titre} accent={j.couleur}><View style={{ padding: 16, flexDirection: 'row', gap: 14, alignItems: 'center' }}>
+      {jeux.map(j => { const o = ouvert(j); return (
+        <Carte key={j.id} onPress={() => { if (!o.ok) { toast(o.message, 'info'); return; } const r = juger({ rang_min: j.rang_min }); if (r.ok) pile.pousser({ t: 'niveaux', jeu: j }); else if (r.motif === 'rang_requis') toast(`Ce jeu s'ouvre au rang ${RANGS[r.rangMin - 1]?.nom ?? r.rangMin}.`, 'info'); else pile.pousser({ t: 'niveaux', jeu: j }); }} label={j.titre} accent={j.couleur}><View style={{ padding: 16, flexDirection: 'row', gap: 14, alignItems: 'center' }}>
           <View style={{ width: 52, height: 52, borderRadius: 16, backgroundColor: j.couleur ?? c.modules.azeva, alignItems: 'center', justifyContent: 'center' }}><Ic nom={j.icone || 'jouer'} taille={26} couleur="#170D08" /></View>
-          <View style={{ flex: 1 }}><T v="carte">{j.titre}</T><T v="petit" numberOfLines={2}>{j.description}</T></View>
-          {!juger(j).ok ? <Ic nom="verrou" taille={20} couleur={c.discret} /> : <Pastille label={gagnes[j.id] ? `Niv. ${gagnes[j.id]}` : 'Nouveau'} couleur={gagnes[j.id] ? c.fort : c.accent} fond={c.carte} />}
+          <View style={{ flex: 1 }}><T v="carte">{j.titre}</T><T v="petit" numberOfLines={2}>{o.ok ? j.description : o.message}</T></View>
+          {!o.ok || !juger(j).ok ? <Ic nom="verrou" taille={20} couleur={c.discret} /> : <Pastille label={gagnes[j.id] ? `Niv. ${gagnes[j.id]}` : 'Nouveau'} couleur={gagnes[j.id] ? c.fort : c.accent} fond={c.carte} />}
         </View></Carte>
-      ))}
+      ); })}
     </Ecran>
   );
 }

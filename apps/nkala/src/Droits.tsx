@@ -1,7 +1,9 @@
-import { useEffect, useState } from 'react';
-import { abonne, accesAvance, chargerDroits, chargerOffre, chargerProfilAcces, rangPourXp, REGLAGE_COMMERCIAL_DEFAUT, type DecisionAvancee, type DroitsUtilisateur, type DroitsServeur, type Ligne, type ReglageCommercial, estAdmin } from '@nkala/noyau';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { abonne, accesAvance, chargerDroits, chargerOffre, chargerProfilAcces, rangPourXp, REGLAGE_COMMERCIAL_DEFAUT, type DecisionAvancee, type DroitsUtilisateur, type DroitsServeur, type Ligne, type ReglageCommercial, estAdmin, ouvertureJeu, type CtxOuverture, type DecisionOuverture, type UniteOuverture, type ParcoursOuverture } from '@nkala/noyau';
 import { useAuth } from './AuthProvider';
 import { useProgres } from './Progres';
+import { useContenus } from './useContenu';
+import { useTestNiveau } from './OnenjiEtat';
 
 let cache: { uid: string; d: DroitsServeur; t: number } | null = null;
 const abonnes = new Set<() => void>();
@@ -70,4 +72,23 @@ export function useFormules(): { plans: string[]; tout: boolean } {
     chargerProfilAcces().then(r => { cacheAcces = { uid: profil.id, p: { plans: r.plans, tout: r.tout }, t: Date.now() }; setP(cacheAcces.p); }).catch(() => {});
   }, [profil?.id]); // eslint-disable-line react-hooks/exhaustive-deps
   return p;
+}
+
+/**
+ * Ouverture des jeux par les cours (11 déc. 2026) : chaque jeu se voit, on y joue quand sa condition `ouvert_par` est remplie
+ * (unités ou paliers validés, niveau de cours terminé ; le test de niveau compte). Administrateurs : tout est ouvert.
+ */
+export function useOuvertureJeux() {
+  const { profil } = useAuth();
+  const { donnees } = useProgres();
+  const test = useTestNiveau();
+  const { res } = useContenus(['unites', 'parcours']);
+  const ctx = useMemo<CtxOuverture>(() => ({
+    unites: (res.unites ?? []) as unknown as UniteOuverture[],
+    parcours: (res.parcours ?? []) as unknown as ParcoursOuverture[],
+    validees: donnees.unitesValidees ?? [],
+    test: test.resultat ? { parcoursId: test.resultat.parcoursId, uniteId: test.resultat.uniteId } : null,
+  }), [res.unites, res.parcours, donnees.unitesValidees, test.resultat]);
+  const admin = estAdmin(profil?.role);
+  return useCallback((jeu: Ligne | Record<string, unknown> | null | undefined): DecisionOuverture => (admin ? { ok: true } : ouvertureJeu((jeu as Record<string, unknown> | null | undefined)?.ouvert_par, ctx)), [admin, ctx]);
 }
