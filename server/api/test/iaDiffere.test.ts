@@ -91,13 +91,17 @@ test('indexation : sources myènè et documents travaillés d\'abord, puis ordre
 
 test('travail trop long : clos en 504, place libérée, étape visible pendant l\'attente', async () => {
   const u = tok('attente5'); await call('GET', '/v1/me', u);
-  process.env.IA_DUREE_MAX_TRAVAIL_S = '1';
-  lenteur = 2500;
+  process.env.IA_DUREE_MAX_TRAVAIL_S = '2';
+  lenteur = 4500;
   const a1 = await call('POST', '/v1/ia/message', u, { message: 'Un', asynchrone: true });
   const a2 = await call('POST', '/v1/ia/message', u, { message: 'Deux', asynchrone: true });
-  // 600 ms : l'étape « modèle » est atteinte même sur une machine chargée, et le délai (1 s) n'est pas encore écoulé.
-  await new Promise(ok => setTimeout(ok, 600));
-  const enCours = await call('GET', `/v1/ia/travaux/${a1.body.travail}`, u);
+  // On interroge jusqu'à voir l'étape « modèle » (machine chargée : pas d'attente fixe), avant la fin du délai de 2 s.
+  let enCours: any = null;
+  for (let k = 0; k < 30; k++) {
+    enCours = await call('GET', `/v1/ia/travaux/${a1.body.travail}`, u);
+    if (enCours.body.etape === 'modèle' || enCours.body.statut !== 'en_cours') break;
+    await new Promise(ok => setTimeout(ok, 50));
+  }
   assert.equal(enCours.body.statut, 'en_cours'); assert.equal(enCours.body.etape, 'modèle', 'étape atteinte : le modèle');
   const fin = await attendre(a1.body.travail, u);
   assert.equal(fin.status, 504); assert.match(fin.body.error, /pas pu répondre à temps/);

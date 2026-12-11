@@ -18,7 +18,48 @@ function Illustration({ uri, taille = 140 }: { uri?: string | null; taille?: num
   const [url, setUrl] = useState<string | null>(null);
   useEffect(() => { setUrl(null); if (!uri) return; if (/^https?:\/\//.test(uri)) setUrl(uri); else resoudreMedia(uri).then(setUrl).catch(() => {}); }, [uri]);
   if (!uri || !url) return null;
-  return <Image source={{ uri: url }} style={{ width: taille, height: taille, borderRadius: 18, alignSelf: 'center' }} resizeMode="cover" accessibilityIgnoresInvertColors />;
+  return <Image source={{ uri: url }} style={{ width: taille, height: taille, borderRadius: 18, alignSelf: 'center' }} resizeMode="contain" accessibilityIgnoresInvertColors />;
+}
+
+/**
+ * Objets à compter (jeux où l'on compte, 11 déc. 2026) : des images, jamais de chiffre. Soustraction : les objets enlevés sont barrés.
+ * Les signes (+, −, =, ÷) séparent les groupes ; un libellé court peut nommer un groupe (« À gauche »).
+ */
+function Groupes({ groupes, op }: { groupes: NonNullable<QuestionJeu['groupes']>; op?: QuestionJeu['op'] }) {
+  const { c } = useTheme();
+  const [url, setUrl] = useState<Record<string, string>>({});
+  useEffect(() => {
+    let vivant = true;
+    for (const g of groupes) {
+      if (url[g.image]) continue;
+      (/^https?:\/\//.test(g.image) ? Promise.resolve(g.image) : resoudreMedia(g.image)).then(u => { if (vivant) setUrl(x => ({ ...x, [g.image]: u })); }).catch(() => {});
+    }
+    return () => { vivant = false; };
+  }, [groupes]); // eslint-disable-line react-hooks/exhaustive-deps
+  const barre = op === '−' && groupes.length === 2;
+  const vues = barre ? [{ ...groupes[0], barres: groupes[1].n }] : groupes.map(g => ({ ...g, barres: 0 }));
+  const taille = (n: number) => (n <= 5 ? 52 : n <= 9 ? 42 : 34);
+  return (
+    <View style={{ gap: 8, alignItems: 'center' }} accessibilityLabel="Objets à compter">
+      {vues.map((g, k) => (
+        <View key={k} style={{ alignItems: 'center', gap: 6, width: '100%' }}>
+          {!!g.libelle && <T v="petit" fort>{g.libelle}</T>}
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 6, padding: 10, borderRadius: 16, backgroundColor: c.carte, borderWidth: 1, borderColor: c.bord, maxWidth: 340 }}>
+            {Array.from({ length: g.n }, (_, i) => {
+              const enleve = i >= g.n - g.barres;
+              return (
+                <View key={i} style={{ width: taille(g.n), height: taille(g.n), opacity: enleve ? 0.35 : 1 }}>
+                  {!!url[g.image] && <Image source={{ uri: url[g.image] }} style={{ width: '100%', height: '100%' }} resizeMode="contain" accessibilityIgnoresInvertColors />}
+                  {enleve && <T style={{ position: 'absolute', alignSelf: 'center', top: '10%', fontSize: taille(g.n) * 0.7, color: c.erreur }}>✕</T>}
+                </View>
+              );
+            })}
+          </View>
+          {!barre && k < vues.length - 1 && !!op && <T v="titre" couleur={c.accent}>{op}</T>}
+        </View>
+      ))}
+    </View>
+  );
 }
 
 export function JeuCatalogue(p: PropsJeu) {
@@ -44,6 +85,8 @@ export function JeuCatalogue(p: PropsJeu) {
     <Cadre titre={String(p.jeu.titre)} niveau={p.manche.decouverte ? `Découverte : ${p.manche.decouverte}` : R.titre} avancement={n / liste.length} onQuitter={p.onQuitter} reste={R.dureeS ? reste : undefined}>
       <T v="sousTitre">{q.consigne}</T>
       {!!q.enonce && <Carte plat style={{ padding: 14 }}><T v="corps">{q.enonce}</T></Carte>}
+      {!!q.sons?.length && <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 10 }}>{q.sons.map((a, i) => <Son key={`${n}-${i}`} audio={a} auto={i === 0} />)}</View>}
+      {!!q.groupes?.length && <Groupes key={n} groupes={q.groupes} op={q.op} />}
       <Illustration uri={q.image} />
       {!!q.audio && <View style={{ alignItems: 'center' }}><Son audio={q.audio} auto grand /></View>}
       {q.type === 'choix' && <ChoixQ key={n} q={q} bloque={!!retour} onReponse={(i) => noter(i === q.bonne, `Réponse : ${q.options[q.bonne ?? 0]?.texte ?? ''}`)} />}

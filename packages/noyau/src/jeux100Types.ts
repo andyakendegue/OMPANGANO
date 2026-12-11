@@ -11,6 +11,11 @@ export interface QuestionJeu {
   /** Énoncé : mot, phrase, situation, données du problème. */
   enonce?: string;
   image?: string | null; audio?: string | null;
+  /** Objets à compter, en images (jeux où l'on compte : jamais de chiffre affiché). `op` : signe entre les groupes. */
+  groupes?: { image: string; n: number; libelle?: string }[];
+  op?: '+' | '−' | '=' | '÷';
+  /** Sons de l'énoncé, dans l'ordre (chaque nombre évoqué, par exemple). */
+  sons?: string[];
   /** Choix : les options et l'indice de la bonne. Ordre : les morceaux mélangés (options) et l'ordre juste (solution). */
   options: OptionJeu[];
   bonne?: number;

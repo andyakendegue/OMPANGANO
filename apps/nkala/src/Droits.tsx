@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { abonne, accesAvance, chargerDroits, chargerOffre, chargerProfilAcces, rangPourXp, REGLAGE_COMMERCIAL_DEFAUT, type DecisionAvancee, type DroitsUtilisateur, type DroitsServeur, type Ligne, type ReglageCommercial } from '@nkala/noyau';
+import { abonne, accesAvance, chargerDroits, chargerOffre, chargerProfilAcces, rangPourXp, REGLAGE_COMMERCIAL_DEFAUT, type DecisionAvancee, type DroitsUtilisateur, type DroitsServeur, type Ligne, type ReglageCommercial, estAdmin } from '@nkala/noyau';
 import { useAuth } from './AuthProvider';
 import { useProgres } from './Progres';
 
@@ -54,6 +54,8 @@ export function useRegle() {
     chargerProfilAcces().then(r => { cacheAcces = { uid: profil.id, p: { plans: r.plans, tout: r.tout }, t: Date.now() }; setP(cacheAcces.p); }).catch(() => {});
   }, [profil?.id]); // eslint-disable-line react-hooks/exhaustive-deps
   const rang = rangPourXp(xp).index + 1;
+  // Administrateurs : tous les jeux et niveaux ouverts (demande de Capp, 11 déc. 2026 ; le serveur les laisse déjà passer).
+  if (estAdmin(profil?.role)) return (): DecisionAvancee => ({ ok: true } as DecisionAvancee);
   return (l: Ligne | Record<string, any> | null | undefined): DecisionAvancee => accesAvance({ rangMin: Number(l?.rang_min) || 0, plans: Array.isArray(l?.plans) ? l!.plans : [] }, { rang, plans: p.plans, tout: p.tout });
 }
 export const oublierAcces = () => { cacheAcces = null; };

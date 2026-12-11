@@ -56,8 +56,12 @@ const relier = (h: Hasard, consigne: string, paires: { g: string; d: string; ima
   paires.length >= 2 ? { type: 'relier', consigne, options: [], paires: melanger(paires, h), indice } : null;
 const ref = (m: { id: string; myene: string; francais: string } | undefined | null) => (m ? { id: m.id, myene: m.myene, francais: m.francais } : null);
 
-// Mots par thème ou catégorie (les contenus du serveur) ; « illustres » = avec image.
-const illustres = (c: CtxJeu100) => c.mots.filter(m => !!m.image);
+// Mots par thème ou catégorie (les contenus du serveur) ; « illustres » = avec une VRAIE image du stockage (pas un émoji).
+export const estImage = (v?: string | null) => !!v && /^(images\/|media:|https?:\/\/)/.test(v);
+const illustres = (c: CtxJeu100) => c.mots.filter(m => estImage(m.image));
+const cleMot = (t: string) => String(t ?? '').normalize('NFC').toLowerCase().trim();
+/** Voix d'un mot myènè (enregistrement des contenus), ou null. */
+const voixDe = (c: CtxJeu100, myene: string) => c.mots.find(m => cleMot(m.myene) === cleMot(myene) && !!m.audio)?.audio ?? null;
 const duTheme = (c: CtxJeu100, ...t: string[]) => c.mots.filter(m => t.includes(String(m.theme ?? '')) || t.includes(String(m.categorie ?? '')));
 const motOu = (c: CtxJeu100, t: string[], defaut: string) => { const l = duTheme(c, ...t); return l.length ? un(c.hasard, l) : null; };
 const nomObjet = (c: CtxJeu100, t: string[], defaut: string) => { const m = motOu(c, t, defaut); return m ? `${m.myene} (${m.francais})` : defaut; };
@@ -73,26 +77,43 @@ export function nombreMyene(n: number): string | null {
   const unite = u === 3 ? 'ncaro' : UNITES[u - 1];
   return /^[aeiouêô]/.test(unite) ? `${d} n'${unite}` : `${d} ni ${unite}`;
 }
-/** Réponse en nombre myènè (avec le chiffre tant que la force est basse) ; leurres : les nombres voisins. */
-function nombreEnMyeneQ(h: Hasard, consigne: string, enonce: string, v: number, f: number, indice: string): QuestionJeu | null {
-  const t = (k: number) => { const m = nombreMyene(k); return m ? (f < 0.5 ? `${m} (${k})` : m) : String(k); };
-  if (!nombreMyene(v)) return numerique(h, consigne, enonce, v, f, indice);
-  const voisins = [v - 1, v + 1, v - 2, v + 2, v - 10, v + 10].filter(k => k >= 1 && k <= 100);
-  return choix(h, consigne, t(v), voisins.map(t), nbOptions(f, 3, 5), { enonce, indice: `${indice} La réponse est ${v}.` });
+/** Un nombre en myènè avec sa voix (jamais le chiffre : demande de Capp, 11 déc. 2026). */
+const nombreOpt = (c: CtxJeu100, k: number): OptionJeu => { const m = nombreMyene(k) ?? String(k); return { texte: m, audio: voixDe(c, m) }; };
+/** Réponse en nombre myènè, avec sa voix ; leurres : les nombres voisins. Aucun chiffre, ni dans les options ni dans l'indice. */
+function nombreQ(c: CtxJeu100, consigne: string, v: number, f: number, indice: string, x: Partial<QuestionJeu> = {}): QuestionJeu | null {
+  if (!nombreMyene(v)) return null;
+  const voisins = [v - 1, v + 1, v - 2, v + 2, v - 10, v + 10, v - 3, v + 3].filter(k => k >= 1 && k <= 100);
+  return choix(c.hasard, consigne, nombreOpt(c, v), voisins.map(k => nombreOpt(c, k)), nbOptions(f, 3, 5), { indice, ...x });
 }
+/** Image d'un objet à compter (fruit, aliment, animal), prise dans les mots illustrés. */
+const objetACompter = (c: CtxJeu100, themes = ['aliments', 'nourriture', 'animaux']) => {
+  const l = illustres(c).filter(m => themes.includes(String(m.categorie ?? '')) || themes.includes(String(m.theme ?? '')));
+  const m = l.length ? un(c.hasard, l) : illustres(c)[0];
+  return m ? String(m.image) : null;
+};
+/** Énoncé en nombres myènè (écrits et dits), reliés par un signe : « mbani + raro = ? ». */
+const enonceNombres = (c: CtxJeu100, termes: (number | '?')[], signes: string[]) => ({
+  enonce: termes.map((t, i) => (t === '?' ? '?' : nombreMyene(t) ?? '?') + (i < signes.length ? ` ${signes[i]} ` : '')).join(''),
+  sons: termes.filter((t): t is number => t !== '?').map(t => voixDe(c, nombreMyene(t) ?? '')).filter((a): a is string => !!a),
+});
 
 // ------------------------------------------------------------------ familles de mécaniques (chaque jeu les règle à sa façon)
-/** Image ↔ mot : plus d'options et des leurres de la même catégorie quand la force monte. */
-function imageMot(c: CtxJeu100, f: number, consigne: string, filtre?: (m: MotJeu) => boolean, sensInverse = false): QuestionJeu | null {
-  const base = illustres(c).filter(m => !filtre || filtre(m));
-  const pool = base.length >= 2 ? base : c.mots.filter(m => !filtre || filtre(m));
+/**
+ * Image → mot myènè (demande de Capp, 11 déc. 2026) : on voit l'image, on choisit son écriture, chaque option a sa voix.
+ * Jamais de français comme passage : ni énoncé, ni indice en français. Seulement des mots qui ont une vraie image ; les leurres
+ * n'ont jamais la même image que la cible. Plus d'options et des leurres de la même catégorie quand la force monte.
+ */
+function imageMot(c: CtxJeu100, f: number, consigne: string, filtre?: (m: MotJeu) => boolean): QuestionJeu | null {
+  const tous = illustres(c);
+  let pool = tous.filter(m => !filtre || filtre(m));
+  if (pool.length < 2) pool = tous;
   if (pool.length < 2) return null;
   const cible = un(c.hasard, pool);
-  const proches = f > 0.4 ? pool.filter(m => m !== cible && m.categorie && m.categorie === cible.categorie) : [];
-  const autres = [...proches, ...melanger(pool.filter(m => m !== cible), c.hasard)];
-  const n = nbOptions(f, 2, 8);
-  if (sensInverse || !cible.image) return choix(c.hasard, consigne, cible.francais, autres.map(m => m.francais), n, { enonce: cible.myene, audio: cible.audio, image: cible.image, indice: `Le mot commence par « ${cible.myene.slice(0, 2)} ».`, ref: ref(cible) });
-  return choix(c.hasard, consigne, { texte: cible.myene, audio: cible.audio }, autres.map(m => ({ texte: m.myene, audio: m.audio })), n, { image: cible.image, enonce: f < 0.2 ? cible.francais : undefined, indice: `C'est : ${cible.francais}.`, ref: ref(cible) });
+  const differents = (m: MotJeu) => m !== cible && m.image !== cible.image && cleMot(m.myene) !== cleMot(cible.myene);
+  const proches = f > 0.4 ? pool.filter(m => differents(m) && m.categorie && m.categorie === cible.categorie) : [];
+  const autres = [...proches, ...melanger(tous.filter(differents), c.hasard)];
+  return choix(c.hasard, consigne, { texte: cible.myene, audio: cible.audio }, autres.map(m => ({ texte: m.myene, audio: m.audio })), nbOptions(f, 2, 8),
+    { image: cible.image, indice: `Écoute chaque mot : celui-ci commence par « ${cible.myene.slice(0, 2)} ».`, explication: cible.myene, ref: ref(cible) });
 }
 /** Traduction d'une phrase du corpus : la phrase myènè → son sens (ou l'inverse quand la force monte). */
 function phraseSens(c: CtxJeu100, f: number, consigne: string, pool = c.fiches): QuestionJeu | null {
@@ -164,7 +185,7 @@ function intrus(c: CtxJeu100, f: number, consigne: string): QuestionJeu | null {
   const k = Math.min(l.length, 3 + Math.round(f * 2));
   const trois = melanger(l, c.hasard).slice(0, k);
   const x = un(c.hasard, autre);
-  const options = melanger([...trois, x], c.hasard).map(m => ({ texte: m.myene, image: f < 0.5 ? m.image : null, audio: m.audio }));
+  const options = melanger([...trois, x], c.hasard).map(m => ({ texte: m.myene, image: f < 0.5 && estImage(m.image) ? m.image : null, audio: m.audio }));
   return { type: 'choix', consigne, options, bonne: options.findIndex(o => o.texte === x.myene), indice: `Les autres vont ensemble : ${cat}.`, explication: `${x.myene} : ${x.francais}.`, ref: ref(x) };
 }
 /** Ranger dans l'ordre des étapes (données fixes de la nature ou d'un savoir-faire), avec les mots myènè quand le serveur les a. */
@@ -242,9 +263,14 @@ export const JEUX100: Jeu100[] = [
   // I. Enfants (4 à 10 ans)
   J(1, 'L\'Imagier de l\'Estuaire et de la Forêt', E, '4-10', 'Associer images et mots myènè prononcés et écrits.', 'De 2 à 16 images, de plus en plus proches ; intrus sonores.', 'nb d\'images, proximité, sens', [], (c, f) => imageMot(c, f, 'Touche le bon mot pour cette image.')),
   J(2, 'Le Panier des Fruits de la Forêt', E, '4-10', 'Compter des récoltes et résoudre additions et soustractions.', 'De 1–5 à 1–100 ; opérations à trou.', 'quantités, opération, place du trou', [], (c, f) => {
-    const max = 5 + Math.round(f * 95); const a = entre(c.hasard, 1, max), b = entre(c.hasard, 1, max); const fruit = nomObjet(c, ['aliments', 'nourriture'], 'des mangues sauvages');
+    // Images à compter tant que les nombres sont petits, puis les nombres en myènè écrits et dits ; jamais de chiffre.
+    const max = 3 + Math.round(f * 97); const a = entre(c.hasard, 1, max), b = entre(c.hasard, 1, max);
     const sous = f > 0.3 && c.hasard() < 0.5; const [x, y] = sous ? [Math.max(a, b), Math.min(a, b)] : [a, b]; const r = sous ? x - y : x + y;
-    return (r >= 1 && r <= 100 ? nombreEnMyeneQ : numerique)(c.hasard, 'Combien de fruits ? Réponds en myènè.', `Tu as ${x} × ${fruit}. ${sous ? `Tu en donnes ${y}.` : `On t'en donne ${y}.`} Combien en as-tu ?`, r, f, sous ? 'On enlève : c\'est une soustraction.' : 'On ajoute : c\'est une addition.');
+    if (r < 1 || r > 100) return null;
+    const image = objetACompter(c);
+    if (image && x + y <= 12 && !sous) return nombreQ(c, 'Combien en tout ?', r, f, 'Compte un par un, puis écoute les nombres.', { groupes: [{ image, n: x }, { image, n: y }], op: '+' });
+    if (image && x <= 12 && sous) return nombreQ(c, 'Combien en reste-t-il ?', r, f, 'On enlève les fruits barrés : compte ceux qui restent.', { groupes: [{ image, n: x }, { image, n: y }], op: '−' });
+    return nombreQ(c, 'Combien font-ils ?', r, f, 'Écoute les deux nombres, puis compte.', enonceNombres(c, [x, y, '?'], [sous ? '−' : '+', '=']));
   }),
   J(3, 'Flotte ou Coule dans la Lagune ?', E, '4-10', 'Prédire si un objet flotte ou coule.', 'Deux matériaux combinés : charge et poussée d\'Archimède.', 'matériaux, poids, volume', [], (c, f) => {
     const [m, d] = un(c.hasard, MATERIAUX);
@@ -253,14 +279,15 @@ export const JEUX100: Jeu100[] = [
     return choix(c.hasard, 'La pirogue chargée flotte-t-elle ?', flotte ? 'Elle flotte' : 'Elle coule', [flotte ? 'Elle coule' : 'Elle flotte'], 2, { enonce: `Une pirogue déplace au plus ${vol} kg d'eau. Elle pèse ${poidsPirogue} kg et on y met ${charge} kg de ${m}.`, indice: 'Additionne la pirogue et la charge, puis compare à l\'eau déplacée.', explication: `${poidsPirogue} + ${charge} = ${poidsPirogue + charge} kg, pour ${vol} kg d'eau.` });
   }),
   J(4, 'Le Chemin des Salutations', E, '4-10', 'Choisir la salutation et la posture adaptées à la personne et au moment.', 'Heure, lieu et statut varient ; scénarios plus nuancés.', 'heure, lieu, personne', ['theme_expressions_quotidiennes'], (c, f) => {
-    const s = duTheme(c, 'salutations'); if (s.length >= 2 && c.hasard() < 0.5) return imageMot(c, f, 'Quelle formule de salutation veut dire ceci ?', m => m.theme === 'salutations', true);
+    const s = duTheme(c, 'salutations'); if (s.length >= 2 && c.hasard() < 0.5) return imageMot(c, f, 'Quelle formule de salutation veut dire ceci ?', m => m.theme === 'salutations');
     const x = un(c.hasard, SALUTS); return situation(c, f, `${un(c.hasard, MOMENTS)}, sur ${un(c.hasard, LIEUX)} : que fais-tu ?`, [x]);
   }),
   J(5, 'L\'Ombre des Animaux Nocturnes', E, '4-10', 'Reconnaître un animal d\'après son ombre, son cri ou une description.', 'Ombres partielles, superposées.', 'animal, part visible, indice', ['chasse_faune_nature'], (c, f) => imageMot(c, f, 'Quel animal se cache dans l\'ombre ?', m => m.theme === 'animaux' || m.categorie === 'animaux')),
   J(6, 'La Balance des Calebasses', E, '4-10', 'Équilibrer une balance avec des poids donnés.', 'Égalité simple, puis équivalences, puis trois plateaux.', 'objets, poids, plateaux', [], (c, f) => {
-    const a = entre(c.hasard, 1, 5 + Math.round(f * 20)), b = entre(c.hasard, 1, 5 + Math.round(f * 20)); const objet = nomObjet(c, ['aliments', 'nourriture'], 'une igname');
-    if (f < 0.5) return numerique(c.hasard, 'Combien faut-il de pierres ?', `À gauche : ${objet} de ${a + b} kg. À droite : ${a} kg. Combien de kilos manque-t-il à droite ?`, b, f, 'Il faut le même poids des deux côtés.');
-    const k = entre(c.hasard, 2, 5); return numerique(c.hasard, 'Combien de bananes ?', `1 ${objet} pèse autant que ${k} bananes. Combien de bananes pour ${a} × ${objet} ?`, a * k, f, 'Multiplie.', '', k);
+    // Balance en images : à gauche a + b calebasses, à droite a ; combien en ajouter à droite ? Puis en nombres myènè dits.
+    const a = entre(c.hasard, 1, 4 + Math.round(f * 20)), b = entre(c.hasard, 1, 4 + Math.round(f * 20)); const image = objetACompter(c);
+    if (image && a + b <= 12) return nombreQ(c, 'Combien faut-il en ajouter à droite pour équilibrer ?', b, f, 'Il faut autant de chaque côté.', { groupes: [{ image, n: a + b, libelle: 'À gauche' }, { image, n: a, libelle: 'À droite' }], op: '=' });
+    return nombreQ(c, 'Combien faut-il ajouter pour équilibrer ?', b, f, 'Il faut le même poids des deux côtés.', enonceNombres(c, [a + b, a, '?'], ['=', '+']));
   }),
   J(7, 'Les Saisons du Ciel et de la Pluie', E, '4-10', 'Préparer le personnage et ses outils selon la météo.', 'Transitions rapides, contraintes doubles.', 'météo, trajet, outils', ['theme_temps_climat_environnement'], (c, f) => {
     const temps = duTheme(c, 'temps'); if (temps.length >= 2 && c.hasard() < 0.5) return imageMot(c, f, 'Quel mot décrit ce temps ?', m => m.theme === 'temps');
@@ -277,12 +304,14 @@ export const JEUX100: Jeu100[] = [
   }),
   J(10, 'L\'Écho du Tam-Tam', E, '4-10', 'Reproduire la mélodie (haut, bas) d\'un mot.', 'Mots plus longs, puis phrases ; bruit de fond.', 'longueur, tons', [], (c, f) => tonMot(c, f, 'Quelle est la mélodie de ce mot ?', false)),
   J(11, 'Le Partage du Repas', E, '4-10', 'Partager équitablement un plat entre les convives.', 'Nombre d\'invités variable, arrivées tardives.', 'aliment, convives, fractions', [], (c, f) => {
-    const conv = entre(c.hasard, 2, 3 + Math.round(f * 9)); const plat = nomObjet(c, ['aliments', 'nourriture'], 'un poisson fumé'); const morceaux = conv * entre(c.hasard, 1, 4); const tard = f > 0.5 ? entre(c.hasard, 1, 3) : 0;
-    const total = conv + tard; const juste = morceaux % total === 0 ? morceaux / total : arrondi(morceaux / total, 1);
-    return numerique(c.hasard, 'Combien de morceaux chacun ?', `${plat} est coupé en ${morceaux} morceaux pour ${conv} convives.${tard ? ` ${tard} invité(s) arrive(nt) en retard.` : ''} Combien de morceaux pour chacun ?`, juste, f, 'Divise les morceaux par le nombre de personnes.', '', morceaux % total === 0 ? 1 : 0.5, morceaux % total === 0 ? 0 : 1);
+    // Partage en images : les morceaux et les convives à compter ; la part de chacun en myènè, dite. Toujours un partage juste.
+    const conv = entre(c.hasard, 2, 3 + Math.round(f * 7)), part = entre(c.hasard, 1, 2 + Math.round(f * 6)), morceaux = conv * part;
+    const image = objetACompter(c, ['aliments', 'nourriture']); const personne = objetACompter(c, ['famille']);
+    if (image && personne && morceaux <= 12) return nombreQ(c, 'Combien de morceaux pour chacun ?', part, f, 'Donne un morceau à chacun, puis recommence.', { groupes: [{ image, n: morceaux, libelle: 'Les morceaux' }, { image: personne, n: conv, libelle: 'Les convives' }], op: '÷' });
+    return nombreQ(c, 'Combien pour chacun ?', part, f, 'Partage en parts égales.', enonceNombres(c, [morceaux, conv, '?'], ['÷', '=']));
   }),
   J(12, 'L\'Arbre de la Famille', E, '4-10', 'Placer les membres de la famille et résoudre des énigmes de parenté.', 'Familles étendues, énigmes à plusieurs degrés.', 'taille de famille, degrés', ['vie_quotidienne_famille'], (c, f) => {
-    const fam = duTheme(c, 'famille'); if (fam.length >= 2 && c.hasard() < 0.5) return imageMot(c, f, 'Qui est-ce dans la famille ?', m => m.theme === 'famille' || m.categorie === 'famille', true);
+    const fam = duTheme(c, 'famille'); if (fam.length >= 2 && c.hasard() < 0.5) return imageMot(c, f, 'Qui est-ce dans la famille ?', m => m.theme === 'famille' || m.categorie === 'famille');
     const q = un(c.hasard, [['le frère de ta mère', 'ton oncle maternel'], ['la mère de ta mère', 'ta grand-mère'], ['le fils de ta sœur', 'ton neveu'], ['la sœur de ton père', 'ta tante paternelle'], ['le père de ton père', 'ton grand-père']]);
     return choix(c.hasard, 'Qui est-ce ?', q[1], ['ton oncle maternel', 'ta grand-mère', 'ton neveu', 'ta tante paternelle', 'ton grand-père', 'ton cousin'], nbOptions(f, 2, 5), { enonce: `Qui est ${q[0]} ?`, indice: 'Remonte la famille pas à pas.' });
   }),
@@ -509,7 +538,13 @@ export const JEUX100: Jeu100[] = [
   J(94, 'Le Théâtre d\'Ombres Familial', F, '7-99', 'Rejouer une scène avec un prompteur en myènè.', 'Mots masqués de plus en plus.', 'texte, mots masqués', [], (c, f) => phraseTrou(c, f, 'Le prompteur a caché un mot : lequel ?')),
   J(95, 'Le Grand Tournoi d\'Awélé Familial', F, '7-99', 'Awélé en binômes, coups commentés.', 'Handicap pour les débutants.', 'coup, handicap', [], (c, f, i) => JEUX_PAR_N(23).generer(c, f, i)),
   J(96, 'La Construction du Grand Village', F, '7-99', 'Gagner des matériaux par des défis adaptés à l\'âge.', 'Le village grandit.', 'défi, matériaux', [], (c, f, i) => [imageMot(c, f, 'Défi des petits : le bon mot.'), JEUX_PAR_N(64).generer(c, f, i), phraseSens(c, f, 'Défi des grands : le sens de la phrase.')][i % 3]),
-  J(97, 'Le Quiz des Mots Mystères', F, '7-99', 'Faire deviner un mot sans les mots interdits.', 'Du concret à l\'abstrait.', 'mot, interdits', [], (c, f) => imageMot(c, f, 'Devine le mot mystère d\'après sa définition.', undefined, true)),
+  J(97, 'Le Quiz des Mots Mystères', F, '7-99', 'Faire deviner un mot sans les mots interdits.', 'Du concret à l\'abstrait.', 'mot, interdits', [], (c, f) => {
+    // Le sens est donné, on choisit le mot myènè (avec sa voix) ; leurres de la même catégorie quand la force monte.
+    if (c.mots.length < 2) return null;
+    const m = un(c.hasard, c.mots); const proches = f > 0.4 ? c.mots.filter(x => x !== m && x.categorie === m.categorie) : [];
+    return choix(c.hasard, 'Devine le mot mystère d\'après sa définition.', { texte: m.myene, audio: m.audio }, [...proches, ...melanger(c.mots.filter(x => x !== m), c.hasard)].map(x => ({ texte: x.myene, audio: x.audio })), nbOptions(f, 3, 6),
+      { enonce: m.francais, image: estImage(m.image) && f < 0.5 ? m.image : null, indice: `Le mot commence par « ${m.myene.slice(0, 2)} ».`, ref: ref(m) });
+  }),
   J(98, 'Le Relais des Devinettes et Proverbes', F, '7-99', 'Rebondir sur le dernier mot du proverbe.', 'Thèmes imposés.', 'thème, dernier mot', ['oralite_proverbes_sagesse'], (c, f) => proverbeSuite(c, f, 'À toi : enchaîne la suite du proverbe.')),
   J(99, 'L\'Enquête Patrimoniale', F, '7-99', 'Interroger les anciens et créer ses quiz.', 'Quiz propres à la famille.', 'questions, réponses', [], (c, f) => relierMots(c, f, 'Relie : ce que l\'ancien a dit, et son sens.')),
   J(100, 'Le Festin de la Langue', F, '7-99', 'Synthèse : images, calcul, logique, morale, proverbes.', 'Scénarios de fête sans fin.', 'épreuve', [], (c, f, i) => JEUX100[(i * 37 + Math.floor(c.niveau)) % 99].generer(c, f, i)),

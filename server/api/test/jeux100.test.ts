@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { JEUX100, questionsJeu100, force } from '../../../packages/noyau/src/jeux100.ts';
+import { JEUX100, questionsJeu100, force, jeu100 } from '../../../packages/noyau/src/jeux100.ts';
 import { ajusterRegles, aReviser, flowApresReponse, flowInitial, injecterRevisions, interVariantesOuverte, noterHesitation, noterReussite, varianteDecouverte } from '../../../packages/noyau/src/evolution.ts';
 import { hasardGraine } from '../../../packages/noyau/src/moteurs.ts';
 import { reglesNiveau } from '../../../packages/noyau/src/difficulte.ts';
@@ -73,4 +73,23 @@ test('inter-variantes : ouverte après 30 niveaux ; jamais la variante du joueur
   assert.equal(interVariantesOuverte(29), false);
   assert.equal(interVariantesOuverte(30), true);
   for (let n = 0; n < 12; n++) assert.notEqual(varianteDecouverte('orungu', n), 'orungu');
+});
+
+test('jeux des petits : image → mot myènè avec sa voix, sans français ; nombres en myènè, jamais de chiffre (Capp, 11 déc. 2026)', () => {
+  const ctx = (n: number, seed: number) => ({ mots: [...mots, ...['môri', 'mbani', 'raro', 'nayi', 'otani'].map((m, i) => ({ id: `n${i}`, myene: m, francais: String(i + 1), categorie: 'nombres', audio: `sons/n${i}.mp3` }))], fiches, proverbes, niveau: n, cran: 0, hasard: hasardGraine(seed + 1) } as any);
+  for (let k = 0; k < 30; k++) {
+    const q = questionsJeu100(jeu100(1)!, ctx(1, k), 1)[0];
+    assert.ok(q.image && /^images\//.test(q.image), 'une vraie image');
+    assert.ok(!q.enonce, 'pas de français comme passage');
+    const bonne = q.options[q.bonne!];
+    assert.ok(mots.some(m => m.myene === bonne.texte && m.image === q.image), 'on choisit l\'écriture myènè du mot de l\'image');
+    assert.ok(q.options.every(o => o.texte !== bonne.texte ? !mots.some(m => m.myene === o.texte && m.image === q.image) : true), 'aucun leurre avec la même image');
+    for (const n of [2, 6, 11]) for (const niveau of [1, 300, 900]) {
+      const x = questionsJeu100(jeu100(n)!, ctx(niveau, k), 1)[0];
+      if (!x) continue;
+      assert.ok(x.options.every(o => !/\d/.test(o.texte)), `jeu ${n} : aucun chiffre dans les réponses (${x.options.map(o => o.texte)})`);
+      assert.ok(!/\d/.test(x.indice) && !/\d/.test(x.enonce ?? ''), `jeu ${n} : aucun chiffre dans l'énoncé ni l'indice`);
+      assert.ok(x.groupes?.length || x.enonce, `jeu ${n} : des objets à compter ou des nombres myènè`);
+    }
+  }
 });

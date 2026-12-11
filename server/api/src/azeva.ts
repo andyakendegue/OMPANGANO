@@ -103,7 +103,16 @@ export async function tirerContenu(q: Queryable, jeu: Record<string, any> & { id
     const j = jeu100(Number(jeu.catalogue) || 0);
     if (j) {
       const r = await q.query<any>(`SELECT id, data FROM contenus WHERE collection = 'mots_jeux' AND publie AND deleted_at IS NULL AND owner_id IS NULL`);
-      const mots = r.map(ligne).filter(m => dansDialecte(m.dialecte, dialecte)).map(m => ({ id: m.id, myene: String(m.myene), francais: String(m.francais), theme: m.theme ?? null, niveau: m.niveau ?? null, audio: m.audio ?? null, image: m.image || m.illustration || null, ...(m.categorie ? { categorie: String(m.categorie) } : {}) }));
+      const brut = r.map(ligne).filter(m => dansDialecte(m.dialecte, dialecte));
+      // Voix : celle du mot, sinon l'enregistrement du même mot dans les leçons (comme les jeux des petits, lot 17).
+      const cle = (t: unknown) => String(t ?? '').normalize('NFC').toLowerCase().trim();
+      const sansVoix = [...new Set(brut.filter(m => !m.audio).map(m => cle(m.myene)))];
+      const voix = new Map<string, string>();
+      if (sansVoix.length) for (const e of await q.query<any>(`SELECT lower(normalize(data->>'mot_myene', NFC)) AS m, data->>'audio' AS a FROM contenus WHERE collection = 'exercices' AND deleted_at IS NULL
+          AND coalesce(data->>'audio', '') <> '' AND lower(normalize(data->>'mot_myene', NFC)) = ANY($1)`, [sansVoix])) if (!voix.has(e.m)) voix.set(e.m, e.a);
+      // Image : seulement une vraie image du stockage (lot 23, banque libre) ; l'émoji d'« illustration » n'en est pas une.
+      const mots = brut.map(m => ({ id: m.id, myene: String(m.myene), francais: String(m.francais), theme: m.theme ?? null, niveau: m.niveau ?? null,
+        audio: m.audio || voix.get(cle(m.myene)) || null, image: m.image || null, ...(m.categorie ? { categorie: String(m.categorie) } : {}) }));
       const fichesDe = async (themes: string[], limite: number) => {
         const rr = await q.query<any>(
           `SELECT id, data->>'myeneText' AS m, data->>'frenchText' AS f FROM items WHERE deleted_at IS NULL AND status = 'active'
