@@ -15,6 +15,7 @@ type Schema = 'feu' | 'cercle' | 'grille' | 'croises' | 'cartes' | 'syllabes' | 
 interface Aide { schema: Schema; but: string; etapes: string[] }
 
 export const AIDES: Record<string, Aide> = {
+  catalogue: { schema: 'choix', but: 'Réponds, range ou relie selon la consigne.', etapes: ['Lis la consigne et la situation.', 'Touche ta réponse (ou range les morceaux, ou relie les paires).', 'Trois bonnes réponses rapides : la suite devient plus corsée. Deux erreurs : un indice apparaît.'] },
   ogoni: { schema: 'feu', but: 'Trouve le mot avant que le feu s\'éteigne.', etapes: ['Lis l\'indice en français.', 'Touche une lettre : si elle est dans le mot, elle s\'affiche.', 'Une lettre ratée fait tomber une bûche. Plus de bûches : le feu s\'éteint.'] },
   pendu: { schema: 'feu', but: 'Trouve le mot avant que le feu s\'éteigne.', etapes: ['Lis l\'indice en français.', 'Touche une lettre : si elle est dans le mot, elle s\'affiche.', 'Une lettre ratée fait tomber une bûche.'] },
   anagramme: { schema: 'cercle', but: 'Remets les lettres du cercle dans l\'ordre.', etapes: ['Lis le sens du mot.', 'Touche les lettres une à une, dans l\'ordre du mot.', 'Tu t\'es trompé ? « Effacer » et recommence avant la fin du temps.'] },
@@ -199,7 +200,11 @@ export function useAideJeu(moteur: string) {
 
 export function AideJeu({ jeu, moteur, regles, visible, onFermer }: { jeu: Ligne; moteur: string; regles: ReglesManche; visible: boolean; onFermer: () => void }) {
   const { c } = useTheme();
-  const a = AIDES[moteur] ?? AIDES.quiz;
+  const base = AIDES[moteur] ?? AIDES.quiz;
+  // Jeux du catalogue : l'aide propre au jeu vient de sa fiche (principe et étapes), servie par le serveur.
+  const a: Aide = moteur === 'catalogue'
+    ? { schema: base.schema, but: String(jeu.description || base.but), etapes: Array.isArray(jeu.etapes) && jeu.etapes.length ? jeu.etapes.map(String) : base.etapes }
+    : base;
   const reglages = [
     `${regles.questions} ${['ogoni', 'pendu', 'anagramme', 'mots_meles', 'mots_croises', 'mots_fleches', 'syllabes'].includes(moteur) ? 'mots' : moteur === 'memoire' || moteur === 'relier' ? 'paires' : moteur === 'sequence' ? 'suites' : moteur === 'plateau' ? 'questions au moins' : 'questions'}`,
     regles.dureeS ? `${regles.dureeS} s` : null,

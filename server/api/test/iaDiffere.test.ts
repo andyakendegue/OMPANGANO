@@ -95,7 +95,8 @@ test('travail trop long : clos en 504, place libérée, étape visible pendant l
   lenteur = 2500;
   const a1 = await call('POST', '/v1/ia/message', u, { message: 'Un', asynchrone: true });
   const a2 = await call('POST', '/v1/ia/message', u, { message: 'Deux', asynchrone: true });
-  await new Promise(ok => setTimeout(ok, 300));
+  // 600 ms : l'étape « modèle » est atteinte même sur une machine chargée, et le délai (1 s) n'est pas encore écoulé.
+  await new Promise(ok => setTimeout(ok, 600));
   const enCours = await call('GET', `/v1/ia/travaux/${a1.body.travail}`, u);
   assert.equal(enCours.body.statut, 'en_cours'); assert.equal(enCours.body.etape, 'modèle', 'étape atteinte : le modèle');
   const fin = await attendre(a1.body.travail, u);

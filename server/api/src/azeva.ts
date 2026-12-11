@@ -12,12 +12,14 @@ import { bornesACompter } from '../../../packages/noyau/src/moteurs3.ts';
 import type { Queryable } from './db.ts';
 import { str, type Ctx } from './ctx.ts';
 import { profilAcces } from './profil_acces.ts';
+import { ajusterRegles, injecterRevisions, VARIANTES } from '../../../packages/noyau/src/evolution.ts';
+import { jeu100, questionsJeu100 } from '../../../packages/noyau/src/jeux100.ts';
 
 /** Long pour permettre de jouer hors ligne une manche préchargée et d'envoyer le résultat au retour du réseau. */
 const DUREE_JETON_MS = 14 * 24 * 3600_000;
 const MOTEURS_MOTS = new Set(['ogoni', 'pendu', 'anagramme', 'mots_meles', 'mots_croises', 'mots_fleches', 'memoire', 'plateau', 'relier', 'imagier', 'lettres', 'bulles', 'paniers']);
 const MOTEURS_FICHES = new Set(['qcm', 'ordre', 'plateau']);
-const MOTEURS_SANS_ITEMS = new Set(['ogoni', 'pendu', 'anagramme', 'mots_meles', 'mots_croises', 'mots_fleches', 'memoire', 'qcm', 'ordre', 'dictee', 'plateau', 'imagier', 'lettres', 'bulles', 'paniers']);
+const MOTEURS_SANS_ITEMS = new Set(['catalogue', 'ogoni', 'pendu', 'anagramme', 'mots_meles', 'mots_croises', 'mots_fleches', 'memoire', 'qcm', 'ordre', 'dictee', 'plateau', 'imagier', 'lettres', 'bulles', 'paniers']);
 
 const liste = (v: unknown): string[] => (Array.isArray(v) ? v.map(String) : str(v) && v ? v.split('|').map(x => x.trim()) : []).filter(Boolean);
 const ligne = (r: any) => ({ ...r.data, id: r.id });
@@ -95,6 +97,30 @@ export async function tirerContenu(q: Queryable, jeu: Record<string, any> & { id
       `SELECT id, data->>'myeneText' AS m, data->>'frenchText' AS f FROM items WHERE deleted_at IS NULL AND status = 'active' AND dialect = $1
          AND btrim(COALESCE(data->>'myeneText', '')) <> '' AND btrim(COALESCE(data->>'frenchText', '')) <> '' ORDER BY random() LIMIT 60`, [dialecte]);
     out.fiches = f.map(x => ({ id: x.id, myene: String(x.m).trim(), francais: String(x.f).trim() }));
+  }
+  if (moteur === 'catalogue') {
+    // Jeux du catalogue (Capp, 11 déc. 2026) : le serveur fabrique les questions ; seuls les mots, phrases et proverbes utiles partent.
+    const j = jeu100(Number(jeu.catalogue) || 0);
+    if (j) {
+      const r = await q.query<any>(`SELECT id, data FROM contenus WHERE collection = 'mots_jeux' AND publie AND deleted_at IS NULL AND owner_id IS NULL`);
+      const mots = r.map(ligne).filter(m => dansDialecte(m.dialecte, dialecte)).map(m => ({ id: m.id, myene: String(m.myene), francais: String(m.francais), theme: m.theme ?? null, niveau: m.niveau ?? null, audio: m.audio ?? null, image: m.image || m.illustration || null, ...(m.categorie ? { categorie: String(m.categorie) } : {}) }));
+      const fichesDe = async (themes: string[], limite: number) => {
+        const rr = await q.query<any>(
+          `SELECT id, data->>'myeneText' AS m, data->>'frenchText' AS f FROM items WHERE deleted_at IS NULL AND status = 'active'
+             AND ($1::text[] IS NULL OR data->>'theme' = ANY($1) OR data->>'theme' = ANY(SELECT 'theme_' || x FROM unnest($1::text[]) x))
+             AND btrim(COALESCE(data->>'myeneText', '')) <> '' AND btrim(COALESCE(data->>'frenchText', '')) <> '' AND length(data->>'myeneText') < 140 ORDER BY random() LIMIT $2`,
+          [themes.length ? themes : null, limite]);
+        return rr.map(x => ({ id: x.id, myene: String(x.m).trim(), francais: String(x.f).trim() }));
+      };
+      const fiches = await fichesDe(j.themes, 80);
+      const proverbes = await fichesDe(['oralite_proverbes_sagesse'], 40);
+      const melangeMots = melanger(mots, hasard);
+      const revoir = (jeu.__revision as { id: string; myene: string; francais: string }[] | undefined) ?? [];
+      const ctx = { mots: injecterRevisions(melangeMots, revoir), fiches: injecterRevisions(fiches, revoir.filter(x => !mots.some(m => m.id === x.id))), proverbes, niveau: regles.niveau, cran: Number(jeu.__cran) || 0, hasard };
+      (out as any).questions = questionsJeu100(j, ctx, regles.questions);
+      // Les mots servis restent légers : ceux des questions seulement (images et voix pour l'affichage).
+      out.mots = [];
+    }
   }
   if (moteur === 'plateau') {
     const r = await q.query<any>(`SELECT id, data FROM contenus WHERE collection = 'plateau' AND publie AND deleted_at IS NULL AND owner_id IS NULL ORDER BY (data->>'position')::numeric`);
@@ -174,12 +200,25 @@ export function registerAzeva({ app, db, fail, acteur, cles }: Ctx) {
       }
     }
     const palier = palierDuNiveau(e.paliers, n);
-    const regles = reglesNiveau(String(jeu.moteur), n, palier, e.total, Number(jeu.duree_s) || 0);
-    const dialecte = str(b.dialecte) && /^[a-z]{3,12}$/.test(b.dialecte) ? b.dialecte : null;
+    // Moteur d'évolution (11 déc. 2026) : le cran de flow décale les réglages ; les mots à revoir viennent en tête ; la découverte joue une autre variante.
+    const cran = Math.max(-2, Math.min(5, Math.round(Number((b as any).cran) || 0)));
+    const regles = ajusterRegles(reglesNiveau(String(jeu.moteur), n, palier, e.total, Number(jeu.duree_s) || 0), cran);
+    const demande = str(b.dialecte) && /^[a-z]{3,12}$/.test(b.dialecte) ? b.dialecte : null;
+    const decouverte = (b as any).decouverte === true && e.atteint >= 30 ? (VARIANTES.filter(v => v !== demande)[n % (VARIANTES.length - 1)] ?? null) : null;
+    const dialecte = decouverte ?? demande;
+    const ids = Array.isArray((b as any).revision) ? ((b as any).revision as unknown[]).map(String).filter(x => /^[\w.:-]{1,80}$/.test(x)).slice(0, 5) : [];
+    if (ids.length) {
+      const rv = await db.query<any>(`SELECT id, data->>'myene' AS m, data->>'francais' AS f FROM contenus WHERE collection = 'mots_jeux' AND publie AND deleted_at IS NULL AND id = ANY($1)
+        UNION ALL SELECT id, data->>'myeneText', data->>'frenchText' FROM items WHERE deleted_at IS NULL AND status = 'active' AND id = ANY($1)`, [ids]);
+      (jeu as any).__revision = rv.filter(x => x.m && x.f).map(x => ({ id: x.id, myene: String(x.m), francais: String(x.f) }));
+    }
+    (jeu as any).__cran = cran;
     // Le niveau N d'un jeu tire toujours le même contenu (graine = jeu + niveau) : tout le monde affronte le même niveau.
     const contenu = await tirerContenu(db, jeu, regles, dialecte, hasardGraine(graineJour(`${jeu.id}#${n}`)));
     const jeton = creerJetonManche(cles.manches, { j: jeu.id, n, q: Math.min(60, Math.max(regles.questions, 1) * 2 + 6), x: regles.xpPct, e: Date.now() + DUREE_JETON_MS, u: uid ?? '' });
-    return { jeton, jeuId: jeu.id, moteur: jeu.moteur, regles, palier: palier.titre, ...contenu };
+    // Mots à revoir pour les autres moteurs : en tête des mots de la manche (ils sont repris en premier).
+    if ((jeu as any).__revision?.length && contenu.mots.length) contenu.mots = injecterRevisions(contenu.mots, (jeu as any).__revision);
+    return { jeton, jeuId: jeu.id, moteur: jeu.moteur, regles, palier: palier.titre, decouverte, ...contenu };
   };
   /** Sans compte : essai libre sur les premiers niveaux, s'ils ne demandent ni rang, ni formule, ni achat. */
   app.post('/pub/jeux/:id/manche', async (req) => manche(req, null, false));

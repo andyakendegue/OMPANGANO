@@ -8,8 +8,19 @@ import { useTheme } from './Prefs';
 export interface ResultatPartie { bonnes: number; erreurs: number; secondesRestantes: number; serie: number }
 export interface PropsJeu {
   jeu: Ligne; manche: Manche; dialecte: string; couleur: string;
-  onFin: (r: ResultatPartie) => void; onQuitter: () => void; onBonne: () => void; onErreur: () => void; coeurs: number;
+  onFin: (r: ResultatPartie) => void; onQuitter: () => void;
+  /** Le mot de la question (facultatif) nourrit la répétition espacée partagée entre les jeux. */
+  onBonne: (ref?: RefMot | null) => void; onErreur: (ref?: RefMot | null) => void; coeurs: number;
+  /** Cran de flow de départ (moteur d'évolution). */
+  cran?: number;
 }
+export interface RefMot { id: string; myene: string; francais: string }
+
+/**
+ * Moteur d'évolution (11 déc. 2026) : un jeu peut donner l'indice de sa question en cours ; le cadre le montre quand l'étape est
+ * décomposée (2 erreurs de suite).
+ */
+export const EvolutionCtx = createContext<{ indice: (t: string) => void }>({ indice: () => {} });
 
 /** Ouvre la fenêtre « Comment jouer » du jeu en cours (fournie par JeuRunner). */
 export const AideCtx = createContext<{ ouvrir: () => void; ouverte: boolean }>({ ouvrir: () => {}, ouverte: false });

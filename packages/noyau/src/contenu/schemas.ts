@@ -45,7 +45,7 @@ const source: Champ = { nom: 'source', type: 'texte', aide: 'Source du contenu (
 /** Moteurs de jeu d'Azeva (un écran par moteur dans l'application ; le contenu vient toujours du serveur). */
 export const MOTEURS = ['ogoni', 'pendu', 'anagramme', 'mots_meles', 'mots_croises', 'mots_fleches', 'memoire', 'syllabes', 'dictee', 'qcm', 'ordre', 'plateau',
   'quiz', 'relier', 'classer', 'sequence', 'trous', 'compter', 'rythme', 'zones', 'suites', 'chemin',
-  'imagier', 'compte_images', 'lettres', 'bulles', 'paniers'] as const;
+  'imagier', 'compte_images', 'lettres', 'bulles', 'paniers', 'catalogue'] as const;
 export type Moteur = typeof MOTEURS[number];
 
 export const SCHEMAS: SchemaContenu[] = [

@@ -31,6 +31,16 @@
           "android/app/build/outputs/mapping/release/mapping.txt"
         ]
       }
+    },
+    "video": {
+      "extends": "production",
+      "distribution": "internal",
+      "android": {
+        "buildType": "apk"
+      },
+      "ios": {
+        "simulator": false
+      }
     }
   },
   "submit": {

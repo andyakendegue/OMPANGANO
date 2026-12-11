@@ -55,3 +55,5 @@ export * from './donneesPerso';
 export * from './annonces';
 export * from './clavierSons';
 export * from './tons';
+export * from './evolution';
+export * from './jeux100Types';

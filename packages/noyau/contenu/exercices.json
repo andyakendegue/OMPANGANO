@@ -27416,7 +27416,7 @@
   "options": [
    "Mpônômêyônô yi re ovokavoko.",
    "Va myê onamb'ombya winô.",
-   "Va myê mw'ezanga."
+   "Va myê nghw'ezanga."
   ],
   "reponse": "Va myê onamb'ombya winô.",
   "source": "Teisserès & Dubois 1957, Méthode pratique pour apprendre l'omyene (galwa de Ngomo), p. 56 (DIX-NEUVIÈME LEÇON — LES ADJECTIFS QUALIFICATIFS INVARIABLES)",
@@ -31800,7 +31800,7 @@
   "consigne": "Complète : « Je t'écris pour que tu me donnes un livre »",
   "mot_myene": "Myê ___ kô wê pa myê ezango.",
   "options": [
-   "Mwo'Fala",
+   "Nghwo'Fala",
    "têndinô",
    "Yango"
   ],
@@ -38462,7 +38462,7 @@
   "lecon_id": "ikoko-l39",
   "type": "proverbe",
   "consigne": "Un proverbe",
-  "mot_myene": "Mwonyang'a re juwa n'inkele.",
+  "mot_myene": "Nghwonyang'a re juwa n'inkele.",
   "mot_francais": "Une eau saumâtre n'est pas improductive.",
   "texte": "Tout vient à point à qui sait attendre.",
   "source": "Leçons omyènè, 04_tradition_orale/Proverbes O.docx (+ Mbya y.docx) (PRV-0068)",
@@ -38566,8 +38566,8 @@
   "id": "k2-39-13",
   "lecon_id": "ikoko-l39",
   "type": "associer",
-  "consigne": "Que dit ce proverbe : « Mwonyang'a re juwa n'inkele. » ?",
-  "mot_myene": "Mwonyang'a re juwa n'inkele.",
+  "consigne": "Que dit ce proverbe : « Nghwonyang'a re juwa n'inkele. » ?",
+  "mot_myene": "Nghwonyang'a re juwa n'inkele.",
   "options": [
    "Quand il y a de l'hypocrisie dans la famille, elle subsiste tant que les secrets ne sont pas dévoilés.",
    "Une eau saumâtre n'est pas improductive.",

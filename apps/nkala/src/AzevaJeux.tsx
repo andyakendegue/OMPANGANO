@@ -7,10 +7,11 @@ import { Pressable, View } from 'react-native';
 import {
   anagrammeReussie, avancerPlateau, casesEntre, clavierPendu, construireOrdre, construireQcm, genererMotsMeles, jouerLettre, lancerDe, lettres, melanger, motDeLettres,
   motTrouve, noterDictee, nouveauPendu, nouvelleAnagramme, ordreCorrect, penduGagne, penduMasque, penduPerdu, type CasePlateau, type Ligne, type Manche, type Ordre, type Qcm, type QuestionnaireItem,
-  chargerClipsAudio, type ClipAudio, type MotsMeles,
+  chargerClipsAudio, type ClipAudio, type MotsMeles, flowInitial, flowApresReponse,
 } from '@nkala/noyau';
 import { Bouton, Carte, Champ, Ecran, Entete, Ic, T } from './kit';
-import { AideCtx, Cadre, Retour, SansContenu, useCompteArebours, type PropsJeu } from './AzevaCadre';
+import { AideCtx, Cadre, EvolutionCtx, Retour, SansContenu, useCompteArebours, type PropsJeu } from './AzevaCadre';
+import { JeuCatalogue } from './AzevaCatalogue';
 import { AideJeu, useAideJeu } from './AzevaAide';
 export type { PropsJeu, ResultatPartie } from './AzevaCadre';
 import { FeuDeBois } from './FeuDeBois';
@@ -34,8 +35,8 @@ function Ogoni(p: PropsJeu) {
   const jouer = (l: string) => {
     if (fini !== null) return;
     const n = jouerLettre(jeu, l); setJeu(n);
-    if (penduGagne(n)) { setFini(true); setRes(r => ({ ...r, bonnes: r.bonnes + 1, serie: r.serie + 1 })); p.onBonne(); }
-    else if (penduPerdu(n)) { setFini(false); setRes(r => ({ ...r, erreurs: r.erreurs + 1, serie: 0 })); p.onErreur(); }
+    if (penduGagne(n)) { setFini(true); setRes(r => ({ ...r, bonnes: r.bonnes + 1, serie: r.serie + 1 })); p.onBonne(n.mot); }
+    else if (penduPerdu(n)) { setFini(false); setRes(r => ({ ...r, erreurs: r.erreurs + 1, serie: 0 })); p.onErreur(n.mot); }
   };
   const suite = () => { if (i + 1 >= mots.length) return p.onFin({ ...res, secondesRestantes: 0 }); setI(i + 1); setJeu(nouveauPendu(mots[i + 1], R.erreursMax)); setFini(null); };
   const restant = jeu.erreursMax - jeu.ratees.length;
@@ -69,7 +70,7 @@ function Anagrammes(p: PropsJeu) {
   const [choisis, setChoisis] = useState<number[]>([]);
   const [fini, setFini] = useState<boolean | null>(null);
   const [res, setRes] = useState({ bonnes: 0, erreurs: 0, serie: 0, temps: 0 });
-  const reste = useCompteArebours(R.dureeS, fini === null && !!a, () => { setFini(false); setRes(r => ({ ...r, erreurs: r.erreurs + 1, serie: 0 })); p.onErreur(); });
+  const reste = useCompteArebours(R.dureeS, fini === null && !!a, () => { setFini(false); setRes(r => ({ ...r, erreurs: r.erreurs + 1, serie: 0 })); p.onErreur(mots[i] ?? null); });
   if (!a) return <SansContenu titre={String(p.jeu.titre)} onQuitter={p.onQuitter} />;
   const essai = choisis.map(k => a.melange[k]);
   const verifier = (sel: number[]) => {
@@ -256,14 +257,43 @@ function GrandJeu(p: PropsJeu) {
 }
 
 /** Choisit le bon moteur pour un jeu, et lui attache sa fenêtre « Comment jouer » (ouverte à la première partie, puis par le « ? »). Aucune publicité pendant une partie. */
-export function JeuRunner(p: PropsJeu) {
+export function JeuRunner(p: PropsJeu & { onFlow?: (cran: number) => void }) {
   // Publicité pendant la partie (décision de Capp du 15 nov. 2026 : chaque écran doit en avoir) : plus de blocage ici.
   const aide = useAideJeu(String(p.manche.moteur));
+  // Moteur d'évolution, commun à tous les jeux : flow (3 réussites rapides → plus dur ; 2 erreurs → indice et un cran de moins).
+  const flow = useRef(flowInitial(p.cran ?? 0));
+  const depuis = useRef(Date.now());
+  const indice = useRef('');
+  const [annonce, setAnnonce] = useState<{ genre: 'monter' | 'decomposer'; texte: string } | null>(null);
+  const apres = (juste: boolean) => {
+    const r = flowApresReponse(flow.current, juste, Date.now() - depuis.current);
+    flow.current = r.etat; depuis.current = Date.now();
+    p.onFlow?.(r.etat.cran);
+    if (r.evenement === 'monter') setAnnonce({ genre: 'monter', texte: 'Trois bonnes réponses rapides : la suite sera plus corsée.' });
+    if (r.evenement === 'decomposer') setAnnonce({ genre: 'decomposer', texte: indice.current || 'Prends ton temps : regarde l\'aide « ? » pour revoir la règle du jeu.' });
+  };
+  const props: PropsJeu = { ...p, onBonne: ref => { apres(true); p.onBonne(ref); }, onErreur: ref => { apres(false); p.onErreur(ref); } };
   return (
     <AideCtx.Provider value={{ ouvrir: aide.ouvrir, ouverte: aide.ouverte }}>
-      <Moteur {...p} />
+      <EvolutionCtx.Provider value={{ indice: t => { indice.current = t; } }}>
+        <Moteur {...props} />
+      </EvolutionCtx.Provider>
+      {annonce && <AnnonceFlow genre={annonce.genre} texte={annonce.texte} onFermer={() => setAnnonce(null)} />}
       <AideJeu jeu={p.jeu} moteur={String(p.manche.moteur)} regles={p.manche.regles} visible={aide.ouverte} onFermer={aide.fermer} />
     </AideCtx.Provider>
+  );
+}
+function AnnonceFlow({ genre, texte, onFermer }: { genre: 'monter' | 'decomposer'; texte: string; onFermer: () => void }) {
+  const { c } = useTheme();
+  useEffect(() => { if (genre === 'monter') { const t = setTimeout(onFermer, 3500); return () => clearTimeout(t); } }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  return (
+    <View pointerEvents="box-none" style={{ position: 'absolute', left: 16, right: 16, bottom: 24 }}>
+      <Pressable accessibilityRole="alert" onPress={onFermer} style={{ padding: 14, borderRadius: 16, borderWidth: 2, borderColor: genre === 'monter' ? c.succes : c.modules.azeva, backgroundColor: c.carte, gap: 4 }}>
+        <T v="libelle" couleur={genre === 'monter' ? c.succes : c.fort}>{genre === 'monter' ? 'Ça monte !' : 'Indice'}</T>
+        <T v="corps">{texte}</T>
+        <T v="petit" couleur={c.discret}>Touche pour fermer.</T>
+      </Pressable>
+    </View>
   );
 }
 function Moteur(p: PropsJeu) {
@@ -276,6 +306,7 @@ function Moteur(p: PropsJeu) {
     case 'qcm': return <QuizOrdre {...p} moteur="qcm" />;
     case 'ordre': return <QuizOrdre {...p} moteur="ordre" />;
     case 'plateau': return <GrandJeu {...p} />;
+    case 'catalogue': return <JeuCatalogue {...p} />;
     default: return <JeuSuite {...p} />;
   }
 }

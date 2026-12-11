@@ -5,9 +5,10 @@ import { Modal, Pressable, Share, View } from 'react-native';
 import {
   appliquerTemps, attenteCoeur, bonneReponse, chargerClassementJeux, chargerDefiDuJour, chargerNiveaux, creerDuel, DIALECTES, etatInitial, etoiles, fonctionActive, jouerDuel,
   lireDuel, mauvaiseReponse, NIVEAUX_INVITE, NIVEAUX_SANS_FIN, ouvrirManche, prechargerManches, palierDuNiveau, peutJouer, questionsDuel, RANGS, reglesNiveau, REGLES, demanderPub, reclamerRecompensePub, signalerPub, texteRefus,
-  type CreationPub, type Duel, type EtatJeu, type EtatNiveaux, type Ligne, type LigneClassementJeux, type Manche, type QuestionDuel,
+  type CreationPub, type Duel, type EtatJeu, type EtatNiveaux, type Ligne, type LigneClassementJeux, type Manche, type QuestionDuel, interVariantesOuverte,
 } from '@nkala/noyau';
 import { useAuth } from './AuthProvider';
+import { ecrireCran, idsARevoir, lireCran, noterMot } from './evolutionLocale';
 import { JeuRunner, type ResultatPartie } from './AzevaJeux';
 import { Bouton, Carte, Chargement, Ecran, Entete, EtatVide, Flamme, Ic, Mascotte, Pastille, Puce, Rangee, SectionTitre, T, Barre, Champ, Visuel, useToast } from './kit';
 import { usePile } from './Pile';
@@ -23,7 +24,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useTempsOnglet } from './Mesure';
 
 type E =
-  | { t: 'hall' } | { t: 'salle'; id: string } | { t: 'niveaux'; jeu: Ligne } | { t: 'jeu'; jeu: Ligne; niveau: number; defiId?: string }
+  | { t: 'hall' } | { t: 'salle'; id: string } | { t: 'niveaux'; jeu: Ligne } | { t: 'jeu'; jeu: Ligne; niveau: number; defiId?: string; decouverte?: boolean }
   | { t: 'resultat'; jeu: Ligne; niveau: number; total: number; r: ResultatPartie; score: number; xp: number; defiId?: string }
   | { t: 'classements' } | { t: 'duel' } | { t: 'collection' } | { t: 'defi' } | { t: 'coeur' };
 
@@ -196,7 +197,17 @@ function JeuxFlux({ e, dialecte, pile, coeurs, etat }: { e: Extract<E, { t: 'jeu
   const { ouvrirBoutique } = useGlobale();
   const [manche, setManche] = useState<Manche | null>(null);
   const [erreur, setErreur] = useState<{ statut: number; message: string } | null>(null);
-  const charger = useCallback(() => { setErreur(null); ouvrirManche(e.jeu.id, e.niveau, dialecte, !!profil).then(setManche).catch(x => setErreur({ statut: (x as { status?: number }).status ?? 0, message: (x as Error).message })); }, [e.jeu.id, e.niveau, dialecte, profil?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Moteur d'évolution : cran de flow du jeu et mots à revoir (pris dans tous les jeux) envoyés avec la demande de manche.
+  const uid = profil?.id ?? 'anon';
+  const [cran, setCran] = useState(0);
+  const charger = useCallback(() => {
+    setErreur(null);
+    (async () => {
+      const c0 = await lireCran(uid, e.jeu.id); setCran(c0);
+      const revision = await idsARevoir(uid);
+      return ouvrirManche(e.jeu.id, e.niveau, dialecte, !!profil, { cran: c0, revision, decouverte: !!e.decouverte });
+    })().then(setManche).catch(x => setErreur({ statut: (x as { status?: number }).status ?? 0, message: (x as Error).message }));
+  }, [e.jeu.id, e.niveau, dialecte, profil?.id, e.decouverte]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { charger(); }, [charger]);
   if (erreur) return (
     <Ecran><Entete titre={String(e.jeu.titre)} retour={pile.retour} />
@@ -206,7 +217,8 @@ function JeuxFlux({ e, dialecte, pile, coeurs, etat }: { e: Extract<E, { t: 'jeu
   if (!manche) return <Ecran><Entete titre={String(e.jeu.titre)} sous={`Niveau ${e.niveau}`} retour={pile.retour} /><Chargement /></Ecran>;
   return (
     <JeuRunner jeu={e.jeu} manche={manche} dialecte={dialecte} couleur={e.jeu.couleur ?? c.modules.azeva} coeurs={etat.coeurs}
-      onQuitter={pile.retour} onBonne={coeurs.bonne} onErreur={coeurs.erreur}
+      onQuitter={pile.retour} cran={cran} onFlow={k => { ecrireCran(uid, e.jeu.id, k); }}
+      onBonne={ref => { coeurs.bonne(); noterMot(uid, ref, true, e.jeu.id); }} onErreur={ref => { coeurs.erreur(); noterMot(uid, ref, false, e.jeu.id); }}
       onFin={async r => { const x = await enregistrerPartie({ jeuId: e.jeu.id, bonnes: r.bonnes, erreurs: r.erreurs, secondesRestantes: r.secondesRestantes, serie: r.serie, defiId: e.defiId, manche: manche.jeton }); pile.remplacer({ t: 'resultat', jeu: e.jeu, niveau: e.niveau, total: NIVEAUX_SANS_FIN, r, score: x.score, xp: x.xpGagne, defiId: e.defiId }); }} />
   );
 }
@@ -239,6 +251,7 @@ function Resultat({ e, pile, coeurs }: { e: Extract<E, { t: 'resultat' }>; pile:
       <EmplacementPub zone="bandeau_resultats" />
       <PubEntreEcrans zone="interstitiel_jeux" />
       {peutSuivre && <Bouton label="Continuer" variante="ambre" icone="lecture" onPress={() => pile.remplacer({ t: 'jeu', jeu: e.jeu, niveau: suivant })} />}
+      {victoire && !!profil && interVariantesOuverte(e.niveau) && <Bouton label="Découverte inter-variantes" variante="fantome" onPress={() => pile.remplacer({ t: 'jeu', jeu: e.jeu, niveau: e.niveau, decouverte: true })} />}
       {victoire && !peutSuivre && suivant <= e.total && <T v="corps" style={{ textAlign: 'center' }}>Connecte-toi pour jouer la suite et garder ta progression.</T>}
       {!victoire && <Bouton label="Réessayer" variante="ambre" icone="lecture" onPress={() => pile.remplacer({ t: 'jeu', jeu: e.jeu, niveau: e.niveau, defiId: e.defiId })} />}
       <Bouton label="Retour aux jeux" variante="fantome" onPress={pile.retour} />

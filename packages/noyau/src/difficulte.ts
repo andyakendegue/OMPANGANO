@@ -14,6 +14,7 @@ import { api } from './api';
 import { avecCache } from './cache';
 import type { CasePlateau, MotJeu } from './moteurs';
 import type { Moteur } from './contenu/schemas';
+import type { QuestionJeu } from './jeux100Types';
 
 /** Niveaux de la courbe de difficulté : elle monte jusqu'au niveau 1000, puis reste à son plus haut. */
 export const NIVEAUX_PAR_JEU = 1000;
@@ -63,10 +64,10 @@ export const palierDuNiveau = (paliers: Palier[], n: number): Palier => [...pali
 
 const borne = (v: number, min: number, max: number) => Math.max(min, Math.min(max, Math.round(v)));
 const impose = (v: unknown): number | null => { const n = Number(v); return v != null && v !== '' && Number.isFinite(n) && n >= 0 ? n : null; };
-const BASE: Record<string, number> = { ogoni: 3, pendu: 3, anagramme: 3, mots_meles: 4, mots_croises: 3, mots_fleches: 3, memoire: 3, syllabes: 3, dictee: 3, qcm: 4, ordre: 4, plateau: 6, quiz: 4, relier: 3, classer: 5, sequence: 1, trous: 3, compter: 4, rythme: 3, zones: 4, suites: 3, chemin: 4, imagier: 4, compte_images: 4, lettres: 4, bulles: 1, paniers: 6 };
-const PLAFOND: Record<string, number> = { ogoni: 8, pendu: 8, anagramme: 8, mots_meles: 8, mots_croises: 7, mots_fleches: 7, memoire: 8, syllabes: 8, dictee: 8, qcm: 12, ordre: 10, plateau: 12, quiz: 12, relier: 7, classer: 14, sequence: 4, trous: 10, compter: 12, rythme: 8, zones: 12, suites: 10, chemin: 12, imagier: 10, compte_images: 10, lettres: 10, bulles: 3, paniers: 14 };
+const BASE: Record<string, number> = { ogoni: 3, pendu: 3, anagramme: 3, mots_meles: 4, mots_croises: 3, mots_fleches: 3, memoire: 3, syllabes: 3, dictee: 3, qcm: 4, ordre: 4, plateau: 6, quiz: 4, relier: 3, classer: 5, sequence: 1, trous: 3, compter: 4, rythme: 3, zones: 4, suites: 3, chemin: 4, imagier: 4, compte_images: 4, lettres: 4, bulles: 1, paniers: 6, catalogue: 5 };
+const PLAFOND: Record<string, number> = { ogoni: 8, pendu: 8, anagramme: 8, mots_meles: 8, mots_croises: 7, mots_fleches: 7, memoire: 8, syllabes: 8, dictee: 8, qcm: 12, ordre: 10, plateau: 12, quiz: 12, relier: 7, classer: 14, sequence: 4, trous: 10, compter: 12, rythme: 8, zones: 12, suites: 10, chemin: 12, imagier: 10, compte_images: 10, lettres: 10, bulles: 3, paniers: 14, catalogue: 15 };
 /** Secondes accordées par question quand le temps devient limité (à partir du deuxième quart des niveaux). */
-const SECONDES: Record<string, number> = { ogoni: 40, pendu: 40, anagramme: 30, mots_meles: 40, mots_croises: 60, mots_fleches: 60, memoire: 20, syllabes: 25, dictee: 0, qcm: 18, ordre: 30, plateau: 0, quiz: 18, relier: 14, classer: 9, sequence: 45, trous: 20, compter: 14, rythme: 0, zones: 12, suites: 18, chemin: 10, imagier: 0, compte_images: 0, lettres: 0, bulles: 0, paniers: 0 };
+const SECONDES: Record<string, number> = { ogoni: 40, pendu: 40, anagramme: 30, mots_meles: 40, mots_croises: 60, mots_fleches: 60, memoire: 20, syllabes: 25, dictee: 0, qcm: 18, ordre: 30, plateau: 0, quiz: 18, relier: 14, classer: 9, sequence: 45, trous: 20, compter: 14, rythme: 0, zones: 12, suites: 18, chemin: 10, imagier: 0, compte_images: 0, lettres: 0, bulles: 0, paniers: 0, catalogue: 30 };
 
 /**
  * Réglages du niveau n (1 à total) : progression continue, avec les valeurs imposées par le palier quand il en a.
@@ -141,6 +142,10 @@ export interface Manche {
   /** Jeton signé par le serveur : à renvoyer avec le résultat (il porte le jeu, le niveau et le nombre de questions). */
   jeton: string; jeuId: string; moteur: Moteur; regles: ReglesManche; palier: string;
   mots: MotJeu[]; items: ItemJeu[]; fiches: FicheJeu[]; cases: CasePlateau[];
+  /** Jeux du catalogue (moteur « catalogue ») : questions fabriquées par le serveur. */
+  questions?: QuestionJeu[];
+  /** Variante jouée quand la manche est une « Découverte inter-variantes ». */
+  decouverte?: string | null;
 }
 export interface EtatNiveaux { total: number; atteint: number; invite: boolean; paliers: (Palier & { acces: DecisionNiveau })[] }
 
@@ -148,8 +153,8 @@ export interface EtatNiveaux { total: number; atteint: number; invite: boolean; 
  * Demande une manche au serveur. Hors ligne, la dernière manche reçue pour ce niveau est rejouée depuis le cache de l'appareil
  * (principe de l'application : ce qui a été chargé reste utilisable sans réseau). Le code de l'application, lui, ne contient aucun contenu.
  */
-export const ouvrirManche = (jeuId: string, niveau: number, dialecte: string, connecte: boolean) =>
-  avecCache(`manche:${jeuId}:${niveau}:${dialecte}`, () => api<Manche>('POST', `${connecte ? '/v1' : '/pub'}/jeux/${encodeURIComponent(jeuId)}/manche`, { niveau, dialecte }));
+export const ouvrirManche = (jeuId: string, niveau: number, dialecte: string, connecte: boolean, evolution: { cran?: number; revision?: string[]; decouverte?: boolean } = {}) =>
+  avecCache(`manche:${jeuId}:${niveau}:${dialecte}${evolution.decouverte ? ':decouverte' : ''}`, () => api<Manche>('POST', `${connecte ? '/v1' : '/pub'}/jeux/${encodeURIComponent(jeuId)}/manche`, { niveau, dialecte, ...evolution }));
 export const chargerNiveaux = (jeuId: string, connecte: boolean) =>
   avecCache(`niveaux:${jeuId}:${connecte ? 'compte' : 'invite'}`, () => api<EtatNiveaux>('GET', `${connecte ? '/v1' : '/pub'}/jeux/${encodeURIComponent(jeuId)}/niveaux`));
 
