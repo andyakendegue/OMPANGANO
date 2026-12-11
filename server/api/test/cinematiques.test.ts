@@ -57,6 +57,8 @@ const objets = new Map<string, string>([
   ['media/cinematiques/c-ok/index.m3u8', '#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=996783,RESOLUTION=640x360\nv360/index.m3u8\n#EXT-X-STREAM-INF:BANDWIDTH=5056072,RESOLUTION=1920x1080\nv1080/index.m3u8\n'],
   ['media/cinematiques/c-ok/v360/index.m3u8', '#EXTM3U\n#EXT-X-TARGETDURATION:4\n#EXTINF:4.0,\nseg00000.ts\n#EXTINF:4.0,\n../../autre/seg.ts\n#EXT-X-ENDLIST\n'],
   ['media/cinematiques/c-ok/web.mp4', 'mp4'],
+  ['media/cinematiques/c-deux/index.m3u8', '#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=996783,RESOLUTION=640x360\nv360/index.m3u8\n'],
+  ['media/cinematiques/c-deux/v360/index.m3u8', '#EXTM3U\n#EXT-X-TARGETDURATION:4\n#EXTINF:4.0,\nseg00000.ts\n#EXT-X-ENDLIST\n'],
 ]);
 const storage = { presignPut: async () => '', presignGet: async (p: string) => `https://media.exemple.test/${p}?sig=x`, remove: async () => {}, put: async () => {},
   exists: async (p: string) => objets.has(p), get: async (p: string) => (objets.has(p) ? Buffer.from(objets.get(p)!) : null) } as unknown as MediaStorage;
@@ -107,13 +109,31 @@ testApp('console des cinématiques : droits, interrupteur général, même vidé
   const t = await call('POST', '/v1/admin/cinematiques/toutes', ADMIN, { video: 'c-ok' });
   assert.equal(t.status, 200, JSON.stringify(t.body)); assert.ok(t.body.crees >= 13);
   const l = await call('GET', '/v1/admin/cinematiques', ADMIN);
-  assert.ok(l.body.fiches.every((f: any) => f.dossier === 'c-ok' && f.publie), 'toutes publiées avec la même vidéo');
+  assert.ok(l.body.fiches.every((f: any) => f.videos.some((v: any) => v.dossier === 'c-ok' && v.actif) && f.publie), 'la vidéo s\'ajoute à toutes, publiées');
+  assert.deepEqual(l.body.fiches.find((f: any) => f.id === 'c-brouillon').videos.map((v: any) => v.dossier), ['c-brouillon', 'c-ok'], 'elle ne remplace pas la vidéo déjà là');
   const m = await app.inject({ method: 'GET', url: '/pub/cinematiques/ntina-ouverture/index.m3u8' });
   assert.equal(m.statusCode, 200); assert.match(m.body, /\/pub\/cinematiques\/ntina-ouverture\/v360\.m3u8/);
   // Dépublier une cinématique : elle n'est plus servie.
   assert.equal((await call('PATCH', '/v1/admin/cinematiques/ntina-ouverture', ADMIN, { publie: false })).status, 200);
   assert.equal((await app.inject({ method: 'GET', url: '/pub/cinematiques/ntina-ouverture/index.m3u8' })).statusCode, 404);
   assert.equal((await call('PATCH', '/v1/admin/cinematiques/ntina-ouverture', ADMIN, { video: 'pas-pret' })).status, 400);
+  // Plusieurs vidéos par cinématique (11 déc. 2026) : ordre, activation, rang ?n= ; seules les actives sont servies.
+  await db.query(`UPDATE parametres SET valeur = jsonb_set(valeur, '{videos}', '[{"dossier":"c-ok","titre":"Essai","statut":"pret","le":"2026-12-06"},{"dossier":"c-deux","titre":"Deux","statut":"pret","le":"2026-12-11"}]') WHERE cle = 'cinematiques'`);
+  assert.equal((await call('PATCH', '/v1/admin/cinematiques/ntina-ouverture', ADMIN, { publie: true, videos: [{ dossier: 'c-ok', actif: true }, { dossier: 'c-ok', actif: true }] })).status, 400, 'doublon');
+  assert.equal((await call('PATCH', '/v1/admin/cinematiques/ntina-ouverture', ADMIN, { publie: true, videos: [{ dossier: 'c-deux', actif: true }, { dossier: 'c-ok', actif: true }] })).status, 200);
+  const m0 = await app.inject({ method: 'GET', url: '/pub/cinematiques/ntina-ouverture/index.m3u8' });
+  const m1 = await app.inject({ method: 'GET', url: '/pub/cinematiques/ntina-ouverture/index.m3u8?n=1' });
+  assert.equal(m0.statusCode, 200); assert.equal(m1.statusCode, 200);
+  assert.ok(!m0.body.includes('v1080'), 'n=0 : la première vidéo (c-deux, sans 1080p)');
+  assert.match(m1.body, /v1080\.m3u8\?n=1/, 'n=1 : la deuxième vidéo, et ses qualités gardent le rang');
+  assert.equal((await app.inject({ method: 'GET', url: '/pub/cinematiques/ntina-ouverture/v1080.m3u8?n=1' })).statusCode, 404, 'v1080 de c-ok absente du stockage simulé');
+  assert.equal((await app.inject({ method: 'GET', url: '/pub/cinematiques/ntina-ouverture/v360.m3u8?n=1' })).statusCode, 200);
+  await call('PATCH', '/v1/admin/cinematiques/ntina-ouverture', ADMIN, { videos: [{ dossier: 'c-deux', actif: false }, { dossier: 'c-ok', actif: true }] });
+  assert.match((await app.inject({ method: 'GET', url: '/pub/cinematiques/ntina-ouverture/index.m3u8' })).body, /v1080/, 'désactivée : la suivante passe en premier');
+  assert.equal((await app.inject({ method: 'GET', url: '/pub/cinematiques/ntina-ouverture/index.m3u8?n=1' })).statusCode, 404);
+  const fiche = (await call('GET', '/v1/admin/cinematiques', ADMIN)).body.fiches.find((f: any) => f.id === 'ntina-ouverture');
+  assert.deepEqual(fiche.videos, [{ dossier: 'c-deux', actif: false }, { dossier: 'c-ok', actif: true }]);
+  assert.equal(fiche.dossier, 'c-ok', '« video » = la première active, pour les anciennes versions');
   // Envoi d'une vidéo : type et taille contrôlés ; un fichier pas encore arrivé ne se conditionne pas.
   assert.equal((await call('POST', '/v1/admin/cinematiques/videos', ADMIN, { titre: 'X', taille: 10, type: 'text/html' })).status, 400);
   assert.equal((await call('POST', '/v1/admin/cinematiques/videos', ADMIN, { titre: 'X', taille: 999_999_999_999, type: 'video/mp4' })).status, 400);

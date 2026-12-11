@@ -26,7 +26,7 @@ export function Section({ titre, onglets }: { titre: string; onglets: SousOnglet
       <BarreHaute mode="barre" />
       {/* Bande à hauteur fixe : sans elle, le défilement horizontal se fait écraser par le contenu du dessous. */}
       <View style={s.bande}>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={s.barre} contentContainerStyle={s.barreContenu}>
+        <ScrollView horizontal keyboardShouldPersistTaps="handled" showsHorizontalScrollIndicator={false} style={s.barre} contentContainerStyle={s.barreContenu}>
           {onglets.map(o => (
             <Pressable key={o.id} accessibilityRole="tab" accessibilityState={{ selected: actif === o.id }} onPress={() => setActif(o.id)} style={[s.puce, actif === o.id && s.puceActive]}>
               <Text numberOfLines={1} style={[s.puceTexte, actif === o.id && { color: couleurs.texteClair, fontWeight: '700' }]}>{o.label}</Text>
@@ -34,7 +34,7 @@ export function Section({ titre, onglets }: { titre: string; onglets: SousOnglet
           ))}
         </ScrollView>
       </View>
-      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ padding: large ? 24 : 16, paddingBottom: 48 }}>{onglets.find(o => o.id === actif)?.contenu}</ScrollView>
+      <ScrollView style={{ flex: 1 }} keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: large ? 24 : 16, paddingBottom: 48 }}>{onglets.find(o => o.id === actif)?.contenu}</ScrollView>
     </Page>
   );
 }

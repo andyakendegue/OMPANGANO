@@ -410,11 +410,11 @@ export const adminAudioSupprimer = (id: string) => api<{ ok: true }>('DELETE', `
 
 // ------------------------------------------------------------------ Cinématiques de Kak'Igonjo : console (6 déc. 2026)
 export interface VideoCinematiqueAdmin { dossier: string; titre: string; statut: 'envoi' | 'conditionnement' | 'pret' | 'echec'; duree_s?: number; qualites?: string[]; erreur?: string; le: string }
-export interface FicheCinematiqueAdmin { id: string; titre: string; moment: string; parcours_id?: string; unite_id?: string; lecon_id?: string; publie: boolean; dossier: string | null; ordre?: number }
+export interface FicheCinematiqueAdmin { id: string; titre: string; moment: string; parcours_id?: string; unite_id?: string; lecon_id?: string; publie: boolean; dossier: string | null; videos?: { dossier: string; actif: boolean }[]; ordre?: number }
 export const etatCinematiques = () => api<{ actives: boolean }>('GET', '/pub/cinematiques/etat');
 export const adminCinematiques = () => api<{ reglage: { actives: boolean; videos: VideoCinematiqueAdmin[] }; fiches: FicheCinematiqueAdmin[]; catalogue: string[] }>('GET', '/v1/admin/cinematiques');
 export const adminCinematiquesReglage = (actives: boolean) => api<{ ok: true }>('PUT', '/v1/admin/cinematiques/reglage', { actives });
-export const adminCinematiqueModifier = (id: string, b: { publie?: boolean; video?: string | null }) => api<{ ok: true }>('PATCH', `/v1/admin/cinematiques/${encodeURIComponent(id)}`, b);
+export const adminCinematiqueModifier = (id: string, b: { publie?: boolean; video?: string | null; videos?: { dossier: string; actif: boolean }[] }) => api<{ ok: true }>('PATCH', `/v1/admin/cinematiques/${encodeURIComponent(id)}`, b);
 export const adminCinematiquesToutes = (video: string) => api<{ crees: number; total: number }>('POST', '/v1/admin/cinematiques/toutes', { video });
-export const adminCinematiqueEnvoi = (b: { titre: string; taille: number; type: string }) => api<{ dossier: string; url: string }>('POST', '/v1/admin/cinematiques/videos', b);
+export const adminCinematiqueEnvoi = (b: { titre: string; taille: number; type: string; cible?: string }) => api<{ dossier: string; url: string }>('POST', '/v1/admin/cinematiques/videos', b);
 export const adminCinematiqueConditionner = (dossier: string) => api<{ statut: string }>('POST', `/v1/admin/cinematiques/videos/${encodeURIComponent(dossier)}/conditionner`);

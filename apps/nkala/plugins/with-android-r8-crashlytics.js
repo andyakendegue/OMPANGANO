@@ -50,6 +50,11 @@ const PROGUARD_RULES = `
 
 # ── Expo modules ─────────────────────────────────────────────────────────────
 -keep class expo.modules.** { *; }
+# Les Records d'Expo (options passées depuis JS) sont lus par réflexion Kotlin : garder métadonnées et annotations
+-keepattributes *Annotation*,Signature,InnerClasses,EnclosingMethod,RuntimeVisibleAnnotations,RuntimeVisibleParameterAnnotations
+-keep class kotlin.Metadata { *; }
+-keep class kotlin.reflect.** { *; }
+-dontwarn kotlin.reflect.**
 
 # ── Kotlin coroutines ────────────────────────────────────────────────────────
 -keepnames class kotlinx.coroutines.internal.MainDispatcherFactory {}
@@ -85,11 +90,13 @@ const withCrashlyticsClasspath = (config) =>
     return c;
   });
 
-// 3. app/build.gradle : apply plugin Crashlytics ; optimisation R8 (proguard-android-optimize.txt au lieu de proguard-android.txt,
-//    qui coupe l'optimisation : avertissement Play Console « L'optimisation n'est pas activée », 5 déc. 2026)
+// 3. app/build.gradle : apply plugin Crashlytics. PAS d'optimisation R8 (proguard-android-optimize.txt) : essayée le 5 déc. 2026
+//    pour l'avertissement Play Console « L'optimisation n'est pas activée », elle cassait la conversion des options natives
+//    d'Expo (AudioRecorder : « cannot be cast to RecordingOptions », NullPointerException) et l'app plantait au démarrage
+//    sur Android (constaté le 11 déc. 2026). L'avertissement Play n'est qu'un conseil : on garde proguard-android.txt.
 const withCrashlyticsPlugin = (config) =>
   withAppBuildGradle(config, (c) => {
-    c.modResults.contents = c.modResults.contents.replace('getDefaultProguardFile("proguard-android.txt")', 'getDefaultProguardFile("proguard-android-optimize.txt")');
+    c.modResults.contents = c.modResults.contents.replace('getDefaultProguardFile("proguard-android-optimize.txt")', 'getDefaultProguardFile("proguard-android.txt")');
     if (c.modResults.contents.includes(CRASHLYTICS_PLUGIN_LINE)) return c;
     c.modResults.contents = c.modResults.contents.replace(
       "apply plugin: 'com.google.gms.google-services'",
@@ -112,7 +119,7 @@ const withProguardRules = (config) => {
       );
       let existing = '';
       try { existing = fs.readFileSync(proguardPath, 'utf8'); } catch (_) {}
-      if (!existing.includes('com.facebook.react')) {
+      if (!existing.includes('com.facebook.react') || !existing.includes('kotlin.Metadata')) {
         fs.writeFileSync(proguardPath, existing + PROGUARD_RULES, 'utf8');
       }
       return c;

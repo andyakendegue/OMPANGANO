@@ -10,13 +10,19 @@ export interface Replique { debut: number; fin: number; myene?: string; francais
 export interface Cinematique {
   id: string; titre: string; moment: MomentCinematique; parcours_id?: string | null; unite_id?: string | null; lecon_id?: string | null;
   /** Dossier de la vidéo conditionnée sur le serveur (renseigné par scripts/conditionner_hls.ts) ; vide = pas encore de vidéo, ne se joue pas. */
-  video?: string | null; affiche?: string | null; repliques?: Replique[] | string | null; duree_s?: number | null;
+  video?: string | null;
+  /** Plusieurs vidéos (11 déc. 2026) : enchaînées dans l'ordre, seules les actives se jouent. */
+  videos?: { video: string; actif?: boolean }[] | null;
+  affiche?: string | null; repliques?: Replique[] | string | null; duree_s?: number | null;
   cadre?: 'veillee' | 'hors_cadre' | null; epoque?: string | null; ordre?: number | null;
 }
 
 /** Adresse de la vidéo, toujours servie par le serveur : liste HLS adaptative (qualité selon le débit) ou MP4 720p pour les navigateurs sans HLS. */
-export const urlVideoCinematique = (id: string, format: 'hls' | 'mp4' = 'hls') =>
-  `${urlApi()}/pub/cinematiques/${encodeURIComponent(id)}/${format === 'hls' ? 'index.m3u8' : 'video.mp4'}`;
+export const urlVideoCinematique = (id: string, format: 'hls' | 'mp4' = 'hls', n = 0) =>
+  `${urlApi()}/pub/cinematiques/${encodeURIComponent(id)}/${format === 'hls' ? 'index.m3u8' : 'video.mp4'}${n > 0 ? `?n=${n}` : ''}`;
+/** Nombre de vidéos actives d'une cinématique (0 = elle ne se joue pas). */
+export const nbVideosCinematique = (c: Pick<Cinematique, 'video' | 'videos'>) =>
+  Array.isArray(c.videos) ? c.videos.filter(v => v && v.video && v.actif !== false).length : c.video ? 1 : 0;
 export interface CibleCinematique { parcoursId?: string | null; uniteId?: string | null; leconId?: string | null }
 
 /** Durée conseillée au plus, par moment (secondes) : courtes, comme une veillée. */
