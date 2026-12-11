@@ -17,6 +17,7 @@ import Svg, { Circle, Defs, Ellipse, G, Line, LinearGradient, Path, Polygon, Rec
 import { useAudioPlayer } from 'expo-audio';
 import { liensDe, zonesDe, type Exercice, type LienScene, type ZoneScene } from '@nkala/noyau';
 import { Bouton, Carte, Ic, T } from './kit';
+import { Picto } from './Picto';
 import { usePrefs, useTheme } from './Prefs';
 import { CarteElement } from './OnenjiCarte';
 import type { SonProps } from './OnenjiLecon';
@@ -271,7 +272,7 @@ function Panorama({ scene, zones, liens, l, vus, retour, cibleCachee, jeu, onZon
             return (
               <Pressable key={i} accessibilityRole="button" accessibilityLabel={jeu ? `Élément ${i + 1}` : cache ? 'Quelque chose se cache ici' : `${zo.mot}, ${zo.sens}`} onPress={() => onZone(i)} hitSlop={6}
                 style={{ position: 'absolute', left: (zo.x / 100) * W - taille / 2, top: (zo.y / 100) * h - taille / 2 + flotte, width: taille, height: taille, borderRadius: taille / 2, alignItems: 'center', justifyContent: 'center', borderWidth: 3, borderColor: bord, backgroundColor: cache ? 'transparent' : 'rgba(255,255,255,0.16)', opacity: cache ? 0.28 : 1 }}>
-                <T style={{ fontSize: taille * (cache ? 0.5 : 0.62), lineHeight: taille * 0.8 }}>{zo.illustration ?? '❔'}</T>
+                <Picto emoji={zo.illustration ?? '❔'} taille={taille * (cache ? 0.6 : 0.78)} />
               </Pressable>
             );
           })}
@@ -388,7 +389,7 @@ export function SceneRiche({ ex, onRepondre, Son }: { ex: Exercice; onRepondre: 
         {jeu.options.map(k => (
           <Pressable key={k} accessibilityRole="button" accessibilityLabel={zones[k].mot} onPress={() => repondreManque(k)}
             style={{ flex: 1, alignItems: 'center', padding: 10, gap: 4, borderRadius: 16, borderWidth: 2, borderColor: retour?.z === k ? (retour.ok ? c.succes : c.erreur) : c.bord, backgroundColor: c.carte }}>
-            <T style={{ fontSize: 34 }}>{zones[k].illustration}</T><T v="petit" fort style={{ fontStyle: 'italic', textAlign: 'center' }}>{zones[k].mot}</T>
+            <Picto emoji={zones[k].illustration} taille={44} /><T v="petit" fort style={{ fontStyle: 'italic', textAlign: 'center' }}>{zones[k].mot}</T>
           </Pressable>
         ))}
       </View>}

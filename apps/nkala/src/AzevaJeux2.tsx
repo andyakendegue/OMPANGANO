@@ -433,9 +433,12 @@ function ZonesJeu(p: PropsJeu) {
   useEffect(() => { if (scene !== 'corps') (/^https?:\/\//.test(scene) ? Promise.resolve(scene) : resoudreMedia(scene)).then(setSceneUrl).catch(() => {}); }, [scene]);
   const q = k.q;
   if (!q) return <SansContenu titre={titre(p)} onQuitter={p.onQuitter} />;
-  const L = 190, H = scene === 'corps' ? L * 2 : L * 1.3;
+  const L = 190, H = scene === 'corps' || p.jeu.zones ? L * 2 : L * 1.3;
   // Un rond par réponse proposée : la bonne zone et des leurres.
-  const cibles = q.options.map(o => p.manche.items.find(x => x.reponse === o)).filter((x): x is ItemJeu => !!x).map(x => ({ zone: x.reponse, pos: positionZone(x)! }));
+  // Positions propres au jeu (`zones` : réponse → {x, y} en %), calées sur son image (lot 25 : corps en image libre) ; sinon celles du dessin.
+  const zonesJeu = (p.jeu.zones ?? null) as Record<string, { x: number; y: number }> | null;
+  const posDe = (x: ItemJeu) => { const z = zonesJeu?.[String(x.reponse).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()]; return z && Number.isFinite(z.x) && Number.isFinite(z.y) ? z : positionZone(x); };
+  const cibles = q.options.map(o => p.manche.items.find(x => x.reponse === o)).filter((x): x is ItemJeu => !!x && !!posDe(x)).map(x => ({ zone: x.reponse, pos: posDe(x)! }));
   const toucher = (zone: string) => { if (k.retour) return; setTouche(zone); const ok = zone === q.item.reponse; k.noter(ok, `${q.item.enonce} : ${q.item.indice ?? q.item.reponse}`); };
   return (
     <Cadre titre={titre(p)} niveau={k.R.titre} avancement={k.n / k.liste.length} onQuitter={p.onQuitter} reste={k.R.dureeS ? k.reste : undefined}>

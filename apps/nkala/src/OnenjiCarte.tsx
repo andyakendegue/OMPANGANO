@@ -7,6 +7,7 @@ import { View } from 'react-native';
 import type { ZoneScene } from '@nkala/noyau';
 import type { SonProps } from './OnenjiLecon';
 import { Carte, T } from './kit';
+import { Picto } from './Picto';
 import { useTheme } from './Prefs';
 
 /** `tour` change à chaque toucher : le même élément retouché est relu. */
@@ -18,7 +19,7 @@ export function CarteElement({ zone, tour, Son, onVoix }: { zone: ZoneScene; tou
   return (
     <Carte><View style={{ padding: 14, gap: 8 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-        <T style={{ fontSize: 40 }}>{zone.illustration}</T>
+        <Picto emoji={zone.illustration} taille={52} />
         <View style={{ flex: 1 }}><T v="titre" style={{ fontStyle: 'italic' }}>{zone.mot}</T><T v="corps">« {zone.sens} »</T></View>
         <Son key={`mot-${zone.audio}`} audio={zone.audio} auto rejouer={tour} onLecture={onVoix} onFini={() => setSuite(s => ({ tour, n: s.n + 1 }))} />
       </View>

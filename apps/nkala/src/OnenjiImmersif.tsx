@@ -6,10 +6,11 @@
 import { CarteElement } from './OnenjiCarte';
 import type { SonProps } from './OnenjiLecon';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Animated, Easing, PanResponder, Platform, Pressable, View, type GestureResponderEvent, type LayoutChangeEvent } from 'react-native';
+import { Animated, Easing, Image, PanResponder, Platform, Pressable, View, type GestureResponderEvent, type LayoutChangeEvent } from 'react-native';
 import Svg, { Circle, Defs, Ellipse, G, Line, LinearGradient, Path, Polyline, Rect, Stop, Text as SvgText } from 'react-native-svg';
 import { exempleComplet, exemplesSon, graphieDondo, melodie, phonemeDe, phonieDepuisGraphie, zonesDe, type Exercice, type Hauteur, type Phoneme, type ZoneScene } from '@nkala/noyau';
 import { Bouton, Carte, Ic, T, Visuel, useBloquerDefilement } from './kit';
+import { Picto } from './Picto';
 import { useMedia } from './OnenjiHorsLigne';
 import { usePrefs, useTheme } from './Prefs';
 
@@ -54,56 +55,47 @@ export function Illustration({ image, illustration, credit, taille = 150 }: { im
   return (
     <Animated.View style={{ alignItems: 'center', justifyContent: 'center', width: taille, height: taille, borderRadius: taille / 2, backgroundColor: c.carte, borderWidth: 1, borderColor: c.bord,
       transform: [{ scale: pop.interpolate({ inputRange: [0, 1], outputRange: [0.4, 1] }) }] }}>
-      <T style={{ fontSize: taille * 0.55, lineHeight: taille * 0.7, transform: [{ scale: respire }] }} accessibilityElementsHidden>{illustration}</T>
+      <View style={{ transform: [{ scale: respire }] }}><Picto emoji={illustration} taille={taille * 0.66} /></View>
     </Animated.View>
   );
 }
 
 // ------------------------------------------------------------------ bouche (voyelles)
-/** Lèvres vues de face : ouverture selon le degré d'aperture (1 fermé → 4 ouvert), arrondies pour la série postérieure. */
-export function Bouche({ aperture = 2, serie = 'antérieure', taille = 170 }: { aperture?: number; serie?: Phoneme['serie']; taille?: number }) {
+/**
+ * Schémas de la bouche (11 déc. 2026, demande de Capp : plus de dessins faits main). Coupes de profil du conduit vocal,
+ * série homogène de Richard Wright et Dan McCloy (2011, licence CC0, Wikimedia Commons), recadrées sur la bouche et servies
+ * par le stockage de Nkala (images/banque/bouche/). Le schéma « respire » doucement pour montrer le geste.
+ */
+const IMAGE_BOUCHE = (nom: string) => `images/banque/bouche/bouche_${nom}.png`;
+const LIEU_IMAGE: Record<NonNullable<Phoneme['lieu']>, string> = {
+  'lèvres': 'bilabial', 'lèvres-dents': 'labiodentale', 'alvéoles': 'alveolaire', 'palais': 'palatale', 'voile': 'velaire',
+  'lèvres-palais': 'palatale', 'lèvres-voile': 'velaire',
+};
+function CoupeBouche({ nom, taille, legende, label }: { nom: string; taille: number; legende?: string; label: string }) {
+  const { c } = useTheme();
+  const uri = useMedia(IMAGE_BOUCHE(nom));
   const t = useHorloge();
-  const pulse = (Math.sin(t * 2.4) + 1) / 2; // l'animation montre le geste : on ouvre jusqu'à la position du son, puis on revient
-  const ouvert = 0.18 + ((aperture - 1) / 3) * 0.82;
-  const h = 10 + ouvert * 46 * (0.55 + 0.45 * pulse);
-  const arrondie = serie === 'postérieure';
-  const l = arrondie ? 40 + (1 - ouvert) * 6 : serie === 'centrale' ? 70 : 82;
-  const cx = 100, cy = 70;
+  const respire = 1 + Math.sin(t * 2.4) * 0.02;
   return (
-    <Svg width={taille} height={taille * 0.7} viewBox="0 0 200 140" accessibilityLabel={`Lèvres : aperture ${aperture} sur 4, ${arrondie ? 'arrondies' : 'étirées'}`}>
-      <Ellipse cx={cx} cy={cy} rx={l + 16} ry={h / 2 + 16} fill="#C2410C" />
-      <Ellipse cx={cx} cy={cy} rx={l} ry={h / 2} fill="#2A0E05" />
-      {aperture >= 2 && <Rect x={cx - l * 0.6} y={cy - h / 2} width={l * 1.2} height={Math.min(10, h / 3)} rx={3} fill="#FFF7ED" />}
-      {aperture >= 3 && <Ellipse cx={cx} cy={cy + h / 2 - 6} rx={l * 0.45} ry={Math.max(3, h / 6)} fill="#E11D48" opacity={0.85} />}
-    </Svg>
+    <View style={{ alignItems: 'center', gap: 6 }} accessibilityLabel={label}>
+      <View style={{ width: taille, height: taille * 1.075, borderRadius: 20, overflow: 'hidden', backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: c.bord }}>
+        {!!uri && <Image source={{ uri }} style={{ width: '100%', height: '100%', transform: [{ scale: respire }] }} resizeMode="contain" accessibilityIgnoresInvertColors />}
+      </View>
+      {!!legende && <T v="petit" fort>{legende}</T>}
+    </View>
   );
 }
-
-// ------------------------------------------------------------------ lieu d'articulation (consonnes)
-const LIEUX: Record<NonNullable<Phoneme['lieu']>, { x: number; y: number }[]> = {
-  'lèvres': [{ x: 34, y: 92 }], 'lèvres-dents': [{ x: 38, y: 84 }], 'alvéoles': [{ x: 58, y: 74 }], 'palais': [{ x: 92, y: 62 }],
-  'voile': [{ x: 128, y: 70 }], 'lèvres-palais': [{ x: 34, y: 92 }, { x: 92, y: 62 }], 'lèvres-voile': [{ x: 34, y: 92 }, { x: 128, y: 70 }],
-};
-/** Coupe de profil de la bouche : le lieu d'articulation pulse ; l'air entre (implosive) ou souffle (aspirée). */
+/** Voyelle : la coupe la plus proche (bouche ouverte pour les voyelles ouvertes, arrondie à l'arrière, étirée à l'avant). */
+export function Bouche({ aperture = 2, serie = 'antérieure', taille = 170 }: { aperture?: number; serie?: Phoneme['serie']; taille?: number }) {
+  const nom = aperture >= 3 || serie === 'centrale' ? 'voyelle_a' : serie === 'postérieure' ? 'voyelle_u' : 'voyelle_i';
+  const legende = aperture >= 3 ? 'Bouche ouverte' : serie === 'postérieure' ? 'Lèvres arrondies' : 'Lèvres étirées';
+  return <CoupeBouche nom={nom} taille={taille} legende={legende} label={`Position de la bouche : ${legende.toLowerCase()}`} />;
+}
+/** Consonne : la coupe du lieu d'articulation ; l'air entre (implosive) ou souffle (aspirée), dit sous l'image. */
 export function SchemaArticulation({ p, taille = 220 }: { p: Phoneme; taille?: number }) {
-  const { c } = useTheme();
-  const t = useHorloge();
-  const points = p.lieu ? LIEUX[p.lieu] : [];
-  const r = 7 + Math.sin(t * 4) * 2.5;
-  const fl = (t * 0.9) % 1;
-  return (
-    <Svg width={taille} height={taille * 0.75} viewBox="0 0 180 135" accessibilityLabel={`Lieu d'articulation : ${p.lieu ?? 'non précisé'}${p.air === 'implosif' ? ', l\'air entre' : p.air === 'aspiré' ? ', souffle' : ''}`}>
-      {/* profil : nez, lèvres, menton, gorge */}
-      <Path d="M150 10 C 110 4, 60 8, 46 30 L 30 52 L 40 56 L 34 70 C 28 80, 30 86, 36 88 L 30 94 C 30 100, 36 104, 42 104 L 44 120 C 70 132, 110 132, 140 120" fill="none" stroke={c.fort} strokeWidth={2.5} />
-      {/* palais et voile */}
-      <Path d="M48 76 C 70 58, 110 54, 138 66" fill="none" stroke={c.discret} strokeWidth={2} strokeDasharray="4 3" />
-      {/* langue */}
-      <Path d="M46 96 C 70 80, 112 80, 140 92 L 140 108 L 46 104 Z" fill="#E11D48" opacity={0.75} />
-      {points.map((q, i) => <Circle key={i} cx={q.x} cy={q.y} r={r} fill={c.accent} opacity={0.9} />)}
-      {p.air === 'implosif' && <G>{[0, 1, 2].map(k => { const x = 10 + ((fl + k / 3) % 1) * 26; return <Line key={k} x1={x} y1={92} x2={x + 6} y2={92} stroke={c.accent} strokeWidth={2} />; })}<Path d="M30 86 l6 6 l-6 6" stroke={c.accent} strokeWidth={2} fill="none" /></G>}
-      {p.air === 'aspiré' && <G>{[0, 1, 2].map(k => { const x = 26 - ((fl + k / 3) % 1) * 22; return <Circle key={k} cx={x} cy={92 - k * 3} r={2 + k} fill={c.discret} opacity={0.6} />; })}</G>}
-    </Svg>
-  );
+  const nom = p.lieu ? LIEU_IMAGE[p.lieu] : 'alveolaire';
+  const air = p.air === 'implosif' ? 'L\'air entre' : p.air === 'aspiré' ? 'On souffle' : undefined;
+  return <CoupeBouche nom={nom} taille={Math.min(taille, 200)} legende={air} label={`Lieu d'articulation : ${p.lieu ?? 'non précisé'}${air ? `, ${air.toLowerCase()}` : ''}`} />;
 }
 
 // ------------------------------------------------------------------ mélodie tonale
@@ -177,7 +169,7 @@ export function CarteSon({ ex, enfant, onSuite, Son }: { ex: Exercice; enfant: b
       <View style={{ alignSelf: 'stretch', gap: 8 }}>
         {liste.map((e, i) => (
           <Carte key={i} plat><View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12 }}>
-            {!!e.illustration && <T style={{ fontSize: 34 }}>{e.illustration}</T>}
+            {!!e.illustration && <Picto emoji={e.illustration} taille={44} />}
             <View style={{ flex: 1 }}>
               {!!e.mot && <T v="carte" style={{ fontStyle: 'italic' }}>{e.mot}</T>}
               <T v="petit">« {e.sens} »</T>
@@ -331,7 +323,7 @@ export function SceneImmersive({ ex, onRepondre, Son }: { ex: Exercice; onRepond
           return (
             <Pressable key={i} accessibilityRole="button" accessibilityLabel={quiz ? `Élément ${i + 1}` : `${zo.mot}, ${zo.sens}`} onPress={() => toucher(i)} hitSlop={6}
               style={{ position: 'absolute', left: (zo.x / 100) * l - taille / 2, top: (zo.y / 100) * h - taille / 2 + flotte, width: taille, height: taille, borderRadius: taille / 2, alignItems: 'center', justifyContent: 'center', borderWidth: 3, borderColor: bord, backgroundColor: 'rgba(255,255,255,0.18)' }}>
-              <T style={{ fontSize: taille * 0.62, lineHeight: taille * 0.8 }}>{zo.illustration ?? '❔'}</T>
+              <Picto emoji={zo.illustration ?? '❔'} taille={taille * 0.78} />
             </Pressable>
           );
         })}

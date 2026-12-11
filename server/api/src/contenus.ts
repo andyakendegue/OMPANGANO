@@ -63,6 +63,12 @@ export function registerContenus({ app, db, fail, acteur, notify, env }: Ctx, st
 
   // ---------------------------------------------------------------- lecture publique (sans compte : essai libre)
   app.get('/pub/modules', async () => modulesActuels(db, env));
+  // Pictogrammes (lot 25, 11 déc. 2026) : émoji des contenus → vraie image libre du stockage, pour les scènes et cartes qui
+  // montraient l'émoji. Rien dans l'application : elle lit cette table et garde l'émoji si une image manque.
+  app.get('/pub/pictogrammes', async (_req, reply) => {
+    reply.header('Cache-Control', 'public, max-age=3600');
+    return { images: await parametre<Record<string, string>>(db, 'pictogrammes', {}) };
+  });
   app.get('/v1/modules', async (req) => modulesActuels(db, env, (await acteur(req)).isAdmin));
 
   app.get('/pub/contenus', async (_req, reply) => {
