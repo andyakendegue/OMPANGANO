@@ -442,7 +442,7 @@ function ZonesJeu(p: PropsJeu) {
   const toucher = (zone: string) => { if (k.retour) return; setTouche(zone); const ok = zone === q.item.reponse; k.noter(ok, `${q.item.enonce} : ${q.item.indice ?? q.item.reponse}`); };
   return (
     <Cadre titre={titre(p)} niveau={k.R.titre} avancement={k.n / k.liste.length} onQuitter={p.onQuitter} reste={k.R.dureeS ? k.reste : undefined}>
-      <View style={{ alignItems: 'center', gap: 6 }}><T v="titre" style={{ fontStyle: 'italic' }}>{q.item.enonce}</T>{!!q.item.audio && <Son audio={q.item.audio} auto />}<T v="petit">{String(p.jeu.consigne || 'Touche le bon rond')}</T></View>
+      <View style={{ alignItems: 'center', gap: 6 }}><View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}><T v="titre" style={{ fontStyle: 'italic', flexShrink: 1 }}>{q.item.enonce}</T>{!!q.item.audio && <Son audio={q.item.audio} auto petit />}</View><T v="petit">{String(p.jeu.consigne || 'Touche le bon rond')}</T></View>
       <View style={{ width: L, height: H, alignSelf: 'center' }}>
         {scene === 'corps' ? <Corps largeur={L} /> : sceneUrl ? <Image source={{ uri: sceneUrl }} style={{ width: L, height: H, borderRadius: 16 }} resizeMode="contain" /> : null}
         {cibles.map(z => { const bon = z.zone === q.item.reponse, etat = k.retour ? (bon ? 'ok' : touche === z.zone ? 'ko' : 'n') : 'n'; return (

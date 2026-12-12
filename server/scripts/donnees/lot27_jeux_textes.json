@@ -1,0 +1,3408 @@
+[
+ {
+  "fr": "Écoute chaque mot : celui-ci commence par « {1} ».",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "Cherche la phrase qui commence par « {1} ».",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "Repère le premier mot : « {1} ».",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "La phrase veut dire : « {1} ».",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "Le mot manquant commence par « {1} ».",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "Le proverbe veut dire : « {1} ».",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "Formule utile : {1} ({2}).",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "Les autres vont ensemble : {1}.",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "Commence par les mots que tu connais déjà.",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "Mélodie : {1}",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "Le mot veut dire « {1} ».",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "Le mot a {1} syllabe(s).",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "bois sec",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "calebasse vide",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "argile cuite",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "noix de palme",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "liège de raphia",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "Le matin, tu croises un ancien sur le chemin.",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "Je m'arrête, je le salue le premier et je baisse un peu la tête.",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "Je passe sans rien dire.",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "J'attends qu'il me salue d'abord.",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "Je le salue en courant, sans m'arrêter.",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "Le plus jeune salue le premier, et s'arrête devant un ancien.",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "Un invité entre dans la cour pendant le repas.",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "Je me lève, je le salue et je lui propose de partager le repas.",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "Je continue de manger sans le regarder.",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "Je lui demande pourquoi il vient.",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "Je cache le plat.",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "L'hospitalité : on accueille et on partage.",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "Le chef du village prend la parole à l'assemblée.",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "Je me tais, je l'écoute et j'attends qu'on me donne la parole.",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "Je lui coupe la parole.",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "Je parle à mon voisin.",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "Je m'en vais.",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "On ne coupe pas la parole d'un ancien ni d'un chef.",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "Le soir, tu rentres et tes parents sont assis dehors.",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "Je les salue avant d'entrer dans la maison.",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "J'entre directement.",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "Je leur fais un signe de loin.",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "Je les salue le lendemain.",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "On salue les siens en arrivant.",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "Un camarade de ton âge te rend un service.",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "Je le remercie et je lui rends service à mon tour quand il le faut.",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "Je fais comme si de rien n'était.",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "Je lui demande un autre service.",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "Je le remercie seulement s'il me le demande.",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "Le service rendu appelle le remerciement et la réciprocité.",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "Une vieille femme porte une lourde charge.",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "Je lui propose de porter la charge à sa place.",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "Je la regarde passer.",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "Je me moque de sa lenteur.",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "Je lui dis de demander à quelqu'un d'autre.",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "On aide les anciens : c'est le respect.",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "Ton ami a pris des fruits dans le champ d'un voisin. Le conseil demande qui l'a fait.",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "Je pousse mon ami à dire la vérité et à réparer le tort.",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "Je mens pour le protéger.",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "Je l'accuse devant tous sans lui parler d'abord.",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "Je dis que c'est un autre.",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "Loyauté et vérité : aider l'ami à réparer, sans mentir à la communauté.",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "Tu trouves un panier de poissons sur la plage, sans propriétaire en vue.",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "Je le garde à l'abri et je cherche à qui il appartient.",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "Je le vends au marché.",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "Je le partage avec mes amis.",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "Je le laisse aux chiens.",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "Ce qui n'est pas à soi se rend à son propriétaire.",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "Un ancien se trompe en racontant l'histoire du clan devant des invités.",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "J'attends la fin et je lui en parle en privé, avec respect.",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "Je le corrige à voix haute devant tous.",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "Je ris.",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "Je raconte l'histoire à sa place.",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "On ne fait pas honte à un ancien en public.",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "Deux voisins se disputent une limite de champ.",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "Je propose de réunir les anciens pour écouter les deux et chercher la paix.",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "Je soutiens celui qui est mon parent.",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "Je fais courir une rumeur.",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "Je déplace moi-même la limite.",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "La palabre écoute les deux parties et cherche la paix durable.",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "Tu as cassé la pagaie qu'on t'avait prêtée.",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "Je le dis tout de suite et je propose de la remplacer.",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "Je la rends sans rien dire.",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "Je dis qu'elle était déjà cassée.",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "Je la cache.",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "Reconnaître sa faute et réparer.",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "Pendant la pêche collective, tu as pris plus de poissons que les autres.",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "Je mets ma prise au partage selon la règle du groupe.",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "Je garde tout pour moi.",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "Je cache une partie.",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "Je vends ma part avant le partage.",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "Ce que le groupe prend ensemble se partage selon la règle.",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "Lors d'une négociation de dot, la famille trouve la demande trop élevée.",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "Dire que « la rivière se traverse à gué, pas d'un seul bond » pour proposer des étapes.",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "Dire : « Vous êtes des voleurs. »",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "Partir sans un mot.",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "Doubler la proposition pour se moquer.",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "L'image adoucit la demande et ouvre un chemin.",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "Un voisin accuse ton frère d'avoir abîmé sa pirogue.",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "Dire qu'« on regarde d'abord le courant avant d'accuser la pagaie » pour demander qu'on vérifie.",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "Crier que c'est faux.",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "Accuser le voisin à son tour.",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "Demander la vérification sans blesser.",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "Deux clans veulent sceller une alliance.",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "Parler de « deux rivières qui se rejoignent pour porter les mêmes pirogues ».",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "Parler de dettes anciennes.",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "Rappeler les anciennes querelles.",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "Exiger un cadeau tout de suite.",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "L'image de l'union honore les deux parties.",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "Le soleil chauffe la lagune",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "L'eau s'évapore",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "La vapeur monte et refroidit",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "Les nuages se forment",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "La pluie tombe",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "L'eau ruisselle vers le fleuve",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "Le fleuve rejoint l'estuaire",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "La graine est plantée",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "La pluie l'arrose",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "La plante germe",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "Elle grandit",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "Elle fleurit",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "Les fruits mûrissent",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "On récolte",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "La plante",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "L'insecte",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "L'oiseau",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "Le serpent",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "Le rapace",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "Les algues",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "Les petits poissons",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "Les gros poissons",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "Le pêcheur",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "Les feuilles",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "La chenille",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "Le lézard",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "L'aigle",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "Tissu (arrête les grosses saletés)",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "Gravier",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "Sable grossier",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "Sable fin",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "Charbon de bois",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "Eau claire recueillie",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "Choisir l'arbre",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "L'abattre",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "Creuser le tronc",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "Brûler l'intérieur pour l'élargir",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "Façonner la coque",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "Mettre la pirogue à l'eau",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "Couper les tiges de raphia",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "Les faire sécher",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "Les fendre en lanières",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "Tresser",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "Fermer le bord",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "Essayer la nasse",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "Pêcher le poisson",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "Le vider",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "Le saler",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "Le poser sur la claie",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "Allumer un feu doux",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "Le fumer plusieurs jours",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "le matin",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "à midi",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "le soir",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "la cour",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "le chemin",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "la maison",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "le débarcadère",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "un ancien",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "un camarade",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "le chef",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "un invité",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "cat-{1}",
+  "jeux": [
+   "tous"
+  ]
+ },
+ {
+  "fr": "Touche le bon mot pour cette image.",
+  "jeux": [
+   "1"
+  ]
+ },
+ {
+  "fr": "Combien en tout ?",
+  "jeux": [
+   "2"
+  ]
+ },
+ {
+  "fr": "Compte un par un, puis écoute les nombres.",
+  "jeux": [
+   "2"
+  ]
+ },
+ {
+  "fr": "Combien en reste-t-il ?",
+  "jeux": [
+   "2"
+  ]
+ },
+ {
+  "fr": "On enlève les fruits barrés : compte ceux qui restent.",
+  "jeux": [
+   "2"
+  ]
+ },
+ {
+  "fr": "Combien font-ils ?",
+  "jeux": [
+   "2"
+  ]
+ },
+ {
+  "fr": "Écoute les deux nombres, puis compte.",
+  "jeux": [
+   "2"
+  ]
+ },
+ {
+  "fr": "Flotte ou coule ?",
+  "jeux": [
+   "3"
+  ]
+ },
+ {
+  "fr": "Il flotte",
+  "jeux": [
+   "3"
+  ]
+ },
+ {
+  "fr": "Il coule",
+  "jeux": [
+   "3"
+  ]
+ },
+ {
+  "fr": "On pose dans l'eau : {1}.",
+  "jeux": [
+   "3"
+  ]
+ },
+ {
+  "fr": "Ce qui est plus léger que l'eau, à volume égal, flotte.",
+  "jeux": [
+   "3"
+  ]
+ },
+ {
+  "fr": "Densité du {1} : {2} (l'eau : 1).",
+  "jeux": [
+   "3"
+  ]
+ },
+ {
+  "fr": "La pirogue chargée flotte-t-elle ?",
+  "jeux": [
+   "3"
+  ]
+ },
+ {
+  "fr": "Elle flotte",
+  "jeux": [
+   "3"
+  ]
+ },
+ {
+  "fr": "Elle coule",
+  "jeux": [
+   "3"
+  ]
+ },
+ {
+  "fr": "Une pirogue déplace au plus {1} kg d'eau. Elle pèse {2} kg et on y met {3} kg de {4}.",
+  "jeux": [
+   "3"
+  ]
+ },
+ {
+  "fr": "Additionne la pirogue et la charge, puis compare à l'eau déplacée.",
+  "jeux": [
+   "3"
+  ]
+ },
+ {
+  "fr": "{1} + {2} = {3} kg, pour {4} kg d'eau.",
+  "jeux": [
+   "3"
+  ]
+ },
+ {
+  "fr": "Quelle formule de salutation veut dire ceci ?",
+  "jeux": [
+   "4"
+  ]
+ },
+ {
+  "fr": "{1}, sur {2} : que fais-tu ?",
+  "jeux": [
+   "4"
+  ]
+ },
+ {
+  "fr": "Quel animal se cache dans l'ombre ?",
+  "jeux": [
+   "5"
+  ]
+ },
+ {
+  "fr": "Combien faut-il en ajouter à droite pour équilibrer ?",
+  "jeux": [
+   "6"
+  ]
+ },
+ {
+  "fr": "Il faut autant de chaque côté.",
+  "jeux": [
+   "6"
+  ]
+ },
+ {
+  "fr": "À gauche",
+  "jeux": [
+   "6"
+  ]
+ },
+ {
+  "fr": "À droite",
+  "jeux": [
+   "6"
+  ]
+ },
+ {
+  "fr": "Combien faut-il ajouter pour équilibrer ?",
+  "jeux": [
+   "6"
+  ]
+ },
+ {
+  "fr": "Il faut le même poids des deux côtés.",
+  "jeux": [
+   "6"
+  ]
+ },
+ {
+  "fr": "Quel mot décrit ce temps ?",
+  "jeux": [
+   "7"
+  ]
+ },
+ {
+  "fr": "Comment se préparer ?",
+  "jeux": [
+   "7"
+  ]
+ },
+ {
+  "fr": "Grande pluie annoncée et trajet en pirogue.",
+  "jeux": [
+   "7"
+  ]
+ },
+ {
+  "fr": "Une toile pour couvrir la charge et une écope pour vider l'eau.",
+  "jeux": [
+   "7"
+  ]
+ },
+ {
+  "fr": "Un chapeau de paille seulement.",
+  "jeux": [
+   "7"
+  ]
+ },
+ {
+  "fr": "Rien, la pluie passera.",
+  "jeux": [
+   "7"
+  ]
+ },
+ {
+  "fr": "Des sandales neuves.",
+  "jeux": [
+   "7"
+  ]
+ },
+ {
+  "fr": "Pluie et pirogue : protéger la charge et vider l'eau.",
+  "jeux": [
+   "7"
+  ]
+ },
+ {
+  "fr": "Saison sèche, longue marche en plein soleil.",
+  "jeux": [
+   "7"
+  ]
+ },
+ {
+  "fr": "De l'eau, un chapeau et partir tôt le matin.",
+  "jeux": [
+   "7"
+  ]
+ },
+ {
+  "fr": "Partir à midi sans eau.",
+  "jeux": [
+   "7"
+  ]
+ },
+ {
+  "fr": "Un manteau épais.",
+  "jeux": [
+   "7"
+  ]
+ },
+ {
+  "fr": "Une écope.",
+  "jeux": [
+   "7"
+  ]
+ },
+ {
+  "fr": "Chaleur : boire, se couvrir la tête, éviter midi.",
+  "jeux": [
+   "7"
+  ]
+ },
+ {
+  "fr": "Tornade : vent fort et éclairs.",
+  "jeux": [
+   "7"
+  ]
+ },
+ {
+  "fr": "Rentrer à l'abri et ne pas aller sur l'eau.",
+  "jeux": [
+   "7"
+  ]
+ },
+ {
+  "fr": "Aller pêcher.",
+  "jeux": [
+   "7"
+  ]
+ },
+ {
+  "fr": "Se mettre sous le plus grand arbre.",
+  "jeux": [
+   "7"
+  ]
+ },
+ {
+  "fr": "Rester sur la plage.",
+  "jeux": [
+   "7"
+  ]
+ },
+ {
+  "fr": "Vent et éclairs : on s'abrite, loin de l'eau et des grands arbres.",
+  "jeux": [
+   "7"
+  ]
+ },
+ {
+  "fr": "Lequel n'est pas de la même famille ?",
+  "jeux": [
+   "8"
+  ]
+ },
+ {
+  "fr": "Quelle moitié complète le motif en miroir ?",
+  "jeux": [
+   "9"
+  ]
+ },
+ {
+  "fr": "Dans un miroir, la première forme devient la dernière.",
+  "jeux": [
+   "9"
+  ]
+ },
+ {
+  "fr": "Quelle est la mélodie de ce mot ?",
+  "jeux": [
+   "10"
+  ]
+ },
+ {
+  "fr": "Combien de morceaux pour chacun ?",
+  "jeux": [
+   "11"
+  ]
+ },
+ {
+  "fr": "Donne un morceau à chacun, puis recommence.",
+  "jeux": [
+   "11"
+  ]
+ },
+ {
+  "fr": "Les morceaux",
+  "jeux": [
+   "11"
+  ]
+ },
+ {
+  "fr": "Les convives",
+  "jeux": [
+   "11"
+  ]
+ },
+ {
+  "fr": "Combien pour chacun ?",
+  "jeux": [
+   "11"
+  ]
+ },
+ {
+  "fr": "Partage en parts égales.",
+  "jeux": [
+   "11"
+  ]
+ },
+ {
+  "fr": "Qui est-ce dans la famille ?",
+  "jeux": [
+   "12"
+  ]
+ },
+ {
+  "fr": "le frère de ta mère",
+  "jeux": [
+   "12"
+  ]
+ },
+ {
+  "fr": "ton oncle maternel",
+  "jeux": [
+   "12"
+  ]
+ },
+ {
+  "fr": "la mère de ta mère",
+  "jeux": [
+   "12"
+  ]
+ },
+ {
+  "fr": "ta grand-mère",
+  "jeux": [
+   "12"
+  ]
+ },
+ {
+  "fr": "le fils de ta sœur",
+  "jeux": [
+   "12"
+  ]
+ },
+ {
+  "fr": "ton neveu",
+  "jeux": [
+   "12"
+  ]
+ },
+ {
+  "fr": "la sœur de ton père",
+  "jeux": [
+   "12"
+  ]
+ },
+ {
+  "fr": "ta tante paternelle",
+  "jeux": [
+   "12"
+  ]
+ },
+ {
+  "fr": "le père de ton père",
+  "jeux": [
+   "12"
+  ]
+ },
+ {
+  "fr": "ton grand-père",
+  "jeux": [
+   "12"
+  ]
+ },
+ {
+  "fr": "Qui est-ce ?",
+  "jeux": [
+   "12"
+  ]
+ },
+ {
+  "fr": "ton cousin",
+  "jeux": [
+   "12"
+  ]
+ },
+ {
+  "fr": "Qui est {1} ?",
+  "jeux": [
+   "12",
+   "88"
+  ]
+ },
+ {
+  "fr": "Remonte la famille pas à pas.",
+  "jeux": [
+   "12"
+  ]
+ },
+ {
+  "fr": "Que veut dire cette phrase ? Vite, la pirogue avance !",
+  "jeux": [
+   "13"
+  ]
+ },
+ {
+  "fr": "Quelle partie du corps ?",
+  "jeux": [
+   "14"
+  ]
+ },
+ {
+  "fr": "une marmite qui fume",
+  "jeux": [
+   "14"
+  ]
+ },
+ {
+  "fr": "un tambour qui résonne",
+  "jeux": [
+   "14"
+  ]
+ },
+ {
+  "fr": "un fruit mûr",
+  "jeux": [
+   "14"
+  ]
+ },
+ {
+  "fr": "goûter",
+  "jeux": [
+   "14"
+  ]
+ },
+ {
+  "fr": "l'écorce rugueuse",
+  "jeux": [
+   "14"
+  ]
+ },
+ {
+  "fr": "la lune",
+  "jeux": [
+   "14"
+  ]
+ },
+ {
+  "fr": "Avec quel sens ?",
+  "jeux": [
+   "14"
+  ]
+ },
+ {
+  "fr": "Quel organe sert ici ?",
+  "jeux": [
+   "14"
+  ]
+ },
+ {
+  "fr": "Le gardien ({1}) te parle. Que réponds-tu ?",
+  "jeux": [
+   "15"
+  ]
+ },
+ {
+  "fr": "Quelle couleur obtiens-tu ?",
+  "jeux": [
+   "16"
+  ]
+ },
+ {
+  "fr": "Je mélange {1} et {2}.",
+  "jeux": [
+   "16"
+  ]
+ },
+ {
+  "fr": "Pense aux feuilles, au soleil couchant, au ciel d'orage…",
+  "jeux": [
+   "16"
+  ]
+ },
+ {
+  "fr": "Trouve l'intrus.",
+  "jeux": [
+   "17"
+  ]
+ },
+ {
+  "fr": "Range de celui qui est mangé à celui qui mange.",
+  "jeux": [
+   "18"
+  ]
+ },
+ {
+  "fr": "Commence par ce qui ne mange personne : la plante.",
+  "jeux": [
+   "18"
+  ]
+ },
+ {
+  "fr": "la calebasse",
+  "jeux": [
+   "19"
+  ]
+ },
+ {
+  "fr": "derrière",
+  "jeux": [
+   "19"
+  ]
+ },
+ {
+  "fr": "à côté de",
+  "jeux": [
+   "19"
+  ]
+ },
+ {
+  "fr": "la natte",
+  "jeux": [
+   "19"
+  ]
+ },
+ {
+  "fr": "le banc",
+  "jeux": [
+   "19"
+  ]
+ },
+ {
+  "fr": "le panier",
+  "jeux": [
+   "19"
+  ]
+ },
+ {
+  "fr": "la porte",
+  "jeux": [
+   "19"
+  ]
+ },
+ {
+  "fr": "la marmite",
+  "jeux": [
+   "19"
+  ]
+ },
+ {
+  "fr": "Où est l'objet ?",
+  "jeux": [
+   "19"
+  ]
+ },
+ {
+  "fr": "Regarde bien : {1} est {2} {3}. (La scène se cache…) Où est {4} ?",
+  "jeux": [
+   "19"
+  ]
+ },
+ {
+  "fr": "Relis la phrase : le mot de lieu était « {1} ».",
+  "jeux": [
+   "19"
+  ]
+ },
+ {
+  "fr": "Remets l'histoire dans l'ordre.",
+  "jeux": [
+   "20"
+  ]
+ },
+ {
+  "fr": "La tortue veut traverser le fleuve",
+  "jeux": [
+   "20"
+  ]
+ },
+ {
+  "fr": "Elle demande de l'aide au crocodile",
+  "jeux": [
+   "20"
+  ]
+ },
+ {
+  "fr": "Le crocodile accepte",
+  "jeux": [
+   "20"
+  ]
+ },
+ {
+  "fr": "Au milieu du fleuve, il veut la manger",
+  "jeux": [
+   "20"
+  ]
+ },
+ {
+  "fr": "La tortue ruse et saute sur la berge",
+  "jeux": [
+   "20"
+  ]
+ },
+ {
+  "fr": "Elle remercie la ruse et non le crocodile",
+  "jeux": [
+   "20"
+  ]
+ },
+ {
+  "fr": "Le lièvre se moque de la tortue",
+  "jeux": [
+   "20"
+  ]
+ },
+ {
+  "fr": "Ils font la course",
+  "jeux": [
+   "20"
+  ]
+ },
+ {
+  "fr": "Le lièvre s'endort",
+  "jeux": [
+   "20"
+  ]
+ },
+ {
+  "fr": "La tortue avance sans s'arrêter",
+  "jeux": [
+   "20"
+  ]
+ },
+ {
+  "fr": "La tortue gagne",
+  "jeux": [
+   "20"
+  ]
+ },
+ {
+  "fr": "Une histoire commence par le désir du héros.",
+  "jeux": [
+   "20"
+  ]
+ },
+ {
+  "fr": "Quelle est la morale ?",
+  "jeux": [
+   "20"
+  ]
+ },
+ {
+  "fr": "De combien de degrés corriger le cap ?",
+  "jeux": [
+   "21"
+  ]
+ },
+ {
+  "fr": "La pirogue avance à {1} km/h ; le courant la pousse de côté à {2} km/h. Angle de dérive (arrondi) ?",
+  "jeux": [
+   "21"
+  ]
+ },
+ {
+  "fr": "tan(angle) = courant ÷ vitesse.",
+  "jeux": [
+   "21"
+  ]
+ },
+ {
+  "fr": "Quel mot va dans la case « ? » ?",
+  "jeux": [
+   "22"
+  ]
+ },
+ {
+  "fr": "Regarde ce qui manque dans la ligne ET dans la colonne.",
+  "jeux": [
+   "22"
+  ]
+ },
+ {
+  "fr": "Dans quelle case tombe la dernière graine ?",
+  "jeux": [
+   "23"
+  ]
+ },
+ {
+  "fr": "Les cases vont de 1 à 12 en rond. Tu prends {1} graines dans la case {2} et tu sèmes une graine par case, en avançant.",
+  "jeux": [
+   "23"
+  ]
+ },
+ {
+  "fr": "Après la case 12, on revient à la case 1.",
+  "jeux": [
+   "23"
+  ]
+ },
+ {
+  "fr": "Quelle force faut-il ?",
+  "jeux": [
+   "24"
+  ]
+ },
+ {
+  "fr": "On lève {1} kg avec un palan à {2} brins de corde. Combien de kg de force faut-il (sans frottement) ?",
+  "jeux": [
+   "24"
+  ]
+ },
+ {
+  "fr": "La charge se partage entre les brins.",
+  "jeux": [
+   "24"
+  ]
+ },
+ {
+  "fr": "kg",
+  "jeux": [
+   "24",
+   "27",
+   "69"
+  ]
+ },
+ {
+  "fr": "Quel est le sens exact de cette forme ?",
+  "jeux": [
+   "25"
+  ]
+ },
+ {
+  "fr": "|a été|ont /.test(x.francais)))),",
+  "jeux": [
+   "25"
+  ]
+ },
+ {
+  "fr": "À quelle heure la basse mer ?",
+  "jeux": [
+   "26"
+  ]
+ },
+ {
+  "fr": "Pleine mer à {1} h {2}.",
+  "jeux": [
+   "26"
+  ]
+ },
+ {
+  "fr": "Entre pleine mer et basse mer : environ 6 h 12 min.",
+  "jeux": [
+   "26"
+  ]
+ },
+ {
+  "fr": "Quel poids équilibre la poutre ?",
+  "jeux": [
+   "27"
+  ]
+ },
+ {
+  "fr": "À {1} m de l'appui, une charge de {2} kg. À combien de kg faut-il charger l'autre côté, à {3} m de l'appui ?",
+  "jeux": [
+   "27"
+  ]
+ },
+ {
+  "fr": "Poids × distance doit être égal des deux côtés.",
+  "jeux": [
+   "27"
+  ]
+ },
+ {
+  "fr": "Mbumba",
+  "jeux": [
+   "28"
+  ]
+ },
+ {
+  "fr": "Ngwe",
+  "jeux": [
+   "28"
+  ]
+ },
+ {
+  "fr": "Rapono",
+  "jeux": [
+   "28"
+  ]
+ },
+ {
+  "fr": "Oyane",
+  "jeux": [
+   "28"
+  ]
+ },
+ {
+  "fr": "Nyonda",
+  "jeux": [
+   "28"
+  ]
+ },
+ {
+  "fr": "{1} : « J'étais au marché à {2} h, et j'ai vu la pirogue partir du débarcadère à {3} h. »",
+  "jeux": [
+   "28"
+  ]
+ },
+ {
+  "fr": "{1} : « J'étais {2} à {3} h. »",
+  "jeux": [
+   "28"
+  ]
+ },
+ {
+  "fr": "Qui se contredit ?",
+  "jeux": [
+   "28"
+  ]
+ },
+ {
+  "fr": "On ne peut pas être à deux endroits à la même heure.",
+  "jeux": [
+   "28"
+  ]
+ },
+ {
+  "fr": "Remets le cycle dans l'ordre.",
+  "jeux": [
+   "29"
+  ]
+ },
+ {
+  "fr": "Tout commence avec la chaleur du soleil.",
+  "jeux": [
+   "29"
+  ]
+ },
+ {
+  "fr": "Remets le proverbe dans l'ordre.",
+  "jeux": [
+   "30"
+  ]
+ },
+ {
+  "fr": "Quelle est la fin du proverbe ?",
+  "jeux": [
+   "30"
+  ]
+ },
+ {
+  "fr": "À quelle distance tombe la flèche ?",
+  "jeux": [
+   "31"
+  ]
+ },
+ {
+  "fr": "Flèche lancée à {1} m/s, angle {2}°, sans vent. Portée (m, arrondie) ?",
+  "jeux": [
+   "31"
+  ]
+ },
+ {
+  "fr": "Portée = v² × sin(2 × angle) ÷ 9,8.",
+  "jeux": [
+   "31"
+  ]
+ },
+ {
+  "fr": "Combien de tissus ?",
+  "jeux": [
+   "32"
+  ]
+ },
+ {
+  "fr": "1 poisson = {1} mesures de sel ; {2} mesures de sel = 1 tissu. Combien de tissus pour {3} poissons ?",
+  "jeux": [
+   "32"
+  ]
+ },
+ {
+  "fr": "Passe d'abord des poissons au sel, puis du sel au tissu.",
+  "jeux": [
+   "32"
+  ]
+ },
+ {
+  "fr": "Quelle heure est-il (le matin) ?",
+  "jeux": [
+   "33"
+  ]
+ },
+ {
+  "fr": "Près de l'équateur, un bâton de 1 m fait une ombre de {1} m, le matin.",
+  "jeux": [
+   "33"
+  ]
+ },
+ {
+  "fr": "Plus l'ombre est courte, plus on est près de midi.",
+  "jeux": [
+   "33"
+  ]
+ },
+ {
+  "fr": "Range les couches de haut en bas.",
+  "jeux": [
+   "34"
+  ]
+ },
+ {
+  "fr": "Les grosses saletés d'abord, les plus fines à la fin.",
+  "jeux": [
+   "34"
+  ]
+ },
+ {
+  "fr": "générosité",
+  "jeux": [
+   "35"
+  ]
+ },
+ {
+  "fr": "lâcheté",
+  "jeux": [
+   "35"
+  ]
+ },
+ {
+  "fr": "vérité",
+  "jeux": [
+   "35"
+  ]
+ },
+ {
+  "fr": "colère",
+  "jeux": [
+   "35"
+  ]
+ },
+ {
+  "fr": "humilité",
+  "jeux": [
+   "35"
+  ]
+ },
+ {
+  "fr": "solidarité",
+  "jeux": [
+   "35"
+  ]
+ },
+ {
+  "fr": "égoïsme",
+  "jeux": [
+   "35"
+  ]
+ },
+ {
+  "fr": "Quel est l'opposé ?",
+  "jeux": [
+   "35"
+  ]
+ },
+ {
+  "fr": "Cherche le défaut qui s'oppose à cette qualité.",
+  "jeux": [
+   "35"
+  ]
+ },
+ {
+  "fr": "Quel volume (litres) ?",
+  "jeux": [
+   "36"
+  ]
+ },
+ {
+  "fr": "Nasse {1} : rayon {2} cm, longueur {3} cm.",
+  "jeux": [
+   "36"
+  ]
+ },
+ {
+  "fr": "Cône : π × r² × h ÷ 3.",
+  "jeux": [
+   "36"
+  ]
+ },
+ {
+  "fr": "Cylindre : π × r² × h.",
+  "jeux": [
+   "36"
+  ]
+ },
+ {
+  "fr": "Quel mot le tambour a-t-il joué ?",
+  "jeux": [
+   "37"
+  ]
+ },
+ {
+  "fr": "Combien de proies l'an prochain ?",
+  "jeux": [
+   "38"
+  ]
+ },
+ {
+  "fr": "{1} antilopes ; {2} % de naissances ; {3} panthères qui en mangent {4} chacune.",
+  "jeux": [
+   "38"
+  ]
+ },
+ {
+  "fr": "Ajoute les naissances, retire ce qui est mangé.",
+  "jeux": [
+   "38"
+  ]
+ },
+ {
+  "fr": "Quelle porte prends-tu ?",
+  "jeux": [
+   "39"
+  ]
+ },
+ {
+  "fr": "Remets les mots dans l'ordre, vite !",
+  "jeux": [
+   "40"
+  ]
+ },
+ {
+  "fr": "Quelle phrase dit exactement le témoignage ?",
+  "jeux": [
+   "41"
+  ]
+ },
+ {
+  "fr": "Quelle marge par voyage (F) ?",
+  "jeux": [
+   "42"
+  ]
+ },
+ {
+  "fr": "Achat {1} F, vente {2} F, taxe {3} % de la vente, pirogue de {4} F amortie sur {5} ans de {6} voyages.",
+  "jeux": [
+   "42"
+  ]
+ },
+ {
+  "fr": "Marge = vente − achat − taxe − part de la pirogue.",
+  "jeux": [
+   "42"
+  ]
+ },
+ {
+  "fr": "Où placer la case ?",
+  "jeux": [
+   "43"
+  ]
+ },
+ {
+  "fr": "Le vent dominant vient de la mer, à l'ouest. Où ouvrir la porte ?",
+  "jeux": [
+   "43"
+  ]
+ },
+ {
+  "fr": "À l'est, à l'abri du vent.",
+  "jeux": [
+   "43"
+  ]
+ },
+ {
+  "fr": "À l'ouest, face au vent.",
+  "jeux": [
+   "43"
+  ]
+ },
+ {
+  "fr": "Peu importe.",
+  "jeux": [
+   "43"
+  ]
+ },
+ {
+  "fr": "Sur le toit.",
+  "jeux": [
+   "43"
+  ]
+ },
+ {
+  "fr": "On ouvre à l'abri du vent dominant.",
+  "jeux": [
+   "43"
+  ]
+ },
+ {
+  "fr": "Le terrain descend vers le marigot. Où bâtir ?",
+  "jeux": [
+   "43"
+  ]
+ },
+ {
+  "fr": "En haut de la pente, l'eau de pluie s'écoule loin des cases.",
+  "jeux": [
+   "43"
+  ]
+ },
+ {
+  "fr": "En bas, près de l'eau.",
+  "jeux": [
+   "43"
+  ]
+ },
+ {
+  "fr": "Au milieu de la pente, sans rigole.",
+  "jeux": [
+   "43"
+  ]
+ },
+ {
+  "fr": "Dans le lit du marigot.",
+  "jeux": [
+   "43"
+  ]
+ },
+ {
+  "fr": "On bâtit haut pour éviter l'eau qui ruisselle.",
+  "jeux": [
+   "43"
+  ]
+ },
+ {
+  "fr": "Où placer le corps de garde ?",
+  "jeux": [
+   "43"
+  ]
+ },
+ {
+  "fr": "Au centre ou à l'entrée du village, visible de tous.",
+  "jeux": [
+   "43"
+  ]
+ },
+ {
+  "fr": "Caché derrière les cuisines.",
+  "jeux": [
+   "43"
+  ]
+ },
+ {
+  "fr": "Hors du village.",
+  "jeux": [
+   "43"
+  ]
+ },
+ {
+  "fr": "Dans la forêt.",
+  "jeux": [
+   "43"
+  ]
+ },
+ {
+  "fr": "Le corps de garde est le lieu de la parole commune.",
+  "jeux": [
+   "43"
+  ]
+ },
+ {
+  "fr": "Que dire ?",
+  "jeux": [
+   "44"
+  ]
+ },
+ {
+  "fr": "Ce proverbe adoucit quel message ?",
+  "jeux": [
+   "44"
+  ]
+ },
+ {
+  "fr": "Quelle salinité du mélange (g/L) ?",
+  "jeux": [
+   "45"
+  ]
+ },
+ {
+  "fr": "{1} m³ d'eau douce (0 g/L) rencontrent {2} m³ d'eau de mer ({3} g/L).",
+  "jeux": [
+   "45"
+  ]
+ },
+ {
+  "fr": "Moyenne pondérée : (V1 × S1 + V2 × S2) ÷ (V1 + V2).",
+  "jeux": [
+   "45"
+  ]
+ },
+ {
+  "fr": "Tous les pêcheurs ont une pirogue. Mbumba est pêcheur.",
+  "jeux": [
+   "46"
+  ]
+ },
+ {
+  "fr": "Mbumba a une pirogue.",
+  "jeux": [
+   "46"
+  ]
+ },
+ {
+  "fr": "Tous les pêcheurs ont une pirogue. Mbumba a une pirogue.",
+  "jeux": [
+   "46"
+  ]
+ },
+ {
+  "fr": "Mbumba est pêcheur.",
+  "jeux": [
+   "46"
+  ]
+ },
+ {
+  "fr": "Aucun ancien ne ment au conseil. Rapono parle au conseil et il est ancien.",
+  "jeux": [
+   "46"
+  ]
+ },
+ {
+  "fr": "Rapono ne ment pas au conseil.",
+  "jeux": [
+   "46"
+  ]
+ },
+ {
+  "fr": "Quand il pleut, la piste est boueuse. La piste est boueuse.",
+  "jeux": [
+   "46"
+  ]
+ },
+ {
+  "fr": "Il a plu.",
+  "jeux": [
+   "46"
+  ]
+ },
+ {
+  "fr": "Si l'on respecte les anciens, on est respecté. Ngwe est respecté.",
+  "jeux": [
+   "46"
+  ]
+ },
+ {
+  "fr": "Ngwe respecte les anciens.",
+  "jeux": [
+   "46"
+  ]
+ },
+ {
+  "fr": "La conclusion est-elle valide ?",
+  "jeux": [
+   "46"
+  ]
+ },
+ {
+  "fr": "Valide",
+  "jeux": [
+   "46"
+  ]
+ },
+ {
+  "fr": "Pas valide",
+  "jeux": [
+   "46"
+  ]
+ },
+ {
+  "fr": "{1}nDonc : {2}",
+  "jeux": [
+   "46"
+  ]
+ },
+ {
+  "fr": "La conclusion découle-t-elle forcément des deux premières phrases ?",
+  "jeux": [
+   "46"
+  ]
+ },
+ {
+  "fr": "Combien de jours dure le grenier ?",
+  "jeux": [
+   "47"
+  ]
+ },
+ {
+  "fr": "{1} kg de manioc, {2} personnes, {3} kg par personne et par jour{4}.",
+  "jeux": [
+   "47"
+  ]
+ },
+ {
+  "fr": "Stock utile ÷ (personnes × ration).",
+  "jeux": [
+   "47"
+  ]
+ },
+ {
+  "fr": "jours",
+  "jeux": [
+   "47"
+  ]
+ },
+ {
+  "fr": "Quelle longueur de corde ?",
+  "jeux": [
+   "48"
+  ]
+ },
+ {
+  "fr": "Une corde de {1} cm donne {2} Hz. Quelle longueur pour {3} Hz (même tension) ?",
+  "jeux": [
+   "48"
+  ]
+ },
+ {
+  "fr": "La fréquence est inverse de la longueur.",
+  "jeux": [
+   "48"
+  ]
+ },
+ {
+  "fr": "cm",
+  "jeux": [
+   "48",
+   "59"
+  ]
+ },
+ {
+  "fr": "Quel proverbe soutient le mieux ton argument ?",
+  "jeux": [
+   "49"
+  ]
+ },
+ {
+  "fr": "Combien de plats prévoir ?",
+  "jeux": [
+   "50"
+  ]
+ },
+ {
+  "fr": "{1} invités{2} ; un plat sert {3} personnes.",
+  "jeux": [
+   "50"
+  ]
+ },
+ {
+  "fr": "Divise et arrondis au-dessus : personne ne doit manquer.",
+  "jeux": [
+   "50"
+  ]
+ },
+ {
+  "fr": "plats",
+  "jeux": [
+   "50"
+  ]
+ },
+ {
+  "fr": "Que dit ce savoir sur la plante ?",
+  "jeux": [
+   "51"
+  ]
+ },
+ {
+  "fr": "Que veut dire cette forme dialectale ?",
+  "jeux": [
+   "52"
+  ]
+ },
+ {
+  "fr": "{1}–{2} : {3} km",
+  "jeux": [
+   "53"
+  ]
+ },
+ {
+  "fr": "Quel circuit est le plus court ?",
+  "jeux": [
+   "53"
+  ]
+ },
+ {
+  "fr": "Départ et retour à A. {1}.",
+  "jeux": [
+   "53"
+  ]
+ },
+ {
+  "fr": "Additionne les distances de chaque circuit.",
+  "jeux": [
+   "53"
+  ]
+ },
+ {
+  "fr": "Quelle réparation est juste ?",
+  "jeux": [
+   "54"
+  ]
+ },
+ {
+  "fr": "Combien d'heures de fumage ?",
+  "jeux": [
+   "55"
+  ]
+ },
+ {
+  "fr": "{1} kg de poisson à {2} % d'eau, à sécher jusqu'à {3} % ; le fumoir retire {4} kg d'eau par heure.",
+  "jeux": [
+   "55"
+  ]
+ },
+ {
+  "fr": "Calcule d'abord l'eau à retirer.",
+  "jeux": [
+   "55"
+  ]
+ },
+ {
+  "fr": "clan A",
+  "jeux": [
+   "56"
+  ]
+ },
+ {
+  "fr": "clan B",
+  "jeux": [
+   "56"
+  ]
+ },
+ {
+  "fr": "clan C",
+  "jeux": [
+   "56"
+  ]
+ },
+ {
+  "fr": "clan D",
+  "jeux": [
+   "56"
+  ]
+ },
+ {
+  "fr": "L'union est-elle permise (règle de l'exogamie) ?",
+  "jeux": [
+   "56"
+  ]
+ },
+ {
+  "fr": "Non : même clan",
+  "jeux": [
+   "56"
+  ]
+ },
+ {
+  "fr": "Oui : clans différents",
+  "jeux": [
+   "56"
+  ]
+ },
+ {
+  "fr": "Elle est du {1} (par sa mère) ; il est du {2} (par sa mère).",
+  "jeux": [
+   "56"
+  ]
+ },
+ {
+  "fr": "Dans une filiation par la mère, on ne se marie pas dans son propre clan.",
+  "jeux": [
+   "56"
+  ]
+ },
+ {
+  "fr": "Complète la réplique.",
+  "jeux": [
+   "57"
+  ]
+ },
+ {
+  "fr": "Vent de mer, gros nuages gris, oiseaux marins qui rentrent à terre",
+  "jeux": [
+   "58"
+  ]
+ },
+ {
+  "fr": "Pluie et coup de vent",
+  "jeux": [
+   "58"
+  ]
+ },
+ {
+  "fr": "Ciel clair, vent faible de terre, oiseaux au large",
+  "jeux": [
+   "58"
+  ]
+ },
+ {
+  "fr": "Beau temps",
+  "jeux": [
+   "58"
+  ]
+ },
+ {
+  "fr": "Halo autour de la lune, air lourd",
+  "jeux": [
+   "58"
+  ]
+ },
+ {
+  "fr": "Pluie dans la journée de demain",
+  "jeux": [
+   "58"
+  ]
+ },
+ {
+  "fr": "Quel temps demain ?",
+  "jeux": [
+   "58"
+  ]
+ },
+ {
+  "fr": "Brouillard",
+  "jeux": [
+   "58"
+  ]
+ },
+ {
+  "fr": "Les oiseaux qui rentrent annoncent le mauvais temps.",
+  "jeux": [
+   "58"
+  ]
+ },
+ {
+  "fr": "la tête fait 1/8 de la hauteur",
+  "jeux": [
+   "59"
+  ]
+ },
+ {
+  "fr": "la tête fait 1/7 de la hauteur",
+  "jeux": [
+   "59"
+  ]
+ },
+ {
+  "fr": "la base fait 1/3 de la hauteur",
+  "jeux": [
+   "59"
+  ]
+ },
+ {
+  "fr": "Quelle taille (cm) ?",
+  "jeux": [
+   "59"
+  ]
+ },
+ {
+  "fr": "Statue de {1} cm : {2}.",
+  "jeux": [
+   "59"
+  ]
+ },
+ {
+  "fr": "Multiplie la hauteur par le rapport.",
+  "jeux": [
+   "59"
+  ]
+ },
+ {
+  "fr": "Que dit le médiateur ?",
+  "jeux": [
+   "60"
+  ]
+ },
+ {
+  "fr": "Que fait le président ?",
+  "jeux": [
+   "61"
+  ]
+ },
+ {
+  "fr": "Quel proverbe clôt la palabre ?",
+  "jeux": [
+   "61"
+  ]
+ },
+ {
+  "fr": "Combien dans la tontine (F) ?",
+  "jeux": [
+   "62"
+  ]
+ },
+ {
+  "fr": "Le village place {1} F à {2} % par an pendant {3} ans (intérêts composés).",
+  "jeux": [
+   "62"
+  ]
+ },
+ {
+  "fr": "Chaque année : montant × (1 + taux).",
+  "jeux": [
+   "62"
+  ]
+ },
+ {
+  "fr": "Que veut dire ce proverbe ?",
+  "jeux": [
+   "63"
+  ]
+ },
+ {
+  "fr": "Combien de nattes de raphia ?",
+  "jeux": [
+   "64"
+  ]
+ },
+ {
+  "fr": "Toit à deux pans de {1} m × {2} m chacun ; une natte couvre 1 m², posées en double épaisseur ; {3} % de plus pour les recouvrements.",
+  "jeux": [
+   "64"
+  ]
+ },
+ {
+  "fr": "Surface des deux pans × 2 épaisseurs, plus la marge.",
+  "jeux": [
+   "64"
+  ]
+ },
+ {
+  "fr": "Remets les étapes dans l'ordre.",
+  "jeux": [
+   "65"
+  ]
+ },
+ {
+  "fr": "Annoncer le décès à la famille",
+  "jeux": [
+   "65"
+  ]
+ },
+ {
+  "fr": "Réunir le conseil de famille",
+  "jeux": [
+   "65"
+  ]
+ },
+ {
+  "fr": "Veillée et chants",
+  "jeux": [
+   "65"
+  ]
+ },
+ {
+  "fr": "Discours d'hommage",
+  "jeux": [
+   "65"
+  ]
+ },
+ {
+  "fr": "Inhumation",
+  "jeux": [
+   "65"
+  ]
+ },
+ {
+  "fr": "Levée du deuil",
+  "jeux": [
+   "65"
+  ]
+ },
+ {
+  "fr": "On prévient d'abord la famille.",
+  "jeux": [
+   "65"
+  ]
+ },
+ {
+  "fr": "Je marche sans pieds et je parle sans bouche.",
+  "jeux": [
+   "66"
+  ]
+ },
+ {
+  "fr": "La lettre",
+  "jeux": [
+   "66"
+  ]
+ },
+ {
+  "fr": "Je cours toujours et je ne sors jamais de mon lit.",
+  "jeux": [
+   "66"
+  ]
+ },
+ {
+  "fr": "Le fleuve",
+  "jeux": [
+   "66"
+  ]
+ },
+ {
+  "fr": "Plus on m'enlève, plus je grandis.",
+  "jeux": [
+   "66"
+  ]
+ },
+ {
+  "fr": "Le trou",
+  "jeux": [
+   "66"
+  ]
+ },
+ {
+  "fr": "Je mange sans jamais avoir faim, et l'eau me tue.",
+  "jeux": [
+   "66"
+  ]
+ },
+ {
+  "fr": "Le feu",
+  "jeux": [
+   "66"
+  ]
+ },
+ {
+  "fr": "Qui suis-je ?",
+  "jeux": [
+   "66"
+  ]
+ },
+ {
+  "fr": "La pirogue",
+  "jeux": [
+   "66"
+  ]
+ },
+ {
+  "fr": "Le vent",
+  "jeux": [
+   "66"
+  ]
+ },
+ {
+  "fr": "Lis chaque image comme une métaphore.",
+  "jeux": [
+   "66"
+  ]
+ },
+ {
+  "fr": "Que planter ensuite ?",
+  "jeux": [
+   "67"
+  ]
+ },
+ {
+  "fr": "Après deux ans de manioc, le sol est épuisé.",
+  "jeux": [
+   "67"
+  ]
+ },
+ {
+  "fr": "Planter de l'arachide, qui enrichit le sol, puis laisser en jachère.",
+  "jeux": [
+   "67"
+  ]
+ },
+ {
+  "fr": "Replanter du manioc.",
+  "jeux": [
+   "67"
+  ]
+ },
+ {
+  "fr": "Brûler chaque année.",
+  "jeux": [
+   "67"
+  ]
+ },
+ {
+  "fr": "Laisser nu, sans rien.",
+  "jeux": [
+   "67"
+  ]
+ },
+ {
+  "fr": "L'arachide rend de l'azote au sol.",
+  "jeux": [
+   "67"
+  ]
+ },
+ {
+  "fr": "Le champ est envahi de ravageurs.",
+  "jeux": [
+   "67"
+  ]
+ },
+ {
+  "fr": "Changer de culture et associer des plantes répulsives.",
+  "jeux": [
+   "67"
+  ]
+ },
+ {
+  "fr": "Replanter la même chose.",
+  "jeux": [
+   "67"
+  ]
+ },
+ {
+  "fr": "Abandonner le village.",
+  "jeux": [
+   "67"
+  ]
+ },
+ {
+  "fr": "Arroser davantage.",
+  "jeux": [
+   "67"
+  ]
+ },
+ {
+  "fr": "La rotation casse le cycle des ravageurs.",
+  "jeux": [
+   "67"
+  ]
+ },
+ {
+  "fr": "Quelle traduction est fidèle ?",
+  "jeux": [
+   "68"
+  ]
+ },
+ {
+  "fr": "Combien de kg par rameur ?",
+  "jeux": [
+   "69"
+  ]
+ },
+ {
+  "fr": "Prise : {1} kg. Le propriétaire du filet prend 1/{2}, les anciens 10 % du total ; le reste se partage entre {3} rameurs.",
+  "jeux": [
+   "69"
+  ]
+ },
+ {
+  "fr": "Retire la part du propriétaire et celle des anciens, puis divise.",
+  "jeux": [
+   "69"
+  ]
+ },
+ {
+  "fr": "Quelle décision prends-tu ?",
+  "jeux": [
+   "70"
+  ]
+ },
+ {
+  "fr": "Remets le savoir-faire dans l'ordre.",
+  "jeux": [
+   "71"
+  ]
+ },
+ {
+  "fr": "Pense au geste qui vient avant les autres.",
+  "jeux": [
+   "71"
+  ]
+ },
+ {
+  "fr": "Que veut dire ce terme de métier ?",
+  "jeux": [
+   "71"
+  ]
+ },
+ {
+  "fr": "Part de chaque héritier (F) ?",
+  "jeux": [
+   "72"
+  ]
+ },
+ {
+  "fr": "Biens : {1} F ; dettes à payer d'abord : {2} F ; {3} héritiers à parts égales.",
+  "jeux": [
+   "72"
+  ]
+ },
+ {
+  "fr": "On paie les dettes avant de partager.",
+  "jeux": [
+   "72"
+  ]
+ },
+ {
+  "fr": "Quelle distance parcourue (km) ?",
+  "jeux": [
+   "73"
+  ]
+ },
+ {
+  "fr": "La pirogue file à {1} km/h pendant {2} minutes, cap tenu sur l'étoile du soir.",
+  "jeux": [
+   "73"
+  ]
+ },
+ {
+  "fr": "Distance = vitesse × temps (en heures).",
+  "jeux": [
+   "73"
+  ]
+ },
+ {
+  "fr": "km",
+  "jeux": [
+   "73"
+  ]
+ },
+ {
+  "fr": "Remets l'éloge dans l'ordre.",
+  "jeux": [
+   "74"
+  ]
+ },
+ {
+  "fr": "Quel stock l'an prochain (tonnes) ?",
+  "jeux": [
+   "75"
+  ]
+ },
+ {
+  "fr": "Stock : {1} t ; maximum du milieu : {2} t ; croissance {3} × N × (1 − N/{4}) ; prise : {5} t.",
+  "jeux": [
+   "75"
+  ]
+ },
+ {
+  "fr": "Ajoute la croissance, retire la prise.",
+  "jeux": [
+   "75"
+  ]
+ },
+ {
+  "fr": "Écoute : quel mot est dit ?",
+  "jeux": [
+   "76"
+  ]
+ },
+ {
+  "fr": "Il veut dire « {1} ».",
+  "jeux": [
+   "76"
+  ]
+ },
+ {
+  "fr": "Que dit cet extrait ?",
+  "jeux": [
+   "76"
+  ]
+ },
+ {
+  "fr": "Que signifie ce geste ?",
+  "jeux": [
+   "77"
+  ]
+ },
+ {
+  "fr": "Un ancien se tait longuement après ta demande.",
+  "jeux": [
+   "77"
+  ]
+ },
+ {
+  "fr": "Il réfléchit : j'attends sans insister.",
+  "jeux": [
+   "77"
+  ]
+ },
+ {
+  "fr": "Il a accepté.",
+  "jeux": [
+   "77"
+  ]
+ },
+ {
+  "fr": "Il est sourd.",
+  "jeux": [
+   "77"
+  ]
+ },
+ {
+  "fr": "Il faut répéter plus fort.",
+  "jeux": [
+   "77"
+  ]
+ },
+ {
+  "fr": "Le silence d'un ancien demande la patience.",
+  "jeux": [
+   "77"
+  ]
+ },
+ {
+  "fr": "Ton hôte te sert à boire en premier.",
+  "jeux": [
+   "77"
+  ]
+ },
+ {
+  "fr": "Il t'honore : je remercie.",
+  "jeux": [
+   "77"
+  ]
+ },
+ {
+  "fr": "Il veut que je parte.",
+  "jeux": [
+   "77"
+  ]
+ },
+ {
+  "fr": "Il se trompe.",
+  "jeux": [
+   "77"
+  ]
+ },
+ {
+  "fr": "Je refuse.",
+  "jeux": [
+   "77"
+  ]
+ },
+ {
+  "fr": "Servir en premier, c'est honorer.",
+  "jeux": [
+   "77"
+  ]
+ },
+ {
+  "fr": "Combien de porteurs faut-il ?",
+  "jeux": [
+   "78"
+  ]
+ },
+ {
+  "fr": "{1} marcheurs, {2} jours, {3} kg de vivres par personne et par jour ; un porteur prend {4} kg.",
+  "jeux": [
+   "78"
+  ]
+ },
+ {
+  "fr": "Vivres totaux ÷ charge d'un porteur, arrondi au-dessus.",
+  "jeux": [
+   "78"
+  ]
+ },
+ {
+  "fr": "Du plus ancien au plus proche.",
+  "jeux": [
+   "79"
+  ]
+ },
+ {
+  "fr": "Le temps des ancêtres fondateurs",
+  "jeux": [
+   "79"
+  ]
+ },
+ {
+  "fr": "L'arrivée des clans sur la côte",
+  "jeux": [
+   "79"
+  ]
+ },
+ {
+  "fr": "Les premiers échanges avec les navires",
+  "jeux": [
+   "79"
+  ]
+ },
+ {
+  "fr": "L'enfance des grands-parents",
+  "jeux": [
+   "79"
+  ]
+ },
+ {
+  "fr": "Hier",
+  "jeux": [
+   "79"
+  ]
+ },
+ {
+  "fr": "Commence par le temps des origines.",
+  "jeux": [
+   "79"
+  ]
+ },
+ {
+  "fr": "Quel mot corrige la phrase de l'apprenant ?",
+  "jeux": [
+   "80"
+  ]
+ },
+ {
+  "fr": "Complète le proverbe.",
+  "jeux": [
+   "81"
+  ]
+ },
+ {
+  "fr": "Que veut dire ce nom de lieu ou cette phrase ?",
+  "jeux": [
+   "82"
+  ]
+ },
+ {
+  "fr": "Quelle est la suite fidèle ?",
+  "jeux": [
+   "83"
+  ]
+ },
+ {
+  "fr": "Relie chaque mot à son sens.",
+  "jeux": [
+   "84"
+  ]
+ },
+ {
+  "fr": "Remets la frise dans l'ordre.",
+  "jeux": [
+   "85"
+  ]
+ },
+ {
+  "fr": "Les clans s'installent sur la côte",
+  "jeux": [
+   "85"
+  ]
+ },
+ {
+  "fr": "Les comptoirs de traite",
+  "jeux": [
+   "85"
+  ]
+ },
+ {
+  "fr": "La colonisation",
+  "jeux": [
+   "85"
+  ]
+ },
+ {
+  "fr": "L'indépendance du Gabon (1960)",
+  "jeux": [
+   "85"
+  ]
+ },
+ {
+  "fr": "Aujourd'hui",
+  "jeux": [
+   "85"
+  ]
+ },
+ {
+  "fr": "Les dates t'aident : 1960 est l'indépendance.",
+  "jeux": [
+   "85"
+  ]
+ },
+ {
+  "fr": "Quelle est cette plante ?",
+  "jeux": [
+   "86"
+  ]
+ },
+ {
+  "fr": "Quel usage ?",
+  "jeux": [
+   "86"
+  ]
+ },
+ {
+  "fr": "Remets les paroles dans l'ordre.",
+  "jeux": [
+   "87"
+  ]
+ },
+ {
+  "fr": "l'enfant du frère de ta mère",
+  "jeux": [
+   "88"
+  ]
+ },
+ {
+  "fr": "ton cousin croisé",
+  "jeux": [
+   "88"
+  ]
+ },
+ {
+  "fr": "l'enfant de la sœur de ta mère",
+  "jeux": [
+   "88"
+  ]
+ },
+ {
+  "fr": "ton cousin parallèle (un « frère »)",
+  "jeux": [
+   "88"
+  ]
+ },
+ {
+  "fr": "le mari de ta sœur",
+  "jeux": [
+   "88"
+  ]
+ },
+ {
+  "fr": "ton beau-frère",
+  "jeux": [
+   "88"
+  ]
+ },
+ {
+  "fr": "la mère de ta femme",
+  "jeux": [
+   "88"
+  ]
+ },
+ {
+  "fr": "ta belle-mère",
+  "jeux": [
+   "88"
+  ]
+ },
+ {
+  "fr": "l'enfant de ton neveu",
+  "jeux": [
+   "88"
+  ]
+ },
+ {
+  "fr": "ton petit-neveu",
+  "jeux": [
+   "88"
+  ]
+ },
+ {
+  "fr": "Quel est ce lien ?",
+  "jeux": [
+   "88"
+  ]
+ },
+ {
+  "fr": "ton oncle",
+  "jeux": [
+   "88"
+  ]
+ },
+ {
+  "fr": "Frère de la mère et sœur du père : cousins croisés.",
+  "jeux": [
+   "88"
+  ]
+ },
+ {
+  "fr": "Quel est cet objet ?",
+  "jeux": [
+   "89"
+  ]
+ },
+ {
+  "fr": "À quoi sert-il ?",
+  "jeux": [
+   "89"
+  ]
+ },
+ {
+  "fr": "Quel proverbe donnes-tu en conseil ?",
+  "jeux": [
+   "90"
+  ]
+ },
+ {
+  "fr": "Quel poids remet la balance en équilibre ?",
+  "jeux": [
+   "92"
+  ]
+ },
+ {
+  "fr": "Le prompteur a caché un mot : lequel ?",
+  "jeux": [
+   "94"
+  ]
+ },
+ {
+  "fr": "Devine le mot mystère d'après sa définition.",
+  "jeux": [
+   "97"
+  ]
+ },
+ {
+  "fr": "Le mot commence par « {1} ».",
+  "jeux": [
+   "97"
+  ]
+ },
+ {
+  "fr": "À toi : enchaîne la suite du proverbe.",
+  "jeux": [
+   "98"
+  ]
+ },
+ {
+  "fr": "Relie : ce que l'ancien a dit, et son sens.",
+  "jeux": [
+   "99"
+  ]
+ },
+ {
+  "fr": "Le Festin de la Langue",
+  "jeux": [
+   "100"
+  ]
+ },
+ {
+  "fr": "Synthèse : images, calcul, logique, morale, proverbes.",
+  "jeux": [
+   "100"
+  ]
+ },
+ {
+  "fr": "Scénarios de fête sans fin.",
+  "jeux": [
+   "100"
+  ]
+ },
+ {
+  "fr": "épreuve",
+  "jeux": [
+   "100"
+  ]
+ }
+]

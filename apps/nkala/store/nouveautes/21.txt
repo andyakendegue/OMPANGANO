@@ -1,0 +1,18 @@
+<fr-FR>
+Nouveautés de cette version :
+• Correction d'un arrêt au démarrage sur certains téléphones Android.
+• Plus de 100 nouveaux jeux, rangés par salles : mots, corps, maison, nature, nombres, savoirs et métiers, famille, oralité.
+• Les jeux s'ouvrent au fil de tes cours ; ton test de niveau en débloque déjà.
+• Nouvelles images plus belles dans les cours et les jeux.
+• Les petits passent de l'image au mot myènè, avec le son.
+• Alerte quand tu passes près d'un logement qui t'intéresse.
+</fr-FR>
+<en-US>
+What's new in this version:
+• Fixed a crash at startup on some Android phones.
+• Over 100 new games, sorted into rooms: words, body, home, nature, numbers, skills and trades, family, oral tradition.
+• Games unlock as you progress through your lessons; your level test already opens some.
+• New, nicer pictures in lessons and games.
+• Little ones go from the picture to the Myènè word, with sound.
+• Get an alert when you pass near a home you're interested in.
+</en-US>

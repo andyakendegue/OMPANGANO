@@ -14,6 +14,17 @@ import { str, type Ctx } from './ctx.ts';
 import { profilAcces } from './profil_acces.ts';
 import { ajusterRegles, injecterRevisions, VARIANTES } from '../../../packages/noyau/src/evolution.ts';
 import { jeu100, questionsJeu100 } from '../../../packages/noyau/src/jeux100.ts';
+import { traducteurJeux, traduireQuestion, type TexteJeu } from '../../../packages/noyau/src/jeuxTextes.ts';
+
+/** Textes des jeux en myènè (collection « jeux_textes », lignes validées et publiées), relus au plus toutes les 60 s. */
+let textesJeux: { t: number; f: (s: string) => string } | null = null;
+async function traducteur(q: Queryable): Promise<(s: string) => string> {
+  if (textesJeux && Date.now() - textesJeux.t < 60_000) return textesJeux.f;
+  const r = await q.query<any>(`SELECT data->>'fr' AS fr, data->>'myene' AS myene FROM contenus WHERE collection = 'jeux_textes' AND publie AND deleted_at IS NULL
+    AND owner_id IS NULL AND data->>'statut' = 'valide' AND btrim(coalesce(data->>'myene', '')) <> ''`);
+  textesJeux = { t: Date.now(), f: traducteurJeux(r as TexteJeu[]) };
+  return textesJeux.f;
+}
 
 /** Long pour permettre de jouer hors ligne une manche préchargée et d'envoyer le résultat au retour du réseau. */
 const DUREE_JETON_MS = 14 * 24 * 3600_000;
@@ -126,7 +137,9 @@ export async function tirerContenu(q: Queryable, jeu: Record<string, any> & { id
       const melangeMots = melanger(mots, hasard);
       const revoir = (jeu.__revision as { id: string; myene: string; francais: string }[] | undefined) ?? [];
       const ctx = { mots: injecterRevisions(melangeMots, revoir), fiches: injecterRevisions(fiches, revoir.filter(x => !mots.some(m => m.id === x.id))), proverbes, niveau: regles.niveau, cran: Number(jeu.__cran) || 0, hasard };
-      (out as any).questions = questionsJeu100(j, ctx, regles.questions);
+      // Immersion (Capp, 12 déc. 2026) : chaque texte français qui a sa version myènè validée est remplacé.
+      const t = await traducteur(q);
+      (out as any).questions = questionsJeu100(j, ctx, regles.questions).map(x => traduireQuestion(x, t));
       // Les mots servis restent légers : ceux des questions seulement (images et voix pour l'affichage).
       out.mots = [];
     }

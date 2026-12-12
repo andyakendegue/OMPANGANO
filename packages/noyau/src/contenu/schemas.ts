@@ -181,6 +181,12 @@ export const SCHEMAS: SchemaContenu[] = [
     id, { nom: 'myene', type: 'texte', requis: true, aide: 'Mot en myènè.' }, { nom: 'francais', type: 'texte', requis: true, aide: 'Traduction.' },
     { nom: 'theme', type: 'texte', aide: 'Thème (corps, maison, nature, nombres…).' }, { nom: 'niveau', type: 'entier', aide: 'Difficulté 1 à 3.' },
     { nom: 'dialecte', type: 'texte', aide: 'Dialecte.' }, audio, image, { ...source, requis: true }, publie] },
+  { id: 'jeux_textes', module: 'azeva', prive: true, titre: 'Textes des jeux en myènè', description: 'Consignes, énoncés, réponses et indices des jeux du catalogue : le texte français (tel que le jeu l\'écrit) et sa version myènè. Seules les lignes validées et publiées remplacent le français ; les autres restent en français. {1}, {2}… = valeurs tirées au hasard, à reprendre dans la version myènè.', champs: [
+    id, { nom: 'jeu', type: 'texte', aide: 'Numéro du jeu du catalogue (1 à 100) ou « tous ».', exemple: '26' },
+    { nom: 'fr', type: 'long', requis: true, aide: 'Texte français exact, avec {1}, {2}… à la place des valeurs.', exemple: 'Pleine mer à {1}.' },
+    { nom: 'myene', type: 'long', aide: 'Version myènè (règles v3), avec les mêmes {1}, {2}… ; mot français gardé si le mot myènè n\'existe pas.' },
+    { nom: 'statut', type: 'choix', choix: ['a_traduire', 'propose', 'valide'], aide: 'Seul « valide » s\'affiche dans les jeux.', exemple: 'a_traduire' },
+    { nom: 'note', type: 'texte', aide: 'Note interne (mots attestés, doute) ; jamais montrée à l\'apprenant.' }, publie] },
   { id: 'defis', module: 'azeva', titre: 'Défis', description: 'Défi du jour ou de la semaine.', champs: [
     id, { nom: 'type', type: 'choix', requis: true, choix: ['jour', 'semaine'], aide: 'Portée.' }, { nom: 'jeu_id', type: 'texte', ref: 'jeux', aide: 'Jeu concerné.' },
     { nom: 'titre', type: 'texte', requis: true, aide: 'Titre.' }, { nom: 'debut', type: 'date', aide: 'Premier jour (AAAA-MM-JJ).' },

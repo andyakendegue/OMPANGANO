@@ -84,8 +84,11 @@ export function JeuCatalogue(p: PropsJeu) {
   return (
     <Cadre titre={String(p.jeu.titre)} niveau={p.manche.decouverte ? `Découverte : ${p.manche.decouverte}` : R.titre} avancement={n / liste.length} onQuitter={p.onQuitter} reste={R.dureeS ? reste : undefined}>
       <T v="sousTitre">{q.consigne}</T>
-      {!!q.enonce && <Carte plat style={{ padding: 14 }}><T v="corps">{q.enonce}</T></Carte>}
-      {!!q.sons?.length && <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 10 }}>{q.sons.map((a, i) => <Son key={`${n}-${i}`} audio={a} auto={i === 0} />)}</View>}
+      {/* Énoncé et ses voix dans le même cadre (Capp, 12 déc. 2026). */}
+      {(!!q.enonce || !!q.sons?.length) && <Carte plat style={{ padding: 14, gap: 10 }}>
+        {!!q.enonce && <T v="corps">{q.enonce}</T>}
+        {!!q.sons?.length && <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8 }}>{q.sons.map((a, i) => <Son key={`${n}-${i}`} audio={a} auto={i === 0} petit />)}</View>}
+      </Carte>}
       {!!q.groupes?.length && <Groupes key={n} groupes={q.groupes} op={q.op} />}
       <Illustration uri={q.image} />
       {!!q.audio && <View style={{ alignItems: 'center' }}><Son audio={q.audio} auto grand /></View>}
@@ -105,12 +108,15 @@ function ChoixQ({ q, bloque, onReponse }: { q: QuestionJeu; bloque: boolean; onR
       {q.options.map((o, i) => (
         <View key={i} style={images ? { width: '46%' } : undefined}>
           <Choix label={o.texte} desactive={bloque} etat={choisi === null || !bloque ? 'neutre' : i === q.bonne ? 'ok' : i === choisi ? 'ko' : 'neutre'} onPress={() => { if (bloque) return; setChoisi(i); onReponse(i); }}>
-            <View style={{ alignItems: images ? 'center' : 'flex-start', gap: 6 }}>
+            {/* Le son est DANS le cadre de la réponse, à côté du mot (Capp, 12 déc. 2026) : pas de ligne en plus sous chaque option. */}
+            <View style={{ alignItems: 'center', gap: 6 }}>
               {!!o.image && <Illustration uri={o.image} taille={90} />}
-              <T v="corps" fort>{o.texte}</T>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, alignSelf: 'stretch', justifyContent: images ? 'center' : 'space-between' }}>
+                <T v="corps" fort style={{ flexShrink: 1 }}>{o.texte}</T>
+                {!!o.audio && <Son audio={o.audio} petit />}
+              </View>
             </View>
           </Choix>
-          {!!o.audio && <View style={{ alignItems: 'center', marginTop: 4 }}><Son audio={o.audio} /></View>}
         </View>
       ))}
     </View>

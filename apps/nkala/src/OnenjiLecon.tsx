@@ -26,11 +26,12 @@ import { soumettre } from './fileAttente';
 /**
  * Lecture d'un son : copie hors ligne, adresse du stockage ou https. Sans fichier, le bouton l'indique (aucune voix de synthèse : elle déformerait le myènè).
  * `lent` ajoute l'écoute lente (0,7×, maquettes du 10 nov.). Un son qui ne se charge pas le dit, et se retente au toucher.
+ * `petit` : bouton de 40 pt, à placer DANS le cadre d'une réponse (à côté du mot), jamais dessous (Capp, 12 déc. 2026).
  * `rejouer` : changer sa valeur relit le son (avec `auto`) ; `onLecture` et `onFini` suivent la lecture.
  */
-export interface SonProps { audio?: string | null; auto?: boolean; grand?: boolean; lent?: boolean; rejouer?: number; onLecture?: (enCours: boolean) => void; onFini?: () => void }
+export interface SonProps { audio?: string | null; auto?: boolean; grand?: boolean; petit?: boolean; lent?: boolean; rejouer?: number; onLecture?: (enCours: boolean) => void; onFini?: () => void }
 const DELAI_SON_MS = 8000;
-export function Son({ audio, auto, grand, lent, rejouer, onLecture, onFini }: SonProps) {
+export function Son({ audio, auto, grand, petit, lent, rejouer, onLecture, onFini }: SonProps) {
   const { c } = useTheme();
   const [essai, setEssai] = useState(0);
   const { uri: url, refus } = useMediaEtat(audio, essai);
@@ -60,7 +61,7 @@ export function Son({ audio, auto, grand, lent, rejouer, onLecture, onFini }: So
   const probleme = !audio ? null : refus === 401 ? 'Connecte-toi pour écouter les voix.' : refus !== null || muet ? 'Le son ne se lit pas. Vérifie ta connexion, puis touche à nouveau.' : null;
   const toucher = () => { if (refus !== null || (muet && !charge.current)) setEssai(n => n + 1); if (url) jouer(1); };
   const actif = !!url || refus !== null;
-  const t = grand ? 88 : 56;
+  const t = grand ? 88 : petit ? 40 : 56;
   return (
     <View style={{ alignItems: 'center', gap: 6 }}>
       <Pressable accessibilityRole="button" accessibilityLabel={audio ? 'Écouter' : 'Audio bientôt disponible'} disabled={!actif} onPress={toucher}
