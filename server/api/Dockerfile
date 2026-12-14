@@ -1,5 +1,5 @@
 # Contexte de build : racine du dépôt (voir docker-compose.yml)
-FROM node:22-alpine
+FROM node:26-alpine
 WORKDIR /app
 # ffmpeg : copie AAC des voix envoyées en WebM (api/src/sons.ts)
 RUN apk add --no-cache poppler-utils unzip ffmpeg
