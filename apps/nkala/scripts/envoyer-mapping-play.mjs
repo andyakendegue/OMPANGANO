@@ -65,6 +65,21 @@ const appel = async (url, init = {}) => {
   return t ? JSON.parse(t) : {};
 };
 const edit = await appel(`${api}/edits`, { method: 'POST' });
+/** Valide la modification. Si Google refuse l'envoi automatique en relecture (une relecture est déjà en cours, ou la Play Console
+ *  l'exige), la modification est validée sans envoi : il reste à cliquer « Envoyer pour examen » dans la Play Console. */
+let aEnvoyerALaMain = false;
+const valider = async () => {
+  const r = await fetch(`${api}/edits/${edit.id}:commit`, { method: 'POST', headers: { authorization: `Bearer ${jeton}` } });
+  if (r.ok) return;
+  const t = await r.text();
+  if (r.status === 400 && t.includes('changesNotSentForReview')) {
+    await appel(`${api}/edits/${edit.id}:commit?changesNotSentForReview=true`, { method: 'POST' });
+    aEnvoyerALaMain = true;
+    return;
+  }
+  console.error(`POST /edits/${edit.id}:commit → ${r.status} ${t.slice(0, 400)}`); process.exit(1);
+};
+const rappelRelecture = () => { if (aEnvoyerALaMain) console.log('⚠ Pas envoyé en relecture automatiquement : Play Console → Publication → Vue d\'ensemble → « Envoyer pour examen ».'); };
 /** Abandonne la modification (rien n'est publié) et sort en erreur. */
 const abandon = async (m) => { await fetch(`${api}/edits/${edit.id}`, { method: 'DELETE', headers: { authorization: `Bearer ${jeton}` } }); console.error(m); process.exit(1); };
 const langues = new Set(((await appel(`${api}/edits/${edit.id}/listings`)).listings ?? []).map(l => l.language));
@@ -84,7 +99,8 @@ if (notesSeules) {
   if (!rel) await abandon(`Version ${v} introuvable sur la piste ${piste}.`);
   rel.releaseNotes = releaseNotes;
   await appel(`${api}/edits/${edit.id}/tracks/${piste}`, { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ track: piste, releases: t.releases }) });
-  await appel(`${api}/edits/${edit.id}:commit`, { method: 'POST' });
+  await valider();
+  rappelRelecture();
   console.log(`Notes de version ajoutées à la version ${v} (${piste}) : ${releaseNotes.map(n => n.language).join(', ')}.`);
   process.exit(0);
 }
@@ -95,5 +111,6 @@ const releaseNotes = await notesPour(versionCode);
 const contenu = readFileSync(fichier);
 await appel(`${envoi}/apks/${versionCode}/deobfuscationFiles/proguard?uploadType=media`, { method: 'POST', headers: { 'content-type': 'application/octet-stream' }, body: contenu });
 await appel(`${api}/edits/${edit.id}/tracks/${piste}`, { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ track: piste, releases: [{ versionCodes: [String(versionCode)], status: 'completed', releaseNotes }] }) });
-await appel(`${api}/edits/${edit.id}:commit`, { method: 'POST' });
+await valider();
 console.log(`Version ${versionCode} envoyée sur la piste ${piste}, avec son fichier de désobscurcissement (${(contenu.length / 1e6).toFixed(1)} Mo) et ses notes (${releaseNotes.map(n => n.language).join(', ')}).`);
+rappelRelecture();
