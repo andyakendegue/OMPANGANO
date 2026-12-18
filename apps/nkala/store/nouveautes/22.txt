@@ -1,0 +1,8 @@
+<fr-FR>
+Connexion Google refaite sur Android : la liste des comptes du téléphone s'affiche directement, sans passer par le navigateur. Tu peux choisir n'importe quel compte Google, et en changer à chaque connexion.
+Le bouton « Continuer avec Google » du premier écran lance tout de suite la connexion : l'écran intermédiaire a été retiré.
+</fr-FR>
+<en-US>
+Google sign-in rebuilt on Android: your phone's accounts now appear directly, without going through the browser. You can pick any Google account and switch accounts each time you sign in.
+The "Continue with Google" button on the first screen now starts sign-in right away: the extra screen has been removed.
+</en-US>

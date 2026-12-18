@@ -63,7 +63,61 @@ export function BoutonGoogle({ surErreur }: Props) {
       </Pressable>
     );
   }
-  return <GoogleNatif surErreur={surErreur} />;
+  return Platform.OS === 'android' ? <GoogleAndroid surErreur={surErreur} /> : <GoogleNatif surErreur={surErreur} />;
+}
+
+/** Messages de la connexion native Android (codes de @react-native-google-signin). */
+function messageAndroid(e: any): string | null {
+  const code = String(e?.code ?? '');
+  if (code === 'SIGN_IN_CANCELLED' || code === '12501') return null; // fenêtre fermée
+  if (code === 'IN_PROGRESS') return null;
+  if (code === 'PLAY_SERVICES_NOT_AVAILABLE') return 'Les services Google Play sont absents ou à mettre à jour sur ce téléphone.';
+  if (code === '10' || code === 'DEVELOPER_ERROR') return 'La connexion Google n\'est pas encore autorisée pour cette version de Nkala. Réessaie un peu plus tard.';
+  if (code === '7' || code === 'NETWORK_ERROR') return 'Pas de connexion Internet. Vérifie ta connexion et réessaie.';
+  return 'Connexion Google impossible. Réessaie.';
+}
+
+/** Android : connexion Google native (liste des comptes du téléphone, sans navigateur). Le navigateur et son adresse de retour
+ *  « nkala.essaka.engineering:/ » sont refusés par Google (erreur 400 invalid_request) depuis l'arrêt des schémas d'URI personnalisés
+ *  pour les clients Android. Le jeton reçu est émis pour le client web (même projet) : Firebase l'accepte. */
+function GoogleAndroid({ surErreur }: Props) {
+  const { googleJeton } = useAuth();
+  const [etape, setEtape] = useState<Etape>(null);
+  useFinAttente(etape, setEtape, surErreur);
+
+  const connecter = async () => {
+    surErreur(null);
+    // Chargé ici seulement : le module natif n'existe ni sur le web ni dans les anciennes versions.
+    try {
+      const { GoogleSignin, isSuccessResponse } = require('@react-native-google-signin/google-signin') as typeof import('@react-native-google-signin/google-signin');
+      GoogleSignin.configure({ webClientId: WEB });
+      await GoogleSignin.hasPlayServices({ showPlayServicesUpdateDialog: true });
+      // Oublie le dernier compte choisi : la liste des comptes s'affiche à chaque fois (pour pouvoir changer de compte).
+      await GoogleSignin.signOut().catch(() => {});
+      setEtape('google');
+      const r = await GoogleSignin.signIn();
+      if (!isSuccessResponse(r)) { setEtape(null); return; }
+      const jeton = r.data.idToken;
+      if (!jeton) { setEtape(null); surErreur('Connexion Google impossible. Réessaie.'); return; }
+      setEtape('connexion');
+      await googleJeton(jeton);
+      setEtape('profil');
+    } catch (e) {
+      setEtape(null);
+      const m = messageAndroid(e);
+      if (m) surErreur(m);
+      if (__DEV__) console.warn('Connexion Google Android', (e as any)?.code, (e as Error)?.message);
+    }
+  };
+
+  return (
+    <>
+      <Pressable style={[s.bouton, !!etape && { opacity: 0.6 }]} disabled={!!etape} onPress={connecter} accessibilityRole="button">
+        <Text style={s.texte}>Continuer avec Google</Text>
+      </Pressable>
+      <Attente etape={etape} />
+    </>
+  );
 }
 
 function GoogleWeb({ surErreur }: Props) {

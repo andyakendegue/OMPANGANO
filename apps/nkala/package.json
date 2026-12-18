@@ -19,6 +19,7 @@
     "@nkala/noyau": "file:../../packages/noyau",
     "@react-native-async-storage/async-storage": "^2.2.0",
     "@react-native-community/netinfo": "11.4.1",
+    "@react-native-google-signin/google-signin": "^17.0.0",
     "decode-uri-component": "file:../../packages/decode-uri-component",
     "expo": "~54.0.0",
     "expo-asset": "~12.0.14",
