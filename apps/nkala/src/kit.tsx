@@ -23,7 +23,7 @@ const ICONES: Record<string, keyof typeof Ionicons.glyphMap> = {
   alerte: 'warning', urne: 'archive', papier: 'document-text', bus: 'bus', accueil: 'home', apprendre: 'school', jouer: 'game-controller', ecouter: 'headset', village: 'location',
   plus: 'ellipsis-horizontal', cloche: 'notifications', chercher: 'search', retour: 'chevron-back', suivant: 'chevron-forward', fermer: 'close', ok: 'checkmark', verrou: 'lock-closed',
   lecture: 'play', pause: 'pause', precedent: 'play-skip-back', suivantPiste: 'play-skip-forward', aleatoire: 'shuffle', boucle: 'repeat', telecharger: 'download', partage: 'share-social',
-  profil: 'person', reglages: 'settings', telephone: 'call', itineraire: 'navigate', horloge: 'time', calendrier: 'calendar', camera: 'camera', image: 'image', video: 'videocam', radio: 'radio',
+  profil: 'person', reglages: 'settings', telephone: 'call', itineraire: 'navigate', maPosition: 'locate', horloge: 'time', calendrier: 'calendar', camera: 'camera', image: 'image', video: 'videocam', radio: 'radio',
   tv: 'tv', musique: 'musical-notes', haut_parleur: 'volume-high', muet: 'volume-mute', info: 'information-circle', aide: 'help-circle', bouclier: 'shield-checkmark', reseau: 'cloud-offline', envoyer: 'send',
   ajouter: 'add', supprimer: 'trash', modifier: 'create', filtre: 'options', carte: 'map', liste: 'list', grille: 'grid', amis: 'people', duel: 'flash', cadeau: 'gift', couronne: 'ribbon', diplome: 'ribbon',
   soleil: 'sunny', lune: 'moon', parents: 'lock-closed', famille: 'people', jeton: 'sparkles', ia: 'sparkles', mic_off: 'mic-off', fleche_haut: 'arrow-up', fleche_bas: 'arrow-down', gauche: 'arrow-back',

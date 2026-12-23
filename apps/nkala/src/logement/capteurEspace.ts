@@ -15,7 +15,10 @@ export interface CapteurEspace {
   arreter(): Promise<void>;
   imageAffichee(): void;
   photo(): Promise<PhotoEspace>;
-  addListener(nom: 'onPose' | 'onImage' | 'onErreur', f: (e: any) => void): { remove(): void };
+  /** Explorateur (0.5.0) : grand côté de l'aperçu, et direction de la caméra par rapport au nord (« onNord »). */
+  apercu?(long: number): void;
+  boussole?(actif: boolean): void;
+  addListener(nom: 'onPose' | 'onImage' | 'onErreur' | 'onNord', f: (e: any) => void): { remove(): void };
 }
 /** Le suivi a échoué sur ce téléphone : on ne le propose plus avant la réouverture de l'app. */
 let coupe = false;

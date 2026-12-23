@@ -11,7 +11,7 @@ Pod::Spec.new do |s|
   s.source         = { :path => '.' }
   s.static_framework = true
   s.dependency 'ExpoModulesCore'
-  s.frameworks     = 'ARKit', 'CoreImage', 'AVFoundation'
+  s.frameworks     = 'ARKit', 'CoreImage', 'AVFoundation', 'CoreMotion'
   s.pod_target_xcconfig = { 'DEFINES_MODULE' => 'YES', 'SWIFT_COMPILATION_MODE' => 'wholemodule' }
   s.source_files   = '**/*.swift'
 end

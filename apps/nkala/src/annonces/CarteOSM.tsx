@@ -3,10 +3,11 @@
  * puces 1 / 3 / 5 / 10 km et cercle autour de la position de la personne.
  */
 import { useEffect, useMemo, useRef } from 'react';
-import { View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import type { WebView as WebViewT } from 'react-native-webview';
 import { moduleRnPresent } from '../natif';
 import { T } from '../kit';
+import { basBouton, BoutonPosition } from './BoutonPosition';
 import { htmlCarte, type ConfigCarte } from './leafletHtml';
 
 let WebViewCharge: typeof WebViewT | null | undefined;
@@ -18,9 +19,9 @@ function webView(): typeof WebViewT | null {
   return WebViewCharge;
 }
 
-export interface CarteProps extends ConfigCarte { hauteur?: number; onChoix?: (id: string) => void; /** Fond de carte touché (mode plein). */ onVide?: () => void; onPlace?: (p: { lat: number; lng: number }) => void }
+export interface CarteProps extends ConfigCarte { hauteur?: number; onChoix?: (id: string) => void; /** Fond de carte touché (mode plein). */ onVide?: () => void; onPlace?: (p: { lat: number; lng: number }) => void; /** Aperçu : la carte ne bouge pas au doigt, la toucher l'agrandit. */ onAgrandir?: () => void }
 
-export function CarteOSM({ hauteur = 380, onChoix, onPlace, onVide, ...cfg }: CarteProps) {
+export function CarteOSM({ hauteur = 380, onChoix, onPlace, onVide, onAgrandir, ...cfg }: CarteProps) {
   const WebView = webView();
   const vue = useRef<WebViewT>(null);
   // La page est créée une fois ; les changements passent par nkalaCarte.maj (pas de rechargement des fonds de carte).
@@ -35,6 +36,8 @@ export function CarteOSM({ hauteur = 380, onChoix, onPlace, onVide, ...cfg }: Ca
       <WebView ref={vue} originWhitelist={['*']} source={{ html, baseUrl: 'https://nkala.essaka.engineering/' }} javaScriptEnabled domStorageEnabled
         style={{ flex: 1 }} nestedScrollEnabled
         onMessage={e => { try { const m = JSON.parse(e.nativeEvent.data); if (m.t === 'choix') onChoix?.(m.id); else if (m.t === 'vide') onVide?.(); else if (m.t === 'place') onPlace?.({ lat: m.lat, lng: m.lng }); } catch { /* étranger */ } }} />
+      {onAgrandir && <Pressable accessibilityRole="button" accessibilityLabel="Agrandir la carte" onPress={onAgrandir} style={StyleSheet.absoluteFill} />}
+      <BoutonPosition bas={basBouton(cfg)} onPosition={p => vue.current?.injectJavaScript(`window.nkalaCarte&&window.nkalaCarte.centrer(${JSON.stringify(p)});true;`)} />
     </View>
   );
 }

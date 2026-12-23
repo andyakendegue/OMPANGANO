@@ -1,6 +1,7 @@
 import ARKit
 import AVFoundation
 import CoreImage
+import CoreMotion
 import ExpoModulesCore
 
 /// Capture 360° : ARKit suit la position du téléphone au centimètre ; le LiDAR, s'il existe, mesure la distance des objets.
@@ -9,9 +10,11 @@ import ExpoModulesCore
 public class NkalaCaptureModule: Module {
   private lazy var suivi = SuiviEspace { [weak self] nom, corps in self?.sendEvent(nom, corps) }
 
+  private lazy var boussole = Boussole { [weak self] a, q in self?.sendEvent("onNord", ["a": a, "q": q]) }
+
   public func definition() -> ModuleDefinition {
     Name("NkalaCapture")
-    Events("onPose", "onImage", "onErreur")
+    Events("onPose", "onImage", "onErreur", "onNord")
 
     Function("etat") { () -> [String: Bool] in
       ["suivi": ARWorldTrackingConfiguration.isSupported, "lidar": SuiviEspace.lidar]
@@ -28,8 +31,43 @@ public class NkalaCaptureModule: Module {
     AsyncFunction("arreter") { self.suivi.arreter() }.runOnQueue(.main)
     /// La page a affiché l'image précédente : on peut envoyer la suivante.
     Function("imageAffichee") { self.suivi.imageAffichee() }
+    /// Explorateur : grand côté de l'image d'aperçu (pixels), à régler avant de démarrer.
+    Function("apercu") { (long: Int) in self.suivi.reglerApercu(long) }
+    /// Direction de la caméra par rapport au nord, dix fois par seconde (« onNord » : a en degrés, q = 0 à 3).
+    Function("boussole") { (actif: Bool) in self.boussole.regler(actif) }
     AsyncFunction("photo") { (promise: Promise) in self.suivi.photo(promise) }
-    OnDestroy { let s = self.suivi; DispatchQueue.main.async { s.arreter() } }
+    OnDestroy { self.boussole.regler(false); let s = self.suivi; DispatchQueue.main.async { s.arreter() } }
+  }
+}
+
+/// Azimut de l'axe de la caméra (et non du haut du téléphone) : juste même quand le téléphone est tenu debout.
+final class Boussole {
+  private let envoyer: (Double, Int) -> Void
+  private let mouvement = CMMotionManager()
+  private let file = OperationQueue()
+  init(envoyer: @escaping (Double, Int) -> Void) { self.envoyer = envoyer; file.maxConcurrentOperationCount = 1 }
+
+  func regler(_ actif: Bool) {
+    mouvement.stopDeviceMotionUpdates()
+    guard actif, mouvement.isDeviceMotionAvailable else { return }
+    // Le nord vrai demande la position ; sinon le nord magnétique (environ un degré d'écart au Gabon)
+    lancer(CMMotionManager.availableAttitudeReferenceFrames().contains(.xTrueNorthZVertical) ? .xTrueNorthZVertical : .xMagneticNorthZVertical)
+  }
+  private func lancer(_ repere: CMAttitudeReferenceFrame) {
+    guard CMMotionManager.availableAttitudeReferenceFrames().contains(repere) else { return }
+    mouvement.deviceMotionUpdateInterval = 0.1
+    mouvement.startDeviceMotionUpdates(using: repere, to: file) { [weak self] d, erreur in
+      guard let self else { return }
+      if d == nil, erreur != nil, repere == .xTrueNorthZVertical {
+        DispatchQueue.main.async { guard self.mouvement.isDeviceMotionActive else { return }; self.mouvement.stopDeviceMotionUpdates(); self.lancer(.xMagneticNorthZVertical) }
+        return
+      }
+      guard let d else { return }
+      // Repère : x au nord, y à l'ouest, z en haut. La caméra regarde vers -z du téléphone.
+      let r = d.attitude.rotationMatrix
+      let a = atan2(r.m32, -r.m31) * 180 / .pi
+      self.envoyer(a < 0 ? a + 360 : a, max(0, Int(d.magneticField.accuracy.rawValue) + 1))
+    }
   }
 }
 
@@ -45,6 +83,7 @@ final class SuiviEspace: NSObject, ARSessionDelegate {
   private var actif = false
   private var enVol = false
   private var dernierEnvoi: TimeInterval = 0
+  private var longApercu: CGFloat = 640
   private var demandes: [Promise] = []
   private var ecran: UIInterfaceOrientation = .portrait
 
@@ -77,6 +116,7 @@ final class SuiviEspace: NSObject, ARSessionDelegate {
     }
   }
 
+  func reglerApercu(_ long: Int) { file.async { self.longApercu = CGFloat(min(1280, max(320, long))) } }
   func imageAffichee() { file.async { self.enVol = false } }
   func photo(_ p: Promise) { file.async { if self.actif { self.demandes.append(p) } else { p.reject("ARRET", "Capture arrêtée.") } } }
 
@@ -124,9 +164,9 @@ final class SuiviEspace: NSObject, ARSessionDelegate {
     if attente > 0.04 && (!enVol || attente > 0.6) {
       enVol = true
       dernierEnvoi = frame.timestamp
-      let r = optique(frame.camera, o), image = frame.capturedImage
+      let r = optique(frame.camera, o), image = frame.capturedImage, long = longApercu
       encodage.async {
-        guard let j = self.jpeg(image, o, 640, 0.55) else { return }
+        guard let j = self.jpeg(image, o, long, 0.55) else { return }
         self.envoyer("onImage", ["j": j, "f": r["f"] ?? 0])
       }
     }

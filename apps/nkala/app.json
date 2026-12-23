@@ -7,7 +7,7 @@
       "nkala.essaka.engineering",
       "com.googleusercontent.apps.743429299872-ajkolfjbqa3okofhnlou2l1f2k1oi1ue"
     ],
-    "version": "0.4.0",
+    "version": "0.5.0",
     "orientation": "default",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
@@ -84,7 +84,7 @@
       [
         "@config-plugins/react-native-webrtc",
         {
-          "cameraPermission": "Nkala utilise la caméra pendant les cours à distance, pour que le groupe vous voie, et pour photographier ou filmer un logement ou un objet que vous publiez.",
+          "cameraPermission": "Nkala utilise la caméra pendant les cours à distance, pour que le groupe vous voie, pour photographier ou filmer un logement ou un objet que vous publiez, et pour montrer à l'écran les commerces et annonces autour de vous.",
           "microphonePermission": "Nkala utilise le micro pendant les cours à distance, pour que l'enseignant et le groupe vous entendent."
         }
       ],
@@ -92,7 +92,7 @@
         "expo-location",
         {
           "locationAlwaysAndWhenInUsePermission": "Nkala utilise votre position, même en arrière-plan, pour vous prévenir quand vous passez près d'un logement que vous suivez. Votre position reste sur votre téléphone.",
-          "locationWhenInUsePermission": "Nkala utilise votre position pour afficher les logements et services proches de vous.",
+          "locationWhenInUsePermission": "Nkala utilise votre position pour montrer les commerces, services et annonces autour de vous.",
           "isAndroidBackgroundLocationEnabled": true,
           "isIosBackgroundLocationEnabled": false
         }
@@ -101,7 +101,7 @@
         "expo-image-picker",
         {
           "photosPermission": "Nkala accède à vos photos pour ajouter des photos, vidéos et photos 360° à vos annonces de logement.",
-          "cameraPermission": "Nkala utilise la caméra pendant les cours à distance, pour que le groupe vous voie, et pour photographier ou filmer un logement ou un objet que vous publiez.",
+          "cameraPermission": "Nkala utilise la caméra pendant les cours à distance, pour que le groupe vous voie, pour photographier ou filmer un logement ou un objet que vous publiez, et pour montrer à l'écran les commerces et annonces autour de vous.",
           "microphonePermission": "Nkala utilise le micro pour le son des vidéos de vos annonces."
         }
       ],

@@ -1,0 +1,30 @@
+/** Caméra et repères sur le web (navigateur d'un téléphone, ou vue à tourner à la souris sur un ordinateur) : même page dans une iframe. */
+import { createElement, useEffect, useRef } from 'react';
+import { useTheme } from '../Prefs';
+import { htmlExplorateur, type ConfigRA } from './pageExplorateur';
+
+export interface VueRAProps { config: ConfigRA; onChoix: (id: string) => void; onVide: () => void; onErreur: (m: string) => void }
+
+export function VueRA({ config, onChoix, onVide, onErreur }: VueRAProps) {
+  const { c } = useTheme();
+  const cadre = useRef<HTMLIFrameElement | null>(null);
+  const html = useRef(htmlExplorateur({ accent: c.accent, surAccent: c.surAccent, natif: false })).current;
+  const dernier = useRef(config); dernier.current = config;
+  const envoyerConfig = () => cadre.current?.contentWindow?.postMessage(JSON.stringify({ source: 'nkala-app', t: 'maj', cfg: dernier.current }), '*');
+  const cle = JSON.stringify(config);
+  useEffect(() => { envoyerConfig(); }, [cle]);
+  useEffect(() => {
+    const ecoute = (ev: MessageEvent) => {
+      if (ev.source !== cadre.current?.contentWindow) return;
+      try {
+        const m = typeof ev.data === 'string' ? JSON.parse(ev.data) : ev.data;
+        if (m?.source !== 'nkala-ra') return;
+        if (m.t === 'pret') envoyerConfig(); else if (m.t === 'choix') onChoix(m.id); else if (m.t === 'vide') onVide(); else if (m.t === 'erreur') onErreur(m.message || 'Caméra indisponible.');
+      } catch { /* étranger */ }
+    };
+    window.addEventListener('message', ecoute);
+    return () => window.removeEventListener('message', ecoute);
+  }, [onChoix, onVide, onErreur]);
+  return createElement('iframe', { ref: cadre, srcDoc: html, title: 'Explorateur', allow: 'camera; gyroscope; accelerometer; magnetometer', sandbox: 'allow-scripts allow-same-origin',
+    style: { border: 0, width: '100%', height: '100%', flex: 1, backgroundColor: '#170D08', display: 'block' } });
+}

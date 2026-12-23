@@ -10,6 +10,7 @@ import { useTheme } from '../Prefs';
 import { EmplacementPub, FilAvecPubs } from '../Pub';
 import { CarrouselVedettes } from './CarrouselVedettes';
 import { couleurAnnonce, iconeAnnonce, imageAnnonce, prixDe, quartierAnnonce, titreCategorieAnnonce } from './categoriesAnnonces';
+import { CarteExplorateur } from '../explorateur/Explorateur';
 import { PropositionAlerte } from './PropositionAlerte';
 
 const CLE_RECENTS = 'nkala_annonces_recents';
@@ -31,8 +32,8 @@ export function LigneAnnonce({ a, cats, onPress }: { a: Ligne; cats: Ligne[]; on
   );
 }
 
-export function IndexAnnonces({ cats, onChercher, onCategorie, onCarte, onOuvrir, onPublier, onMesAnnonces, onAlertes }: {
-  cats: Ligne[]; onChercher: (q: string) => void; onCategorie: (id: string) => void; onCarte: () => void; onOuvrir: (id: string) => void; onPublier: () => void; onMesAnnonces: () => void; onAlertes: () => void;
+export function IndexAnnonces({ cats, onChercher, onCategorie, onCarte, onExplorer, onOuvrir, onPublier, onMesAnnonces, onAlertes }: {
+  cats: Ligne[]; onChercher: (q: string) => void; onCategorie: (id: string) => void; onCarte: () => void; onExplorer: () => void; onOuvrir: (id: string) => void; onPublier: () => void; onMesAnnonces: () => void; onAlertes: () => void;
 }) {
   const { c } = useTheme();
   const { profil } = useAuth();
@@ -54,6 +55,7 @@ export function IndexAnnonces({ cats, onChercher, onCategorie, onCarte, onOuvrir
       <Champ valeur={q} onChange={setQ} placeholder="Voiture, studio, plombier…" icone="chercher" onSubmit={() => lancer(q)} />
       {q.trim().length > 1 && <Bouton label={`Chercher « ${q.trim()} »`} petit icone="chercher" onPress={() => lancer(q)} />}
       {!q && recents.length > 0 && <Rangee>{recents.map(r => <Puce key={r} label={r} icone="horloge" onPress={() => lancer(r)} />)}</Rangee>}
+      <CarteExplorateur onPress={onExplorer} />
       {une.length > 0 && <><SectionTitre titre="À la une" />
         <CarrouselVedettes sponsorise={payees} onOuvrir={onOuvrir} diapos={une.map(a => ({ id: a.id, titre: a.titre, sous: [titreCategorieAnnonce(a.categorie_id, cats), lieuDe(a)].filter(Boolean).join(' · '), prix: prixDe(a), image: imageAnnonce(a), couleur: couleurAnnonce(a.categorie_id, cats), icone: iconeAnnonce(a.categorie_id) }))} /></>}
       <Carte accent="#2563EB" onPress={onCarte} label="Voir la carte des annonces"><View style={{ padding: 16, flexDirection: 'row', gap: 12, alignItems: 'center' }}><Ic nom="carte" taille={28} couleur="#2563EB" /><View style={{ flex: 1 }}><T v="carte">Voir la carte</T><T v="petit">Les annonces autour de vous</T></View><Ic nom="suivant" taille={18} couleur={c.discret} /></View></Carte>

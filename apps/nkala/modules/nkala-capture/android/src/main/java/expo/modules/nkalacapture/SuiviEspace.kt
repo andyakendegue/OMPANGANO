@@ -48,7 +48,7 @@ private class ImageYuv(val l: Int, val h: Int, val nv21: ByteArray)
  * Session ARCore sans affichage : un fil dédié avec un contexte OpenGL hors écran lit les images, les poses et la profondeur.
  * Tous les champs de session ne sont touchés que sur ce fil.
  */
-internal class SuiviEspace(private val contexte: Context, private val activite: () -> Activity?, private val envoyer: (String, Map<String, Any?>) -> Unit) {
+internal class SuiviEspace(private val contexte: Context, private val activite: () -> Activity?, private val longApercu: Int, private val envoyer: (String, Map<String, Any?>) -> Unit) {
   private val fil = HandlerThread("nkala.capture.suivi").apply { start() }
   private val main = Handler(fil.looper)
   private val encodage: ExecutorService = Executors.newSingleThreadExecutor()
@@ -210,7 +210,7 @@ internal class SuiviEspace(private val contexte: Context, private val activite: 
     } else {
       enVol = true
       dernierEnvoi = maintenant
-      encoder({ imageAffichee() }) { corps["j"] = jpegApercu(yuv, r, 640); envoyer("onImage", mapOf("j" to corps["j"], "f" to corps["f"])) }
+      encoder({ imageAffichee() }) { corps["j"] = jpegApercu(yuv, r, longApercu); envoyer("onImage", mapOf("j" to corps["j"], "f" to corps["f"])) }
     }
   }
   private var dejaSuivi = false

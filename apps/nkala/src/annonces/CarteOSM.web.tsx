@@ -1,10 +1,12 @@
 /** Carte OpenStreetMap des annonces sur le web : même page dans une iframe. */
 import { createElement, useEffect, useMemo, useRef } from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { basBouton, BoutonPosition } from './BoutonPosition';
 import { htmlCarte, type ConfigCarte } from './leafletHtml';
 
-export interface CarteProps extends ConfigCarte { hauteur?: number; onChoix?: (id: string) => void; /** Fond de carte touché (mode plein). */ onVide?: () => void; onPlace?: (p: { lat: number; lng: number }) => void }
+export interface CarteProps extends ConfigCarte { hauteur?: number; onChoix?: (id: string) => void; /** Fond de carte touché (mode plein). */ onVide?: () => void; onPlace?: (p: { lat: number; lng: number }) => void; /** Aperçu : la carte ne bouge pas au doigt, la toucher l'agrandit. */ onAgrandir?: () => void }
 
-export function CarteOSM({ hauteur = 380, onChoix, onPlace, onVide, ...cfg }: CarteProps) {
+export function CarteOSM({ hauteur = 380, onChoix, onPlace, onVide, onAgrandir, ...cfg }: CarteProps) {
   const cadre = useRef<HTMLIFrameElement | null>(null);
   const html = useMemo(() => htmlCarte(cfg), []); // eslint-disable-line react-hooks/exhaustive-deps
   const cle = JSON.stringify(cfg);
@@ -19,6 +21,13 @@ export function CarteOSM({ hauteur = 380, onChoix, onPlace, onVide, ...cfg }: Ca
     window.addEventListener('message', ecoute);
     return () => window.removeEventListener('message', ecoute);
   }, [onChoix, onPlace, onVide]);
-  return createElement('iframe', { ref: cadre, srcDoc: html, title: 'Carte', sandbox: 'allow-scripts allow-same-origin allow-popups',
-    style: { border: 0, width: '100%', height: cfg.plein ? '100%' : hauteur, borderRadius: cfg.plein ? 0 : 20, display: 'block' } });
+  const carte = createElement('iframe', { ref: cadre, srcDoc: html, title: 'Carte', sandbox: 'allow-scripts allow-same-origin allow-popups',
+    style: { border: 0, width: '100%', height: '100%', borderRadius: cfg.plein ? 0 : 20, display: 'block' } });
+  return (
+    <View style={cfg.plein ? { flex: 1 } : { height: hauteur }}>
+      {carte}
+      {onAgrandir && <Pressable accessibilityRole="button" accessibilityLabel="Agrandir la carte" onPress={onAgrandir} style={StyleSheet.absoluteFill} />}
+      <BoutonPosition bas={basBouton(cfg)} onPosition={p => cadre.current?.contentWindow?.postMessage(JSON.stringify({ source: 'nkala-app', t: 'centrer', p }), '*')} />
+    </View>
+  );
 }

@@ -7,13 +7,14 @@ import { Bouton, BoutonIcone, Champ, Puce, T, Visuel } from '../kit';
 import { BarreCarte, Panneau, RienSurLaCarte } from '../PanneauCarte';
 import { useTheme } from '../Prefs';
 import { PropositionAlerte } from './PropositionAlerte';
+import { basBouton, BoutonExplorer } from './BoutonPosition';
 import { CarteOSM } from './CarteOSM';
 import { couleurAnnonce, iconeAnnonce, imageAnnonce, pointDe, pointsAnnonces, prixDe, quartierAnnonce, titreCategorieAnnonce } from './categoriesAnnonces';
 import { useTrajet } from './useTrajet';
 
 const RAYONS = [1, 3, 5, 10];
-export function CarteAnnonces({ cat, q: q0 = '', cats, P, retour, onOuvrir }: {
-  cat?: string; q?: string; cats: Ligne[]; P: { pos: { latitude: number; longitude: number } | null; localiser: () => void }; retour: () => void; onOuvrir: (id: string) => void;
+export function CarteAnnonces({ cat, q: q0 = '', cats, P, retour, onOuvrir, onExplorer }: {
+  cat?: string; q?: string; cats: Ligne[]; P: { pos: { latitude: number; longitude: number } | null; localiser: () => void }; retour: () => void; onOuvrir: (id: string) => void; onExplorer: () => void;
 }) {
   const { c } = useTheme();
   useCacherAssistant();
@@ -47,6 +48,7 @@ export function CarteAnnonces({ cat, q: q0 = '', cats, P, retour, onOuvrir }: {
       <CarteOSM plein mots="annonces" points={points} choisi={a ? choisi : null} couvertBas={a ? couvert : 0} moi={trajet?.de ?? moi} rayonKm={moi && rayon ? rayon : null} trajet={trajet}
         onChoix={id => { setFiltre(false); setChoisi(id); }} onVide={fermer} />
       <BarreCarte q={q} onQ={t => { setQ(t); setChoisi(null); }} placeholder="Voiture, studio, emploi…" retour={retour} filtre={filtre} actif={actifs} onFiltre={() => { setChoisi(null); setFiltre(!filtre); }} />
+      {!filtre && <BoutonExplorer bas={basBouton({ plein: true, couvertBas: a ? couvert : 0, points })} onPress={onExplorer} />}
       {liste && !points.length && !filtre && <RienSurLaCarte texte={err ? 'Annonces indisponibles : vérifiez votre connexion.' : 'Aucune annonce ne correspond ici.'} />}
 
       {filtre && <Panneau key="filtre" onFermer={fermer}>

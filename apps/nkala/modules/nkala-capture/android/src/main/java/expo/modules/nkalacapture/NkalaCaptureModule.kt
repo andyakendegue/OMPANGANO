@@ -17,6 +17,9 @@ import expo.modules.kotlin.modules.ModuleDefinition
 class NkalaCaptureModule : Module() {
   private val contexte: Context get() = appContext.reactContext ?: throw CodedException("Application fermée.")
   private var suivi: SuiviEspace? = null
+  private var longApercu = 640
+  private val boussole = Boussole { a, q -> sendEvent("onNord", mapOf("a" to a, "q" to q)) }
+  private var boussoleVoulue = false
 
   /** Un capteur de profondeur à l'arrière : l'équivalent du LiDAR (la profondeur calculée par mouvement est trop imprécise ici). */
   private fun profondeur(): Boolean = try {
@@ -30,7 +33,7 @@ class NkalaCaptureModule : Module() {
 
   override fun definition() = ModuleDefinition {
     Name("NkalaCapture")
-    Events("onPose", "onImage", "onErreur")
+    Events("onPose", "onImage", "onErreur", "onNord")
 
     // Le premier appel lance la vérification de Google ; « verification » = réponse pas encore connue
     Function("etat") {
@@ -50,19 +53,22 @@ class NkalaCaptureModule : Module() {
 
     AsyncFunction("demarrer") { promise: Promise ->
       suivi?.arreter()
-      val s = SuiviEspace(contexte, { appContext.currentActivity }) { nom, corps -> sendEvent(nom, corps) }
+      val s = SuiviEspace(contexte, { appContext.currentActivity }, longApercu) { nom, corps -> sendEvent(nom, corps) }
       suivi = s
       s.demarrer(promise)
     }
     AsyncFunction("arreter") { suivi?.arreter(); suivi = null }
     Function("imageAffichee") { suivi?.imageAffichee() }
+    // Explorateur : grand côté de l'aperçu (800 au plus, redressé point par point), puis direction de la caméra par rapport au nord
+    Function("apercu") { long: Int -> longApercu = long.coerceIn(320, 800) }
+    Function("boussole") { actif: Boolean -> boussoleVoulue = actif; boussole.regler(contexte, actif) }
     AsyncFunction("photo") { promise: Promise ->
       val s = suivi
       if (s == null) promise.reject(CodedException("Capture arrêtée.")) else s.photo(promise)
     }
     // Un seul programme peut tenir la caméra : elle est rendue dès que l'application passe à l'arrière-plan
-    OnActivityEntersBackground { suivi?.pause() }
-    OnActivityEntersForeground { suivi?.reprise() }
-    OnDestroy { suivi?.arreter(); suivi = null }
+    OnActivityEntersBackground { suivi?.pause(); if (boussoleVoulue) boussole.regler(contexte, false) }
+    OnActivityEntersForeground { suivi?.reprise(); if (boussoleVoulue) boussole.regler(contexte, true) }
+    OnDestroy { boussole.arreter(); suivi?.arreter(); suivi = null }
   }
 }

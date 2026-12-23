@@ -5,6 +5,7 @@
 import { useState } from 'react';
 import { Linking, Platform, View } from 'react-native';
 import { contientMots, distanceKm, enListe, estOuvert, rechercherTypes, type Ligne } from '@nkala/noyau';
+import { basBouton, BoutonExplorer } from './annonces/BoutonPosition';
 import { CarteOSM } from './annonces/CarteOSM';
 import type { PointCarte } from './annonces/leafletHtml';
 import { useCacherAssistant } from './Assistant';
@@ -27,9 +28,9 @@ export function pointsCarte(lieux: Ligne[], cats: Ligne[], deGarde?: Map<string,
   });
 }
 
-export function CarteVillage({ cat, site, D, cats, P, retour, onFiche }: {
+export function CarteVillage({ cat, site, D, cats, P, retour, onFiche, onExplorer }: {
   cat?: string; /** Marché exploré : seulement lui et ses commerces. */ site?: Ligne; D: { cats: Ligne[]; types: Ligne[]; lieux: Ligne[]; deGarde: Map<string, { fin: string }> }; cats: Ligne[];
-  P: { pos: { latitude: number; longitude: number } | null; localiser: () => void }; retour: () => void; onFiche: (id: string) => void;
+  P: { pos: { latitude: number; longitude: number } | null; localiser: () => void }; retour: () => void; onFiche: (id: string) => void; onExplorer: () => void;
 }) {
   const { c } = useTheme();
   useCacherAssistant();
@@ -58,6 +59,7 @@ export function CarteVillage({ cat, site, D, cats, P, retour, onFiche }: {
       <CarteOSM plein points={points} choisi={l ? choisi : null} couvertBas={l ? couvert : 0} moi={trajet?.de ?? (P.pos ? { lat: P.pos.latitude, lng: P.pos.longitude } : null)} trajet={trajet}
         onChoix={id => { setFiltre(false); setChoisi(id); }} onVide={fermer} />
       <BarreCarte q={q} onQ={t => { setQ(t); if (t) setChoisi(null); }} placeholder={site ? `Chercher : ${site.nom}` : 'Gaz, pharmacie, café…'} retour={retour} filtre={filtre} actif={actifs > 0} onFiltre={() => { setChoisi(null); setFiltre(!filtre); }} />
+      {!filtre && <BoutonExplorer bas={basBouton({ plein: true, couvertBas: l ? couvert : 0, points })} onPress={onExplorer} />}
       {!points.length && !filtre && <RienSurLaCarte texte="Aucun lieu ne correspond ici." />}
 
       {filtre && <Panneau key="filtre" onFermer={fermer}>
