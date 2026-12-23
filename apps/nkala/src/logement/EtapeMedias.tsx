@@ -97,7 +97,7 @@ export function EtapeMedias({ medias, ajouter, modifier, retirer, deplacer, prog
             <Bouton label={t === 'photo' ? 'Prendre' : t === 'video' ? 'Filmer' : 'Capturer'} icone={t === 'video' ? 'video' : t === 'pano360' ? 'globe-outline' : 'camera'} petit desactive={!!occupe || reste(t) <= 0} onPress={() => choisir(t, 'camera')} style={{ flex: 1 }} />
             <Bouton label="Galerie" icone="image" variante="fantome" petit desactive={!!occupe || reste(t) <= 0} onPress={() => choisir(t, 'galerie')} style={{ flex: 1 }} />
           </View>
-          {t === 'pano360' && <T v="petit">« Capturer » vous guide pour prendre 8 à 10 photos en tournant sur vous-même ; « Galerie » importe une image d'appareil 360° (Insta360, Ricoh Theta…) ou du mode Photo Sphere.</T>}
+          {t === 'pano360' && <T v="petit">« Capturer » vous guide pour photographier toute la pièce, du sol au plafond, avec un aperçu en direct ; « Galerie » importe une image d'appareil 360° (Insta360, Ricoh Theta…) ou du mode Photo Sphere.</T>}
           {t === 'video' && <T v="petit">{VIDEO_MAX_S} secondes et 50 Mo au plus.</T>}
         </View></Carte>
       ))}
@@ -111,7 +111,7 @@ export function EtapeMedias({ medias, ajouter, modifier, retirer, deplacer, prog
             <T v="petit">{progression.horsLigne ? 'Hors ligne : reprise au retour du réseau' : pct >= 1 ? 'Tout est envoyé' : progression.enCours ? `${Math.round(pct * 100)} %` : `${Math.round(pct * 100)} % · en pause`}</T>
           </View>
           <Barre valeur={pct} couleur={pct >= 1 ? c.succes : c.accent} />
-          {pct < 1 && !progression.enCours && <Bouton label="Reprendre l'envoi" petit variante="fantome" onPress={onRelancer} />}
+          {pct < 1 && !progression.enCours && <Bouton label={progression.erreurs ? 'Renvoyer les fichiers en erreur' : 'Reprendre l\'envoi'} petit variante="fantome" onPress={onRelancer} />}
         </View></Carte>
       )}
 

@@ -7,6 +7,7 @@ import {
 } from '@nkala/noyau';
 import { Bouton, Carte, Champ, Chargement, EtatVide, Feuille, Ic, Pastille, Puce, Rangee, T } from '../kit';
 import { useTheme } from '../Prefs';
+import { useAuth } from '../AuthProvider';
 import { EmplacementPub, FilAvecPubs } from '../Pub';
 import { positionActuelle } from './medias';
 import { prixAnnonce, type AnnonceVue } from './DetailLogement';
@@ -42,7 +43,6 @@ function CarteLogement({ a, onPress }: { a: Annonce; onPress: () => void }) {
   );
 }
 
-/** Carte schématique : les logements placés les uns par rapport aux autres (la carte routière viendra avec le module natif de cartes). */
 /** Carte OpenStreetMap des logements, avec le cercle du rayon choisi autour de la position de la personne. */
 function CarteLogements({ liste, onOuvrir, moi, rayonKm }: { liste: Annonce[]; onOuvrir: (a: Annonce) => void; moi: { lat: number; lng: number } | null; rayonKm?: number }) {
   const [sel, setSel] = useState<string | null>(null);
@@ -57,8 +57,9 @@ function CarteLogements({ liste, onOuvrir, moi, rayonKm }: { liste: Annonce[]; o
   );
 }
 
-export function ListeLogements({ onOuvrir, onPublier, onAlertes }: { onOuvrir: (a: Annonce) => void; onPublier: () => void; onAlertes: () => void }) {
+export function ListeLogements({ onOuvrir, onPublier, onAlertes, onMesAnnonces }: { onOuvrir: (a: Annonce) => void; onPublier: () => void; onAlertes: () => void; onMesAnnonces: () => void }) {
   const { c } = useTheme();
+  const { profil } = useAuth();
   const [f, setF] = useState<FiltresLogement>({ tri: 'recent' });
   const [liste, setListe] = useState<Annonce[] | null>(null);
   const [err, setErr] = useState(false);
@@ -84,12 +85,13 @@ export function ListeLogements({ onOuvrir, onPublier, onAlertes }: { onOuvrir: (
   const basc = (id: string) => set({ equip: f.equip?.includes(id) ? f.equip.filter(x => x !== id) : [...(f.equip ?? []), id] });
   return (
     <>
-      <View style={{ flexDirection: 'row', gap: 10 }}>
-        <Bouton label="Publier un logement" icone="ajouter" variante="ambre" onPress={onPublier} style={{ flex: 1 }} />
+      <Bouton label="Publier un logement" icone="ajouter" variante="ambre" onPress={onPublier} />
+      <View style={{ flexDirection: 'row', gap: 10, justifyContent: 'space-between' }}>
         <Bouton label="Mes alertes" icone="cloche" variante="fantome" large={false} onPress={onAlertes} />
         <ChoixAffichage valeur={affichage} onChange={setAffichage} />
       </View>
       <Rangee>
+        {!!profil && <Puce label="Mes annonces" icone="liste" onPress={onMesAnnonces} />}
         <Puce label={nbFiltres ? `Filtres · ${nbFiltres}` : 'Filtres'} icone="filtre" actif={nbFiltres > 0} onPress={() => setFeuille(true)} />
         <Puce label={f.rayon_km ? `≤ ${f.rayon_km} km` : localise ? 'Localisation…' : 'Autour de moi'} icone="itineraire" actif={!!f.rayon_km} onPress={() => (f.rayon_km ? set({ rayon_km: undefined, lat: undefined, lng: undefined, tri: f.tri === 'distance' ? 'recent' : f.tri }) : autourDeMoi(3))} />
         <Puce label="Avec 360°" actif={!!f.avec360} onPress={() => set({ avec360: !f.avec360 })} />

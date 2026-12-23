@@ -34,7 +34,7 @@ Une unité regroupe des leçons ; la fin d'unité se valide à 4 réponses juste
 | `description` | long |  | Description. |
 | `palier` | entier |  | Palier dans l'étape (Ntina : 1 écouter et montrer, 2 nommer et dire, 3 jouer avec les sons). |
 | `palier_titre` | texte |  | Titre du palier, affiché au-dessus de ses unités. |
-| `entree` | choix (adulte_debutant) |  | adulte_debutant : l'adulte qui débute commence ici après le test de niveau. |
+| `entree` | choix (adulte_debutant / adulte_parle / transmetteurs) |  | adulte_debutant : l'adulte qui débute commence ici après le test de niveau ; adulte_parle : l'adulte qui parle déjà orungu et apprend à écrire ; transmetteurs : parents, enseignants, personnes-ressources. |
 | `suite_id` | texte → `unites` |  | Unité proposée ensuite, si ce n'est pas la suivante dans l'ordre. |
 | `ordre` | entier |  | Position dans la liste (1, 2, 3…). |
 | `publie` | booleen |  | oui/non : visible dans l'application (non par défaut = brouillon). |
@@ -42,7 +42,7 @@ Une unité regroupe des leçons ; la fin d'unité se valide à 4 réponses juste
 | `plans` | liste → `plans` |  | Formules d'abonnement qui y donnent accès, séparées par \| (vide = aucune contrainte de formule). |
 
 ### Leçons — `lecons`
-Une leçon = une suite d'exercices courts. Les cours sont gratuits (15 nov. 2026) : « niveau_acces » et « plans » ne ferment plus une leçon ; seuls « reserve » (personnel) et « rang_min » la retiennent.
+Une leçon = une suite d'exercices courts. Accès (29 nov. 2026) : en mode test tout est ouvert ; en production, la partie gratuite (paliers 1 et 2 de Ntina, réglable dans la console) est ouverte à tous et le reste demande un abonnement. « reserve » (personnel) et « rang_min » retiennent toujours une leçon ; « plans » ne s'applique plus.
 
 | Colonne | Type | Obligatoire | Description |
 |---|---|---|---|
@@ -60,7 +60,7 @@ Une leçon = une suite d'exercices courts. Les cours sont gratuits (15 nov. 2026
 | `publie` | booleen |  | oui/non : visible dans l'application (non par défaut = brouillon). |
 
 ### Exercices — `exercices`
-Collection privée (décision de Capp, 14 nov. 2026) : l'application ne reçoit que les exercices des leçons que le compte peut ouvrir. Une leçon suit l'unité en 9 étapes : écouter, voir, dire, écrire, comprendre, proverbe, culture, jouer, vérifier. Plusieurs variantes d'un même exercice se placent à la même position (colonne « ordre ») avec des dialectes différents : l'apprenant voit celle de sa variante (ôrungu par défaut).
+Collection privée (décision de Capp, 14 nov. 2026) : l'application ne reçoit que les exercices des leçons que le compte peut ouvrir. Une leçon suit l'unité en 9 étapes : écouter, voir, dire, écrire, comprendre, proverbe, culture, jouer, vérifier. Plusieurs variantes d'un même exercice se placent à la même position (colonne « ordre ») avec des dialectes différents : l'apprenant voit celle de sa variante (orungu par défaut).
 
 | Colonne | Type | Obligatoire | Description |
 |---|---|---|---|
@@ -82,8 +82,9 @@ Collection privée (décision de Capp, 14 nov. 2026) : l'application ne reçoit 
 | `credit_image` | texte |  | Crédit de la photo : auteur, licence et lien (obligatoire pour une photo qui n'est pas à Essaka Engineering). |
 | `graphie` | texte |  | Types son, quel_son, tracer : le son travaillé, en API (ɓ, ɛ, β…) ou en graphie DONDO (è, ṽ, tch…). |
 | `phonetique` | texte |  | Transcription phonétique avec les tons, notation d'Ambouroue entre crochets : aigu = haut, grave = bas, trait vertical = haut-abaissé, circonflexe = descendant. |
-| `scene` | choix (lagune / village) |  | Type scene : paysage animé intégré. |
-| `zones` | json |  | Type scene : éléments à toucher, positions en % : [{"x":30,"y":60,"mot":"nguwu","sens":"hippopotame","illustration":"🦛"}]. |
+| `scene` | choix (lagune / village / foret / marche / maison / ciel / mer) |  | Type scene : décor animé en panorama (lagune et mangrove, village et cour, forêt, marché, intérieur de la maison, ciel du jour à la nuit, mer et plage). |
+| `liens` | json |  | Type scene : chemins vers les scènes voisines [{"x":95,"y":80,"libelle":"Vers la lagune","scene":"lagune","zones":[…]}]. |
+| `zones` | json |  | Type scene : éléments à toucher, positions en % du panorama : [{"x":30,"y":60,"mot":"nguwu","sens":"hippopotame","illustration":"🦛","audio":"…","phrase":"…","phrase_fr":"…","phrase_audio":"…","plan":1,"cache":false}]. |
 | `dialecte` | texte |  | Dialecte (orungu, mpongwe, galwa, nkomi, adyumba, enenga ; vide = commun à toutes les variantes). |
 | `exiger_signes` | booleen |  | Dictée : oui = les signes (‘, tréma, accent grave) sont exigés ; non (défaut) = tolérés tant que la leçon ne les enseigne pas. |
 | `source` | texte |  | Source du contenu (document et page) : obligatoire pour tout mot myènè. |
@@ -165,6 +166,27 @@ Texte des livres de la bibliothèque, un chapitre par ligne (généré par l'imp
 | `questions` | json |  | Quiz du chapitre (sinon généré) : [{"enonce":"…","options":["a","b","c"],"bonne":0}]. |
 | `publie` | booleen |  | oui/non : visible dans l'application (non par défaut = brouillon). |
 
+### Cinématiques de Kak'Igonjo — `cinematiques`
+Courtes veillées au coin du feu (6 déc. 2026) : Kak'Igonjo ouvre et ferme les étapes, les unités et, si l'on veut, les leçons. Ouverture : un morceau de l'histoire du peuple et le sens de ce qui va être appris ; clôture : les félicitations et ce qui attend désormais. Toutes sont des vidéos servies par le serveur en streaming adaptatif (scripts/conditionner_hls.ts) ; une fiche sans vidéo ne se joue pas ; l'élève peut toujours passer. Guide : livrables/cinematiques/.
+
+| Colonne | Type | Obligatoire | Description |
+|---|---|---|---|
+| `id` | texte | oui | Identifiant unique, sans espace (lettres, chiffres, tiret, souligné). |
+| `titre` | texte | oui | Titre (console et galerie « Les veillées »). |
+| `moment` | choix (accueil / etape_ouverture / etape_cloture / unite_ouverture / unite_cloture / lecon_ouverture / lecon_cloture) | oui | Quand elle se joue. Sans parcours, unité ni leçon : cinématique générique de ce moment (par exemple les félicitations de fin de leçon). |
+| `parcours_id` | texte → `parcours` |  | Étape concernée (moments etape_…, et pour ranger les autres). |
+| `unite_id` | texte → `unites` |  | Unité concernée (moments unite_…). |
+| `lecon_id` | texte → `lecons` |  | Leçon concernée (moments lecon_…). |
+| `video` | texte |  | Rempli par le serveur quand la vidéo est conditionnée (scripts/conditionner_hls.ts … --fiche) : ne pas saisir. Vide : la cinématique ne se joue pas encore. |
+| `affiche` | url |  | Image d'attente (première image de la vidéo). |
+| `repliques` | json |  | Sous-titres de la vidéo : [{"debut":0,"fin":4,"myene":"…","francais":"…"}]. Myènè en écriture commune, source obligatoire. |
+| `duree_s` | entier |  | Durée en secondes (étape 90 au plus, unité 45, leçon 20). |
+| `cadre` | choix (veillee / hors_cadre) |  | veillee : au coin du feu (la règle) ; hors_cadre : Kak'Igonjo quitte le feu quand le sujet s'y prête (marché, pirogue, mangrove…), une fois sur quatre au plus. |
+| `epoque` | choix (origines / societe / navires / colonisation / independance / demain / aucune) |  | Époque de Wulinya myê racontée (fil de l'histoire du peuple). |
+| `source` | texte |  | Sources du récit et des phrases myènè (interne, jamais montré à l'élève). |
+| `ordre` | entier |  | Position dans la liste (1, 2, 3…). |
+| `publie` | booleen |  | oui/non : visible dans l'application (non par défaut = brouillon). |
+
 ### Fiches de grammaire — `grammaire`
 Fiches courtes (conjugaison, classes nominales, pronoms, nombres…) lisibles dans Ezango et depuis les leçons. Chaque exemple myènè porte sa source.
 
@@ -222,7 +244,8 @@ Jeux du hall ; le moteur détermine le fonctionnement. Le contenu d'une partie e
 | `id` | texte | oui | Identifiant unique, sans espace (lettres, chiffres, tiret, souligné). |
 | `salle_id` | texte → `salles` | oui | Salle. |
 | `titre` | texte | oui | Titre. |
-| `moteur` | choix (ogoni / pendu / anagramme / mots_meles / mots_croises / mots_fleches / memoire / syllabes / dictee / qcm / ordre / plateau / quiz / relier / classer / sequence / trous / compter / rythme / zones / suites / chemin) | oui | Moteur de jeu. |
+| `moteur` | choix (ogoni / pendu / anagramme / mots_meles / mots_croises / mots_fleches / memoire / syllabes / dictee / qcm / ordre / plateau / quiz / relier / classer / sequence / trous / compter / rythme / zones / suites / chemin / imagier / compte_images / lettres / bulles / paniers / catalogue) | oui | Moteur de jeu. |
+| `ouvert_par` | texte |  | Ouverture par les cours : « libre », « ntina:unites:2 », « ntina:paliers:1 », « ogendo:termine »… (vide = libre). Tout le jeu se voit ; on y joue quand la condition est remplie (le test de niveau compte). |
 | `description` | texte |  | Description. |
 | `consigne` | texte |  | Consigne affichée pendant la partie. |
 | `couleur` | texte |  | Couleur d'accent #RRGGBB. |
@@ -296,6 +319,19 @@ Mots des jeux de lettres (feu d'Ogoni, anagrammes, grilles, mémoire). Collectio
 | `audio` | url |  | Fichier audio (adresse https ou chemin du stockage). |
 | `image` | url |  | Image (adresse https ou chemin du stockage). |
 | `source` | texte | oui | Source du contenu (document et page) : obligatoire pour tout mot myènè. |
+| `publie` | booleen |  | oui/non : visible dans l'application (non par défaut = brouillon). |
+
+### Textes des jeux en myènè — `jeux_textes`
+Consignes, énoncés, réponses et indices des jeux du catalogue : le texte français (tel que le jeu l'écrit) et sa version myènè. Seules les lignes validées et publiées remplacent le français ; les autres restent en français. {1}, {2}… = valeurs tirées au hasard, à reprendre dans la version myènè.
+
+| Colonne | Type | Obligatoire | Description |
+|---|---|---|---|
+| `id` | texte | oui | Identifiant unique, sans espace (lettres, chiffres, tiret, souligné). |
+| `jeu` | texte |  | Numéro du jeu du catalogue (1 à 100) ou « tous ». |
+| `fr` | long | oui | Texte français exact, avec {1}, {2}… à la place des valeurs. |
+| `myene` | long |  | Version myènè (règles v3), avec les mêmes {1}, {2}… ; mot français gardé si le mot myènè n'existe pas. |
+| `statut` | choix (a_traduire / propose / valide) |  | Seul « valide » s'affiche dans les jeux. |
+| `note` | texte |  | Note interne (mots attestés, doute) ; jamais montrée à l'apprenant. |
 | `publie` | booleen |  | oui/non : visible dans l'application (non par défaut = brouillon). |
 
 ### Défis — `defis`
@@ -480,6 +516,18 @@ Tuiles de l'annuaire (santé, pharmacie, marchés…).
 | `ordre` | entier |  | Position dans la liste (1, 2, 3…). |
 | `publie` | booleen |  | oui/non : visible dans l'application (non par défaut = brouillon). |
 
+### Métiers et types de commerces — `types_commerces`
+Liste ouverte : vulcanisateur, dépôt de gaz, vendeur de brochettes… Les métiers proposés par les habitants s'y ajoutent à la publication de leur fiche.
+
+| Colonne | Type | Obligatoire | Description |
+|---|---|---|---|
+| `id` | texte | oui | Identifiant unique, sans espace (lettres, chiffres, tiret, souligné). |
+| `categorie_id` | texte → `categories_lieux` | oui | Catégorie de l'annuaire. |
+| `titre` | texte | oui | Nom du métier ou du commerce. |
+| `synonymes` | liste |  | Autres mots cherchés par les gens, séparés par \|. |
+| `ordre` | entier |  | Position dans la liste (1, 2, 3…). |
+| `publie` | booleen |  | oui/non : visible dans l'application (non par défaut = brouillon). |
+
 ### Lieux de l'annuaire — `lieux`
 Commerces, services, administrations, pharmacies…
 
@@ -487,6 +535,8 @@ Commerces, services, administrations, pharmacies…
 |---|---|---|---|
 | `id` | texte | oui | Identifiant unique, sans espace (lettres, chiffres, tiret, souligné). |
 | `categorie_id` | texte → `categories_lieux` | oui | Catégorie. |
+| `types` | liste → `types_commerces` |  | Métiers et services séparés par \|. |
+| `site_id` | texte → `lieux` |  | Marché, galerie ou centre commercial où se trouve ce commerce. |
 | `nom` | texte | oui | Nom. |
 | `description` | long |  | Description. |
 | `adresse` | texte |  | Adresse. |
@@ -504,12 +554,12 @@ Commerces, services, administrations, pharmacies…
 | `publie` | booleen |  | oui/non : visible dans l'application (non par défaut = brouillon). |
 
 ### Pharmacies de garde — `gardes`
-Planning des gardes.
+Planning des gardes : les pharmacies citées sont affichées ouvertes jour et nuit du premier au dernier jour.
 
 | Colonne | Type | Obligatoire | Description |
 |---|---|---|---|
 | `id` | texte | oui | Identifiant unique, sans espace (lettres, chiffres, tiret, souligné). |
-| `lieu_id` | texte → `lieux` | oui | Pharmacie. |
+| `lieu_id` | texte → `lieux` | oui | Identifiant d'une pharmacie de l'annuaire (catégorie « pharmacie »). |
 | `debut` | date | oui | Premier jour de garde. |
 | `fin` | date | oui | Dernier jour. |
 | `publie` | booleen |  | oui/non : visible dans l'application (non par défaut = brouillon). |
@@ -590,7 +640,7 @@ Questions de la commune.
 ## Commun
 
 ### Rangs — `rangs`
-Classes d'âge ôrungu : paliers d'XP.
+Classes d'âge orungu : paliers d'XP.
 
 | Colonne | Type | Obligatoire | Description |
 |---|---|---|---|
@@ -627,6 +677,8 @@ Ce que chaque formule débloque : toute l'application, ou seulement les contenus
 | `avantages` | liste |  | Avantages, séparés par \| : traducteur, synthese_audio, musique_hors_ligne, replay, photos_360. |
 | `rang_min` | entier |  | Rang minimal conseillé (information). |
 | `sans_pub` | liste |  | Parties sans publicité : « tout », ou des modules séparés par \| (commun, onenji, azeva, ontci, nkala). Vide = publicité maintenue. « oui » vaut « tout ». |
+| `ecrans` | entier |  | Écrans connectés en même temps (modèle du 29 nov. 2026 : 1, 2 ou 4). |
+| `qualite_max` | choix (480p / 720p / 1080p) |  | Qualité vidéo maximale. |
 | `ordre` | entier |  | Position dans la liste (1, 2, 3…). |
 | `publie` | booleen |  | oui/non : visible dans l'application (non par défaut = brouillon). |
 

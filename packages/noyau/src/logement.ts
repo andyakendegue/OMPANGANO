@@ -203,6 +203,8 @@ export function mediaCouverture(medias: MediaAnnonce[]): MediaAnnonce | undefine
 
 // ------------------------------------------------------------------ validation stricte (client et serveur)
 const estNombre = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
+/** « AAAA-MM-JJ » qui existe vraiment (le 31 février est refusé). */
+const dateValide = (d: string) => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d); if (!m) return false; const x = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])); return x.getUTCMonth() === +m[2] - 1 && x.getUTCDate() === +m[3]; };
 const texte = (v: unknown, max: number) => (typeof v === 'string' ? v.trim().slice(0, max) : undefined);
 
 type Resultat = { ok: true; fiche: FicheLogement } | { ok: false; erreurs: string[] };
@@ -273,8 +275,8 @@ export function validerFicheLogement(x: unknown, uid: string): Resultat {
     else e.push('Charges comprises : choix invalide.');
   }
   if (co.disponibleLe !== undefined && co.disponibleLe !== '') {
-    if (typeof co.disponibleLe === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(co.disponibleLe) && !Number.isNaN(Date.parse(co.disponibleLe))) conditions.disponibleLe = co.disponibleLe;
-    else e.push('Date de disponibilité invalide (AAAA-MM-JJ).');
+    if (typeof co.disponibleLe === 'string' && dateValide(co.disponibleLe)) conditions.disponibleLe = co.disponibleLe;
+    else e.push('Date de disponibilité invalide (jour/mois/année).');
   }
 
   // Position
@@ -335,6 +337,10 @@ export function validerFicheLogement(x: unknown, uid: string): Resultat {
   for (const t of Object.keys(LIMITES_MEDIAS) as TypeMedia[]) if (compte[t] > LIMITES_MEDIAS[t]) e.push(`${t === 'photo' ? 'Photos' : t === 'video' ? 'Vidéos' : 'Photos 360°'} : ${LIMITES_MEDIAS[t]} au plus.`);
   if (!medias.some(m => m.type === 'photo')) e.push('Au moins une photo est obligatoire.');
 
+  // Un numéro WhatsApp trop court était retiré sans rien dire : l'auteur est maintenant prévenu
+  const whatsapp = texte(o.whatsapp, 30);
+  if (whatsapp && whatsapp.replace(/\D/g, '').length < 6) e.push('WhatsApp : numéro incomplet.');
+
   if (e.length) return { ok: false, erreurs: [...new Set(e)].slice(0, 30) };
   const fiche: FicheLogement = {
     version: 1, transaction: transaction!, typeBien: typeBien!, periode, pieces, equipements, conditions, position,
@@ -344,7 +350,7 @@ export function validerFicheLogement(x: unknown, uid: string): Resultat {
   if (o.masquee === true) fiche.masquee = true;
   const q = texte(o.quartier, 120); if (q) fiche.quartier = q;
   const r = texte(o.repere, 300); if (r) fiche.repere = r;
-  const w = texte(o.whatsapp, 30); if (w && w.replace(/\D/g, '').length >= 6) fiche.whatsapp = w;
+  if (whatsapp) fiche.whatsapp = whatsapp;
   return { ok: true, fiche };
 }
 

@@ -85,7 +85,7 @@
       [
         "@config-plugins/react-native-webrtc",
         {
-          "cameraPermission": "Nkala utilise la caméra pendant les cours à distance, pour que l'enseignant et le groupe vous voient.",
+          "cameraPermission": "Nkala utilise la caméra pendant les cours à distance, pour que le groupe vous voie, et pour photographier ou filmer un logement ou un objet que vous publiez.",
           "microphonePermission": "Nkala utilise le micro pendant les cours à distance, pour que l'enseignant et le groupe vous entendent."
         }
       ],
@@ -102,7 +102,7 @@
         "expo-image-picker",
         {
           "photosPermission": "Nkala accède à vos photos pour ajouter des photos, vidéos et photos 360° à vos annonces de logement.",
-          "cameraPermission": "Nkala utilise l'appareil photo pour photographier ou filmer un logement que vous publiez.",
+          "cameraPermission": "Nkala utilise la caméra pendant les cours à distance, pour que le groupe vous voie, et pour photographier ou filmer un logement ou un objet que vous publiez.",
           "microphonePermission": "Nkala utilise le micro pour le son des vidéos de vos annonces."
         }
       ],

@@ -232,14 +232,18 @@ export const SCHEMAS: SchemaContenu[] = [
   // ---------------------------------------------------------------- Nkala (village)
   { id: 'categories_lieux', module: 'nkala', titre: 'Catégories de l\'annuaire', description: 'Tuiles de l\'annuaire (santé, pharmacie, marchés…).', champs: [
     id, { nom: 'titre', type: 'texte', requis: true, aide: 'Titre.' }, { nom: 'icone', type: 'texte', aide: 'Icône.' }, couleur, image, ordre, publie] },
+  { id: 'types_commerces', module: 'nkala', titre: 'Métiers et types de commerces', description: 'Liste ouverte : vulcanisateur, dépôt de gaz, vendeur de brochettes… Les métiers proposés par les habitants s\'y ajoutent à la publication de leur fiche.', champs: [
+    id, { nom: 'categorie_id', type: 'texte', requis: true, ref: 'categories_lieux', aide: 'Catégorie de l\'annuaire.' }, { nom: 'titre', type: 'texte', requis: true, aide: 'Nom du métier ou du commerce.', exemple: 'Vulcanisateur' },
+    { nom: 'synonymes', type: 'liste', aide: 'Autres mots cherchés par les gens, séparés par |.', exemple: 'pneus|crevaison|gonflage' }, ordre, publie] },
   { id: 'lieux', module: 'nkala', titre: 'Lieux de l\'annuaire', description: 'Commerces, services, administrations, pharmacies…', champs: [
-    id, { nom: 'categorie_id', type: 'texte', requis: true, ref: 'categories_lieux', aide: 'Catégorie.' }, { nom: 'nom', type: 'texte', requis: true, aide: 'Nom.' },
+    id, { nom: 'categorie_id', type: 'texte', requis: true, ref: 'categories_lieux', aide: 'Catégorie.' }, { nom: 'types', type: 'liste', ref: 'types_commerces', aide: 'Métiers et services séparés par |.', exemple: 'depot-de-gaz|point-mobile-money' },
+    { nom: 'site_id', type: 'texte', ref: 'lieux', aide: 'Marché, galerie ou centre commercial où se trouve ce commerce.' }, { nom: 'nom', type: 'texte', requis: true, aide: 'Nom.' },
     { nom: 'description', type: 'long', aide: 'Description.' }, { nom: 'adresse', type: 'texte', aide: 'Adresse.' }, { nom: 'quartier', type: 'texte', aide: 'Quartier.' },
     { nom: 'ville', type: 'texte', aide: 'Ville.', exemple: 'Port-Gentil' }, { nom: 'latitude', type: 'nombre', aide: 'Latitude (décimal).' }, { nom: 'longitude', type: 'nombre', aide: 'Longitude (décimal).' },
     { nom: 'telephone', type: 'texte', aide: 'Téléphone (+241…).' }, { nom: 'whatsapp', type: 'texte', aide: 'WhatsApp.' }, { nom: 'horaires', type: 'texte', aide: 'Ex. lun-sam 08:00-18:00.' },
     { nom: 'note', type: 'nombre', aide: 'Note de 0 à 5.' }, { nom: 'verifie', type: 'booleen', aide: 'oui/non : vérifié par l\'équipe.' }, { nom: 'tags', type: 'liste', aide: 'Mots-clés séparés par |.' }, { ...image, nom: 'photo' }, publie] },
-  { id: 'gardes', module: 'nkala', titre: 'Pharmacies de garde', description: 'Planning des gardes.', champs: [
-    id, { nom: 'lieu_id', type: 'texte', requis: true, ref: 'lieux', aide: 'Pharmacie.' }, { nom: 'debut', type: 'date', requis: true, aide: 'Premier jour de garde.' }, { nom: 'fin', type: 'date', requis: true, aide: 'Dernier jour.' }, publie] },
+  { id: 'gardes', module: 'nkala', titre: 'Pharmacies de garde', description: 'Planning des gardes : les pharmacies citées sont affichées ouvertes jour et nuit du premier au dernier jour.', champs: [
+    id, { nom: 'lieu_id', type: 'texte', requis: true, ref: 'lieux', aide: 'Identifiant d\'une pharmacie de l\'annuaire (catégorie « pharmacie »).' }, { nom: 'debut', type: 'date', requis: true, aide: 'Premier jour de garde.' }, { nom: 'fin', type: 'date', requis: true, aide: 'Dernier jour.' }, publie] },
   { id: 'actualites', module: 'nkala', titre: 'Actualités', description: 'Actualités locales et alertes.', champs: [
     id, { nom: 'titre', type: 'texte', requis: true, aide: 'Titre.' }, { nom: 'resume', type: 'texte', aide: 'Résumé.' }, { nom: 'corps', type: 'long', aide: 'Texte.' },
     { nom: 'categorie', type: 'choix', choix: ['actu', 'alerte', 'sante', 'culture', 'sport'], aide: 'Catégorie.' }, image, { nom: 'date', type: 'date', aide: 'Date.' }, { nom: 'source', type: 'texte', aide: 'Média ou source.' }, publie] },

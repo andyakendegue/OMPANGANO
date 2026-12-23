@@ -18,6 +18,9 @@ const voiture = (uid: string, o: Partial<FicheAnnonce> = {}): FicheAnnonce => ({
   ...o,
 });
 
+/** Même fiche dans un autre brouillon : une autre annonce (le même brouillon renvoyé met à jour la première). */
+const autre = (f: FicheAnnonce, b: string): FicheAnnonce => ({ ...f, brouillonId: b, medias: f.medias.map(m => ({ ...m, chemin: m.chemin.replace(f.brouillonId, b) })) });
+
 test('noyau : fiche automobile valide, champs hors sous-catégorie ignorés, refus', () => {
   const v = validerFicheAnnonce({ ...voiture('u1'), champs: { ...voiture('u1').champs, reference: 'X12' } }, 'u1');
   assert.ok(v.ok, JSON.stringify(!v.ok && v.erreurs));
@@ -92,14 +95,14 @@ test('API : 1 annonce gratuite par mois, puis crédit payé (500 F)', async () =
   const qa = await call('GET', '/v1/annonces/quota', t);
   assert.deepEqual([qa.body.gratuites_mois, qa.body.utilisees, qa.body.credits, qa.body.prix_fcfa], [1, 0, 0, 500]);
   assert.equal((await call('POST', '/v1/utilisateur/annonces', t, { ...base, fiche: voiture('q1') })).status, 201);
-  const refus = await call('POST', '/v1/utilisateur/annonces', t, { ...base, titre: 'Deuxième', fiche: voiture('q1') });
+  const refus = await call('POST', '/v1/utilisateur/annonces', t, { ...base, titre: 'Deuxième', fiche: autre(voiture('q1'), 'brouillonA2') });
   assert.equal(refus.status, 402); assert.equal(refus.body.code, 'quota'); assert.equal(refus.body.quota.prix_fcfa, 500);
   // Crédit acheté (le produit « annonce-supplementaire » donne un crédit) puis consommé
   await db.query(`INSERT INTO annonces_credits (user_id, source, reference) VALUES ('q1', 'test', 'r1')`);
-  const payee = await call('POST', '/v1/utilisateur/annonces', t, { ...base, titre: 'Deuxième', fiche: voiture('q1') });
+  const payee = await call('POST', '/v1/utilisateur/annonces', t, { ...base, titre: 'Deuxième', fiche: autre(voiture('q1'), 'brouillonA2') });
   assert.equal(payee.status, 201, JSON.stringify(payee.body)); assert.equal(payee.body.payee_credit, true);
   assert.equal((await call('GET', '/v1/annonces/quota', t)).body.credits, 0);
-  assert.equal((await call('POST', '/v1/utilisateur/annonces', t, { ...base, titre: 'Troisième', fiche: voiture('q1') })).status, 402);
+  assert.equal((await call('POST', '/v1/utilisateur/annonces', t, { ...base, titre: 'Troisième', fiche: autre(voiture('q1'), 'brouillonA3') })).status, 402);
   // Fiche invalide : refusée sans consommer le quota d'un autre
   assert.equal((await call('POST', '/v1/utilisateur/annonces', await user('q2'), { ...base, fiche: { ...voiture('q2'), champs: { carburant: 'charbon' } } })).status, 400);
   assert.equal((await call('POST', '/v1/utilisateur/annonces', await user('q3'), { ...base, categorie_id: 'equipement', fiche: voiture('q3') })).status, 400, 'catégorie différente de la fiche');
@@ -112,8 +115,8 @@ test('API : filtres du catalogue, recherche, distance, repositionner, alertes', 
   assert.equal(al.status, 201);
   assert.equal((await call('POST', '/v1/annonces/alertes', veilleur, { filtres: { categorie: 'fusees' } })).status, 400);
   const diesel = await call('POST', '/v1/utilisateur/annonces', t, { ...base, fiche: voiture('f1') });
-  const essence = await call('POST', '/v1/utilisateur/annonces', t, { ...base, titre: 'Hyundai i10 essence', prix: 3_000_000, fiche: voiture('f1', { champs: { marque: 'hyundai', annee: 2012, carburant: 'essence', boite: 'manuelle', etat: 'usage' }, position: { lat: -0.7193, lng: 8.7815 } }) });
-  const moto = await call('POST', '/v1/utilisateur/annonces', t, { ...base, titre: 'Moto Bajaj', prix: 600_000, fiche: voiture('f1', { sousCategorie: 'moto', champs: { marque: 'bajaj', annee: 2020 } }) });
+  const essence = await call('POST', '/v1/utilisateur/annonces', t, { ...base, titre: 'Hyundai i10 essence', prix: 3_000_000, fiche: autre(voiture('f1', { champs: { marque: 'hyundai', annee: 2012, carburant: 'essence', boite: 'manuelle', etat: 'usage' }, position: { lat: -0.7193, lng: 8.7815 } }), 'brouillonA2') });
+  const moto = await call('POST', '/v1/utilisateur/annonces', t, { ...base, titre: 'Moto Bajaj', prix: 600_000, fiche: autre(voiture('f1', { sousCategorie: 'moto', champs: { marque: 'bajaj', annee: 2020 } }), 'brouillonA3') });
   for (const a of [diesel, essence, moto]) { assert.equal(a.status, 201, JSON.stringify(a.body)); assert.equal((await call('POST', `/v1/admin/moderation/annonces/${a.body.id}`, ADMIN, { decision: 'publier' })).status, 200); }
   const notif = await db.query<any>(`SELECT derniere_notif FROM annonces_alertes WHERE id = $1`, [al.body.id]);
   assert.ok(notif[0].derniere_notif, 'alerte déclenchée à la publication');
@@ -135,4 +138,15 @@ test('API : filtres du catalogue, recherche, distance, repositionner, alertes', 
   assert.equal((await call('PATCH', `/v1/annonces/alertes/${al.body.id}`, veilleur, { actif: false })).status, 200);
   assert.equal((await call('DELETE', `/v1/annonces/alertes/${al.body.id}`, veilleur)).status, 204);
   assert.equal((await call('GET', '/v1/annonces/alertes', veilleur)).body.length, 0);
+});
+
+test('API : supprimer une annonce avec fiche programme l\'effacement de ses médias', async () => {
+  await call('PUT', '/v1/admin/parametres/annonces', ADMIN, { valeur: { gratuites_mois: 100 } });
+  const t = await user('sup1');
+  const a = await call('POST', '/v1/utilisateur/annonces', t, { ...base, fiche: voiture('sup1') });
+  assert.equal(a.status, 201, JSON.stringify(a.body));
+  assert.equal((await call('DELETE', `/v1/utilisateur/annonces/${a.body.id}`)).status, 401);
+  assert.equal((await call('DELETE', `/v1/utilisateur/annonces/${a.body.id}`, t)).status, 204);
+  const n = await db.query<any>(`SELECT count(*)::int AS n FROM medias_annonces_a_effacer WHERE annonce_id = $1 AND raison = 'supprime'`, [a.body.id]);
+  assert.ok(n[0].n >= 1, 'médias marqués');
 });

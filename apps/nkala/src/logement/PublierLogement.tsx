@@ -5,8 +5,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import {
-  calculerCertification, calculerCompletude, CATALOGUE_LOGEMENT, CHARGES_COMPRISES, modifierLogement, PERIODES, publierLogement, TRANSACTIONS,
-  validerFicheLogement, type FicheLogement, type PiecesLogement, type ConditionsLogement, type Transaction,
+  calculerCertification, calculerCompletude, CATALOGUE_LOGEMENT, chargerQuotaAnnonces, CHARGES_COMPRISES, modifierLogement, PERIODES, publierLogement, TRANSACTIONS,
+  validerFicheLogement, type FicheLogement, type PiecesLogement, type ConditionsLogement, type QuotaAnnonces, type Transaction,
 } from '@nkala/noyau';
 import { useAuth } from '../AuthProvider';
 import { Barre, Bouton, Carte, Champ, Ecran, Entete, EtatVide, Ic, Puce, Rangee, SectionTitre, T, useConfirmer, useToast } from '../kit';
@@ -14,10 +14,13 @@ import { useTheme } from '../Prefs';
 import { SaisieEquipements } from './Equipements';
 import { EtapeMedias } from './EtapeMedias';
 import { VueLogement } from './DetailLogement';
-import { positionActuelle, type MediaLocal } from './medias';
+import type { MediaLocal } from './medias';
+import { ChoixPosition } from '../annonces/ChoixPosition';
+import { PaiementAnnonce } from '../annonces/PaiementAnnonce';
+import { ChampDate, ChampNombre, ListeErreurs } from '../annonces/Saisies';
 import {
   attribuerChemins, copierDurable, effacerBrouillon, ecrireBrouillon, envoyerMedias, lireBrouillon, nouveauBrouillon, progressionDe,
-  relancerAuRetourDuReseau, tousEnvoyes, utiliserBrouillon, type BrouillonLogement, type Progression,
+  motifArret, relancerAuRetourDuReseau, remettreEnFile, tousEnvoyes, utiliserBrouillon, type BrouillonLogement, type Progression,
 } from './fileMediasAnnonce';
 
 const ETAPES = ['Le bien', 'Pièces', 'Équipements', 'Conditions', 'Médias', 'Emplacement', 'Contact et aperçu'];
@@ -32,9 +35,13 @@ function Compteur({ label, valeur, onChange, max = 20 }: { label: string; valeur
   );
   return <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 4 }}><T v="corps" style={{ flex: 1 }}>{label}</T>{b('−', -1)}<T v="carte" style={{ minWidth: 26, textAlign: 'center' }}>{v}</T>{b('+', 1)}</View>;
 }
-const ChampNombre = ({ label, valeur, onChange, unite }: { label: string; valeur?: number; onChange: (n: number | undefined) => void; unite?: string }) => (
-  <View style={{ gap: 4 }}><T v="libelle">{label}{unite ? ` (${unite})` : ''}</T><Champ valeur={valeur === undefined ? '' : String(valeur)} onChange={t => onChange(entier(t))} clavier="number-pad" placeholder="—" /></View>
-);
+/** Étape du formulaire où corriger une erreur (les messages viennent de la validation partagée avec le serveur). */
+const REGLES: [RegExp, number][] = [
+  [/^M[ée]dia|photo|vid[ée]o|360/i, 4], [/^(Titre|Transaction|Type de bien)/, 0],
+  [/^(Chambres|Salons|Salles|WC|Surface|Étage|Niveaux|Cuisine|Meublé)/, 1], [/^Équipement/, 2],
+  [/^(Prix|Caution|Avance|Frais|Charges|Durée|Animaux|Date)/, 3], [/^Position/, 5], [/^(Téléphone|WhatsApp|Le consentement)/, 6],
+];
+const etapeDe = (e: string) => REGLES.find(([r]) => r.test(e))?.[1] ?? (CATALOGUE_LOGEMENT.groupes.some(g => g.items.some(i => e.startsWith(`${i.label} :`))) ? 2 : null);
 
 /** Fiche à envoyer au serveur, construite depuis le brouillon (sans les fichiers locaux). */
 function ficheDe(b: BrouillonLogement): Record<string, unknown> {
@@ -45,7 +52,7 @@ function ficheDe(b: BrouillonLogement): Record<string, unknown> {
   };
 }
 
-export function PublierLogement({ retour, quota, ceMois, aModifier }: { retour: () => void; quota: number; ceMois: number; aModifier?: BrouillonLogement }) {
+export function PublierLogement({ retour, aModifier }: { retour: () => void; aModifier?: BrouillonLogement }) {
   const { c } = useTheme();
   const { profil } = useAuth();
   const toast = useToast();
@@ -54,26 +61,37 @@ export function PublierLogement({ retour, quota, ceMois, aModifier }: { retour: 
   const [prog, setProg] = useState<Progression>({ total: 0, envoyes: 0, enCours: false, erreurs: 0, horsLigne: false });
   const [occupe, setOccupe] = useState(false);
   const [erreurs, setErreurs] = useState<string[]>([]);
+  const [quota, setQuota] = useState<QuotaAnnonces | null>(null);
+  const [payer, setPayer] = useState(false);
   const minuterie = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const aEcrire = useRef<BrouillonLogement | null>(null);
+  /** Écrit tout de suite ce qui attendait la fin de la frappe. */
+  const vider = () => { if (minuterie.current) clearTimeout(minuterie.current); minuterie.current = null; const n = aEcrire.current; aEcrire.current = null; return n ? ecrireBrouillon(n) : Promise.resolve(); };
+  const oublier = () => { if (minuterie.current) clearTimeout(minuterie.current); minuterie.current = null; aEcrire.current = null; };
   const uid = profil?.id;
 
   // Brouillon : repris tel quel s'il existe (coupure, fermeture, connexion), sinon nouveau
   useEffect(() => {
     (async () => {
-      utiliserBrouillon('nkala_brouillon_logement');
+      // Une modification a son propre brouillon : une nouvelle annonce commencée n'est pas écrasée
+      utiliserBrouillon(aModifier ? 'nkala_brouillon_modification' : 'nkala_brouillon_logement');
       const ancien = aModifier ?? (await lireBrouillon());
       if (ancien && !aModifier) toast('Brouillon retrouvé : vous reprenez où vous en étiez.', 'succes');
       const n = ancien ?? nouveauBrouillon();
       if (aModifier) await ecrireBrouillon(n);
       setB(n); setProg(p => ({ ...p, ...progressionDe(n) }));
     })();
+    if (uid && !aModifier) chargerQuotaAnnonces().then(setQuota).catch(() => {});
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const lancerEnvoi = useCallback(async () => {
+  const lancerEnvoi = useCallback(async (absents?: string[]) => {
     setProg(p => ({ ...p, enCours: true, horsLigne: false }));
+    // Nouvel essai demandé : un fichier refusé une fois n'est plus bloqué pour toujours
+    const remis = await remettreEnFile(absents);
+    if (remis) setB(x => (x ? { ...x, medias: x.medias.map(m => { const y = remis.medias.find(z => z.id === m.id); return y ? { ...m, envoye: y.envoye, erreur: undefined } : m; }) } : x));
     const fini = await envoyerMedias(nb => { setB(x => (x ? { ...x, medias: x.medias.map(m => ({ ...m, envoye: nb.medias.find(y => y.id === m.id)?.envoye ?? m.envoye, erreur: nb.medias.find(y => y.id === m.id)?.erreur })) } : x)); setProg(p => ({ ...p, ...progressionDe(nb) })); });
     const nb = await lireBrouillon();
-    setProg(p => ({ ...p, ...progressionDe(nb), enCours: false, horsLigne: !fini && !tousEnvoyes(nb) }));
+    setProg(p => ({ ...p, ...progressionDe(nb), enCours: false, horsLigne: !fini && !!nb && nb.medias.every(m => !m.erreur) && !tousEnvoyes(nb) }));
     return fini;
   }, []);
   useEffect(() => relancerAuRetourDuReseau(() => { lancerEnvoi(); }), [lancerEnvoi]);
@@ -84,10 +102,12 @@ export function PublierLogement({ retour, quota, ceMois, aModifier }: { retour: 
     if (!x) return x;
     const n = f(x);
     if (minuterie.current) clearTimeout(minuterie.current);
-    if (immediat) ecrireBrouillon(n); else minuterie.current = setTimeout(() => ecrireBrouillon(n), 400);
+    minuterie.current = null; aEcrire.current = immediat ? null : n;
+    if (immediat) ecrireBrouillon(n); else minuterie.current = setTimeout(vider, 400);
     return n;
   });
-  useEffect(() => () => { if (minuterie.current) clearTimeout(minuterie.current); }, []);
+  // Écran quitté juste après la frappe : la dernière saisie est enregistrée aussi
+  useEffect(() => () => { vider(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const setFiche = (p: Partial<BrouillonLogement['fiche']>) => maj(x => ({ ...x, fiche: { ...x.fiche, ...p } }));
   const setBase = (p: Partial<BrouillonLogement['base']>) => maj(x => ({ ...x, base: { ...x.base, ...p } }));
   const setPieces = (p: Partial<PiecesLogement>) => maj(x => ({ ...x, fiche: { ...x.fiche, pieces: { ...x.fiche.pieces, ...p } } }));
@@ -101,13 +121,13 @@ export function PublierLogement({ retour, quota, ceMois, aModifier }: { retour: 
   const prix = entier(b.base.prix) ?? 0;
   const baseCalc = { titre: b.base.titre, description: b.base.description, prix, telephone: b.base.telephone };
   const completude = calculerCompletude({ ...f, medias: b.medias } as Partial<FicheLogement>, baseCalc);
-  const quotaAtteint = !b.annonceId && ceMois >= quota;
+  const disponibles = quota ? Math.max(0, quota.gratuites_mois - quota.utilisees) + quota.credits : null;
 
   const ajouterMedias = async (nouveaux: MediaLocal[]) => {
     const prets: MediaLocal[] = [];
     for (const m of nouveaux) prets.push(attribuerChemins(await copierDurable(m, b.brouillonId), uid, b.brouillonId));
     maj(x => ({ ...x, medias: [...x.medias, ...prets.map((m, i) => ({ ...m, ordre: x.medias.length + i }))] }), true);
-    setTimeout(lancerEnvoi, 50);
+    setTimeout(() => lancerEnvoi(), 50);
   };
   const deplacer = (id: string, sens: -1 | 1) => maj(x => {
     const tri = [...x.medias].sort((a, z) => a.ordre - z.ordre);
@@ -120,26 +140,34 @@ export function PublierLogement({ retour, quota, ceMois, aModifier }: { retour: 
     const fiche = ficheDe(b);
     const v = validerFicheLogement(fiche, uid);
     const manque: string[] = [];
-    if (!b.base.titre.trim()) manque.push('Titre (étape 1).');
-    if (!prix) manque.push('Prix ou loyer (étape 4).');
-    if (b.base.telephone.replace(/\D/g, '').length < 6) manque.push('Téléphone (étape 7).');
+    if (!b.base.titre.trim()) manque.push('Titre : obligatoire.');
+    if (!prix) manque.push('Prix ou loyer : obligatoire.');
+    if (b.base.telephone.replace(/\D/g, '').length < 6) manque.push('Téléphone : numéro incomplet.');
     if (!v.ok) manque.push(...v.erreurs);
     if (manque.length) { setErreurs(manque); return; }
     setOccupe(true);
     try {
-      if (!tousEnvoyes(await lireBrouillon()) && !(await lancerEnvoi())) { toast('Les médias ne sont pas encore tous envoyés. L\'envoi reprendra au retour du réseau ; réessayez ensuite.', 'erreur'); return; }
+      await vider();
+      if (!tousEnvoyes(await lireBrouillon()) && !(await lancerEnvoi())) {
+        const enErreur = ((await lireBrouillon())?.medias ?? []).filter(m => m.erreur).length;
+        setErreurs([enErreur ? `Médias : ${enErreur} fichier${enErreur > 1 ? 's' : ''} en erreur. Renvoyez-les, ou retirez-les.` : `Médias : l'envoi n'est pas terminé. ${motifArret()} Réessayez quand le réseau est bon.`]);
+        return;
+      }
       const base = { titre: b.base.titre.trim(), description: b.base.description.trim(), prix, ville: b.base.ville.trim(), telephone: b.base.telephone.trim() };
       if (b.annonceId) await modifierLogement(b.annonceId, base, fiche); else await publierLogement(base, fiche);
-      await effacerBrouillon(b);
+      oublier(); await effacerBrouillon(b);
       toast(b.annonceId ? 'Modification envoyée : l\'annonce sera de nouveau visible après relecture.' : 'Annonce envoyée : elle sera visible après relecture.', 'succes');
       retour();
     } catch (e) {
-      const corps = (e as { corps?: { erreurs?: string[] } }).corps;
-      setErreurs(corps?.erreurs ?? [(e as Error).message]);
+      const corps = (e as { corps?: { code?: string; erreurs?: string[]; absents?: string[]; quota?: QuotaAnnonces } }).corps;
+      if (corps?.code === 'quota') { setQuota(corps.quota ?? quota); setPayer(true); }
+      else setErreurs(corps?.erreurs ?? [(e as Error).message]);
+      // Fichiers notés « envoyés » mais absents du serveur : ils repartent aussitôt
+      if (corps?.absents?.length) lancerEnvoi(corps.absents);
     } finally { setOccupe(false); }
   };
 
-  const abandonner = () => confirmer({ titre: 'Abandonner ce brouillon ?', texte: 'Les informations et médias saisis seront effacés de ce téléphone.', action: 'Abandonner', onOk: async () => { await effacerBrouillon(b); retour(); } });
+  const abandonner = () => confirmer({ titre: b.annonceId ? 'Annuler les modifications ?' : 'Abandonner ce brouillon ?', texte: b.annonceId ? 'L\'annonce restera telle qu\'elle est.' : 'Les informations et médias saisis seront effacés de ce téléphone.', action: b.annonceId ? 'Annuler les modifications' : 'Abandonner', onOk: async () => { oublier(); await effacerBrouillon(b); retour(); } });
 
   const e = b.etape;
   return (
@@ -148,7 +176,7 @@ export function PublierLogement({ retour, quota, ceMois, aModifier }: { retour: 
       <Barre valeur={(e + 1) / ETAPES.length} />
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
         <T v="petit">Complétude : <T v="petit" fort couleur={completude >= 70 ? c.succes : c.accent}>{completude} / 100</T></T>
-        {!b.annonceId && <T v="petit" couleur={quotaAtteint ? c.erreur : c.discret}>Quota : {ceMois} / {quota} ce mois-ci</T>}
+        {!b.annonceId && quota && <T v="petit" couleur={disponibles ? c.discret : c.accent}>{disponibles ? `${disponibles} annonce${disponibles > 1 ? 's' : ''} disponible${disponibles > 1 ? 's' : ''}` : `Annonce payante : ${quota.prix_fcfa ?? 500} F`}</T>}
       </View>
 
       {e === 0 && <>
@@ -158,7 +186,6 @@ export function PublierLogement({ retour, quota, ceMois, aModifier }: { retour: 
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{CATALOGUE_LOGEMENT.typesDeBien.map(t => <Puce key={t.id} label={t.label} icone={t.icon} actif={f.typeBien === t.id} onPress={() => setFiche({ typeBien: t.id })} />)}</View>
         <Champ label="Titre" valeur={b.base.titre} onChange={t => setBase({ titre: t })} placeholder="Ex. Chambre-salon propre à Batterie IV" auto="sentences" maxLength={100} />
         <Champ label="Description" valeur={b.base.description} onChange={t => setBase({ description: t })} placeholder="État, environnement, ce qui est compris…" auto="sentences" lignes={5} maxLength={3000} />
-        {quotaAtteint && <T v="petit" couleur={c.erreur}>Vous avez atteint le quota gratuit de {quota} annonces ce mois-ci : vous pourrez envoyer celle-ci le mois prochain.</T>}
       </>}
 
       {e === 1 && <>
@@ -174,11 +201,11 @@ export function PublierLogement({ retour, quota, ceMois, aModifier }: { retour: 
         <T v="libelle">Meublé</T>
         <Rangee>{([['non', 'Non'], ['partiel', 'Partiellement'], ['oui', 'Oui']] as const).map(([id, l]) => <Puce key={id} label={l} actif={p.meuble === id} onPress={() => setPieces({ meuble: p.meuble === id ? undefined : id })} />)}</Rangee>
         <View style={{ flexDirection: 'row', gap: 10 }}>
-          <View style={{ flex: 1 }}><ChampNombre label="Surface habitable" unite="m²" valeur={p.surfaceHabitable} onChange={n => setPieces({ surfaceHabitable: n })} /></View>
-          <View style={{ flex: 1 }}><ChampNombre label="Terrain" unite="m²" valeur={p.surfaceTerrain} onChange={n => setPieces({ surfaceTerrain: n })} /></View>
+          <View style={{ flex: 1 }}><ChampNombre label="Surface habitable" unite="m²" decimales valeur={p.surfaceHabitable} onChange={n => setPieces({ surfaceHabitable: n })} /></View>
+          <View style={{ flex: 1 }}><ChampNombre label="Terrain" unite="m²" decimales valeur={p.surfaceTerrain} onChange={n => setPieces({ surfaceTerrain: n })} /></View>
         </View>
         <View style={{ flexDirection: 'row', gap: 10 }}>
-          <View style={{ flex: 1 }}><ChampNombre label="Étage (0 = rez-de-chaussée)" valeur={p.etage} onChange={n => setPieces({ etage: n })} /></View>
+          <View style={{ flex: 1 }}><ChampNombre label="Étage (0 = rez-de-chaussée)" negatif valeur={p.etage} onChange={n => setPieces({ etage: n })} /></View>
           <View style={{ flex: 1 }}><ChampNombre label="Nombre de niveaux" valeur={p.niveaux} onChange={n => setPieces({ niveaux: n })} /></View>
         </View>
       </>}
@@ -209,21 +236,17 @@ export function PublierLogement({ retour, quota, ceMois, aModifier }: { retour: 
           <T v="libelle">Animaux acceptés</T>
           <Rangee><Puce label="Oui" actif={co.animaux === true} onPress={() => setCond({ animaux: co.animaux === true ? undefined : true })} /><Puce label="Non" actif={co.animaux === false} onPress={() => setCond({ animaux: co.animaux === false ? undefined : false })} /></Rangee>
         </>}
-        <View style={{ gap: 4 }}><T v="libelle">Disponible à partir du (AAAA-MM-JJ)</T><Champ valeur={co.disponibleLe ?? ''} onChange={t => setCond({ disponibleLe: t.replace(/[^\d-]/g, '').slice(0, 10) || undefined })} placeholder="2026-12-01" clavier="numbers-and-punctuation" /></View>
+        <ChampDate label="Disponible à partir du (jour/mois/année)" valeur={co.disponibleLe} onChange={d => setCond({ disponibleLe: d })} />
       </>}
 
-      {e === 4 && <EtapeMedias medias={b.medias} ajouter={ajouterMedias} progression={prog} onRelancer={lancerEnvoi}
+      {e === 4 && <EtapeMedias medias={b.medias} ajouter={ajouterMedias} progression={prog} onRelancer={() => lancerEnvoi()}
         modifier={(id, pa) => maj(x => ({ ...x, medias: x.medias.map(m => (m.id === id ? { ...m, ...pa } : m)) }), true)}
         retirer={id => maj(x => ({ ...x, medias: x.medias.filter(m => m.id !== id) }), true)}
         deplacer={deplacer} />}
 
       {e === 5 && <>
-        <Bouton label={f.position ? 'Mettre à jour : je suis sur place' : 'Je suis sur place'} icone="itineraire" variante="ambre" onPress={async () => { const pos = await positionActuelle(); if (pos) { setFiche({ position: pos }); toast('Position enregistrée.', 'succes'); } else toast('Position indisponible : autorisez la localisation ou saisissez-la.', 'erreur'); }} />
-        <T v="petit">Faites-le devant le logement : c'est aussi ce qui permet le badge « Visite certifiée ». Sinon, saisissez la latitude et la longitude (Google Maps : appui long sur le lieu).</T>
-        <View style={{ flexDirection: 'row', gap: 10 }}>
-          <View style={{ flex: 1, gap: 4 }}><T v="libelle">Latitude</T><Champ valeur={f.position ? String(f.position.lat) : ''} onChange={t => { const n = Number(t.replace(',', '.')); setFiche({ position: Number.isFinite(n) && t.trim() ? { lat: n, lng: f.position?.lng ?? 0 } : undefined }); }} clavier="numbers-and-punctuation" placeholder="0.4162" /></View>
-          <View style={{ flex: 1, gap: 4 }}><T v="libelle">Longitude</T><Champ valeur={f.position ? String(f.position.lng) : ''} onChange={t => { const n = Number(t.replace(',', '.')); setFiche({ position: Number.isFinite(n) && t.trim() ? { lat: f.position?.lat ?? 0, lng: n } : undefined }); }} clavier="numbers-and-punctuation" placeholder="9.4673" /></View>
-        </View>
+        <ChoixPosition position={f.position} onChange={pos => setFiche({ position: pos })} />
+        <T v="petit">« Je suis sur place », fait devant le logement, permet aussi le badge « Visite certifiée ».</T>
         <Champ label="Ville" valeur={b.base.ville} onChange={t => setBase({ ville: t })} placeholder="Libreville, Port-Gentil…" auto="words" />
         <Champ label="Quartier" valeur={f.quartier ?? ''} onChange={t => setFiche({ quartier: t })} placeholder="Ex. Batterie IV" auto="words" maxLength={120} />
         <Champ label="Repère" valeur={f.repere ?? ''} onChange={t => setFiche({ repere: t })} placeholder="Ex. derrière la pharmacie X, portail bleu" auto="sentences" maxLength={300} />
@@ -246,16 +269,17 @@ export function PublierLogement({ retour, quota, ceMois, aModifier }: { retour: 
           logement: { ...(f as Partial<FicheLogement>), medias: b.medias, positionPublique: f.position, completude, certifiee: f.position ? calculerCertification({ position: f.position, medias: b.medias }) : false } }} />
       </>}
 
-      {erreurs.length > 0 && <Carte plat accent={c.erreur}><View style={{ padding: 14, gap: 4 }}><T v="carte" couleur={c.erreur}>À compléter</T>{erreurs.map(x => <T key={x} v="petit">• {x}</T>)}</View></Carte>}
+      <ListeErreurs erreurs={erreurs} etapeDe={etapeDe} etapes={ETAPES} onAller={k => { maj(x => ({ ...x, etape: k }), true); }} />
       <View style={{ flexDirection: 'row', gap: 10, marginTop: 6 }}>
         {e > 0 && <Bouton label="Retour" variante="fantome" icone="retour" onPress={() => aller(e - 1)} style={{ flex: 1 }} />}
         {e < ETAPES.length - 1
           ? <Bouton label="Suivant" onPress={() => aller(e + 1)} desactive={e === 0 && (!f.typeBien || !b.base.titre.trim())} style={{ flex: 1 }} />
-          : <Bouton label="Envoyer pour relecture" icone="envoyer" charge={occupe} desactive={quotaAtteint || f.consentementOccupants !== true} onPress={envoyer} style={{ flex: 1 }} />}
+          : <Bouton label="Envoyer pour relecture" icone="envoyer" charge={occupe} desactive={f.consentementOccupants !== true} onPress={envoyer} style={{ flex: 1 }} />}
       </View>
       {e === 0 && (!f.typeBien || !b.base.titre.trim()) && <T v="petit">Choisissez le type de bien et donnez un titre pour continuer.</T>}
       <Rangee>{ETAPES.map((l, i) => <Puce key={l} label={`${i + 1}. ${l}`} actif={i === e} onPress={() => aller(i)} />)}</Rangee>
-      <Bouton label="Abandonner le brouillon" variante="fantome" petit onPress={abandonner} />
+      <Bouton label={b.annonceId ? 'Annuler les modifications' : 'Abandonner le brouillon'} variante="fantome" petit onPress={abandonner} />
+      <PaiementAnnonce quota={quota} visible={payer} onClose={() => setPayer(false)} onPaye={() => { setPayer(false); chargerQuotaAnnonces().then(setQuota).catch(() => {}); envoyer(); }} />
       {dialogue}
     </Ecran>
   );

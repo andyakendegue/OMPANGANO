@@ -16,12 +16,14 @@ export function useContenu<T extends Ligne = Ligne>(collection: string) {
 /** Plusieurs collections à la fois. */
 export function useContenus(collections: string[]) {
   const [res, setRes] = useState<Record<string, Ligne[]>>({});
+  /** Collections servies par la copie livrée avec l'app (hors ligne, ou inconnues du serveur). */
+  const [demo, setDemo] = useState<Record<string, boolean>>({});
   const [chargement, setChargement] = useState(true);
   const cle = collections.join(',');
   useEffect(() => {
     let annule = false;
-    Promise.all(collections.map(c => chargerContenu(c).then(r => [c, r.lignes] as const))).then(r => { if (!annule) { setRes(Object.fromEntries(r)); setChargement(false); } });
+    Promise.all(collections.map(c => chargerContenu(c).then(r => [c, r.lignes, r.demo] as const))).then(r => { if (!annule) { setRes(Object.fromEntries(r.map(x => [x[0], x[1]]))); setDemo(Object.fromEntries(r.map(x => [x[0], x[2]]))); setChargement(false); } });
     return () => { annule = true; };
   }, [cle]); // eslint-disable-line react-hooks/exhaustive-deps
-  return { res, chargement };
+  return { res, demo, chargement };
 }

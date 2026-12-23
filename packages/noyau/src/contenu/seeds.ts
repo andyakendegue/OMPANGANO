@@ -11,6 +11,7 @@ import artistes from '../../contenu/artistes.json';
 import bibliotheque from '../../contenu/bibliotheque.json';
 import categories_annonces from '../../contenu/categories_annonces.json';
 import categories_lieux from '../../contenu/categories_lieux.json';
+import types_commerces from '../../contenu/types_commerces.json';
 import chaines_tv from '../../contenu/chaines_tv.json';
 import chapitres from '../../contenu/chapitres.json';
 import cours_artisans from '../../contenu/cours_artisans.json';
@@ -42,6 +43,7 @@ export const SEEDS: Record<string, Record<string, unknown>[]> = {
   bibliotheque: bibliotheque,
   categories_annonces: categories_annonces,
   categories_lieux: categories_lieux,
+  types_commerces: types_commerces,
   chaines_tv: chaines_tv,
   chapitres: chapitres,
   cours_artisans: cours_artisans,

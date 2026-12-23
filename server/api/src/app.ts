@@ -1195,13 +1195,13 @@ export async function buildApp(deps: Deps): Promise<FastifyInstance> {
     if (err) fail(403, err);
     const ct = str(body.contentType) ? body.contentType.split(';')[0].trim().toLowerCase() : '';
     if (str(path) && path.startsWith('annonces/')) {
-      // Annonces : photos (jpeg, png, webp) 15 Mo, vidéos (mp4, quicktime) 50 Mo ; 60 URL par jour et par compte.
+      // Annonces : photos (jpeg, png, webp) 15 Mo, vidéos (mp4, quicktime) 50 Mo ; 160 fichiers par jour et par compte.
       const video = /^video\/(mp4|quicktime)$/.test(ct);
       if (!video && !/^image\/(jpeg|png|webp)$/.test(ct)) fail(400, 'Seules les photos (JPEG, PNG, WebP) et les vidéos (MP4, MOV) sont acceptées.');
       const taille = Number(body.size);
       if (!Number.isFinite(taille) || taille <= 0) fail(400, 'Taille du fichier requise.');
       if (taille > (video ? MAX_UPLOAD_VIDEO_BYTES : MAX_UPLOAD_BYTES)) fail(413, video ? 'Vidéo trop lourde (50 Mo maximum).' : 'Photo trop lourde (15 Mo maximum).');
-      const n = await db.query<any>(`SELECT count(*)::int AS n FROM medias_annonces_envois WHERE user_id = $1 AND at > clock_timestamp() - interval '1 day'`, [a.auth.uid]);
+      const n = await db.query<any>(`SELECT count(DISTINCT chemin)::int AS n FROM medias_annonces_envois WHERE user_id = $1 AND chemin <> $2 AND at > clock_timestamp() - interval '1 day'`, [a.auth.uid, path]);
       if (n[0].n >= MAX_ENVOIS_ANNONCES_JOUR) fail(429, 'Trop de médias envoyés aujourd\'hui. Réessayez demain.');
       await db.query(`INSERT INTO medias_annonces_envois (user_id, chemin, octets) VALUES ($1,$2,$3)`, [a.auth.uid, path, taille]);
       const uploadUrl = await storage.presignPut(path, ct, taille, UPLOAD_URL_TTL_S);

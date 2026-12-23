@@ -13,7 +13,16 @@ import { nouvelId, type MediaLocal } from './medias';
 
 let CLE = 'nkala_brouillon_logement';
 /** Choisit le brouillon actif : logement (par défaut) ou annonce d'une autre catégorie (un seul formulaire ouvert à la fois). */
-export const utiliserBrouillon = (cle: 'nkala_brouillon_logement' | 'nkala_brouillon_annonce') => { CLE = cle; };
+export const utiliserBrouillon = (cle: 'nkala_brouillon_logement' | 'nkala_brouillon_modification' | `nkala_brouillon_annonce_${string}`) => { CLE = cle; };
+/** Avant le 23 déc. 2026, les catégories partageaient un seul brouillon : en ouvrir une autre l'écrasait. Il passe dans sa catégorie. */
+export async function reprendreAncienBrouillon(categorie: string) {
+  try {
+    const v = await AsyncStorage.getItem('nkala_brouillon_annonce');
+    if (!v || (JSON.parse(v).fiche as { categorie?: string })?.categorie !== categorie) return;
+    if (!(await AsyncStorage.getItem(CLE))) await AsyncStorage.setItem(CLE, v);
+    await AsyncStorage.removeItem('nkala_brouillon_annonce');
+  } catch { /* brouillon illisible */ }
+}
 
 export interface BaseBrouillon { titre: string; description: string; prix: string; ville: string; telephone: string; whatsappIdentique: boolean }
 export interface BrouillonLogement {
@@ -36,21 +45,79 @@ export function nouveauBrouillon(): BrouillonLogement {
   };
 }
 
+/** Annonce telle que la renvoie « Mes annonces » (médias signés, positions privées de l'auteur). */
+export interface AnnonceAModifier {
+  id: string; titre?: string; description?: string; prix?: number; ville?: string; telephone?: string; categorie_id?: string;
+  logement?: Record<string, any>; fiche?: Record<string, any>;
+  prive?: { position?: { lat: number; lng: number }; positionsMedias?: Record<string, { lat: number; lng: number }> };
+}
+/** Rouvre une annonce envoyée : ses médias sont déjà dans le stockage, seuls ceux qu'on ajoute seront envoyés. */
+export function brouillonDepuisAnnonce(a: AnnonceAModifier): BrouillonLogement {
+  const f = a.logement ?? a.fiche;
+  // Ancienne annonce sans fiche (titre et prix seulement) : on part d'une fiche vide, avec ce qui est connu
+  if (!f?.brouillonId) {
+    const n = nouveauBrouillon();
+    return {
+      ...n, annonceId: a.id,
+      base: { ...n.base, titre: a.titre ?? '', description: a.description ?? '', prix: a.prix ? String(a.prix) : '', ville: a.ville ?? '', telephone: a.telephone ?? '' },
+      ...(a.categorie_id === 'logement' ? {} : { fiche: { version: 1, categorie: a.categorie_id, champs: {} } as never }),
+    };
+  }
+  const { medias, couvertureUrl: _c, positionPublique, completude: _k, certifiee: _v, ecartMediasM: _e, position, ...reste } = f;
+  const memeNumero = !reste.whatsapp || reste.whatsapp === a.telephone;
+  return {
+    brouillonId: f.brouillonId, annonceId: a.id, etape: 0, maj: Date.now(),
+    base: { titre: a.titre ?? '', description: a.description ?? '', prix: a.prix ? String(a.prix) : '', ville: a.ville ?? '', telephone: a.telephone ?? '', whatsappIdentique: memeNumero },
+    fiche: { ...reste, position: a.prive?.position ?? position ?? (f.masquee ? undefined : positionPublique) },
+    medias: ((medias ?? []) as (MediaLocal & { url?: string; urlVignette?: string; urlHd?: string })[]).map(({ url, urlVignette, urlHd: _h, ...m }) => {
+      const p = a.prive?.positionsMedias?.[m.id];
+      return {
+        ...m, ...(p ? { capturedLat: p.lat, capturedLng: p.lng } : {}), uri: url, uriVignette: urlVignette,
+        mime: m.type === 'video' ? (/\.mov$/i.test(m.chemin) ? 'video/quicktime' : 'video/mp4') : 'image/jpeg',
+        envoye: { principal: true, vignette: true, hd: true },
+      };
+    }),
+  };
+}
+
 /** Un seul accès à la fois : l'envoi en cours ne doit pas écraser une modification faite entre-temps. */
 let verrou: Promise<unknown> = Promise.resolve();
 const exclusif = <T,>(f: () => Promise<T>): Promise<T> => { const r = verrou.then(f, f); verrou = r.catch(() => {}); return r; };
 
-export async function lireBrouillon(): Promise<BrouillonLogement | null> {
-  try { const v = await AsyncStorage.getItem(CLE); return v ? (JSON.parse(v) as BrouillonLogement) : null; } catch { return null; }
+export async function lireBrouillon(cle = CLE): Promise<BrouillonLogement | null> {
+  try { const v = await AsyncStorage.getItem(cle); return v ? (JSON.parse(v) as BrouillonLogement) : null; } catch { return null; }
 }
-export const ecrireBrouillon = (b: BrouillonLogement) => exclusif(() => AsyncStorage.setItem(CLE, JSON.stringify({ ...b, maj: Date.now() })).catch(() => {}));
+export const ecrireBrouillon = (b: BrouillonLogement) => { const cle = CLE; return exclusif(async () => {
+  // L'envoi a pu avancer pendant la frappe : ce qui est noté « envoyé » le reste (sinon le fichier repartait et l'annonce restait bloquée)
+  let medias = b.medias;
+  try {
+    const v = await AsyncStorage.getItem(cle), avant = v ? (JSON.parse(v) as BrouillonLogement) : null;
+    if (avant?.brouillonId === b.brouillonId) medias = b.medias.map(m => { const x = avant.medias.find(y => y.id === m.id && y.chemin === m.chemin); return x ? { ...m, envoye: { ...m.envoye, ...x.envoye } } : m; });
+  } catch { /* premier enregistrement */ }
+  await AsyncStorage.setItem(cle, JSON.stringify({ ...b, medias, maj: Date.now() })).catch(() => {});
+}); };
+/**
+ * Prépare un nouvel essai : les fichiers en erreur redeviennent « à envoyer ». `absents` : chemins que le serveur n'a pas trouvés
+ * (« envoyé » sur le téléphone, mais jamais arrivé). Renvoie le brouillon à jour.
+ */
+export const remettreEnFile = (absents: string[] = []) => modifier(b => {
+  for (const m of b.medias) {
+    delete m.erreur;
+    if (m.uri && absents.includes(m.chemin)) m.envoye = { ...m.envoye, principal: false };
+    if (m.uriVignette && m.cheminVignette && absents.includes(m.cheminVignette)) m.envoye = { ...m.envoye, vignette: false };
+    if (m.uriHd && m.cheminHd && absents.includes(m.cheminHd)) m.envoye = { ...m.envoye, hd: false };
+  }
+});
+/** Pourquoi l'envoi s'est arrêté, en clair (réponse du serveur ou réseau). */
+let motif = '';
+export const motifArret = () => motif;
 /** Modifie le brouillon enregistré (utilisé par l'envoi, pour ne pas écraser ce que l'écran vient de changer). */
-const modifier = (f: (b: BrouillonLogement) => void) => exclusif(async () => {
-  const v = await AsyncStorage.getItem(CLE).catch(() => null);
+const modifier = (f: (b: BrouillonLogement) => void, CLE_ = CLE) => exclusif(async () => {
+  const v = await AsyncStorage.getItem(CLE_).catch(() => null);
   if (!v) return null;
   const b = JSON.parse(v) as BrouillonLogement;
   f(b);
-  await AsyncStorage.setItem(CLE, JSON.stringify(b)).catch(() => {});
+  await AsyncStorage.setItem(CLE_, JSON.stringify(b)).catch(() => {});
   return b;
 });
 
@@ -86,20 +153,23 @@ export function attribuerChemins(m: MediaLocal, uid: string, brouillonId: string
   };
 }
 
-async function envoyerFichier(uri: string, chemin: string, mime: string, octets: number): Promise<'ok' | 'refus' | 'reessayer'> {
+export async function envoyerFichier(uri: string, chemin: string, mime: string, octets: number): Promise<'ok' | 'refus' | 'reessayer'> {
   try {
     let taille = octets;
     let blob: Blob | null = null;
     if (Platform.OS === 'web') { blob = await (await fetch(uri)).blob(); taille = blob.size; }
-    else { const i = await FileSystem.getInfoAsync(uri); if (!i.exists) return 'refus'; taille = ('size' in i && i.size) || octets; }
+    else { const i = await FileSystem.getInfoAsync(uri); if (!i.exists) { motif = 'Fichier perdu sur ce téléphone : retirez-le et ajoutez-le de nouveau.'; return 'refus'; } taille = ('size' in i && i.size) || octets; }
     const { uploadUrl, headers } = await demanderUrlEnvoi(chemin, mime, taille);
     if (Platform.OS === 'web') {
       const r = await fetch(uploadUrl, { method: 'PUT', headers, body: blob });
+      if (!r.ok) motif = `Le stockage a refusé le fichier (${r.status}).`;
       return r.ok ? 'ok' : r.status >= 400 && r.status < 500 && r.status !== 408 && r.status !== 429 ? 'refus' : 'reessayer';
     }
     const r = await FileSystem.uploadAsync(uploadUrl, uri, { httpMethod: 'PUT', headers, uploadType: FileSystem.FileSystemUploadType.BINARY_CONTENT });
+    if (r.status >= 300) motif = `Le stockage a refusé le fichier (${r.status}).`;
     return r.status >= 200 && r.status < 300 ? 'ok' : r.status >= 400 && r.status < 500 && r.status !== 408 && r.status !== 429 ? 'refus' : 'reessayer';
   } catch (e) {
+    motif = (e as Error).message || 'Réseau indisponible.';
     return isPermanentApiError(e) ? 'refus' : 'reessayer';
   }
 }
@@ -121,41 +191,51 @@ export function progressionDe(b: BrouillonLogement | null): Omit<Progression, 'e
 }
 export const tousEnvoyes = (b: BrouillonLogement | null) => !!b && b.medias.every(m => !m.erreur && parties(m).every(p => m.envoye[p.cle]));
 
-let enCours = false;
+let cours: Promise<boolean> | null = null;
+let encore = false;
+let ecouteur: ((b: BrouillonLogement) => void) | undefined;
 /**
  * Envoie tout ce qui reste à envoyer du brouillon enregistré. `onMaj` reçoit le brouillon après chaque partie envoyée.
- * Renvoie false si l'envoi s'est arrêté (réseau) : il reprendra au prochain appel.
+ * Renvoie false si l'envoi s'est arrêté (réseau) : il reprendra au prochain appel. Un appel pendant un envoi attend sa fin et
+ * emporte les médias ajoutés entre-temps (avant, il échouait aussitôt : « pas encore tous envoyés »).
  */
-export async function envoyerMedias(onMaj?: (b: BrouillonLogement) => void): Promise<boolean> {
-  if (enCours) return false;
-  enCours = true;
-  try {
-    const net = await NetInfo.fetch().catch(() => null);
-    if (net && net.isConnected === false) return false;
-    const b0 = await lireBrouillon();
-    if (!b0) return true;
-    for (const m0 of b0.medias) {
-      for (const p of parties(m0)) {
-        const actuel = (await lireBrouillon())?.medias.find(x => x.id === m0.id);
-        if (!actuel || actuel.envoye[p.cle] || actuel.erreur) continue; // retiré ou déjà fait entre-temps
-        if (!p.uri) {
-          const b = await modifier(x => { const mm = x.medias.find(y => y.id === m0.id); if (mm) mm.erreur = 'Fichier perdu sur cet appareil : retirez-le et ajoutez-le de nouveau.'; });
-          if (b) onMaj?.(b);
-          continue;
-        }
-        const r = await envoyerFichier(p.uri, p.chemin!, p.mime, p.octets);
-        if (r === 'reessayer') return false;
-        const b = await modifier(x => {
-          const mm = x.medias.find(y => y.id === m0.id);
-          if (!mm) return;
-          if (r === 'ok') mm.envoye = { ...mm.envoye, [p.cle]: true };
-          else mm.erreur = 'Envoi refusé (format ou taille).';
-        });
-        if (b) onMaj?.(b);
+export function envoyerMedias(onMaj?: (b: BrouillonLogement) => void): Promise<boolean> {
+  ecouteur = onMaj;
+  if (cours) { encore = true; return cours; }
+  cours = (async () => {
+    try {
+      for (;;) {
+        encore = false;
+        const fini = await passe();
+        if (!encore) { cours = null; return fini; }
       }
+    } catch (e) { motif = (e as Error).message; cours = null; return false; }
+  })();
+  return cours;
+}
+async function passe(): Promise<boolean> {
+  const cle = CLE;
+  const net = await NetInfo.fetch().catch(() => null);
+  if (net && net.isConnected === false) { motif = 'Pas de réseau.'; return false; }
+  const b0 = await lireBrouillon(cle);
+  if (!b0) return true;
+  for (const m0 of b0.medias) {
+    for (const p of parties(m0)) {
+      const actuel = (await lireBrouillon(cle))?.medias.find(x => x.id === m0.id);
+      if (!actuel || actuel.envoye[p.cle] || actuel.erreur) continue; // retiré ou déjà fait entre-temps
+      motif = '';
+      const r = p.uri ? await envoyerFichier(p.uri, p.chemin!, p.mime, p.octets) : 'refus';
+      if (r === 'reessayer') return false;
+      const b = await modifier(x => {
+        const mm = x.medias.find(y => y.id === m0.id);
+        if (!mm) return;
+        if (r === 'ok') mm.envoye = { ...mm.envoye, [p.cle]: true };
+        else mm.erreur = p.uri ? motif || 'Envoi refusé (format ou taille).' : 'Fichier perdu sur cet appareil : retirez-le et ajoutez-le de nouveau.';
+      }, cle);
+      if (b) ecouteur?.(b);
     }
-    return tousEnvoyes(await lireBrouillon());
-  } finally { enCours = false; }
+  }
+  return tousEnvoyes(await lireBrouillon(cle));
 }
 
 /** Relance l'envoi dès que le réseau revient. Renvoie la fonction de désabonnement. */

@@ -25,12 +25,12 @@ export async function reglageAnnonces(q: Queryable): Promise<ReglageAnnonces> {
 
 /** Valide la fiche, vérifie la présence de chaque fichier, recalcule complétude et certification. */
 export async function preparerAnnonceGenerique(storage: MediaStorage, uid: string, id: string, brut: unknown, base: { titre?: string; description?: string; prix?: number; telephone?: string }):
-  Promise<{ ok: true; fiche: AnnoncePublique; privee: LogementPrive | null; lat: number; lng: number } | { ok: false; erreurs: string[] }> {
+  Promise<{ ok: true; fiche: AnnoncePublique; privee: LogementPrive | null; lat: number; lng: number } | { ok: false; erreurs: string[]; absents?: string[] }> {
   const v = validerFicheAnnonce(brut, uid);
   if (!v.ok) return v;
   const absents: string[] = [];
-  for (const c of cheminsDe(v.fiche)) if (!(await storage.exists(c))) absents.push(c.split('/').pop()!);
-  if (absents.length) return { ok: false, erreurs: [`Médias introuvables dans le stockage (envoi incomplet) : ${absents.slice(0, 5).join(', ')}${absents.length > 5 ? '…' : ''}.`] };
+  for (const c of cheminsDe(v.fiche)) if (!(await storage.exists(c))) absents.push(c);
+  if (absents.length) return { ok: false, erreurs: [`${absents.length} fichier${absents.length > 1 ? 's ne sont pas arrivés' : ' n\'est pas arrivé'} (envoi incomplet) : ils vont être renvoyés.`], absents };
   const { fiche, privee } = preparerAnnoncePublique(v.fiche, id, base);
   return { ok: true, fiche, privee, lat: fiche.positionPublique.lat, lng: fiche.positionPublique.lng };
 }

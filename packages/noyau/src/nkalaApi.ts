@@ -124,7 +124,7 @@ export const mesCertificats = () => api<CertificatOnenji[]>('GET', '/v1/onenji/c
 export const verifierCertificat = (numero: string) => api<{ valide: boolean; numero: string; nom: string; titre: string; le: string }>('GET', `/pub/certificats/${encodeURIComponent(numero)}`);
 
 // ------------------------------------------------------------------ contenus d'utilisateurs, annonces, sondages
-export type CollectionUtilisateur = 'annonces' | 'signalements' | 'idees' | 'taxi_demandes' | 'avis';
+export type CollectionUtilisateur = 'annonces' | 'signalements' | 'idees' | 'taxi_demandes' | 'avis' | 'lieux_proposes';
 export const publierContenu = (collection: CollectionUtilisateur, data: Record<string, unknown>) => api<{ id: string; statut: string }>('POST', `/v1/utilisateur/${collection}`, data);
 export const mesContenus = (collection: CollectionUtilisateur) => api<Record<string, any>[]>('GET', `/v1/utilisateur/${collection}`);
 export const supprimerContenu = (collection: CollectionUtilisateur, id: string) => api('DELETE', `/v1/utilisateur/${collection}/${id}`);

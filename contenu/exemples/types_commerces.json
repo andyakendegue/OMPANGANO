@@ -1,0 +1,2891 @@
+[
+ {
+  "id": "hopital",
+  "categorie_id": "sante",
+  "titre": "Hôpital",
+  "synonymes": [
+   "urgences",
+   "CHU",
+   "soins"
+  ],
+  "ordre": 101,
+  "publie": true
+ },
+ {
+  "id": "clinique",
+  "categorie_id": "sante",
+  "titre": "Clinique",
+  "synonymes": [
+   "cabinet médical",
+   "soins"
+  ],
+  "ordre": 102,
+  "publie": true
+ },
+ {
+  "id": "dispensaire",
+  "categorie_id": "sante",
+  "titre": "Dispensaire",
+  "synonymes": [
+   "centre de santé",
+   "infirmerie"
+  ],
+  "ordre": 103,
+  "publie": true
+ },
+ {
+  "id": "laboratoire-d-analyses",
+  "categorie_id": "sante",
+  "titre": "Laboratoire d'analyses",
+  "synonymes": [
+   "prise de sang",
+   "examens"
+  ],
+  "ordre": 104,
+  "publie": true
+ },
+ {
+  "id": "medecin",
+  "categorie_id": "sante",
+  "titre": "Médecin",
+  "synonymes": [
+   "docteur",
+   "consultation"
+  ],
+  "ordre": 105,
+  "publie": true
+ },
+ {
+  "id": "infirmier-a-domicile",
+  "categorie_id": "sante",
+  "titre": "Infirmier à domicile",
+  "synonymes": [
+   "soins",
+   "piqûre",
+   "pansement"
+  ],
+  "ordre": 106,
+  "publie": true
+ },
+ {
+  "id": "sage-femme-et-maternite",
+  "categorie_id": "sante",
+  "titre": "Sage-femme et maternité",
+  "synonymes": [
+   "accouchement",
+   "grossesse"
+  ],
+  "ordre": 107,
+  "publie": true
+ },
+ {
+  "id": "dentiste",
+  "categorie_id": "sante",
+  "titre": "Dentiste",
+  "synonymes": [
+   "dents"
+  ],
+  "ordre": 108,
+  "publie": true
+ },
+ {
+  "id": "opticien",
+  "categorie_id": "sante",
+  "titre": "Opticien",
+  "synonymes": [
+   "lunettes",
+   "verres",
+   "vue"
+  ],
+  "ordre": 109,
+  "publie": true
+ },
+ {
+  "id": "kinesitherapeute",
+  "categorie_id": "sante",
+  "titre": "Kinésithérapeute",
+  "synonymes": [
+   "kiné",
+   "rééducation"
+  ],
+  "ordre": 110,
+  "publie": true
+ },
+ {
+  "id": "veterinaire",
+  "categorie_id": "sante",
+  "titre": "Vétérinaire",
+  "synonymes": [
+   "animaux",
+   "vaccin"
+  ],
+  "ordre": 111,
+  "publie": true
+ },
+ {
+  "id": "pharmacie",
+  "categorie_id": "pharmacie",
+  "titre": "Pharmacie",
+  "synonymes": [
+   "médicaments",
+   "officine"
+  ],
+  "ordre": 201,
+  "publie": true
+ },
+ {
+  "id": "parapharmacie",
+  "categorie_id": "pharmacie",
+  "titre": "Parapharmacie",
+  "synonymes": [
+   "soins",
+   "matériel médical"
+  ],
+  "ordre": 202,
+  "publie": true
+ },
+ {
+  "id": "marche",
+  "categorie_id": "marches",
+  "titre": "Marché",
+  "synonymes": [
+   "étals",
+   "vivres"
+  ],
+  "ordre": 301,
+  "publie": true
+ },
+ {
+  "id": "galerie-marchande",
+  "categorie_id": "marches",
+  "titre": "Galerie marchande",
+  "synonymes": [
+   "boutiques"
+  ],
+  "ordre": 302,
+  "publie": true
+ },
+ {
+  "id": "centre-commercial",
+  "categorie_id": "marches",
+  "titre": "Centre commercial",
+  "synonymes": [
+   "mall",
+   "magasins"
+  ],
+  "ordre": 303,
+  "publie": true
+ },
+ {
+  "id": "marche-de-nuit",
+  "categorie_id": "marches",
+  "titre": "Marché de nuit",
+  "synonymes": [
+   "soir"
+  ],
+  "ordre": 304,
+  "publie": true
+ },
+ {
+  "id": "marche-aux-poissons",
+  "categorie_id": "marches",
+  "titre": "Marché aux poissons",
+  "synonymes": [
+   "débarcadère",
+   "pêche",
+   "mareyeuses"
+  ],
+  "ordre": 305,
+  "publie": true
+ },
+ {
+  "id": "deballage-et-vente-de-rue",
+  "categorie_id": "marches",
+  "titre": "Déballage et vente de rue",
+  "synonymes": [
+   "promotions"
+  ],
+  "ordre": 306,
+  "publie": true
+ },
+ {
+  "id": "boutique-de-quartier",
+  "categorie_id": "commerces",
+  "titre": "Boutique de quartier",
+  "synonymes": [
+   "épicerie",
+   "alimentation générale",
+   "dépannage",
+   "savon",
+   "riz",
+   "huile"
+  ],
+  "ordre": 401,
+  "publie": true
+ },
+ {
+  "id": "superette",
+  "categorie_id": "commerces",
+  "titre": "Supérette",
+  "synonymes": [
+   "épicerie",
+   "libre-service"
+  ],
+  "ordre": 402,
+  "publie": true
+ },
+ {
+  "id": "supermarche",
+  "categorie_id": "commerces",
+  "titre": "Supermarché",
+  "synonymes": [
+   "courses",
+   "hypermarché",
+   "grande surface"
+  ],
+  "ordre": 403,
+  "publie": true
+ },
+ {
+  "id": "grossiste",
+  "categorie_id": "commerces",
+  "titre": "Grossiste",
+  "synonymes": [
+   "demi-gros",
+   "cartons",
+   "sacs de riz"
+  ],
+  "ordre": 404,
+  "publie": true
+ },
+ {
+  "id": "boulangerie",
+  "categorie_id": "commerces",
+  "titre": "Boulangerie",
+  "synonymes": [
+   "pain",
+   "viennoiserie",
+   "baguette"
+  ],
+  "ordre": 405,
+  "publie": true
+ },
+ {
+  "id": "depot-de-pain",
+  "categorie_id": "commerces",
+  "titre": "Dépôt de pain",
+  "synonymes": [
+   "pain",
+   "baguette"
+  ],
+  "ordre": 406,
+  "publie": true
+ },
+ {
+  "id": "patisserie",
+  "categorie_id": "commerces",
+  "titre": "Pâtisserie",
+  "synonymes": [
+   "gâteaux",
+   "anniversaire"
+  ],
+  "ordre": 407,
+  "publie": true
+ },
+ {
+  "id": "boucherie",
+  "categorie_id": "commerces",
+  "titre": "Boucherie",
+  "synonymes": [
+   "viande",
+   "bœuf",
+   "charcuterie"
+  ],
+  "ordre": 408,
+  "publie": true
+ },
+ {
+  "id": "poissonnerie",
+  "categorie_id": "commerces",
+  "titre": "Poissonnerie",
+  "synonymes": [
+   "poisson",
+   "crevettes",
+   "surgelés"
+  ],
+  "ordre": 409,
+  "publie": true
+ },
+ {
+  "id": "vendeur-de-surgeles",
+  "categorie_id": "commerces",
+  "titre": "Vendeur de surgelés",
+  "synonymes": [
+   "poulet congelé",
+   "cartons",
+   "chambre froide"
+  ],
+  "ordre": 410,
+  "publie": true
+ },
+ {
+  "id": "vendeur-de-poisson-fume",
+  "categorie_id": "commerces",
+  "titre": "Vendeur de poisson fumé",
+  "synonymes": [
+   "poisson salé",
+   "fumage"
+  ],
+  "ordre": 411,
+  "publie": true
+ },
+ {
+  "id": "vendeur-de-fruits-et-legumes",
+  "categorie_id": "commerces",
+  "titre": "Vendeur de fruits et légumes",
+  "synonymes": [
+   "tomates",
+   "oignons",
+   "bananes",
+   "mangues"
+  ],
+  "ordre": 412,
+  "publie": true
+ },
+ {
+  "id": "vendeur-de-vivres-frais",
+  "categorie_id": "commerces",
+  "titre": "Vendeur de vivres frais",
+  "synonymes": [
+   "manioc",
+   "banane plantain",
+   "taro",
+   "igname",
+   "atanga"
+  ],
+  "ordre": 413,
+  "publie": true
+ },
+ {
+  "id": "vendeuse-de-batons-de-manioc",
+  "categorie_id": "commerces",
+  "titre": "Vendeuse de bâtons de manioc",
+  "synonymes": [
+   "manioc",
+   "feuilles"
+  ],
+  "ordre": 414,
+  "publie": true
+ },
+ {
+  "id": "vendeur-d-epices-et-condiments",
+  "categorie_id": "commerces",
+  "titre": "Vendeur d'épices et condiments",
+  "synonymes": [
+   "piment",
+   "arachide",
+   "odika",
+   "chocolat indigène"
+  ],
+  "ordre": 415,
+  "publie": true
+ },
+ {
+  "id": "depot-de-boissons",
+  "categorie_id": "commerces",
+  "titre": "Dépôt de boissons",
+  "synonymes": [
+   "bière",
+   "jus",
+   "eau",
+   "casiers",
+   "boissons gazeuses"
+  ],
+  "ordre": 416,
+  "publie": true
+ },
+ {
+  "id": "cave-a-vins",
+  "categorie_id": "commerces",
+  "titre": "Cave à vins",
+  "synonymes": [
+   "vin",
+   "liqueurs",
+   "champagne"
+  ],
+  "ordre": 417,
+  "publie": true
+ },
+ {
+  "id": "vendeur-d-oeufs-et-de-poulets",
+  "categorie_id": "commerces",
+  "titre": "Vendeur d'œufs et de poulets",
+  "synonymes": [
+   "volaille",
+   "œufs"
+  ],
+  "ordre": 418,
+  "publie": true
+ },
+ {
+  "id": "produits-du-terroir",
+  "categorie_id": "commerces",
+  "titre": "Produits du terroir",
+  "synonymes": [
+   "miel",
+   "huile de palme",
+   "produits locaux"
+  ],
+  "ordre": 419,
+  "publie": true
+ },
+ {
+  "id": "bazar",
+  "categorie_id": "commerces",
+  "titre": "Bazar",
+  "synonymes": [
+   "divers",
+   "plastiques",
+   "jouets"
+  ],
+  "ordre": 420,
+  "publie": true
+ },
+ {
+  "id": "librairie-et-papeterie",
+  "categorie_id": "commerces",
+  "titre": "Librairie et papeterie",
+  "synonymes": [
+   "livres",
+   "cahiers",
+   "fournitures scolaires"
+  ],
+  "ordre": 421,
+  "publie": true
+ },
+ {
+  "id": "kiosque-a-journaux",
+  "categorie_id": "commerces",
+  "titre": "Kiosque à journaux",
+  "synonymes": [
+   "presse",
+   "magazines"
+  ],
+  "ordre": 422,
+  "publie": true
+ },
+ {
+  "id": "jouets-et-articles-de-bebe",
+  "categorie_id": "commerces",
+  "titre": "Jouets et articles de bébé",
+  "synonymes": [
+   "poussette",
+   "couches"
+  ],
+  "ordre": 423,
+  "publie": true
+ },
+ {
+  "id": "articles-de-sport",
+  "categorie_id": "commerces",
+  "titre": "Articles de sport",
+  "synonymes": [
+   "maillots",
+   "ballons"
+  ],
+  "ordre": 424,
+  "publie": true
+ },
+ {
+  "id": "restaurant",
+  "categorie_id": "restaurants",
+  "titre": "Restaurant",
+  "synonymes": [
+   "repas",
+   "cuisine"
+  ],
+  "ordre": 501,
+  "publie": true
+ },
+ {
+  "id": "maquis-et-gargote",
+  "categorie_id": "restaurants",
+  "titre": "Maquis et gargote",
+  "synonymes": [
+   "plat du jour",
+   "cantine",
+   "manger pas cher"
+  ],
+  "ordre": 502,
+  "publie": true
+ },
+ {
+  "id": "vendeur-de-brochettes",
+  "categorie_id": "restaurants",
+  "titre": "Vendeur de brochettes",
+  "synonymes": [
+   "grillades",
+   "viande grillée",
+   "soya",
+   "barbecue"
+  ],
+  "ordre": 503,
+  "publie": true
+ },
+ {
+  "id": "vendeur-de-coupe-coupe",
+  "categorie_id": "restaurants",
+  "titre": "Vendeur de coupé-coupé",
+  "synonymes": [
+   "coupe-coupe",
+   "viande grillée",
+   "bœuf fumé"
+  ],
+  "ordre": 504,
+  "publie": true
+ },
+ {
+  "id": "poisson-et-poulet-braises",
+  "categorie_id": "restaurants",
+  "titre": "Poisson et poulet braisés",
+  "synonymes": [
+   "braisé",
+   "grillades",
+   "poisson braisé"
+  ],
+  "ordre": 505,
+  "publie": true
+ },
+ {
+  "id": "vendeur-de-cafe",
+  "categorie_id": "restaurants",
+  "titre": "Vendeur de café",
+  "synonymes": [
+   "café ambulant",
+   "thé",
+   "nescafé",
+   "petit déjeuner"
+  ],
+  "ordre": 506,
+  "publie": true
+ },
+ {
+  "id": "cafeteria",
+  "categorie_id": "restaurants",
+  "titre": "Cafétéria",
+  "synonymes": [
+   "petit déjeuner",
+   "omelette",
+   "pain",
+   "café"
+  ],
+  "ordre": 507,
+  "publie": true
+ },
+ {
+  "id": "vendeuse-de-beignets",
+  "categorie_id": "restaurants",
+  "titre": "Vendeuse de beignets",
+  "synonymes": [
+   "beignets haricots",
+   "bouillie",
+   "gâteaux"
+  ],
+  "ordre": 508,
+  "publie": true
+ },
+ {
+  "id": "vendeur-de-sandwichs-et-chawarma",
+  "categorie_id": "restaurants",
+  "titre": "Vendeur de sandwichs et chawarma",
+  "synonymes": [
+   "pain garni",
+   "burger",
+   "kebab",
+   "tacos"
+  ],
+  "ordre": 509,
+  "publie": true
+ },
+ {
+  "id": "vendeur-d-arachides-et-de-mais",
+  "categorie_id": "restaurants",
+  "titre": "Vendeur d'arachides et de maïs",
+  "synonymes": [
+   "cacahuètes",
+   "maïs grillé",
+   "grignoter"
+  ],
+  "ordre": 510,
+  "publie": true
+ },
+ {
+  "id": "vendeur-de-jus-et-d-eau-fraiche",
+  "categorie_id": "restaurants",
+  "titre": "Vendeur de jus et d'eau fraîche",
+  "synonymes": [
+   "bissap",
+   "gingembre",
+   "jus naturels",
+   "eau en sachet"
+  ],
+  "ordre": 511,
+  "publie": true
+ },
+ {
+  "id": "glacier",
+  "categorie_id": "restaurants",
+  "titre": "Glacier",
+  "synonymes": [
+   "glaces",
+   "crème glacée",
+   "yaourt"
+  ],
+  "ordre": 512,
+  "publie": true
+ },
+ {
+  "id": "pizzeria",
+  "categorie_id": "restaurants",
+  "titre": "Pizzeria",
+  "synonymes": [
+   "pizza"
+  ],
+  "ordre": 513,
+  "publie": true
+ },
+ {
+  "id": "snack-bar",
+  "categorie_id": "restaurants",
+  "titre": "Snack-bar",
+  "synonymes": [
+   "bar",
+   "boissons",
+   "restauration rapide"
+  ],
+  "ordre": 514,
+  "publie": true
+ },
+ {
+  "id": "bar",
+  "categorie_id": "restaurants",
+  "titre": "Bar",
+  "synonymes": [
+   "bière",
+   "boissons",
+   "bistrot"
+  ],
+  "ordre": 515,
+  "publie": true
+ },
+ {
+  "id": "vin-de-palme-et-boissons-locales",
+  "categorie_id": "restaurants",
+  "titre": "Vin de palme et boissons locales",
+  "synonymes": [
+   "toutou",
+   "vin de canne",
+   "musungu"
+  ],
+  "ordre": 516,
+  "publie": true
+ },
+ {
+  "id": "traiteur",
+  "categorie_id": "restaurants",
+  "titre": "Traiteur",
+  "synonymes": [
+   "repas de fête",
+   "buffet",
+   "plats à emporter"
+  ],
+  "ordre": 517,
+  "publie": true
+ },
+ {
+  "id": "livraison-de-repas",
+  "categorie_id": "restaurants",
+  "titre": "Livraison de repas",
+  "synonymes": [
+   "plats livrés",
+   "commande"
+  ],
+  "ordre": 518,
+  "publie": true
+ },
+ {
+  "id": "depot-de-gaz",
+  "categorie_id": "energie",
+  "titre": "Dépôt de gaz",
+  "synonymes": [
+   "bouteille de gaz",
+   "butane",
+   "recharge de gaz"
+  ],
+  "ordre": 601,
+  "publie": true
+ },
+ {
+  "id": "vendeur-de-charbon-et-de-bois",
+  "categorie_id": "energie",
+  "titre": "Vendeur de charbon et de bois",
+  "synonymes": [
+   "charbon de bois",
+   "bois de chauffe"
+  ],
+  "ordre": 602,
+  "publie": true
+ },
+ {
+  "id": "vendeur-de-petrole",
+  "categorie_id": "energie",
+  "titre": "Vendeur de pétrole",
+  "synonymes": [
+   "pétrole lampant",
+   "lampe"
+  ],
+  "ordre": 603,
+  "publie": true
+ },
+ {
+  "id": "station-service",
+  "categorie_id": "energie",
+  "titre": "Station-service",
+  "synonymes": [
+   "essence",
+   "gasoil",
+   "carburant"
+  ],
+  "ordre": 604,
+  "publie": true
+ },
+ {
+  "id": "vendeur-d-eau",
+  "categorie_id": "energie",
+  "titre": "Vendeur d'eau",
+  "synonymes": [
+   "bonbonne",
+   "bidon",
+   "citerne",
+   "camion-citerne"
+  ],
+  "ordre": 605,
+  "publie": true
+ },
+ {
+  "id": "point-d-eau",
+  "categorie_id": "energie",
+  "titre": "Point d'eau",
+  "synonymes": [
+   "fontaine",
+   "borne-fontaine",
+   "forage",
+   "pompe"
+  ],
+  "ordre": 606,
+  "publie": true
+ },
+ {
+  "id": "recharge-de-telephones-et-de-batteries",
+  "categorie_id": "energie",
+  "titre": "Recharge de téléphones et de batteries",
+  "synonymes": [
+   "charge de batterie",
+   "courant"
+  ],
+  "ordre": 607,
+  "publie": true
+ },
+ {
+  "id": "groupes-electrogenes",
+  "categorie_id": "energie",
+  "titre": "Groupes électrogènes",
+  "synonymes": [
+   "vente",
+   "location",
+   "réparation",
+   "générateur"
+  ],
+  "ordre": 608,
+  "publie": true
+ },
+ {
+  "id": "energie-solaire",
+  "categorie_id": "energie",
+  "titre": "Énergie solaire",
+  "synonymes": [
+   "panneaux",
+   "batteries",
+   "onduleur"
+  ],
+  "ordre": 609,
+  "publie": true
+ },
+ {
+  "id": "paiement-de-factures-d-eau-et-d-electricite",
+  "categorie_id": "energie",
+  "titre": "Paiement de factures d'eau et d'électricité",
+  "synonymes": [
+   "SEEG",
+   "facture"
+  ],
+  "ordre": 610,
+  "publie": true
+ },
+ {
+  "id": "vulcanisateur",
+  "categorie_id": "auto",
+  "titre": "Vulcanisateur",
+  "synonymes": [
+   "pneus",
+   "crevaison",
+   "gonflage",
+   "colleur de pneus"
+  ],
+  "ordre": 701,
+  "publie": true
+ },
+ {
+  "id": "vendeur-de-pneus",
+  "categorie_id": "auto",
+  "titre": "Vendeur de pneus",
+  "synonymes": [
+   "pneus neufs",
+   "pneus d'occasion",
+   "jantes"
+  ],
+  "ordre": 702,
+  "publie": true
+ },
+ {
+  "id": "garage-et-mecanicien-auto",
+  "categorie_id": "auto",
+  "titre": "Garage et mécanicien auto",
+  "synonymes": [
+   "garagiste",
+   "moteur",
+   "vidange",
+   "panne"
+  ],
+  "ordre": 703,
+  "publie": true
+ },
+ {
+  "id": "mecanicien-moto",
+  "categorie_id": "auto",
+  "titre": "Mécanicien moto",
+  "synonymes": [
+   "scooter",
+   "deux-roues"
+  ],
+  "ordre": 704,
+  "publie": true
+ },
+ {
+  "id": "electricien-auto",
+  "categorie_id": "auto",
+  "titre": "Électricien auto",
+  "synonymes": [
+   "batterie",
+   "démarreur",
+   "alternateur"
+  ],
+  "ordre": 705,
+  "publie": true
+ },
+ {
+  "id": "tolier-et-peintre-auto",
+  "categorie_id": "auto",
+  "titre": "Tôlier et peintre auto",
+  "synonymes": [
+   "carrosserie",
+   "bosses",
+   "peinture"
+  ],
+  "ordre": 706,
+  "publie": true
+ },
+ {
+  "id": "climatisation-auto",
+  "categorie_id": "auto",
+  "titre": "Climatisation auto",
+  "synonymes": [
+   "clim",
+   "recharge"
+  ],
+  "ordre": 707,
+  "publie": true
+ },
+ {
+  "id": "pieces-detachees",
+  "categorie_id": "auto",
+  "titre": "Pièces détachées",
+  "synonymes": [
+   "pièces auto",
+   "casse",
+   "occasion",
+   "accessoires"
+  ],
+  "ordre": 708,
+  "publie": true
+ },
+ {
+  "id": "lavage-auto",
+  "categorie_id": "auto",
+  "titre": "Lavage auto",
+  "synonymes": [
+   "car wash",
+   "nettoyage de voiture"
+  ],
+  "ordre": 709,
+  "publie": true
+ },
+ {
+  "id": "vente-de-voitures",
+  "categorie_id": "auto",
+  "titre": "Vente de voitures",
+  "synonymes": [
+   "concession",
+   "parc auto",
+   "occasion"
+  ],
+  "ordre": 710,
+  "publie": true
+ },
+ {
+  "id": "location-de-voitures",
+  "categorie_id": "auto",
+  "titre": "Location de voitures",
+  "synonymes": [
+   "louer une voiture",
+   "chauffeur"
+  ],
+  "ordre": 711,
+  "publie": true
+ },
+ {
+  "id": "depannage-et-remorquage",
+  "categorie_id": "auto",
+  "titre": "Dépannage et remorquage",
+  "synonymes": [
+   "dépanneuse",
+   "panne"
+  ],
+  "ordre": 712,
+  "publie": true
+ },
+ {
+  "id": "reparateur-de-velos",
+  "categorie_id": "auto",
+  "titre": "Réparateur de vélos",
+  "synonymes": [
+   "bicyclette"
+  ],
+  "ordre": 713,
+  "publie": true
+ },
+ {
+  "id": "mecanicien-de-bateau-et-hors-bord",
+  "categorie_id": "auto",
+  "titre": "Mécanicien de bateau et hors-bord",
+  "synonymes": [
+   "moteur",
+   "pirogue"
+  ],
+  "ordre": 714,
+  "publie": true
+ },
+ {
+  "id": "auto-ecole",
+  "categorie_id": "auto",
+  "titre": "Auto-école",
+  "synonymes": [
+   "permis de conduire",
+   "code"
+  ],
+  "ordre": 715,
+  "publie": true
+ },
+ {
+  "id": "reparateur-de-telephones",
+  "categorie_id": "telephonie",
+  "titre": "Réparateur de téléphones",
+  "synonymes": [
+   "écran cassé",
+   "batterie",
+   "déblocage",
+   "dépannage de portable"
+  ],
+  "ordre": 801,
+  "publie": true
+ },
+ {
+  "id": "vendeur-de-telephones",
+  "categorie_id": "telephonie",
+  "titre": "Vendeur de téléphones",
+  "synonymes": [
+   "portables",
+   "smartphones",
+   "neuf",
+   "occasion"
+  ],
+  "ordre": 802,
+  "publie": true
+ },
+ {
+  "id": "accessoires-de-telephone",
+  "categorie_id": "telephonie",
+  "titre": "Accessoires de téléphone",
+  "synonymes": [
+   "chargeur",
+   "coque",
+   "écouteurs",
+   "câble"
+  ],
+  "ordre": 803,
+  "publie": true
+ },
+ {
+  "id": "credit-et-cartes-sim",
+  "categorie_id": "telephonie",
+  "titre": "Crédit et cartes SIM",
+  "synonymes": [
+   "recharge",
+   "forfait",
+   "unités",
+   "Airtel",
+   "Moov"
+  ],
+  "ordre": 804,
+  "publie": true
+ },
+ {
+  "id": "cybercafe",
+  "categorie_id": "telephonie",
+  "titre": "Cybercafé",
+  "synonymes": [
+   "internet",
+   "connexion"
+  ],
+  "ordre": 805,
+  "publie": true
+ },
+ {
+  "id": "impression-et-photocopie",
+  "categorie_id": "telephonie",
+  "titre": "Impression et photocopie",
+  "synonymes": [
+   "photocopies",
+   "scanner",
+   "saisie",
+   "plastification",
+   "reliure"
+  ],
+  "ordre": 806,
+  "publie": true
+ },
+ {
+  "id": "reparateur-d-ordinateurs",
+  "categorie_id": "telephonie",
+  "titre": "Réparateur d'ordinateurs",
+  "synonymes": [
+   "informatique",
+   "maintenance",
+   "virus"
+  ],
+  "ordre": 807,
+  "publie": true
+ },
+ {
+  "id": "vente-de-materiel-informatique",
+  "categorie_id": "telephonie",
+  "titre": "Vente de matériel informatique",
+  "synonymes": [
+   "ordinateur",
+   "imprimante"
+  ],
+  "ordre": 808,
+  "publie": true
+ },
+ {
+  "id": "installation-de-television-et-d-antennes",
+  "categorie_id": "telephonie",
+  "titre": "Installation de télévision et d'antennes",
+  "synonymes": [
+   "satellite",
+   "Canal+",
+   "décodeur"
+  ],
+  "ordre": 809,
+  "publie": true
+ },
+ {
+  "id": "cameras-et-alarmes",
+  "categorie_id": "telephonie",
+  "titre": "Caméras et alarmes",
+  "synonymes": [
+   "vidéosurveillance",
+   "sécurité"
+  ],
+  "ordre": 810,
+  "publie": true
+ },
+ {
+  "id": "banque",
+  "categorie_id": "banques",
+  "titre": "Banque",
+  "synonymes": [
+   "compte",
+   "agence"
+  ],
+  "ordre": 901,
+  "publie": true
+ },
+ {
+  "id": "distributeur-de-billets",
+  "categorie_id": "banques",
+  "titre": "Distributeur de billets",
+  "synonymes": [
+   "DAB",
+   "GAB",
+   "retrait"
+  ],
+  "ordre": 902,
+  "publie": true
+ },
+ {
+  "id": "point-mobile-money",
+  "categorie_id": "banques",
+  "titre": "Point Mobile Money",
+  "synonymes": [
+   "Airtel Money",
+   "Moov Money",
+   "dépôt",
+   "retrait"
+  ],
+  "ordre": 903,
+  "publie": true
+ },
+ {
+  "id": "transfert-d-argent",
+  "categorie_id": "banques",
+  "titre": "Transfert d'argent",
+  "synonymes": [
+   "envoi d'argent",
+   "Western Union",
+   "MoneyGram"
+  ],
+  "ordre": 904,
+  "publie": true
+ },
+ {
+  "id": "microfinance-et-tontine",
+  "categorie_id": "banques",
+  "titre": "Microfinance et tontine",
+  "synonymes": [
+   "épargne",
+   "crédit",
+   "coopérative"
+  ],
+  "ordre": 905,
+  "publie": true
+ },
+ {
+  "id": "bureau-de-change",
+  "categorie_id": "banques",
+  "titre": "Bureau de change",
+  "synonymes": [
+   "devises",
+   "euros",
+   "dollars"
+  ],
+  "ordre": 906,
+  "publie": true
+ },
+ {
+  "id": "assurance",
+  "categorie_id": "banques",
+  "titre": "Assurance",
+  "synonymes": [
+   "assureur",
+   "assurance auto"
+  ],
+  "ordre": 907,
+  "publie": true
+ },
+ {
+  "id": "couturier",
+  "categorie_id": "mode",
+  "titre": "Couturier",
+  "synonymes": [
+   "tailleur",
+   "couturière",
+   "confection",
+   "retouches",
+   "pagne"
+  ],
+  "ordre": 1001,
+  "publie": true
+ },
+ {
+  "id": "brodeur",
+  "categorie_id": "mode",
+  "titre": "Brodeur",
+  "synonymes": [
+   "broderie",
+   "sérigraphie"
+  ],
+  "ordre": 1002,
+  "publie": true
+ },
+ {
+  "id": "vendeur-de-pagnes-et-tissus",
+  "categorie_id": "mode",
+  "titre": "Vendeur de pagnes et tissus",
+  "synonymes": [
+   "wax",
+   "bazin",
+   "tissu",
+   "mercerie"
+  ],
+  "ordre": 1003,
+  "publie": true
+ },
+ {
+  "id": "cordonnier",
+  "categorie_id": "mode",
+  "titre": "Cordonnier",
+  "synonymes": [
+   "réparation de chaussures",
+   "semelle",
+   "sac",
+   "cireur"
+  ],
+  "ordre": 1004,
+  "publie": true
+ },
+ {
+  "id": "cireur-de-chaussures",
+  "categorie_id": "mode",
+  "titre": "Cireur de chaussures",
+  "synonymes": [
+   "cirage"
+  ],
+  "ordre": 1005,
+  "publie": true
+ },
+ {
+  "id": "pret-a-porter",
+  "categorie_id": "mode",
+  "titre": "Prêt-à-porter",
+  "synonymes": [
+   "vêtements",
+   "habits",
+   "boutique de mode"
+  ],
+  "ordre": 1006,
+  "publie": true
+ },
+ {
+  "id": "friperie",
+  "categorie_id": "mode",
+  "titre": "Friperie",
+  "synonymes": [
+   "vêtements d'occasion",
+   "balles"
+  ],
+  "ordre": 1007,
+  "publie": true
+ },
+ {
+  "id": "vendeur-de-chaussures-et-sacs",
+  "categorie_id": "mode",
+  "titre": "Vendeur de chaussures et sacs",
+  "synonymes": [
+   "baskets",
+   "sandales",
+   "maroquinerie"
+  ],
+  "ordre": 1008,
+  "publie": true
+ },
+ {
+  "id": "bijoutier",
+  "categorie_id": "mode",
+  "titre": "Bijoutier",
+  "synonymes": [
+   "bijoux",
+   "or",
+   "argent",
+   "alliances"
+  ],
+  "ordre": 1009,
+  "publie": true
+ },
+ {
+  "id": "bijoux-en-perles",
+  "categorie_id": "mode",
+  "titre": "Bijoux en perles",
+  "synonymes": [
+   "perles",
+   "colliers",
+   "artisanat"
+  ],
+  "ordre": 1010,
+  "publie": true
+ },
+ {
+  "id": "horloger",
+  "categorie_id": "mode",
+  "titre": "Horloger",
+  "synonymes": [
+   "montres",
+   "piles",
+   "réparation"
+  ],
+  "ordre": 1011,
+  "publie": true
+ },
+ {
+  "id": "pressing-et-blanchisserie",
+  "categorie_id": "mode",
+  "titre": "Pressing et blanchisserie",
+  "synonymes": [
+   "lavage",
+   "repassage",
+   "laverie"
+  ],
+  "ordre": 1012,
+  "publie": true
+ },
+ {
+  "id": "salon-de-coiffure",
+  "categorie_id": "beaute",
+  "titre": "Salon de coiffure",
+  "synonymes": [
+   "coiffeur",
+   "coiffeuse",
+   "cheveux"
+  ],
+  "ordre": 1101,
+  "publie": true
+ },
+ {
+  "id": "tresseuse",
+  "categorie_id": "beaute",
+  "titre": "Tresseuse",
+  "synonymes": [
+   "tresses",
+   "nattes",
+   "tissage",
+   "perruque"
+  ],
+  "ordre": 1102,
+  "publie": true
+ },
+ {
+  "id": "coiffeur-pour-hommes",
+  "categorie_id": "beaute",
+  "titre": "Coiffeur pour hommes",
+  "synonymes": [
+   "barbier",
+   "barbe",
+   "coupe"
+  ],
+  "ordre": 1103,
+  "publie": true
+ },
+ {
+  "id": "onglerie",
+  "categorie_id": "beaute",
+  "titre": "Onglerie",
+  "synonymes": [
+   "manucure",
+   "pédicure",
+   "ongles"
+  ],
+  "ordre": 1104,
+  "publie": true
+ },
+ {
+  "id": "institut-de-beaute",
+  "categorie_id": "beaute",
+  "titre": "Institut de beauté",
+  "synonymes": [
+   "soins",
+   "visage",
+   "épilation"
+  ],
+  "ordre": 1105,
+  "publie": true
+ },
+ {
+  "id": "maquilleuse",
+  "categorie_id": "beaute",
+  "titre": "Maquilleuse",
+  "synonymes": [
+   "maquillage",
+   "mariage"
+  ],
+  "ordre": 1106,
+  "publie": true
+ },
+ {
+  "id": "cosmetiques-et-meches",
+  "categorie_id": "beaute",
+  "titre": "Cosmétiques et mèches",
+  "synonymes": [
+   "produits de beauté",
+   "perruques",
+   "crèmes"
+  ],
+  "ordre": 1107,
+  "publie": true
+ },
+ {
+  "id": "parfumerie",
+  "categorie_id": "beaute",
+  "titre": "Parfumerie",
+  "synonymes": [
+   "parfums",
+   "encens"
+  ],
+  "ordre": 1108,
+  "publie": true
+ },
+ {
+  "id": "massage-et-spa",
+  "categorie_id": "beaute",
+  "titre": "Massage et spa",
+  "synonymes": [
+   "bien-être",
+   "hammam"
+  ],
+  "ordre": 1109,
+  "publie": true
+ },
+ {
+  "id": "tatoueur-et-perceur",
+  "categorie_id": "beaute",
+  "titre": "Tatoueur et perceur",
+  "synonymes": [
+   "tatouage",
+   "piercing",
+   "henné"
+  ],
+  "ordre": 1110,
+  "publie": true
+ },
+ {
+  "id": "quincaillerie",
+  "categorie_id": "batiment",
+  "titre": "Quincaillerie",
+  "synonymes": [
+   "clous",
+   "peinture",
+   "outils",
+   "ciment",
+   "visserie"
+  ],
+  "ordre": 1201,
+  "publie": true
+ },
+ {
+  "id": "vendeur-de-materiaux",
+  "categorie_id": "batiment",
+  "titre": "Vendeur de matériaux",
+  "synonymes": [
+   "ciment",
+   "fer à béton",
+   "tôles",
+   "parpaings"
+  ],
+  "ordre": 1202,
+  "publie": true
+ },
+ {
+  "id": "sable-et-gravier",
+  "categorie_id": "batiment",
+  "titre": "Sable et gravier",
+  "synonymes": [
+   "camion de sable",
+   "latérite",
+   "terre"
+  ],
+  "ordre": 1203,
+  "publie": true
+ },
+ {
+  "id": "vendeur-de-bois-et-scierie",
+  "categorie_id": "batiment",
+  "titre": "Vendeur de bois et scierie",
+  "synonymes": [
+   "planches",
+   "chevrons",
+   "contreplaqué"
+  ],
+  "ordre": 1204,
+  "publie": true
+ },
+ {
+  "id": "macon",
+  "categorie_id": "batiment",
+  "titre": "Maçon",
+  "synonymes": [
+   "construction",
+   "mur",
+   "béton",
+   "chape"
+  ],
+  "ordre": 1205,
+  "publie": true
+ },
+ {
+  "id": "plombier",
+  "categorie_id": "batiment",
+  "titre": "Plombier",
+  "synonymes": [
+   "fuite",
+   "robinet",
+   "tuyau",
+   "toilettes"
+  ],
+  "ordre": 1206,
+  "publie": true
+ },
+ {
+  "id": "electricien",
+  "categorie_id": "batiment",
+  "titre": "Électricien",
+  "synonymes": [
+   "courant",
+   "câblage",
+   "compteur",
+   "prise"
+  ],
+  "ordre": 1207,
+  "publie": true
+ },
+ {
+  "id": "menuisier",
+  "categorie_id": "batiment",
+  "titre": "Menuisier",
+  "synonymes": [
+   "portes",
+   "meubles en bois",
+   "ébéniste",
+   "charpente"
+  ],
+  "ordre": 1208,
+  "publie": true
+ },
+ {
+  "id": "soudeur-et-ferronnier",
+  "categorie_id": "batiment",
+  "titre": "Soudeur et ferronnier",
+  "synonymes": [
+   "soudure",
+   "portail",
+   "grilles",
+   "métal"
+  ],
+  "ordre": 1209,
+  "publie": true
+ },
+ {
+  "id": "menuisier-aluminium-et-vitrier",
+  "categorie_id": "batiment",
+  "titre": "Menuisier aluminium et vitrier",
+  "synonymes": [
+   "vitres",
+   "fenêtres",
+   "baies"
+  ],
+  "ordre": 1210,
+  "publie": true
+ },
+ {
+  "id": "carreleur",
+  "categorie_id": "batiment",
+  "titre": "Carreleur",
+  "synonymes": [
+   "carrelage",
+   "faïence"
+  ],
+  "ordre": 1211,
+  "publie": true
+ },
+ {
+  "id": "peintre-en-batiment",
+  "categorie_id": "batiment",
+  "titre": "Peintre en bâtiment",
+  "synonymes": [
+   "peinture",
+   "façade"
+  ],
+  "ordre": 1212,
+  "publie": true
+ },
+ {
+  "id": "couvreur-et-etancheite",
+  "categorie_id": "batiment",
+  "titre": "Couvreur et étanchéité",
+  "synonymes": [
+   "toiture",
+   "tôles",
+   "fuite de toit"
+  ],
+  "ordre": 1213,
+  "publie": true
+ },
+ {
+  "id": "frigoriste-et-climatisation",
+  "categorie_id": "batiment",
+  "titre": "Frigoriste et climatisation",
+  "synonymes": [
+   "climatiseur",
+   "split",
+   "froid",
+   "congélateur"
+  ],
+  "ordre": 1214,
+  "publie": true
+ },
+ {
+  "id": "reparateur-d-electromenager",
+  "categorie_id": "batiment",
+  "titre": "Réparateur d'électroménager",
+  "synonymes": [
+   "frigo",
+   "machine à laver",
+   "télévision",
+   "ventilateur"
+  ],
+  "ordre": 1215,
+  "publie": true
+ },
+ {
+  "id": "serrurier-et-cles-minute",
+  "categorie_id": "batiment",
+  "titre": "Serrurier et clés minute",
+  "synonymes": [
+   "clé",
+   "serrure",
+   "double de clés"
+  ],
+  "ordre": 1216,
+  "publie": true
+ },
+ {
+  "id": "puisatier-et-forage",
+  "categorie_id": "batiment",
+  "titre": "Puisatier et forage",
+  "synonymes": [
+   "puits",
+   "pompe"
+  ],
+  "ordre": 1217,
+  "publie": true
+ },
+ {
+  "id": "vidange-de-fosses",
+  "categorie_id": "batiment",
+  "titre": "Vidange de fosses",
+  "synonymes": [
+   "fosse septique",
+   "assainissement"
+  ],
+  "ordre": 1218,
+  "publie": true
+ },
+ {
+  "id": "architecte-et-geometre",
+  "categorie_id": "batiment",
+  "titre": "Architecte et géomètre",
+  "synonymes": [
+   "plan",
+   "bornage",
+   "terrain"
+  ],
+  "ordre": 1219,
+  "publie": true
+ },
+ {
+  "id": "location-d-engins-et-d-outils",
+  "categorie_id": "batiment",
+  "titre": "Location d'engins et d'outils",
+  "synonymes": [
+   "pelle",
+   "bétonnière",
+   "échafaudage"
+  ],
+  "ordre": 1220,
+  "publie": true
+ },
+ {
+  "id": "vendeur-de-meubles",
+  "categorie_id": "maison",
+  "titre": "Vendeur de meubles",
+  "synonymes": [
+   "lit",
+   "armoire",
+   "salon",
+   "matelas"
+  ],
+  "ordre": 1301,
+  "publie": true
+ },
+ {
+  "id": "tapissier",
+  "categorie_id": "maison",
+  "titre": "Tapissier",
+  "synonymes": [
+   "canapé",
+   "rembourrage",
+   "fauteuil"
+  ],
+  "ordre": 1302,
+  "publie": true
+ },
+ {
+  "id": "electromenager",
+  "categorie_id": "maison",
+  "titre": "Électroménager",
+  "synonymes": [
+   "frigo",
+   "cuisinière",
+   "télévision"
+  ],
+  "ordre": 1303,
+  "publie": true
+ },
+ {
+  "id": "vaisselle-et-ustensiles",
+  "categorie_id": "maison",
+  "titre": "Vaisselle et ustensiles",
+  "synonymes": [
+   "marmites",
+   "assiettes",
+   "bassines"
+  ],
+  "ordre": 1304,
+  "publie": true
+ },
+ {
+  "id": "decoration-et-rideaux",
+  "categorie_id": "maison",
+  "titre": "Décoration et rideaux",
+  "synonymes": [
+   "déco",
+   "tapis"
+  ],
+  "ordre": 1305,
+  "publie": true
+ },
+ {
+  "id": "menage-et-nettoyage",
+  "categorie_id": "maison",
+  "titre": "Ménage et nettoyage",
+  "synonymes": [
+   "femme de ménage",
+   "nettoyage de bureaux"
+  ],
+  "ordre": 1306,
+  "publie": true
+ },
+ {
+  "id": "garde-d-enfants",
+  "categorie_id": "maison",
+  "titre": "Garde d'enfants",
+  "synonymes": [
+   "nounou",
+   "baby-sitter"
+  ],
+  "ordre": 1307,
+  "publie": true
+ },
+ {
+  "id": "gardiennage",
+  "categorie_id": "maison",
+  "titre": "Gardiennage",
+  "synonymes": [
+   "gardien",
+   "vigile",
+   "sécurité"
+  ],
+  "ordre": 1308,
+  "publie": true
+ },
+ {
+  "id": "jardinier",
+  "categorie_id": "maison",
+  "titre": "Jardinier",
+  "synonymes": [
+   "jardin",
+   "débroussaillage",
+   "gazon"
+  ],
+  "ordre": 1309,
+  "publie": true
+ },
+ {
+  "id": "pepiniere-et-fleuriste",
+  "categorie_id": "maison",
+  "titre": "Pépinière et fleuriste",
+  "synonymes": [
+   "plantes",
+   "fleurs",
+   "semences"
+  ],
+  "ordre": 1310,
+  "publie": true
+ },
+ {
+  "id": "traitement-contre-les-insectes",
+  "categorie_id": "maison",
+  "titre": "Traitement contre les insectes",
+  "synonymes": [
+   "désinsectisation",
+   "cafards",
+   "termites",
+   "rats"
+  ],
+  "ordre": 1311,
+  "publie": true
+ },
+ {
+  "id": "ramassage-et-recyclage",
+  "categorie_id": "maison",
+  "titre": "Ramassage et recyclage",
+  "synonymes": [
+   "déchets",
+   "ferraille",
+   "poubelles",
+   "bouteilles"
+  ],
+  "ordre": 1312,
+  "publie": true
+ },
+ {
+  "id": "agence-immobiliere",
+  "categorie_id": "maison",
+  "titre": "Agence immobilière",
+  "synonymes": [
+   "location",
+   "vente",
+   "terrain",
+   "maison"
+  ],
+  "ordre": 1313,
+  "publie": true
+ },
+ {
+  "id": "station-de-taxis",
+  "categorie_id": "taxis",
+  "titre": "Station de taxis",
+  "synonymes": [
+   "taxi",
+   "course",
+   "clandos"
+  ],
+  "ordre": 1401,
+  "publie": true
+ },
+ {
+  "id": "taxi-moto",
+  "categorie_id": "taxis",
+  "titre": "Taxi-moto",
+  "synonymes": [
+   "moto",
+   "course rapide"
+  ],
+  "ordre": 1402,
+  "publie": true
+ },
+ {
+  "id": "gare-routiere",
+  "categorie_id": "taxis",
+  "titre": "Gare routière",
+  "synonymes": [
+   "bus",
+   "car",
+   "voyage",
+   "interurbain"
+  ],
+  "ordre": 1403,
+  "publie": true
+ },
+ {
+  "id": "agence-de-voyages",
+  "categorie_id": "taxis",
+  "titre": "Agence de voyages",
+  "synonymes": [
+   "billets d'avion",
+   "visa"
+  ],
+  "ordre": 1404,
+  "publie": true
+ },
+ {
+  "id": "port-et-embarcadere",
+  "categorie_id": "taxis",
+  "titre": "Port et embarcadère",
+  "synonymes": [
+   "bateau",
+   "pirogue",
+   "traversée"
+  ],
+  "ordre": 1405,
+  "publie": true
+ },
+ {
+  "id": "location-de-pirogue",
+  "categorie_id": "taxis",
+  "titre": "Location de pirogue",
+  "synonymes": [
+   "pinasse",
+   "traversée",
+   "pêche"
+  ],
+  "ordre": 1406,
+  "publie": true
+ },
+ {
+  "id": "gare-ferroviaire",
+  "categorie_id": "taxis",
+  "titre": "Gare ferroviaire",
+  "synonymes": [
+   "train",
+   "Transgabonais",
+   "Setrag"
+  ],
+  "ordre": 1407,
+  "publie": true
+ },
+ {
+  "id": "aeroport",
+  "categorie_id": "taxis",
+  "titre": "Aéroport",
+  "synonymes": [
+   "avion",
+   "vol"
+  ],
+  "ordre": 1408,
+  "publie": true
+ },
+ {
+  "id": "livreur-et-coursier",
+  "categorie_id": "taxis",
+  "titre": "Livreur et coursier",
+  "synonymes": [
+   "livraison",
+   "colis"
+  ],
+  "ordre": 1409,
+  "publie": true
+ },
+ {
+  "id": "demenagement-et-transport-de-marchandises",
+  "categorie_id": "taxis",
+  "titre": "Déménagement et transport de marchandises",
+  "synonymes": [
+   "camion",
+   "camionnette",
+   "fret"
+  ],
+  "ordre": 1410,
+  "publie": true
+ },
+ {
+  "id": "porteur-et-pousse-pousse",
+  "categorie_id": "taxis",
+  "titre": "Porteur et pousse-pousse",
+  "synonymes": [
+   "brouette",
+   "bagages",
+   "marché"
+  ],
+  "ordre": 1411,
+  "publie": true
+ },
+ {
+  "id": "parking",
+  "categorie_id": "taxis",
+  "titre": "Parking",
+  "synonymes": [
+   "stationnement",
+   "garde de voiture"
+  ],
+  "ordre": 1412,
+  "publie": true
+ },
+ {
+  "id": "producteur-et-maraicher",
+  "categorie_id": "agriculture",
+  "titre": "Producteur et maraîcher",
+  "synonymes": [
+   "légumes",
+   "plantation",
+   "ferme"
+  ],
+  "ordre": 1501,
+  "publie": true
+ },
+ {
+  "id": "eleveur",
+  "categorie_id": "agriculture",
+  "titre": "Éleveur",
+  "synonymes": [
+   "poulets",
+   "porcs",
+   "moutons",
+   "chèvres"
+  ],
+  "ordre": 1502,
+  "publie": true
+ },
+ {
+  "id": "pecheur",
+  "categorie_id": "agriculture",
+  "titre": "Pêcheur",
+  "synonymes": [
+   "poisson frais",
+   "pêche du jour"
+  ],
+  "ordre": 1503,
+  "publie": true
+ },
+ {
+  "id": "materiel-de-peche",
+  "categorie_id": "agriculture",
+  "titre": "Matériel de pêche",
+  "synonymes": [
+   "filets",
+   "hameçons",
+   "glace"
+  ],
+  "ordre": 1504,
+  "publie": true
+ },
+ {
+  "id": "fabrique-et-vente-de-glace",
+  "categorie_id": "agriculture",
+  "titre": "Fabrique et vente de glace",
+  "synonymes": [
+   "glaçons",
+   "pain de glace"
+  ],
+  "ordre": 1505,
+  "publie": true
+ },
+ {
+  "id": "materiel-et-produits-agricoles",
+  "categorie_id": "agriculture",
+  "titre": "Matériel et produits agricoles",
+  "synonymes": [
+   "semences",
+   "engrais",
+   "outils",
+   "machettes"
+  ],
+  "ordre": 1506,
+  "publie": true
+ },
+ {
+  "id": "moulin-et-transformation",
+  "categorie_id": "agriculture",
+  "titre": "Moulin et transformation",
+  "synonymes": [
+   "manioc",
+   "maïs",
+   "huile",
+   "broyage"
+  ],
+  "ordre": 1507,
+  "publie": true
+ },
+ {
+  "id": "aliments-pour-animaux",
+  "categorie_id": "agriculture",
+  "titre": "Aliments pour animaux",
+  "synonymes": [
+   "provende",
+   "croquettes"
+  ],
+  "ordre": 1508,
+  "publie": true
+ },
+ {
+  "id": "location-de-chaises-et-baches",
+  "categorie_id": "fetes",
+  "titre": "Location de chaises et bâches",
+  "synonymes": [
+   "tentes",
+   "tables",
+   "vaisselle"
+  ],
+  "ordre": 1601,
+  "publie": true
+ },
+ {
+  "id": "sonorisation-et-dj",
+  "categorie_id": "fetes",
+  "titre": "Sonorisation et DJ",
+  "synonymes": [
+   "musique",
+   "micro",
+   "animation"
+  ],
+  "ordre": 1602,
+  "publie": true
+ },
+ {
+  "id": "decorateur-d-evenements",
+  "categorie_id": "fetes",
+  "titre": "Décorateur d'événements",
+  "synonymes": [
+   "mariage",
+   "ballons",
+   "salle"
+  ],
+  "ordre": 1603,
+  "publie": true
+ },
+ {
+  "id": "salle-de-fete",
+  "categorie_id": "fetes",
+  "titre": "Salle de fête",
+  "synonymes": [
+   "réception",
+   "mariage",
+   "location de salle"
+  ],
+  "ordre": 1604,
+  "publie": true
+ },
+ {
+  "id": "photographe-et-videaste",
+  "categorie_id": "fetes",
+  "titre": "Photographe et vidéaste",
+  "synonymes": [
+   "photo d'identité",
+   "photos",
+   "mariage",
+   "studio"
+  ],
+  "ordre": 1605,
+  "publie": true
+ },
+ {
+  "id": "musiciens-et-groupe-de-danse",
+  "categorie_id": "fetes",
+  "titre": "Musiciens et groupe de danse",
+  "synonymes": [
+   "orchestre",
+   "danse traditionnelle",
+   "percussions"
+  ],
+  "ordre": 1606,
+  "publie": true
+ },
+ {
+  "id": "maitre-de-ceremonie",
+  "categorie_id": "fetes",
+  "titre": "Maître de cérémonie",
+  "synonymes": [
+   "animateur",
+   "présentateur"
+  ],
+  "ordre": 1607,
+  "publie": true
+ },
+ {
+  "id": "gateaux-de-ceremonie",
+  "categorie_id": "fetes",
+  "titre": "Gâteaux de cérémonie",
+  "synonymes": [
+   "pièce montée",
+   "anniversaire"
+  ],
+  "ordre": 1608,
+  "publie": true
+ },
+ {
+  "id": "robes-et-costumes-a-louer",
+  "categorie_id": "fetes",
+  "titre": "Robes et costumes à louer",
+  "synonymes": [
+   "mariée",
+   "costume"
+  ],
+  "ordre": 1609,
+  "publie": true
+ },
+ {
+  "id": "pompes-funebres",
+  "categorie_id": "fetes",
+  "titre": "Pompes funèbres",
+  "synonymes": [
+   "cercueils",
+   "obsèques",
+   "morgue"
+  ],
+  "ordre": 1610,
+  "publie": true
+ },
+ {
+  "id": "imprimeur-et-banderoles",
+  "categorie_id": "fetes",
+  "titre": "Imprimeur et banderoles",
+  "synonymes": [
+   "cartes",
+   "faire-part",
+   "tee-shirts",
+   "flocage"
+  ],
+  "ordre": 1611,
+  "publie": true
+ },
+ {
+  "id": "sculpteur",
+  "categorie_id": "artisanat",
+  "titre": "Sculpteur",
+  "synonymes": [
+   "masques",
+   "statues",
+   "pierre de Mbigou",
+   "bois"
+  ],
+  "ordre": 1701,
+  "publie": true
+ },
+ {
+  "id": "vannier",
+  "categorie_id": "artisanat",
+  "titre": "Vannier",
+  "synonymes": [
+   "paniers",
+   "nattes",
+   "rotin"
+  ],
+  "ordre": 1702,
+  "publie": true
+ },
+ {
+  "id": "potier",
+  "categorie_id": "artisanat",
+  "titre": "Potier",
+  "synonymes": [
+   "poterie",
+   "terre cuite"
+  ],
+  "ordre": 1703,
+  "publie": true
+ },
+ {
+  "id": "fabricant-d-instruments",
+  "categorie_id": "artisanat",
+  "titre": "Fabricant d'instruments",
+  "synonymes": [
+   "cithare",
+   "harpe",
+   "tam-tam",
+   "ngombi"
+  ],
+  "ordre": 1704,
+  "publie": true
+ },
+ {
+  "id": "forgeron",
+  "categorie_id": "artisanat",
+  "titre": "Forgeron",
+  "synonymes": [
+   "couteaux",
+   "machettes",
+   "fer"
+  ],
+  "ordre": 1705,
+  "publie": true
+ },
+ {
+  "id": "vendeur-d-objets-d-art",
+  "categorie_id": "artisanat",
+  "titre": "Vendeur d'objets d'art",
+  "synonymes": [
+   "souvenirs",
+   "galerie",
+   "artisanat"
+  ],
+  "ordre": 1706,
+  "publie": true
+ },
+ {
+  "id": "tradipraticien",
+  "categorie_id": "artisanat",
+  "titre": "Tradipraticien",
+  "synonymes": [
+   "plantes",
+   "médecine traditionnelle",
+   "herboriste"
+  ],
+  "ordre": 1707,
+  "publie": true
+ },
+ {
+  "id": "vendeur-de-plantes-et-d-ecorces",
+  "categorie_id": "artisanat",
+  "titre": "Vendeur de plantes et d'écorces",
+  "synonymes": [
+   "tisane",
+   "remèdes",
+   "racines"
+  ],
+  "ordre": 1708,
+  "publie": true
+ },
+ {
+  "id": "creche-et-maternelle",
+  "categorie_id": "ecoles",
+  "titre": "Crèche et maternelle",
+  "synonymes": [
+   "garderie",
+   "petite enfance"
+  ],
+  "ordre": 1801,
+  "publie": true
+ },
+ {
+  "id": "ecole-primaire",
+  "categorie_id": "ecoles",
+  "titre": "École primaire",
+  "synonymes": [
+   "cours primaire"
+  ],
+  "ordre": 1802,
+  "publie": true
+ },
+ {
+  "id": "college-et-lycee",
+  "categorie_id": "ecoles",
+  "titre": "Collège et lycée",
+  "synonymes": [
+   "secondaire"
+  ],
+  "ordre": 1803,
+  "publie": true
+ },
+ {
+  "id": "universite-et-ecole-superieure",
+  "categorie_id": "ecoles",
+  "titre": "Université et école supérieure",
+  "synonymes": [
+   "études",
+   "faculté"
+  ],
+  "ordre": 1804,
+  "publie": true
+ },
+ {
+  "id": "centre-de-formation",
+  "categorie_id": "ecoles",
+  "titre": "Centre de formation",
+  "synonymes": [
+   "apprentissage",
+   "métier"
+  ],
+  "ordre": 1805,
+  "publie": true
+ },
+ {
+  "id": "cours-de-soutien",
+  "categorie_id": "ecoles",
+  "titre": "Cours de soutien",
+  "synonymes": [
+   "répétiteur",
+   "professeur à domicile"
+  ],
+  "ordre": 1806,
+  "publie": true
+ },
+ {
+  "id": "ecole-de-langues",
+  "categorie_id": "ecoles",
+  "titre": "École de langues",
+  "synonymes": [
+   "anglais",
+   "langues"
+  ],
+  "ordre": 1807,
+  "publie": true
+ },
+ {
+  "id": "ecole-coranique-et-religieuse",
+  "categorie_id": "ecoles",
+  "titre": "École coranique et religieuse",
+  "synonymes": [
+   "enseignement religieux"
+  ],
+  "ordre": 1808,
+  "publie": true
+ },
+ {
+  "id": "bibliotheque",
+  "categorie_id": "ecoles",
+  "titre": "Bibliothèque",
+  "synonymes": [
+   "lecture",
+   "livres"
+  ],
+  "ordre": 1809,
+  "publie": true
+ },
+ {
+  "id": "mairie",
+  "categorie_id": "administration",
+  "titre": "Mairie",
+  "synonymes": [
+   "état civil",
+   "acte de naissance"
+  ],
+  "ordre": 1901,
+  "publie": true
+ },
+ {
+  "id": "prefecture",
+  "categorie_id": "administration",
+  "titre": "Préfecture",
+  "synonymes": [
+   "autorisation",
+   "province"
+  ],
+  "ordre": 1902,
+  "publie": true
+ },
+ {
+  "id": "police-et-gendarmerie",
+  "categorie_id": "administration",
+  "titre": "Police et gendarmerie",
+  "synonymes": [
+   "commissariat",
+   "plainte"
+  ],
+  "ordre": 1903,
+  "publie": true
+ },
+ {
+  "id": "sapeurs-pompiers",
+  "categorie_id": "administration",
+  "titre": "Sapeurs-pompiers",
+  "synonymes": [
+   "incendie",
+   "secours"
+  ],
+  "ordre": 1904,
+  "publie": true
+ },
+ {
+  "id": "tribunal",
+  "categorie_id": "administration",
+  "titre": "Tribunal",
+  "synonymes": [
+   "justice",
+   "casier judiciaire"
+  ],
+  "ordre": 1905,
+  "publie": true
+ },
+ {
+  "id": "impots-et-tresor",
+  "categorie_id": "administration",
+  "titre": "Impôts et trésor",
+  "synonymes": [
+   "taxes",
+   "patente"
+  ],
+  "ordre": 1906,
+  "publie": true
+ },
+ {
+  "id": "poste",
+  "categorie_id": "administration",
+  "titre": "Poste",
+  "synonymes": [
+   "courrier",
+   "colis"
+  ],
+  "ordre": 1907,
+  "publie": true
+ },
+ {
+  "id": "eau-et-electricite-agence",
+  "categorie_id": "administration",
+  "titre": "Eau et électricité, agence",
+  "synonymes": [
+   "SEEG",
+   "abonnement"
+  ],
+  "ordre": 1908,
+  "publie": true
+ },
+ {
+  "id": "operateur-telephonique-agence",
+  "categorie_id": "administration",
+  "titre": "Opérateur téléphonique, agence",
+  "synonymes": [
+   "Airtel",
+   "Moov"
+  ],
+  "ordre": 1909,
+  "publie": true
+ },
+ {
+  "id": "ambassade-et-consulat",
+  "categorie_id": "administration",
+  "titre": "Ambassade et consulat",
+  "synonymes": [
+   "visa",
+   "passeport"
+  ],
+  "ordre": 1910,
+  "publie": true
+ },
+ {
+  "id": "ecrivain-public",
+  "categorie_id": "services",
+  "titre": "Écrivain public",
+  "synonymes": [
+   "lettre",
+   "courrier",
+   "dossier",
+   "saisie"
+  ],
+  "ordre": 2001,
+  "publie": true
+ },
+ {
+  "id": "notaire-avocat-et-huissier",
+  "categorie_id": "services",
+  "titre": "Notaire, avocat et huissier",
+  "synonymes": [
+   "juridique",
+   "acte"
+  ],
+  "ordre": 2002,
+  "publie": true
+ },
+ {
+  "id": "comptable-et-fiscaliste",
+  "categorie_id": "services",
+  "titre": "Comptable et fiscaliste",
+  "synonymes": [
+   "comptabilité",
+   "impôts"
+  ],
+  "ordre": 2003,
+  "publie": true
+ },
+ {
+  "id": "transitaire",
+  "categorie_id": "services",
+  "titre": "Transitaire",
+  "synonymes": [
+   "douane",
+   "conteneur",
+   "import"
+  ],
+  "ordre": 2004,
+  "publie": true
+ },
+ {
+  "id": "agence-de-communication",
+  "categorie_id": "services",
+  "titre": "Agence de communication",
+  "synonymes": [
+   "publicité",
+   "graphiste",
+   "site internet"
+  ],
+  "ordre": 2005,
+  "publie": true
+ },
+ {
+  "id": "traducteur-et-interprete",
+  "categorie_id": "services",
+  "titre": "Traducteur et interprète",
+  "synonymes": [
+   "traduction",
+   "langues"
+  ],
+  "ordre": 2006,
+  "publie": true
+ },
+ {
+  "id": "agence-d-emploi-et-d-interim",
+  "categorie_id": "services",
+  "titre": "Agence d'emploi et d'intérim",
+  "synonymes": [
+   "recrutement",
+   "travail"
+  ],
+  "ordre": 2007,
+  "publie": true
+ },
+ {
+  "id": "journalier-et-homme-a-tout-faire",
+  "categorie_id": "services",
+  "titre": "Journalier et homme à tout faire",
+  "synonymes": [
+   "petits travaux",
+   "bricolage",
+   "manutention"
+  ],
+  "ordre": 2008,
+  "publie": true
+ },
+ {
+  "id": "fabricant-de-tampons-et-d-enseignes",
+  "categorie_id": "services",
+  "titre": "Fabricant de tampons et d'enseignes",
+  "synonymes": [
+   "cachets",
+   "panneaux"
+  ],
+  "ordre": 2009,
+  "publie": true
+ },
+ {
+  "id": "hotel",
+  "categorie_id": "hotels",
+  "titre": "Hôtel",
+  "synonymes": [
+   "chambre",
+   "nuitée"
+  ],
+  "ordre": 2101,
+  "publie": true
+ },
+ {
+  "id": "motel-et-auberge",
+  "categorie_id": "hotels",
+  "titre": "Motel et auberge",
+  "synonymes": [
+   "chambre",
+   "passage"
+  ],
+  "ordre": 2102,
+  "publie": true
+ },
+ {
+  "id": "maison-d-hotes",
+  "categorie_id": "hotels",
+  "titre": "Maison d'hôtes",
+  "synonymes": [
+   "gîte",
+   "chambre d'hôte"
+  ],
+  "ordre": 2103,
+  "publie": true
+ },
+ {
+  "id": "appartement-meuble",
+  "categorie_id": "hotels",
+  "titre": "Appartement meublé",
+  "synonymes": [
+   "location courte durée"
+  ],
+  "ordre": 2104,
+  "publie": true
+ },
+ {
+  "id": "campement-et-ecolodge",
+  "categorie_id": "hotels",
+  "titre": "Campement et écolodge",
+  "synonymes": [
+   "lagune",
+   "forêt",
+   "tourisme"
+  ],
+  "ordre": 2105,
+  "publie": true
+ },
+ {
+  "id": "boite-de-nuit",
+  "categorie_id": "loisirs",
+  "titre": "Boîte de nuit",
+  "synonymes": [
+   "discothèque",
+   "danse"
+  ],
+  "ordre": 2201,
+  "publie": true
+ },
+ {
+  "id": "karaoke-et-musique-en-direct",
+  "categorie_id": "loisirs",
+  "titre": "Karaoké et musique en direct",
+  "synonymes": [
+   "concert",
+   "cabaret"
+  ],
+  "ordre": 2202,
+  "publie": true
+ },
+ {
+  "id": "cinema-et-salle-de-spectacle",
+  "categorie_id": "loisirs",
+  "titre": "Cinéma et salle de spectacle",
+  "synonymes": [
+   "film",
+   "théâtre"
+  ],
+  "ordre": 2203,
+  "publie": true
+ },
+ {
+  "id": "musee-et-site-historique",
+  "categorie_id": "loisirs",
+  "titre": "Musée et site historique",
+  "synonymes": [
+   "culture",
+   "patrimoine"
+  ],
+  "ordre": 2204,
+  "publie": true
+ },
+ {
+  "id": "plage-et-base-de-loisirs",
+  "categorie_id": "loisirs",
+  "titre": "Plage et base de loisirs",
+  "synonymes": [
+   "baignade",
+   "piscine"
+  ],
+  "ordre": 2205,
+  "publie": true
+ },
+ {
+  "id": "terrain-et-salle-de-sport",
+  "categorie_id": "loisirs",
+  "titre": "Terrain et salle de sport",
+  "synonymes": [
+   "football",
+   "musculation",
+   "gymnastique"
+  ],
+  "ordre": 2206,
+  "publie": true
+ },
+ {
+  "id": "salle-de-jeux",
+  "categorie_id": "loisirs",
+  "titre": "Salle de jeux",
+  "synonymes": [
+   "billard",
+   "jeux vidéo",
+   "baby-foot"
+  ],
+  "ordre": 2207,
+  "publie": true
+ },
+ {
+  "id": "parc-et-aire-de-jeux",
+  "categorie_id": "loisirs",
+  "titre": "Parc et aire de jeux",
+  "synonymes": [
+   "enfants",
+   "promenade"
+  ],
+  "ordre": 2208,
+  "publie": true
+ },
+ {
+  "id": "guide-touristique",
+  "categorie_id": "loisirs",
+  "titre": "Guide touristique",
+  "synonymes": [
+   "excursion",
+   "visite",
+   "parc national"
+  ],
+  "ordre": 2209,
+  "publie": true
+ },
+ {
+  "id": "studio-d-enregistrement",
+  "categorie_id": "loisirs",
+  "titre": "Studio d'enregistrement",
+  "synonymes": [
+   "musique",
+   "son"
+  ],
+  "ordre": 2210,
+  "publie": true
+ },
+ {
+  "id": "eglise",
+  "categorie_id": "cultes",
+  "titre": "Église",
+  "synonymes": [
+   "paroisse",
+   "messe",
+   "temple",
+   "culte"
+  ],
+  "ordre": 2301,
+  "publie": true
+ },
+ {
+  "id": "mosquee",
+  "categorie_id": "cultes",
+  "titre": "Mosquée",
+  "synonymes": [
+   "prière"
+  ],
+  "ordre": 2302,
+  "publie": true
+ },
+ {
+  "id": "temple-traditionnel",
+  "categorie_id": "cultes",
+  "titre": "Temple traditionnel",
+  "synonymes": [
+   "mbandja",
+   "corps de garde",
+   "rites"
+  ],
+  "ordre": 2303,
+  "publie": true
+ },
+ {
+  "id": "association-et-ong",
+  "categorie_id": "autres",
+  "titre": "Association et ONG",
+  "synonymes": [
+   "aide",
+   "solidarité"
+  ],
+  "ordre": 2401,
+  "publie": true
+ },
+ {
+  "id": "toilettes-publiques",
+  "categorie_id": "autres",
+  "titre": "Toilettes publiques",
+  "synonymes": [
+   "WC",
+   "douche"
+  ],
+  "ordre": 2402,
+  "publie": true
+ },
+ {
+  "id": "autre-commerce-ou-service",
+  "categorie_id": "autres",
+  "titre": "Autre commerce ou service",
+  "synonymes": [
+   "divers"
+  ],
+  "ordre": 2403,
+  "publie": true
+ }
+]

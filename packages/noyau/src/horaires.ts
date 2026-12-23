@@ -27,7 +27,9 @@ export function estOuvert(horaires: string | null | undefined, quand: Date = new
       const [d, f] = plage.split('-').map(x => minutes(x));
       if (d === null || f === null || d === undefined || f === undefined) continue;
       compris = true;
-      if (jours.includes(jour) && mn >= d && mn < f) ouvert = true;
+      if (f > d) { if (jours.includes(jour) && mn >= d && mn < f) ouvert = true; }
+      // Fermeture après minuit (bar, restaurant) : la nuit appartient au jour d'ouverture
+      else if ((jours.includes(jour) && mn >= d) || (jours.includes((jour + 6) % 7) && mn < f)) ouvert = true;
     }
   }
   return compris ? ouvert : null;
@@ -40,3 +42,21 @@ export function distanceKm(a: { latitude: number; longitude: number }, b: { lati
   const h = Math.sin(dLat / 2) ** 2 + Math.cos(rad(a.latitude)) * Math.cos(rad(b.latitude)) * Math.sin(dLon / 2) ** 2;
   return 2 * R * Math.asin(Math.sqrt(h));
 }
+
+/**
+ * Gardes en cours, par identifiant de pharmacie. Une garde se choisit parmi les pharmacies de l'annuaire (catégorie « pharmacie ») :
+ * pendant sa période, la pharmacie est ouverte jour et nuit ; en dehors, elle suit ses horaires habituels. `jour` : AAAA-MM-JJ.
+ */
+export function gardesEnCours(gardes: Record<string, any>[], lieux: Record<string, any>[], jour: string): Map<string, { debut: string; fin: string }> {
+  const pharmacies = new Set(lieux.filter(l => l.categorie_id === 'pharmacie').map(l => l.id));
+  const m = new Map<string, { debut: string; fin: string }>();
+  for (const g of gardes) {
+    const debut = String(g.debut ?? '').slice(0, 10), fin = String(g.fin ?? '').slice(0, 10);
+    if (!pharmacies.has(g.lieu_id) || !debut || !fin || debut > jour || fin < jour) continue;
+    if (!m.has(g.lieu_id) || m.get(g.lieu_id)!.fin < fin) m.set(g.lieu_id, { debut, fin });
+  }
+  return m;
+}
+/** L'ancien titre de la catégorie (« Pharmacie de garde ») désignait toutes les pharmacies : les gardes ont leur propre entrée. « Espaces marchands » réunit marchés, galeries marchandes et centres commerciaux. */
+export const titreCategorieLieu = (k: { id: string; titre?: string }) => (k.id === 'pharmacie' && /garde/i.test(k.titre ?? '') ? 'Pharmacies'
+  : k.id === 'marches' && k.titre === 'Marchés' ? 'Espaces marchands' : (k.titre ?? k.id));

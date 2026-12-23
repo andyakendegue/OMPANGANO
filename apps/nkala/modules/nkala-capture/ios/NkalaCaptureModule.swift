@@ -1,0 +1,198 @@
+import ARKit
+import AVFoundation
+import CoreImage
+import ExpoModulesCore
+
+/// Capture 360° : ARKit suit la position du téléphone au centimètre ; le LiDAR, s'il existe, mesure la distance des objets.
+/// Les images et les poses partent vers la page de capture (pageCapture360.ts). Rien n'est enregistré ni envoyé hors du téléphone.
+/// Repère de la page : x à droite, y devant, z en haut. Une pose = axes droite, haut et avant de l'image (9 nombres).
+public class NkalaCaptureModule: Module {
+  private lazy var suivi = SuiviEspace { [weak self] nom, corps in self?.sendEvent(nom, corps) }
+
+  public func definition() -> ModuleDefinition {
+    Name("NkalaCapture")
+    Events("onPose", "onImage", "onErreur")
+
+    Function("etat") { () -> [String: Bool] in
+      ["suivi": ARWorldTrackingConfiguration.isSupported, "lidar": SuiviEspace.lidar]
+    }
+    AsyncFunction("demarrer") { (promise: Promise) in
+      AVCaptureDevice.requestAccess(for: .video) { ok in
+        DispatchQueue.main.async {
+          guard ok else { promise.reject("CAMERA", "L'accès à l'appareil photo est refusé. Autorisez-le dans les réglages du téléphone."); return }
+          self.suivi.demarrer()
+          promise.resolve(nil)
+        }
+      }
+    }
+    AsyncFunction("arreter") { self.suivi.arreter() }.runOnQueue(.main)
+    /// La page a affiché l'image précédente : on peut envoyer la suivante.
+    Function("imageAffichee") { self.suivi.imageAffichee() }
+    AsyncFunction("photo") { (promise: Promise) in self.suivi.photo(promise) }
+    OnDestroy { let s = self.suivi; DispatchQueue.main.async { s.arreter() } }
+  }
+}
+
+final class SuiviEspace: NSObject, ARSessionDelegate {
+  static var lidar: Bool { ARWorldTrackingConfiguration.supportsFrameSemantics(.sceneDepth) }
+
+  private let envoyer: (String, [String: Any]) -> Void
+  private let session = ARSession()
+  private let file = DispatchQueue(label: "nkala.capture.suivi")
+  private let encodage = DispatchQueue(label: "nkala.capture.images", qos: .userInitiated)
+  private let contexte = CIContext(options: [.cacheIntermediates: false])
+  // Lus et modifiés sur `file` seulement
+  private var actif = false
+  private var enVol = false
+  private var dernierEnvoi: TimeInterval = 0
+  private var demandes: [Promise] = []
+  private var ecran: UIInterfaceOrientation = .portrait
+
+  init(envoyer: @escaping (String, [String: Any]) -> Void) {
+    self.envoyer = envoyer
+    super.init()
+    session.delegate = self
+    session.delegateQueue = file
+  }
+
+  func demarrer() {
+    let c = ARWorldTrackingConfiguration()
+    c.worldAlignment = .gravity
+    c.planeDetection = []
+    if Self.lidar { c.frameSemantics = .sceneDepth }
+    lireEcran()
+    NotificationCenter.default.removeObserver(self)
+    NotificationCenter.default.addObserver(self, selector: #selector(ecranTourne), name: UIDevice.orientationDidChangeNotification, object: nil)
+    file.async { self.actif = true; self.enVol = false; self.dernierEnvoi = 0 }
+    session.run(c, options: [.resetTracking, .removeExistingAnchors])
+  }
+
+  func arreter() {
+    NotificationCenter.default.removeObserver(self)
+    session.pause()
+    file.async {
+      self.actif = false
+      self.demandes.forEach { $0.reject("ARRET", "Capture arrêtée.") }
+      self.demandes = []
+    }
+  }
+
+  func imageAffichee() { file.async { self.enVol = false } }
+  func photo(_ p: Promise) { file.async { if self.actif { self.demandes.append(p) } else { p.reject("ARRET", "Capture arrêtée.") } } }
+
+  @objc private func ecranTourne() { DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { self.lireEcran() } }
+  private func lireEcran() {
+    let scene = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first { $0.activationState != .background }
+    let o = scene?.interfaceOrientation ?? .portrait
+    file.async { self.ecran = o == .unknown ? .portrait : o }
+  }
+
+  func session(_ session: ARSession, didUpdate frame: ARFrame) {
+    guard actif else { return }
+    let o = ecran, m = frame.camera.transform
+    var qualite = 0
+    if case .normal = frame.camera.trackingState { qualite = 1 }
+    let x = m.columns.0, y = m.columns.1, z = m.columns.2
+    let droite: simd_float4, haut: simd_float4
+    switch o {
+    case .landscapeRight: droite = x; haut = y
+    case .landscapeLeft: droite = -x; haut = -y
+    case .portraitUpsideDown: droite = -y; haut = x
+    default: droite = y; haut = -x
+    }
+    // ARKit : y en haut, z vers l'arrière. Page : z en haut, y devant.
+    func page(_ v: simd_float4) -> [Double] { [Double(v.x), Double(-v.z), Double(v.y)] }
+    let pose = page(droite) + page(haut) + page(-z), position = page(m.columns.3)
+    envoyer("onPose", ["p": pose, "o": position, "q": qualite])
+
+    if !demandes.isEmpty {
+      let promesses = demandes
+      demandes = []
+      var r = optique(frame.camera, o)
+      r["p"] = pose; r["o"] = position; r["q"] = qualite
+      if let d = frame.sceneDepth { profondeur(d, o).forEach { r[$0.key] = $0.value } }
+      let image = frame.capturedImage
+      encodage.async {
+        guard let j = self.jpeg(image, o, 1440, 0.9) else { promesses.forEach { $0.reject("IMAGE", "Photo illisible.") }; return }
+        r["j"] = j
+        promesses.forEach { $0.resolve(r) }
+      }
+      return
+    }
+    // Aperçu : 24 images par seconde au plus, une seule en route (relance si la page n'a pas répondu)
+    let attente = frame.timestamp - dernierEnvoi
+    if attente > 0.04 && (!enVol || attente > 0.6) {
+      enVol = true
+      dernierEnvoi = frame.timestamp
+      let r = optique(frame.camera, o), image = frame.capturedImage
+      encodage.async {
+        guard let j = self.jpeg(image, o, 640, 0.55) else { return }
+        self.envoyer("onImage", ["j": j, "f": r["f"] ?? 0])
+      }
+    }
+  }
+
+  func session(_ session: ARSession, didFailWithError error: Error) { envoyer("onErreur", ["message": "La caméra s'est arrêtée : \(error.localizedDescription)"]) }
+  func sessionShouldAttemptRelocalization(_ session: ARSession) -> Bool { true }
+
+  /// Focale divisée par le grand côté, et écart du centre optique (fraction de l'image, x à droite, y en bas).
+  private func optique(_ c: ARCamera, _ o: UIInterfaceOrientation) -> [String: Any] {
+    let l = c.imageResolution.width, h = c.imageResolution.height
+    let a = Double(CGFloat(c.intrinsics.columns.2.x) / l - 0.5), b = Double(CGFloat(c.intrinsics.columns.2.y) / h - 0.5)
+    let centre: [Double]
+    switch o {
+    case .landscapeRight: centre = [a, b]
+    case .landscapeLeft: centre = [-a, -b]
+    case .portraitUpsideDown: centre = [b, -a]
+    default: centre = [-b, a]
+    }
+    return ["f": Double(CGFloat(c.intrinsics.columns.0.x) / max(l, h)), "c": centre]
+  }
+
+  private func jpeg(_ image: CVPixelBuffer, _ o: UIInterfaceOrientation, _ long: CGFloat, _ qualite: CGFloat) -> String? {
+    let sens: CGImagePropertyOrientation
+    switch o {
+    case .landscapeRight: sens = .up
+    case .landscapeLeft: sens = .down
+    case .portraitUpsideDown: sens = .left
+    default: sens = .right
+    }
+    let e = min(1, long / CGFloat(max(CVPixelBufferGetWidth(image), CVPixelBufferGetHeight(image))))
+    let ci = CIImage(cvPixelBuffer: image).oriented(sens).transformed(by: CGAffineTransform(scaleX: e, y: e))
+    let cle = CIImageRepresentationOption(rawValue: kCGImageDestinationLossyCompressionQuality as String)
+    return contexte.jpegRepresentation(of: ci, colorSpace: CGColorSpace(name: CGColorSpace.sRGB)!, options: [cle: qualite])?.base64EncodedString()
+  }
+
+  /// Distances en millimètres, une mesure sur quatre, dans le sens de l'écran ; 0 = mesure peu sûre.
+  private func profondeur(_ d: ARDepthData, _ o: UIInterfaceOrientation) -> [String: Any] {
+    let carte = d.depthMap
+    guard CVPixelBufferGetPixelFormatType(carte) == kCVPixelFormatType_DepthFloat32 else { return [:] }
+    CVPixelBufferLockBaseAddress(carte, .readOnly)
+    defer { CVPixelBufferUnlockBaseAddress(carte, .readOnly) }
+    guard let base = CVPixelBufferGetBaseAddress(carte) else { return [:] }
+    let l = CVPixelBufferGetWidth(carte), h = CVPixelBufferGetHeight(carte), pas = CVPixelBufferGetBytesPerRow(carte)
+    var sur: UnsafeMutableRawPointer?, pasSur = 0
+    if let c = d.confidenceMap { CVPixelBufferLockBaseAddress(c, .readOnly); sur = CVPixelBufferGetBaseAddress(c); pasSur = CVPixelBufferGetBytesPerRow(c) }
+    defer { if let c = d.confidenceMap { CVPixelBufferUnlockBaseAddress(c, .readOnly) } }
+    let paysage = o == .landscapeRight || o == .landscapeLeft
+    let dw = (paysage ? l : h) / 4, dh = (paysage ? h : l) / 4
+    var z = [Int](repeating: 0, count: dw * dh)
+    for j in 0..<dh {
+      for i in 0..<dw {
+        let u = (Double(i) + 0.5) / Double(dw), v = (Double(j) + 0.5) / Double(dh)
+        let a: Double, b: Double
+        switch o {
+        case .landscapeRight: a = u; b = v
+        case .landscapeLeft: a = 1 - u; b = 1 - v
+        case .portraitUpsideDown: a = 1 - v; b = u
+        default: a = v; b = 1 - u
+        }
+        let x = min(l - 1, Int(a * Double(l))), y = min(h - 1, Int(b * Double(h)))
+        if let s = sur, s.load(fromByteOffset: y * pasSur + x, as: UInt8.self) < UInt8(ARConfidenceLevel.medium.rawValue) { continue }
+        let m = base.load(fromByteOffset: y * pas + x * 4, as: Float32.self)
+        if m.isFinite && m > 0 && m < 20 { z[j * dw + i] = Int(m * 1000) }
+      }
+    }
+    return ["z": z, "dw": dw, "dh": dh]
+  }
+}

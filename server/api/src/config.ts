@@ -4,7 +4,8 @@ export const MAX_UPLOAD_BYTES = 15 * 1024 * 1024;
 /** Vidéos d'annonces de logement (60 s au plus côté application). */
 export const MAX_UPLOAD_VIDEO_BYTES = 50 * 1024 * 1024;
 /** URL d'envoi de médias d'annonce par compte et par jour. */
-export const MAX_ENVOIS_ANNONCES_JOUR = 60;
+/** Une annonce de logement complète peut demander 76 fichiers (photos, vidéos, 360° et leurs vignettes) : deux annonces par jour. Un même fichier renvoyé ne compte qu'une fois. */
+export const MAX_ENVOIS_ANNONCES_JOUR = 160;
 export const UPLOAD_URL_TTL_S = 600;
 
 const PROD_ORIGINES = 'https://ompangano.web.app,https://ompangano.firebaseapp.com,https://source.essaka.engineering';

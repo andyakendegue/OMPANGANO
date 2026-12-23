@@ -53,6 +53,12 @@ export const messageErreurMedia = (e: unknown) => {
   return m ? `L'appareil photo n'a pas pu s'ouvrir : ${m}` : "L'appareil photo n'a pas pu s'ouvrir.";
 };
 
+/** La localisation est-elle déjà permise ? Ne montre jamais de demande. */
+export async function positionDejaAutorisee(): Promise<boolean> {
+  if (Platform.OS === 'web') return (await navigator.permissions?.query({ name: 'geolocation' }).catch(() => null))?.state === 'granted';
+  return (await Location.getForegroundPermissionsAsync()).granted;
+}
+
 /** Position au moment de la prise (5 s au plus ; null si refusée ou indisponible). */
 export async function positionActuelle(): Promise<{ lat: number; lng: number } | null> {
   try {
@@ -134,25 +140,6 @@ function versImages(assets: ImagePickerT.ImagePickerAsset[], maximum: number, so
     uri: a.uri, largeur: a.width, hauteur: a.height, probable360: estEquirectangulaire(a.width, a.height),
     capturedInApp: source === 'camera', ...(source === 'camera' ? { capturedAt: maintenant, ...(pos ? { capturedLat: pos.lat, capturedLng: pos.lng } : {}) } : {}),
   }));
-}
-
-/** Une photo de la capture 360° guidée : appareil photo, avec l'EXIF (focale) pour calculer le champ de vision. */
-export async function prendrePhoto360(): Promise<{ uri: string; largeur: number; hauteur: number; exif?: Record<string, unknown> | null } | { erreur: string } | null> {
-  try {
-    const err = await permission('camera');
-    if (err) return { erreur: err };
-    const r = await ImagePicker.launchCameraAsync({ mediaTypes: ['images'], quality: 0.9, exif: true });
-    if (r.canceled || !r.assets[0]) return null;
-    const a = r.assets[0];
-    return { uri: a.uri, largeur: a.width, hauteur: a.height, exif: a.exif ?? null };
-  } catch (e) { return { erreur: messageErreurMedia(e) }; }
-}
-
-/** Réduit une photo et la renvoie en data URI (pour l'assemblage du panorama). */
-export async function reduireEnDataUri(uri: string, largeur: number, hauteur: number, max = 1280): Promise<string> {
-  const action = largeur >= hauteur ? (largeur > max ? [{ resize: { width: max } }] : []) : (hauteur > max ? [{ resize: { height: max } }] : []);
-  const r = await Manipulateur.manipulateAsync(uri, action, { compress: 0.82, format: Manipulateur.SaveFormat.JPEG, base64: true });
-  return `data:image/jpeg;base64,${r.base64}`;
 }
 
 /** Enregistre un data URI JPEG dans un fichier (téléphone) ; sur le web, le data URI sert tel quel. */

@@ -6,10 +6,11 @@ import {
   adminAccorderDroit, adminNkorouna, adminAjusterNkr, adminAnnulerNkr, adminGelerNkr, adminAncrerNkr, cleNkr, adminExemples, adminImporterExemples, adminSupprimerExemples, adminPaiements, adminValiderPaiement, adminRefuserPaiement, adminAnnulerDroit, adminCollections, adminDecider, adminDroits, adminEcrireParametre, adminExporter, adminImporter, adminImports, adminJournal, adminLignes, adminModeration,
   adminParametres, adminSeries, adminSupprimerLigne, adminSupervision, chargerModules, modeleCsv, SCHEMAS, schemaDe, type InfoCollection, type RapportServeur,
 } from '@nkala/noyau';
-import { Bouton, Carte, Champ, Chargement, EtatVide, Ic, Pastille, Puce, Rangee, SectionTitre, T, useConfirmer, useToast } from './kit';
+import { Bouton, Carte, Champ, Chargement, EtatVide, Ic, Pastille, Puce, Rangee, SectionTitre, T, useConfirmer, useToast, Visuel } from './kit';
 import { ThemeSombre, useTheme } from './Prefs';
 import { sombre } from './theme';
 import { VueLogement, type AnnonceVue } from './logement/DetailLogement';
+import { VueAnnonce, type AnnonceGeneriqueVue } from './annonces/DetailAnnonce';
 
 export const Sombre = ({ children }: { children: React.ReactNode }) => <ThemeSombre><View style={{ gap: 14 }}>{children}</View></ThemeSombre>;
 
@@ -253,7 +254,7 @@ export function ModerationHabitants() {
   const decider = async (x: Record<string, any>, d: 'publier' | 'refuser') => { try { await adminDecider(x.collection, x.id, d, d === 'refuser' && motif.trim() ? motif.trim() : undefined); setMotif(''); charger(); } catch (e) { toast((e as Error).message, 'erreur'); } };
   return (
     <Sombre>
-      <T v="petit">Annonces, signalements, idées et avis envoyés par les habitants : rien n'est visible avant ta décision.</T>
+      <T v="petit">Annonces, lieux, signalements, idées et avis envoyés par les habitants : rien n'est visible avant ta décision.</T>
       {!liste ? <Chargement /> : liste.length === 0 ? <EtatVide icone="bouclier" titre="Rien à modérer" /> : liste.map(x => (
         <Carte key={x.collection + x.id} plat><View style={{ padding: 14, gap: 6 }}>
           <View style={{ flexDirection: 'row', gap: 8 }}><Pastille label={x.collection} /><T v="petit">{x.auteur}</T></View>
@@ -271,6 +272,19 @@ export function ModerationHabitants() {
             <T v="petit">La certification est déclarative : une position de téléphone peut être falsifiée. Vérifiez la cohérence des photos.</T>
             <Bouton label={ouvert === x.id ? 'Masquer la fiche' : 'Voir la fiche, les photos, vidéos et 360°'} petit variante="fantome" onPress={() => setOuvert(ouvert === x.id ? null : x.id)} />
             {ouvert === x.id && <View style={{ gap: 12 }}><VueLogement a={x as AnnonceVue} /><T v="petit">Téléphone : {x.telephone || '—'}{x.logement.whatsapp ? ` · WhatsApp : ${x.logement.whatsapp}` : ''}</T></View>}
+          </>}
+          {/* Autres catégories (auto, emploi, services…) : la fiche complète, comme pour le logement */}
+          {x.fiche && <>
+            <Bouton label={ouvert === x.id ? 'Masquer la fiche' : `Voir la fiche et les médias (${(x.fiche.medias ?? []).length})`} petit variante="fantome" onPress={() => setOuvert(ouvert === x.id ? null : x.id)} />
+            {ouvert === x.id && <View style={{ gap: 12 }}><VueAnnonce a={x as AnnonceGeneriqueVue} />{x.fiche.positionReelle && <T v="petit">Position réelle (modérateurs seulement) : {x.fiche.positionReelle.lat.toFixed(5)}, {x.fiche.positionReelle.lng.toFixed(5)}</T>}<T v="petit">Téléphone : {x.telephone || '—'}{x.fiche.whatsapp ? ` · WhatsApp : ${x.fiche.whatsapp}` : ''}</T></View>}
+          </>}
+          {x.lieu && <>
+            <Pastille label={x.lieu.lieu_id ? `Correction de : ${x.lieu.actuel?.nom ?? 'fiche retirée'}` : 'Nouveau lieu'} couleur={c.accent} />
+            {/* Règle de Capp (23 déc. 2026, NKALA_VILLAGE_CONNECTE_PLAN.md) */}
+            {!x.lieu.lieu_id && <T v="petit" couleur={c.accent}>Commerce ou étal de marché : à publier seulement avec une patente ou une place payée.</T>}
+            {!!x.lieu.photoUrl && <Visuel uri={x.lieu.photoUrl} hauteur={160} largeur="100%" />}
+            {(['categorie_id', 'types', 'types_libres', 'site_id', 'nom', 'description', 'adresse', 'quartier', 'ville', 'telephone', 'whatsapp', 'horaires', 'tags', 'latitude', 'longitude'] as const).filter(k => x.lieu[k] !== undefined && (!x.lieu.actuel || String(x.lieu[k]) !== String(x.lieu.actuel[k] ?? ''))).map(k => <T key={k} v="petit">{k === 'types_libres' ? 'nouveau métier (créé à la publication)' : k} : {String(x.lieu[k])}{x.lieu.actuel?.[k] ? ` (avant : ${String(x.lieu.actuel[k])})` : ''}</T>)}
+            <Bouton label={ouvert === x.id ? 'Fermer le motif' : 'Écrire un motif de refus'} petit variante="fantome" onPress={() => setOuvert(ouvert === x.id ? null : x.id)} />
           </>}
           {ouvert === x.id && <Champ valeur={motif} onChange={setMotif} placeholder="Motif du refus (facultatif, visible de l'auteur)" />}
           <View style={{ flexDirection: 'row', gap: 10 }}><Bouton label="Publier" petit large={false} onPress={() => decider(x, 'publier')} /><Bouton label="Refuser" petit large={false} variante="fantome" onPress={() => decider(x, 'refuser')} /></View>

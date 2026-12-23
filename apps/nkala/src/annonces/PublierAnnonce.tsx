@@ -6,20 +6,22 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
 import {
-  categorieAnnonce, champsPour, chargerQuotaAnnonces, completudeAnnonce, publierAnnonceFiche, validerFicheAnnonce,
+  categorieAnnonce, champsPour, chargerQuotaAnnonces, completudeAnnonce, modifierAnnonceFiche, publierAnnonceFiche, validerFicheAnnonce,
   type ChampAnnonce, type FicheAnnonce, type QuotaAnnonces, type ValeurChamp,
 } from '@nkala/noyau';
 import { useAuth } from '../AuthProvider';
 import { Barre, Bouton, Carte, Champ, Ecran, Entete, EtatVide, Puce, Rangee, SectionTitre, T, useConfirmer, useToast } from '../kit';
 import { useTheme } from '../Prefs';
 import { EtapeMedias } from '../logement/EtapeMedias';
-import { positionActuelle, type MediaLocal } from '../logement/medias';
+import type { MediaLocal } from '../logement/medias';
+import { ChoixPosition } from './ChoixPosition';
 import {
   attribuerChemins, copierDurable, effacerBrouillon, ecrireBrouillon, envoyerMedias, lireBrouillon, nouveauBrouillon, progressionDe,
-  relancerAuRetourDuReseau, tousEnvoyes, utiliserBrouillon, type BrouillonLogement, type Progression,
+  motifArret, relancerAuRetourDuReseau, remettreEnFile, reprendreAncienBrouillon, tousEnvoyes, utiliserBrouillon, type BrouillonLogement, type Progression,
 } from '../logement/fileMediasAnnonce';
 import { VueAnnonce } from './DetailAnnonce';
 import { PaiementAnnonce } from './PaiementAnnonce';
+import { ChampNombre, ListeErreurs } from './Saisies';
 
 const ETAPES = ['Type', 'Caractéristiques', 'Médias', 'Prix', 'Emplacement', 'Contact et aperçu'];
 const entier = (t: string) => { const n = Number(t.replace(/[^\d]/g, '')); return t.trim() === '' || !Number.isFinite(n) ? undefined : n; };
@@ -31,11 +33,11 @@ function SaisieChamp({ ch, v, set }: { ch: ChampAnnonce; v: ValeurChamp | undefi
   if (ch.type === 'choix') return <View style={{ gap: 6 }}>{titre}<View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{ch.options!.map(o => <Puce key={o.id} label={o.label} actif={v === o.id} onPress={() => set(v === o.id ? undefined : o.id)} />)}</View></View>;
   if (ch.type === 'multi') { const l = Array.isArray(v) ? v : []; return <View style={{ gap: 6 }}>{titre}<View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{ch.options!.map(o => <Puce key={o.id} label={o.label} actif={l.includes(o.id)} onPress={() => { const n = l.includes(o.id) ? l.filter(x => x !== o.id) : [...l, o.id]; set(n.length ? n : undefined); }} />)}</View></View>; }
   if (ch.type === 'bool') return <View style={{ gap: 6 }}>{titre}<Rangee><Puce label="Oui" actif={v === true} onPress={() => set(v === true ? undefined : true)} /><Puce label="Non" actif={v === false} onPress={() => set(v === false ? undefined : false)} /></Rangee></View>;
-  if (ch.type === 'nombre' || ch.type === 'annee') return <View style={{ gap: 4 }}>{titre}<Champ valeur={v === undefined ? '' : String(v)} onChange={t => set(entier(t))} clavier="number-pad" placeholder={ch.type === 'annee' ? '2018' : '—'} /></View>;
+  if (ch.type === 'nombre' || ch.type === 'annee') return <View style={{ gap: 4 }}>{titre}<ChampNombre valeur={typeof v === 'number' ? v : undefined} onChange={set} decimales={ch.type === 'nombre'} placeholder={ch.type === 'annee' ? '2018' : '—'} /></View>;
   return <View style={{ gap: 4 }}>{titre}<Champ valeur={typeof v === 'string' ? v : ''} onChange={t => set(t || undefined)} auto="sentences" maxLength={200} /></View>;
 }
 
-export function PublierAnnonce({ categorie, retour }: { categorie: string; retour: () => void }) {
+export function PublierAnnonce({ categorie, retour, aModifier }: { categorie: string; retour: () => void; aModifier?: BrouillonLogement }) {
   const { c } = useTheme();
   const { profil } = useAuth();
   const toast = useToast();
@@ -48,27 +50,35 @@ export function PublierAnnonce({ categorie, retour }: { categorie: string; retou
   const [quota, setQuota] = useState<QuotaAnnonces | null>(null);
   const [payer, setPayer] = useState(false);
   const minuterie = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const aEcrire = useRef<BrouillonLogement | null>(null);
+  /** Écrit tout de suite ce qui attendait la fin de la frappe. */
+  const vider = () => { if (minuterie.current) clearTimeout(minuterie.current); minuterie.current = null; const n = aEcrire.current; aEcrire.current = null; return n ? ecrireBrouillon(n) : Promise.resolve(); };
+  const oublier = () => { if (minuterie.current) clearTimeout(minuterie.current); minuterie.current = null; aEcrire.current = null; };
   const uid = profil?.id;
 
   useEffect(() => {
     (async () => {
-      utiliserBrouillon('nkala_brouillon_annonce');
+      utiliserBrouillon(aModifier ? 'nkala_brouillon_modification' : `nkala_brouillon_annonce_${categorie}`);
+      if (aModifier) { await ecrireBrouillon(aModifier); setB(aModifier); setProg(p => ({ ...p, ...progressionDe(aModifier) })); return; }
+      await reprendreAncienBrouillon(categorie);
       const ancien = await lireBrouillon();
-      // Un brouillon d'une autre catégorie n'est pas repris ici (il reste enregistré tant qu'on ne commence pas autre chose).
       const garde = ancien && (ancien.fiche as FicheBrouillon).categorie === categorie ? ancien : null;
       if (garde) toast('Brouillon retrouvé : vous reprenez où vous en étiez.', 'succes');
       const n = garde ?? { ...nouveauBrouillon(), fiche: { version: 1, categorie, champs: {} } as never };
       if (!garde) await ecrireBrouillon(n);
       setB(n); setProg(p => ({ ...p, ...progressionDe(n) }));
     })();
-    if (uid) chargerQuotaAnnonces().then(setQuota).catch(() => {});
+    if (uid && !aModifier) chargerQuotaAnnonces().then(setQuota).catch(() => {});
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const lancerEnvoi = useCallback(async () => {
+  const lancerEnvoi = useCallback(async (absents?: string[]) => {
     setProg(p => ({ ...p, enCours: true, horsLigne: false }));
+    // Nouvel essai demandé : un fichier refusé une fois n'est plus bloqué pour toujours
+    const remis = await remettreEnFile(absents);
+    if (remis) setB(x => (x ? { ...x, medias: x.medias.map(m => { const y = remis.medias.find(z => z.id === m.id); return y ? { ...m, envoye: y.envoye, erreur: undefined } : m; }) } : x));
     const fini = await envoyerMedias(nb => { setB(x => (x ? { ...x, medias: x.medias.map(m => ({ ...m, envoye: nb.medias.find(y => y.id === m.id)?.envoye ?? m.envoye, erreur: nb.medias.find(y => y.id === m.id)?.erreur })) } : x)); setProg(p => ({ ...p, ...progressionDe(nb) })); });
     const nb = await lireBrouillon();
-    setProg(p => ({ ...p, ...progressionDe(nb), enCours: false, horsLigne: !fini && !tousEnvoyes(nb) }));
+    setProg(p => ({ ...p, ...progressionDe(nb), enCours: false, horsLigne: !fini && !!nb && nb.medias.every(m => !m.erreur) && !tousEnvoyes(nb) }));
     return fini;
   }, []);
   useEffect(() => relancerAuRetourDuReseau(() => { lancerEnvoi(); }), [lancerEnvoi]);
@@ -78,10 +88,12 @@ export function PublierAnnonce({ categorie, retour }: { categorie: string; retou
     if (!x) return x;
     const n = f(x);
     if (minuterie.current) clearTimeout(minuterie.current);
-    if (immediat) ecrireBrouillon(n); else minuterie.current = setTimeout(() => ecrireBrouillon(n), 400);
+    minuterie.current = null; aEcrire.current = immediat ? null : n;
+    if (immediat) ecrireBrouillon(n); else minuterie.current = setTimeout(vider, 400);
     return n;
   });
-  useEffect(() => () => { if (minuterie.current) clearTimeout(minuterie.current); }, []);
+  // Écran quitté juste après la frappe : la dernière saisie est enregistrée aussi
+  useEffect(() => () => { vider(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!cat) return <Ecran><Entete titre="Publier" retour={retour} /><EtatVide icone="alerte" titre="Catégorie inconnue" /></Ecran>;
   if (!profil || !uid) return <Ecran><Entete titre={`Publier : ${cat.label}`} retour={retour} /><EtatVide icone="verrou" titre="Un compte est nécessaire" texte="Connectez-vous pour publier. Votre brouillon est gardé sur ce téléphone." /></Ecran>;
@@ -101,7 +113,7 @@ export function PublierAnnonce({ categorie, retour }: { categorie: string; retou
     const prets: MediaLocal[] = [];
     for (const m of nouveaux) prets.push(attribuerChemins(await copierDurable(m, b.brouillonId), uid, b.brouillonId));
     maj(x => ({ ...x, medias: [...x.medias, ...prets.map((m, i) => ({ ...m, ordre: x.medias.length + i }))] }), true);
-    setTimeout(lancerEnvoi, 50);
+    setTimeout(() => lancerEnvoi(), 50);
   };
   const deplacer = (id: string, sens: -1 | 1) => maj(x => {
     const tri = [...x.medias].sort((a, z) => a.ordre - z.ordre);
@@ -110,6 +122,8 @@ export function PublierAnnonce({ categorie, retour }: { categorie: string; retou
     return { ...x, medias: x.medias.map(y => (y.id === m.id ? { ...y, ordre: autre.ordre } : y.id === autre.id ? { ...y, ordre: m.ordre } : y)) };
   }, true);
 
+  /** Étape où corriger une erreur ; les autres messages portent le nom d'une caractéristique (étape 2). */
+  const etapeDe = (x: string) => (/^(Titre|Choisissez)/.test(x) ? 0 : /^M[ée]dia|photo|vid[ée]o|360/i.test(x) ? 2 : /^Position/.test(x) ? 4 : /^(Téléphone|WhatsApp)/.test(x) ? 5 : champs.some(ch => x.startsWith(`${ch.label} :`)) ? 1 : null);
   const ficheEnvoi = () => ({
     ...f, version: 1, categorie, brouillonId: b.brouillonId,
     whatsapp: b.base.whatsappIdentique ? b.base.telephone : f.whatsapp,
@@ -119,29 +133,37 @@ export function PublierAnnonce({ categorie, retour }: { categorie: string; retou
     const fiche = ficheEnvoi();
     const v = validerFicheAnnonce(fiche, uid);
     const manque: string[] = [];
-    if (b.base.titre.trim().length < 3) manque.push('Titre (étape 1).');
-    if (b.base.telephone.replace(/\D/g, '').length < 6) manque.push('Téléphone (étape 6).');
+    if (b.base.titre.trim().length < 3) manque.push('Titre : trois lettres au moins.');
+    if (b.base.telephone.replace(/\D/g, '').length < 6) manque.push('Téléphone : numéro incomplet.');
     if (!v.ok) manque.push(...v.erreurs);
     if (manque.length) { setErreurs(manque); return; }
     setOccupe(true);
     try {
-      if (!tousEnvoyes(await lireBrouillon()) && !(await lancerEnvoi())) { toast('Les médias ne sont pas encore tous envoyés. L\'envoi reprendra au retour du réseau ; réessayez ensuite.', 'erreur'); return; }
-      await publierAnnonceFiche({ titre: b.base.titre.trim(), description: b.base.description.trim(), prix, ville: b.base.ville.trim(), telephone: b.base.telephone.trim(), categorie_id: categorie }, fiche);
-      await effacerBrouillon(b);
-      toast('Annonce envoyée : elle sera visible après relecture.', 'succes');
+      await vider();
+      if (!tousEnvoyes(await lireBrouillon()) && !(await lancerEnvoi())) {
+        const enErreur = ((await lireBrouillon())?.medias ?? []).filter(m => m.erreur).length;
+        setErreurs([enErreur ? `Médias : ${enErreur} fichier${enErreur > 1 ? 's' : ''} en erreur. Renvoyez-les, ou retirez-les.` : `Médias : l'envoi n'est pas terminé. ${motifArret()} Réessayez quand le réseau est bon.`]);
+        return;
+      }
+      const base = { titre: b.base.titre.trim(), description: b.base.description.trim(), prix, ville: b.base.ville.trim(), telephone: b.base.telephone.trim() };
+      if (b.annonceId) await modifierAnnonceFiche(b.annonceId, base, fiche); else await publierAnnonceFiche({ ...base, categorie_id: categorie }, fiche);
+      oublier(); await effacerBrouillon(b);
+      toast(b.annonceId ? 'Modification envoyée : l\'annonce sera de nouveau visible après relecture.' : 'Annonce envoyée : elle sera visible après relecture.', 'succes');
       retour();
     } catch (e) {
-      const corps = (e as { corps?: { code?: string; erreurs?: string[]; quota?: QuotaAnnonces } }).corps;
+      const corps = (e as { corps?: { code?: string; erreurs?: string[]; absents?: string[]; quota?: QuotaAnnonces } }).corps;
       if (corps?.code === 'quota') { setQuota(corps.quota ?? quota); setPayer(true); }
       else setErreurs(corps?.erreurs ?? [(e as Error).message]);
+      // Fichiers notés « envoyés » mais absents du serveur : ils repartent aussitôt
+      if (corps?.absents?.length) lancerEnvoi(corps.absents);
     } finally { setOccupe(false); }
   };
-  const abandonner = () => confirmer({ titre: 'Abandonner ce brouillon ?', texte: 'Les informations et médias saisis seront effacés de ce téléphone.', action: 'Abandonner', onOk: async () => { await effacerBrouillon(b); retour(); } });
+  const abandonner = () => confirmer({ titre: 'Abandonner ce brouillon ?', texte: 'Les informations et médias saisis seront effacés de ce téléphone.', action: 'Abandonner', onOk: async () => { oublier(); await effacerBrouillon(b); retour(); } });
 
   const e = b.etape;
   return (
     <Ecran bas={40}>
-      <Entete titre={`Publier : ${cat.label}`} sous={`Étape ${e + 1} / ${ETAPES.length} · ${ETAPES[e]}`} retour={retour} />
+      <Entete titre={`${b.annonceId ? 'Modifier' : 'Publier'} : ${cat.label}`} sous={`Étape ${e + 1} / ${ETAPES.length} · ${ETAPES[e]}`} retour={retour} />
       <Barre valeur={(e + 1) / ETAPES.length} />
       <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
         <T v="petit">Complétude : <T v="petit" fort couleur={completude >= 70 ? c.succes : c.accent}>{completude} / 100</T></T>
@@ -162,7 +184,7 @@ export function PublierAnnonce({ categorie, retour }: { categorie: string; retou
         {champs.length === 0 && <T v="petit">Pas de caractéristique particulière pour cette catégorie.</T>}
       </View></Carte>)}
 
-      {e === 2 && <EtapeMedias medias={b.medias} ajouter={ajouterMedias} progression={prog} onRelancer={lancerEnvoi} limites={cat.medias} pieces={false}
+      {e === 2 && <EtapeMedias medias={b.medias} ajouter={ajouterMedias} progression={prog} onRelancer={() => lancerEnvoi()} limites={cat.medias} pieces={false}
         modifier={(id, pa) => maj(x => ({ ...x, medias: x.medias.map(m => (m.id === id ? { ...m, ...pa } : m)) }), true)}
         retirer={id => maj(x => ({ ...x, medias: x.medias.filter(m => m.id !== id) }), true)} deplacer={deplacer} />}
 
@@ -173,11 +195,7 @@ export function PublierAnnonce({ categorie, retour }: { categorie: string; retou
       </>}
 
       {e === 4 && <>
-        <Bouton label={f.position ? 'Mettre à jour : je suis sur place' : 'Je suis sur place'} icone="itineraire" variante="ambre" onPress={async () => { const pos = await positionActuelle(); if (pos) { setFiche({ position: pos }); toast('Position enregistrée.', 'succes'); } else toast('Position indisponible : autorisez la localisation ou saisissez-la.', 'erreur'); }} />
-        <View style={{ flexDirection: 'row', gap: 10 }}>
-          <View style={{ flex: 1, gap: 4 }}><T v="libelle">Latitude</T><Champ valeur={f.position ? String(f.position.lat) : ''} onChange={t => { const n = Number(t.replace(',', '.')); setFiche({ position: Number.isFinite(n) && t.trim() ? { lat: n, lng: f.position?.lng ?? 0 } : undefined }); }} clavier="numbers-and-punctuation" placeholder="0.4162" /></View>
-          <View style={{ flex: 1, gap: 4 }}><T v="libelle">Longitude</T><Champ valeur={f.position ? String(f.position.lng) : ''} onChange={t => { const n = Number(t.replace(',', '.')); setFiche({ position: Number.isFinite(n) && t.trim() ? { lat: f.position?.lat ?? 0, lng: n } : undefined }); }} clavier="numbers-and-punctuation" placeholder="9.4673" /></View>
-        </View>
+        <ChoixPosition position={f.position} onChange={pos => setFiche({ position: pos })} />
         <Champ label="Ville" valeur={b.base.ville} onChange={t => setBase({ ville: t })} placeholder="Libreville, Port-Gentil…" auto="words" />
         <Champ label="Quartier" valeur={f.quartier ?? ''} onChange={t => setFiche({ quartier: t })} auto="words" maxLength={120} />
         <Champ label="Repère" valeur={f.repere ?? ''} onChange={t => setFiche({ repere: t })} placeholder="Ex. en face de la station" auto="sentences" maxLength={300} />
@@ -193,7 +211,7 @@ export function PublierAnnonce({ categorie, retour }: { categorie: string; retou
         <VueAnnonce a={{ titre: b.base.titre, description: b.base.description, prix, ville: b.base.ville, categorie_id: categorie, fiche: { ...f, medias: b.medias, positionPublique: f.position } as never }} />
       </>}
 
-      {erreurs.length > 0 && <Carte plat accent={c.erreur}><View style={{ padding: 14, gap: 4 }}><T v="carte" couleur={c.erreur}>À compléter</T>{erreurs.map(x => <T key={x} v="petit">• {x}</T>)}</View></Carte>}
+      <ListeErreurs erreurs={erreurs} etapeDe={etapeDe} etapes={ETAPES} onAller={k => { maj(x => ({ ...x, etape: k }), true); }} />
       <View style={{ flexDirection: 'row', gap: 10, marginTop: 6 }}>
         {e > 0 && <Bouton label="Retour" variante="fantome" icone="retour" onPress={() => aller(e - 1)} style={{ flex: 1 }} />}
         {e < ETAPES.length - 1
@@ -202,7 +220,7 @@ export function PublierAnnonce({ categorie, retour }: { categorie: string; retou
       </View>
       {e === 0 && (!f.sousCategorie || !f.transaction || !b.base.titre.trim()) && <T v="petit">Choisissez le type, la catégorie et donnez un titre pour continuer.</T>}
       <Rangee>{ETAPES.map((l, i) => <Puce key={l} label={`${i + 1}. ${l}`} actif={i === e} onPress={() => aller(i)} />)}</Rangee>
-      <Bouton label="Abandonner le brouillon" variante="fantome" petit onPress={abandonner} />
+      <Bouton label={b.annonceId ? 'Annuler les modifications' : 'Abandonner le brouillon'} variante="fantome" petit onPress={abandonner} />
       <PaiementAnnonce quota={quota} visible={payer} onClose={() => setPayer(false)} onPaye={() => { setPayer(false); chargerQuotaAnnonces().then(setQuota).catch(() => {}); envoyer(); }} />
       {dialogue}
     </Ecran>

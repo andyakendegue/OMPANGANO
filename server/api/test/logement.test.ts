@@ -162,7 +162,7 @@ test('API logement : publication, calculs du serveur, modération, filtres, posi
   assert.equal((await call('POST', '/v1/utilisateur/annonces', t, { titre: 'Vélo', categorie_id: 'divers', prix: 30000 })).status, 201, 'ancien format accepté');
   absents.add('annonces/lg2/brouillon1/m2.jpg');
   const manquant = await call('POST', '/v1/utilisateur/annonces', t, { ...base, logement: fiche('lg2') });
-  assert.equal(manquant.status, 400); assert.match(manquant.body.error, /introuvables/);
+  assert.equal(manquant.status, 400); assert.match(manquant.body.error, /pas arrivé/); assert.deepEqual(manquant.body.absents, ['annonces/lg2/brouillon1/m2.jpg']);
   absents.clear();
 
   // Loin (Port-Gentil), avec 360 ; et une annonce masquée. Photos 360° : avantage d'une formule (Inina et au-dessus, 15 nov. 2026).
@@ -170,11 +170,11 @@ test('API logement : publication, calculs du serveur, modération, filtres, posi
   assert.equal((await call('POST', '/v1/utilisateur/annonces', t, avec360)).status, 402, 'photos 360° sans formule');
   await call('POST', '/v1/admin/formules/initialiser', ADMIN);
   await call('POST', '/v1/admin/droits', ADMIN, { userId: 'lg2', type: 'abonnement', produitId: 'abo-inina-mois', jours: 30 });
-  const loin = await call('POST', '/v1/utilisateur/annonces', t, { ...base, titre: 'Villa à Port-Gentil', prix: 500000, logement: { ...fiche('lg2'), typeBien: 'villa', pieces: { chambres: 4 }, equipements: { piscine: true }, position: { lat: -0.7193, lng: 8.7815 },
-    medias: [media('lg2', 'brouillon1', 1), media('lg2', 'brouillon1', 3, { type: 'pano360', largeur: 4096, hauteur: 2048 })] } });
+  const loin = await call('POST', '/v1/utilisateur/annonces', t, { ...base, titre: 'Villa à Port-Gentil', prix: 500000, logement: { ...fiche('lg2'), brouillonId: 'brouillon2', typeBien: 'villa', pieces: { chambres: 4 }, equipements: { piscine: true }, position: { lat: -0.7193, lng: 8.7815 },
+    medias: [media('lg2', 'brouillon2', 1), media('lg2', 'brouillon2', 3, { type: 'pano360', largeur: 4096, hauteur: 2048 })] } });
   assert.equal(loin.status, 201, JSON.stringify(loin.body));
   const vrai = { lat: 0.4201, lng: 9.4701 };
-  const cache = await call('POST', '/v1/utilisateur/annonces', t, { ...base, titre: 'Studio discret', logement: { ...fiche('lg2'), masquee: true, position: vrai } });
+  const cache = await call('POST', '/v1/utilisateur/annonces', t, { ...base, titre: 'Studio discret', logement: { ...fiche('lg2'), brouillonId: 'brouillon3', medias: [media('lg2', 'brouillon3', 1)], masquee: true, position: vrai } });
   assert.equal(cache.status, 201);
   assert.equal(cache.body.logement.position, undefined);
 
@@ -211,8 +211,8 @@ test('API logement : publication, calculs du serveur, modération, filtres, posi
   assert.ok(!tout.includes(`"lat":${vrai.lat},`) && !tout.includes(`"lng":${vrai.lng}}`), 'position réelle absente');
   assert.ok(!tout.includes('data_privee') && !tout.includes('positionReelle'));
   // Aucune position de prise de vue dans les réponses publiques (règle D2)
-  const pris = await call('POST', '/v1/utilisateur/annonces', t, { ...base, titre: 'Pris sur place', logement: { ...fiche('lg2'), masquee: true, position: vrai,
-    medias: [media('lg2', 'brouillon1', 1, { capturedInApp: true, capturedLat: vrai.lat, capturedLng: vrai.lng })] } });
+  const pris = await call('POST', '/v1/utilisateur/annonces', t, { ...base, titre: 'Pris sur place', logement: { ...fiche('lg2'), brouillonId: 'brouillon4', masquee: true, position: vrai,
+    medias: [media('lg2', 'brouillon4', 1, { capturedInApp: true, capturedLat: vrai.lat, capturedLng: vrai.lng })] } });
   assert.equal(pris.status, 201);
   assert.ok(!JSON.stringify(pris.body).includes('capturedLat'), 'pas de position de média dans la réponse');
   await call('POST', `/v1/admin/moderation/annonces/${pris.body.id}`, ADMIN, { decision: 'publier' });
@@ -223,6 +223,13 @@ test('API logement : publication, calculs du serveur, modération, filtres, posi
   assert.equal(det.status, 200);
   const d = distanceM(vrai, det.body.logement.positionPublique); assert.ok(d >= 99 && d <= 301, String(d));
   assert.equal((await call('GET', '/pub/annonces/inexistante')).status, 404);
+
+  // L'auteur (et lui seul) retrouve ses positions, pour rouvrir l'annonce sans perdre l'emplacement ni « Visite certifiée »
+  const miennes = (await call('GET', '/v1/utilisateur/annonces', t)).body;
+  const mienne = miennes.find((x: any) => x.id === pris.body.id);
+  assert.deepEqual(mienne.prive, { position: vrai, positionsMedias: { media1xx: vrai } });
+  assert.ok(!JSON.stringify((await call('GET', `/pub/annonces/${pris.body.id}`)).body).includes('prive'));
+  assert.equal((await call('GET', '/v1/utilisateur/annonces', await user('lg4'))).body.length, 0);
 
   // Modification par l'auteur : repasse en relecture
   const mod = await call('PUT', `/v1/utilisateur/annonces/${a1.body.id}`, t, { prix: 75000, logement: { ...fiche('lg2'), conditions: { cautionMois: 1 } } });

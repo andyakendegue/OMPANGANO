@@ -13,6 +13,7 @@ import type { MediaStorage } from './storage.ts';
 import { cheminsDe, lignePublique, marquerAEffacer, preparerAnnonceLogement, requeteAnnonces, signerLogement } from './annoncesLogement.ts';
 import { alertesConcernees, etatQuota, filtresAlerte, preparerAnnonceGenerique, reglageAnnonces, reserverPublication } from './annoncesGeneriques.ts';
 import { envoyerPush } from './push.ts';
+import { COLLECTION_LIEUX, copierPhotoLieu, preparerLieu, publierLieu, vueProposition } from './lieuxProposes.ts';
 
 const MODULES = ['ompangano', 'onenji', 'azeva', 'ontci', 'nkala', 'traducteur'];
 const FONCTIONS = ['publicite', 'achats', 'assistantIA', 'salleParis'];
@@ -45,6 +46,7 @@ const UTILISATEUR: Record<string, { statut: 'publie' | 'en_attente'; max: number
   idees: { statut: 'en_attente', max: 20, titre: 'idée' },
   taxi_demandes: { statut: 'publie', max: 30, titre: 'course' },
   avis: { statut: 'en_attente', max: 60, titre: 'avis' },
+  [COLLECTION_LIEUX]: { statut: 'en_attente', max: 20, titre: 'lieu' },
 };
 
 const ligne = (r: any) => ({ ...r.data, id: r.id });
@@ -144,7 +146,7 @@ export function registerContenus({ app, db, fail, acteur, notify, env }: Ctx, st
     const refs = [...new Set(s.champs.map(c => c.ref).filter((x): x is string => !!x))];
     const out: Record<string, Set<string>> = {};
     for (const ref of refs) {
-      const r = await db.query<any>(`SELECT id FROM contenus WHERE collection = $1 AND deleted_at IS NULL`, [ref]);
+      const r = await db.query<any>(`SELECT id FROM contenus WHERE collection = $1 AND deleted_at IS NULL${collection === 'gardes' ? ` AND data->>'categorie_id' = 'pharmacie'` : ''}`, [ref]); // une garde se choisit parmi les pharmacies
       out[ref] = new Set(r.map(x => x.id));
     }
     return out;
@@ -233,6 +235,23 @@ export function registerContenus({ app, db, fail, acteur, notify, env }: Ctx, st
     const a = await acteur(req);
     if (a.status === 'suspended') return fail(403, 'Compte suspendu.');
     const corps = (req.body || {}) as Record<string, unknown>;
+    if (collection === COLLECTION_LIEUX) {
+      const r = await preparerLieu(db, storage, a.auth.uid, corps);
+      if (!r.ok) return reply.status(400).send({ error: r.erreurs.join(' '), erreurs: r.erreurs });
+      // Réponse perdue puis nouvel essai : la même proposition (même brouillon) est mise à jour, pas doublée
+      const deja = (await db.query<any>(`SELECT id, statut FROM contenus WHERE collection = $1 AND owner_id = $2 AND data->'lieu'->>'brouillonId' = $3 AND deleted_at IS NULL`, [collection, a.auth.uid, r.lieu.brouillonId]))[0];
+      if (deja && deja.statut !== 'en_attente') return reply.status(200).send({ id: deja.id, statut: deja.statut });
+      if (!deja) {
+        const n = await db.query<any>(`SELECT count(*)::int AS n FROM contenus WHERE collection = $1 AND owner_id = $2 AND created_at > clock_timestamp() - interval '1 day'`, [collection, a.auth.uid]);
+        if (n[0].n >= 20) return fail(429, 'Vingt lieux par jour au plus : merci, revenez demain.');
+      }
+      const id = deja?.id ?? `lieu_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`;
+      const auteur = (await db.query<any>(`SELECT data->>'displayName' AS n FROM users WHERE id = $1`, [a.auth.uid]))[0]?.n || 'Anonyme';
+      await db.query(`INSERT INTO contenus (collection, id, data, publie, statut, owner_id) VALUES ($1,$2,$3,false,'en_attente',$4)
+        ON CONFLICT (collection, id) DO UPDATE SET data = EXCLUDED.data, updated_at = clock_timestamp()`, [collection, id, JSON.stringify({ titre: r.lieu.nom, lieu: r.lieu, auteur }), a.auth.uid]);
+      notify('contenus');
+      return reply.status(201).send({ id, statut: 'en_attente' });
+    }
     const data: Record<string, unknown> = {};
     for (const [k, v] of Object.entries(corps).slice(0, cfg.max)) {
       if (['id', 'owner', 'statut', 'publie'].includes(k)) continue;
@@ -254,30 +273,43 @@ export function registerContenus({ app, db, fail, acteur, notify, env }: Ctx, st
       const n = await db.query<any>(`SELECT count(*)::int AS n FROM contenus WHERE collection = $1 AND owner_id = $2 AND created_at > clock_timestamp() - interval '1 day'`, [collection, a.auth.uid]);
       if (n[0].n >= 20) return fail(429, 'Trop d\'envois aujourd\'hui. Réessaie demain.');
     }
-    const id = `${collection.slice(0, 3)}_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`;
+    // Réseau coupé avant la réponse : l'annonce est peut-être déjà enregistrée. Le même brouillon renvoyé la met à jour, sans
+    // doublon et sans consommer une deuxième annonce du quota.
+    const brouillon = (ficheLogement ?? ficheGenerique) as { brouillonId?: unknown } | null;
+    const deja = brouillon && str(brouillon.brouillonId)
+      ? (await db.query<any>(`SELECT id, data FROM contenus WHERE collection = 'annonces' AND owner_id = $1 AND deleted_at IS NULL AND COALESCE(data->'logement', data->'fiche')->>'brouillonId' = $2 ORDER BY created_at LIMIT 1`, [a.auth.uid, brouillon.brouillonId]))[0]
+      : undefined;
+    const id: string = deja?.id ?? `${collection.slice(0, 3)}_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`;
     let privee: unknown = null, lat: number | null = null, lng: number | null = null;
     if (ficheLogement) {
       if (!storage) return fail(503, 'Stockage indisponible.');
       if (!(await photos360Permises(a, ficheLogement))) return reply.status(402).send({ error: MESSAGE_360, code: 'formule', avantage: 'photos_360' });
       const r = await preparerAnnonceLogement(storage, a.auth.uid, id, ficheLogement, data as any);
-      if (!r.ok) return reply.status(400).send({ error: r.erreurs.join(' '), erreurs: r.erreurs });
+      if (!r.ok) return reply.status(400).send({ error: r.erreurs.join(' '), erreurs: r.erreurs, absents: r.absents });
       data.logement = r.logement; privee = r.privee; lat = r.lat; lng = r.lng;
     }
     if (ficheGenerique) {
       if (!storage) return fail(503, 'Stockage indisponible.');
       if (!(await photos360Permises(a, ficheGenerique))) return reply.status(402).send({ error: MESSAGE_360, code: 'formule', avantage: 'photos_360' });
       const r = await preparerAnnonceGenerique(storage, a.auth.uid, id, ficheGenerique, data as any);
-      if (!r.ok) return reply.status(400).send({ error: r.erreurs.join(' '), erreurs: r.erreurs });
+      if (!r.ok) return reply.status(400).send({ error: r.erreurs.join(' '), erreurs: r.erreurs, absents: r.absents });
       data.fiche = r.fiche; privee = r.privee; lat = r.lat; lng = r.lng;
     }
-    if (collection === 'annonces') {
+    if (deja) {
+      if (deja.data.payee_credit) data.payee_credit = true;
+      if (deja.data.remonte_le) data.remonte_le = deja.data.remonte_le;
+      const gardes = new Set(cheminsDe((data.logement ?? data.fiche) as any));
+      await marquerAEffacer(db, id, cheminsDe(deja.data.logement ?? deja.data.fiche).filter(c => !gardes.has(c)), 'remplace');
+    } else if (collection === 'annonces') {
       // 1 annonce gratuite par mois (réglable), puis un crédit acheté par annonce (500 FCFA par défaut).
       const res = await reserverPublication(db, a.auth.uid, id);
       if (!res) { const qte = await etatQuota(db, a.auth.uid); return reply.status(402).send({ error: `Votre annonce gratuite du mois est utilisée. Une annonce supplémentaire coûte ${qte.prix_fcfa ?? 500} FCFA.`, code: 'quota', quota: qte }); }
       if (res.payee) data.payee_credit = true;
     }
     data.auteur = (await db.query<any>(`SELECT data->>'displayName' AS n FROM users WHERE id = $1`, [a.auth.uid]))[0]?.n || 'Anonyme';
-    await db.query(`INSERT INTO contenus (collection, id, data, publie, statut, owner_id, data_privee, lat, lng) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)`,
+    await db.query(`INSERT INTO contenus (collection, id, data, publie, statut, owner_id, data_privee, lat, lng) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)
+      ON CONFLICT (collection, id) DO UPDATE SET data = EXCLUDED.data, publie = EXCLUDED.publie, statut = EXCLUDED.statut, data_privee = EXCLUDED.data_privee, lat = EXCLUDED.lat, lng = EXCLUDED.lng, updated_at = clock_timestamp()
+      WHERE contenus.owner_id = EXCLUDED.owner_id`,
       [collection, id, JSON.stringify(data), cfg.statut === 'publie', cfg.statut, a.auth.uid, privee ? JSON.stringify(privee) : null, lat, lng]);
     notify('contenus');
     return reply.status(201).send({ ...data, id, statut: cfg.statut });
@@ -292,7 +324,8 @@ export function registerContenus({ app, db, fail, acteur, notify, env }: Ctx, st
     if (!cur) return fail(404, 'Annonce introuvable.');
     const corps = (req.body || {}) as Record<string, unknown>;
     const data: Record<string, unknown> = { ...cur.data };
-    for (const k of ['titre', 'description', 'ville', 'telephone']) if (str(corps[k])) data[k] = (corps[k] as string).slice(0, 4000);
+    // Un champ vidé par l'auteur doit vraiment disparaître ; le titre et le téléphone, eux, ne peuvent pas être vides
+    for (const k of ['titre', 'description', 'ville', 'telephone']) if (typeof corps[k] === 'string' && ((corps[k] as string).trim() || k === 'description' || k === 'ville')) data[k] = (corps[k] as string).trim().slice(0, 4000);
     if (typeof corps.prix === 'number' && Number.isFinite(corps.prix) && corps.prix >= 0) data.prix = corps.prix;
     if (!str(data.titre) || !(data.titre as string).trim()) return fail(400, 'Un titre est obligatoire.');
     let privee: unknown = null, lat: number | null = null, lng: number | null = null;
@@ -301,7 +334,7 @@ export function registerContenus({ app, db, fail, acteur, notify, env }: Ctx, st
       if ((corps.fiche as any).categorie !== data.categorie_id) return fail(400, 'La fiche ne correspond pas à la catégorie.');
       if (!(await photos360Permises(a, corps.fiche))) return reply.status(402).send({ error: MESSAGE_360, code: 'formule', avantage: 'photos_360' });
       const r = await preparerAnnonceGenerique(storage, a.auth.uid, id, corps.fiche, data as any);
-      if (!r.ok) return reply.status(400).send({ error: r.erreurs.join(' '), erreurs: r.erreurs });
+      if (!r.ok) return reply.status(400).send({ error: r.erreurs.join(' '), erreurs: r.erreurs, absents: r.absents });
       const anciens = new Set(cheminsDe(cur.data.fiche)), gardes = new Set(cheminsDe(r.fiche));
       await marquerAEffacer(db, id, [...anciens].filter(c => !gardes.has(c)), 'remplace');
       data.fiche = r.fiche; privee = r.privee; lat = r.lat; lng = r.lng;
@@ -310,7 +343,7 @@ export function registerContenus({ app, db, fail, acteur, notify, env }: Ctx, st
       if (!storage) return fail(503, 'Stockage indisponible.');
       if (!(await photos360Permises(a, corps.logement))) return reply.status(402).send({ error: MESSAGE_360, code: 'formule', avantage: 'photos_360' });
       const r = await preparerAnnonceLogement(storage, a.auth.uid, id, corps.logement, data as any);
-      if (!r.ok) return reply.status(400).send({ error: r.erreurs.join(' '), erreurs: r.erreurs });
+      if (!r.ok) return reply.status(400).send({ error: r.erreurs.join(' '), erreurs: r.erreurs, absents: r.absents });
       const anciens = new Set(cheminsDe(cur.data.logement)), gardes = new Set(cheminsDe(r.logement));
       await marquerAEffacer(db, id, [...anciens].filter(c => !gardes.has(c)), 'remplace');
       data.logement = r.logement; privee = r.privee; lat = r.lat; lng = r.lng;
@@ -330,8 +363,10 @@ export function registerContenus({ app, db, fail, acteur, notify, env }: Ctx, st
     const { collection } = req.params as { collection: string };
     collectionUtilisateur(collection);
     const a = await acteur(req);
-    const r = await db.query<any>(`SELECT id, data, statut, created_at FROM contenus WHERE collection = $1 AND owner_id = $2 AND deleted_at IS NULL ORDER BY created_at DESC LIMIT 100`, [collection, a.auth.uid]);
-    return Promise.all(r.map(async x => ({ ...ligne(x), ...(x.data?.logement && storage ? { logement: await signerLogement(storage, x.data.logement) } : {}), ...(x.data?.fiche && storage ? { fiche: await signerLogement(storage, x.data.fiche) } : {}), statut: x.statut, cree: x.created_at })));
+    const r = await db.query<any>(`SELECT id, data, statut, created_at, data_privee FROM contenus WHERE collection = $1 AND owner_id = $2 AND deleted_at IS NULL ORDER BY created_at DESC LIMIT 100`, [collection, a.auth.uid]);
+    // « prive » : ses propres positions, rendues à l'auteur seulement, pour rouvrir l'annonce en modification sans perdre l'emplacement ni « Visite certifiée »
+    if (collection === COLLECTION_LIEUX) return Promise.all(r.map(async x => ({ ...ligne(x), lieu: await vueProposition(db, storage, x.data.lieu), statut: x.statut, cree: x.created_at })));
+    return Promise.all(r.map(async x => ({ ...ligne(x), ...(collection === 'annonces' && x.data_privee ? { prive: { position: x.data_privee.position, positionsMedias: x.data_privee.positionsMedias } } : {}), ...(x.data?.logement && storage ? { logement: await signerLogement(storage, x.data.logement) } : {}), ...(x.data?.fiche && storage ? { fiche: await signerLogement(storage, x.data.fiche) } : {}), statut: x.statut, cree: x.created_at })));
   });
 
   app.delete('/v1/utilisateur/:collection/:id', async (req, reply) => {
@@ -339,7 +374,9 @@ export function registerContenus({ app, db, fail, acteur, notify, env }: Ctx, st
     collectionUtilisateur(collection);
     const a = await acteur(req);
     const r = await db.query<any>(`UPDATE contenus SET deleted_at = clock_timestamp(), publie = false, updated_at = clock_timestamp() WHERE collection = $1 AND id = $2 AND owner_id = $3 RETURNING data`, [collection, id, a.auth.uid]);
-    if (r[0]?.data?.logement) await marquerAEffacer(db, id, cheminsDe(r[0].data.logement), 'supprime');
+    const fiche = r[0]?.data?.logement ?? r[0]?.data?.fiche;
+    if (collection === 'annonces' && fiche) await marquerAEffacer(db, id, cheminsDe(fiche), 'supprime');
+    if (r[0]?.data?.lieu?.photo) await marquerAEffacer(db, id, [r[0].data.lieu.photo], 'supprime');
     notify('contenus');
     return reply.status(204).send();
   });
@@ -353,6 +390,15 @@ export function registerContenus({ app, db, fail, acteur, notify, env }: Ctx, st
     // Une réponse calculée autour de la position de quelqu'un ne va pas dans un cache partagé.
     reply.header('Cache-Control', avecPos ? 'private, max-age=30' : 'public, max-age=30');
     return storage ? Promise.all(r.map(x => lignePublique(storage, x))) : r.map(x => ({ ...ligne(x), cree: x.created_at }));
+  });
+
+  /** Photo d'un lieu ajouté par un habitant : redirection vers une adresse signée (le chemin réel n'est jamais montré). */
+  app.get('/pub/lieux/:id/photo', async (req, reply) => {
+    const { id } = req.params as { id: string };
+    const r = (await db.query<any>(`SELECT data_privee FROM contenus WHERE collection = 'lieux' AND id = $1 AND publie AND deleted_at IS NULL AND owner_id IS NULL`, [id]))[0];
+    if (!storage || !str(r?.data_privee?.photo)) return fail(404, 'Pas de photo.');
+    reply.header('Cache-Control', 'public, max-age=3600');
+    return reply.redirect(await storage.presignGet(r.data_privee.photo, 2 * 3600));
   });
 
   /** Détail d'une annonce publiée (notification de proximité, lien partagé). */
@@ -374,6 +420,7 @@ export function registerContenus({ app, db, fail, acteur, notify, env }: Ctx, st
     // Le modérateur voit les médias (URL signées) et, si l'emplacement est masqué, la position réelle.
     return Promise.all(r.map(async x => ({
       collection: x.collection, ...ligne(x),
+      ...(x.data?.lieu ? { lieu: await vueProposition(db, storage, x.data.lieu, true) } : {}),
       ...(x.data?.logement && storage ? { logement: { ...(await signerLogement(storage, x.data.logement)), ...(x.data_privee?.position ? { positionReelle: x.data_privee.position } : {}) } } : {}),
       ...(x.data?.fiche && storage ? { fiche: { ...(await signerLogement(storage, x.data.fiche)), ...(x.data_privee?.position ? { positionReelle: x.data_privee.position } : {}) } } : {}),
       statut: x.statut, owner: x.owner_id, cree: x.created_at,
@@ -387,8 +434,18 @@ export function registerContenus({ app, db, fail, acteur, notify, env }: Ctx, st
     const b = (req.body || {}) as { decision?: string; motif?: string };
     if (!['publier', 'refuser'].includes(b.decision || '')) return fail(400, 'Décision attendue : publier ou refuser.');
     const publie = b.decision === 'publier';
+    const propose = collection === COLLECTION_LIEUX ? (await db.query<any>(`SELECT data, statut FROM contenus WHERE collection = $1 AND id = $2 AND owner_id IS NOT NULL AND deleted_at IS NULL`, [collection, id]))[0] : null;
+    if (collection === COLLECTION_LIEUX && !propose) return fail(404, 'Proposition introuvable.');
+    if (propose && propose.statut !== 'en_attente') return fail(409, 'Cette proposition a déjà été traitée.');
+    const lieu = propose?.data.lieu, lieuId = lieu ? String(lieu.lieu_id ?? id) : '';
+    const photo = publie && lieu ? await copierPhotoLieu(storage, lieu, lieuId) : null;
+    if (publie && lieu?.photo && !photo) return fail(502, 'La photo n\'a pas pu être copiée : réessayez.');
     const maj = await db.tx(async q => {
-      const r = await q.query<any>(`UPDATE contenus SET publie = $3, statut = $4, data = data || $5::jsonb, updated_at = clock_timestamp() WHERE collection = $1 AND id = $2 AND owner_id IS NOT NULL RETURNING data, owner_id, lat, lng, (SELECT count(*) FROM journal_admin WHERE action = 'moderation_publie' AND cible = $1 || '/' || $2) AS deja`,
+      if (lieu) {
+        if (publie) { const err = await publierLieu(q, lieu, lieuId, photo); if (err) return fail(400, err); }
+        if (lieu.photo) await marquerAEffacer(q, id, [lieu.photo], publie ? 'remplace' : 'refuse');
+      }
+      const r = await q.query<any>(`UPDATE contenus SET publie = $3 AND $1 <> 'lieux_proposes', statut = $4, data = data || $5::jsonb, updated_at = clock_timestamp() WHERE collection = $1 AND id = $2 AND owner_id IS NOT NULL RETURNING data, owner_id, lat, lng, (SELECT count(*) FROM journal_admin WHERE action = 'moderation_publie' AND cible = $1 || '/' || $2) AS deja`,
         [collection, id, publie, publie ? 'publie' : 'refuse', JSON.stringify(b.motif ? { motif_refus: String(b.motif).slice(0, 300) } : {})]);
       const fiche = r[0]?.data?.logement ?? r[0]?.data?.fiche;
       if (!publie && fiche) await marquerAEffacer(q, id, cheminsDe(fiche), 'refuse');

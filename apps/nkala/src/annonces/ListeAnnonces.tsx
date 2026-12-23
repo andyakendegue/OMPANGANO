@@ -7,10 +7,10 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useEffect, useState } from 'react';
 import { Image, Pressable, View, useWindowDimensions } from 'react-native';
 import {
-  categorieAnnonce, chargerAnnoncesFiltrees, creerAlerteAnnonces, formaterDistance, formaterPrix, mesContenus, repositionnerAnnonce, resumeAnnonce,
+  categorieAnnonce, chargerAnnoncesFiltrees, creerAlerteAnnonces, formaterDistance, formaterPrix, mesContenus, repositionnerAnnonce, resumeAnnonce, supprimerContenu,
   type ChampAnnonce,
 } from '@nkala/noyau';
-import { Bouton, Carte, Champ, Chargement, Ecran, Entete, EtatVide, Feuille, Ic, Pastille, Puce, Rangee, T, useToast } from '../kit';
+import { Bouton, Carte, Champ, Chargement, Ecran, Entete, EtatVide, Feuille, Ic, Pastille, Puce, Rangee, T, useConfirmer, useToast } from '../kit';
 import { useTheme } from '../Prefs';
 import { EmplacementPub } from '../Pub';
 import { useAuth } from '../AuthProvider';
@@ -19,7 +19,7 @@ import { CarteOSM } from './CarteOSM';
 import { prixAnnonceGenerique, type AnnonceGeneriqueVue } from './DetailAnnonce';
 
 export type Affichage = 'liste' | 'grille' | 'carte';
-type Annonce = AnnonceGeneriqueVue & { id: string; cree?: string; statut?: string; remonte_le?: string };
+type Annonce = AnnonceGeneriqueVue & { id: string; cree?: string; statut?: string; remonte_le?: string; motif_refus?: string };
 type Filtres = Record<string, string | number | undefined>;
 const TRIS: [string, string][] = [['recent', 'Récentes'], ['prix', 'Prix croissant'], ['-prix', 'Prix décroissant'], ['distance', 'Distance'], ['completude', 'Plus complètes']];
 export const RAYONS_KM = [1, 3, 5, 10];
@@ -186,11 +186,13 @@ export function ListeAnnonces({ categorie, onOuvrir, onPublier, onMesAnnonces }:
   );
 }
 
-/** « Mes annonces » : statut (en attente, publiée, refusée), repositionner une annonce publiée. */
-export function MesAnnonces({ retour, onOuvrir }: { retour: () => void; onOuvrir: (a: Annonce) => void }) {
+/** « Mes annonces » : statut (en attente, publiée, refusée et son motif), modifier, supprimer, repositionner une annonce publiée. */
+export function MesAnnonces({ retour, onOuvrir, onModifier }: { retour: () => void; onOuvrir: (a: Annonce) => void; onModifier: (a: Annonce) => void }) {
   const { c } = useTheme();
   const toast = useToast();
+  const [dialogue, confirmer] = useConfirmer();
   const [liste, setListe] = useState<Annonce[] | null>(null);
+  const supprimer = (a: Annonce) => confirmer({ titre: 'Supprimer cette annonce ?', texte: `« ${a.titre} » ne sera plus visible. Ses photos et vidéos seront effacées après 30 jours.`, action: 'Supprimer', onOk: async () => { try { await supprimerContenu('annonces', a.id); toast('Annonce supprimée.', 'succes'); charger(); } catch (e) { toast((e as Error).message, 'erreur'); } } });
   const charger = () => mesContenus('annonces').then(l => setListe(l as Annonce[])).catch(() => setListe([]));
   useEffect(() => { charger(); }, []);
   return (
@@ -202,12 +204,16 @@ export function MesAnnonces({ retour, onOuvrir }: { retour: () => void; onOuvrir
             <T v="carte" numberOfLines={1}>{a.titre}</T>
             <T v="petit">{categorieAnnonce(a.categorie_id)?.label ?? (a.categorie_id === 'logement' ? 'Logement' : a.categorie_id)}{a.prix ? ` · ${formaterPrix(a.prix)}` : ''}</T>
           </Pressable>
-          <View style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}>
+          {a.statut === 'refuse' && !!a.motif_refus && <T v="petit" couleur={c.erreur}>Motif : {a.motif_refus}</T>}
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, alignItems: 'center' }}>
             <Pastille label={a.statut === 'publie' ? 'Publiée' : a.statut === 'refuse' ? 'Refusée' : 'En relecture'} couleur={a.statut === 'publie' ? c.succes : a.statut === 'refuse' ? c.erreur : c.texte} fond={c.carte} />
             {a.statut === 'publie' && <Bouton label="Repositionner" icone="fleche_haut" petit large={false} variante="fantome" onPress={async () => { try { const r = await repositionnerAnnonce(a.id); toast(`Annonce remontée en tête. Prochaine fois : ${new Date(r.prochaine).toLocaleDateString('fr-FR')}.`, 'succes'); charger(); } catch (e) { toast((e as Error).message, 'erreur'); } }} />}
+            {<Bouton label="Modifier" petit large={false} variante="fantome" onPress={() => onModifier(a)} />}
+            <Bouton label="Supprimer" icone="supprimer" petit large={false} variante="fantome" onPress={() => supprimer(a)} />
           </View>
         </View></Carte>
       ))}
+      {dialogue}
     </Ecran>
   );
 }

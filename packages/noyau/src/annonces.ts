@@ -146,13 +146,17 @@ export function validerFicheAnnonce(x: unknown, uid: string): Resultat {
   const medias = validerMediasAnnonce(o.medias, uid, brouillonId, cat.medias, e);
   if (!cat.photoFacultative && !medias.some(m => m.type === 'photo')) e.push('Au moins une photo est obligatoire.');
 
+  // Un numéro WhatsApp trop court était retiré sans rien dire : l'auteur est maintenant prévenu
+  const whatsapp = texte(o.whatsapp, 30);
+  if (whatsapp && whatsapp.replace(/\D/g, '').length < 6) e.push('WhatsApp : numéro incomplet.');
+
   if (e.length) return { ok: false, erreurs: [...new Set(e)].slice(0, 30) };
   const fiche: FicheAnnonce = { version: 1, categorie: cat.id, sousCategorie, transaction, champs, position, medias, brouillonId };
   if (o.negociable === true) fiche.negociable = true;
   if (o.masquee === true) fiche.masquee = true;
   const q = texte(o.quartier, 120); if (q) fiche.quartier = q;
   const r = texte(o.repere, 300); if (r) fiche.repere = r;
-  const w = texte(o.whatsapp, 30); if (w && w.replace(/\D/g, '').length >= 6) fiche.whatsapp = w;
+  if (whatsapp) fiche.whatsapp = whatsapp;
   return { ok: true, fiche };
 }
 

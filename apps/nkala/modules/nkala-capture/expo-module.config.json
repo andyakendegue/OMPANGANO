@@ -1,0 +1,5 @@
+{
+  "platforms": ["apple", "android"],
+  "apple": { "modules": ["NkalaCaptureModule"] },
+  "android": { "modules": ["expo.modules.nkalacapture.NkalaCaptureModule"] }
+}

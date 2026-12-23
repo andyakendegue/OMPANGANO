@@ -21,13 +21,13 @@ export function cheminsDe(l: { medias?: MediaAnnonce[] } | undefined | null): st
  * Renvoie ce qu'il faut écrire (data.logement, data_privee, lat, lng) ou la liste des erreurs.
  */
 export async function preparerAnnonceLogement(storage: MediaStorage, uid: string, id: string, brut: unknown, base: { titre?: string; description?: string; prix?: number; telephone?: string }):
-  Promise<{ ok: true; logement: LogementPublic; privee: LogementPrive | null; lat: number; lng: number } | { ok: false; erreurs: string[] }> {
+  Promise<{ ok: true; logement: LogementPublic; privee: LogementPrive | null; lat: number; lng: number } | { ok: false; erreurs: string[]; absents?: string[] }> {
   const v = validerFicheLogement(brut, uid);
   if (!v.ok) return v;
   const fiche: FicheLogement = v.fiche;
   const absents: string[] = [];
-  for (const c of cheminsDe(fiche)) if (!(await storage.exists(c))) absents.push(c.split('/').pop()!);
-  if (absents.length) return { ok: false, erreurs: [`Médias introuvables dans le stockage (envoi incomplet) : ${absents.slice(0, 5).join(', ')}${absents.length > 5 ? '…' : ''}.`] };
+  for (const c of cheminsDe(fiche)) if (!(await storage.exists(c))) absents.push(c);
+  if (absents.length) return { ok: false, erreurs: [`${absents.length} fichier${absents.length > 1 ? 's ne sont pas arrivés' : ' n\'est pas arrivé'} (envoi incomplet) : ils vont être renvoyés.`], absents };
   const { logement, privee } = preparerLogementPublic(fiche, id, base);
   return { ok: true, logement, privee, lat: logement.positionPublique.lat, lng: logement.positionPublique.lng };
 }
