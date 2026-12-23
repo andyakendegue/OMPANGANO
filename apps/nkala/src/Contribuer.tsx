@@ -1,7 +1,7 @@
 /** Ompangano (contribuer) : accueil avec défi, enregistrement (écran historique de collecte), validation, classement, rangs et badges, défis, mes enregistrements. */
 import { useEffect, useState } from 'react';
 import { Pressable, View } from 'react-native';
-import { chargerBadges, chargerClassement, chargerDefis, defisEnCours, moduleActif, progressionDefi, RANGS, type LigneClassement } from '@nkala/noyau';
+import { chargerBadges, chargerClassement, chargerDefis, defisEnCours, moduleActif, peutAjouterLieu, progressionDefi, RANGS, type LigneClassement } from '@nkala/noyau';
 import { useAuth } from './AuthProvider';
 import { Collecte } from './Collecte';
 import { Moderation } from './Admin';
@@ -67,7 +67,7 @@ function Accueil({ pile, retour }: { pile: Pile; retour: () => void }) {
       <Carte plat onPress={() => pile.pousser({ t: 'chant' })} label="Les chants de notre enfance"><View style={{ padding: 14, gap: 6, flexDirection: 'row', alignItems: 'center' }}>
         <T v="titre">🎶</T><View style={{ flex: 1, gap: 2 }}><T v="carte">Les chants de notre enfance</T><T v="petit">Chante une comptine ou un chant de jeu : il aidera les enfants à apprendre.</T></View><Ic nom="suivant" taille={18} couleur={c.discret} />
       </View></Carte>
-      {moduleActif('nkala') && <Carte plat onPress={() => pile.pousser({ t: 'lieu' })} label="Ajouter un commerce ou un lieu"><View style={{ padding: 14, gap: 12, flexDirection: 'row', alignItems: 'center' }}>
+      {moduleActif('nkala') && peutAjouterLieu(profil) && <Carte plat onPress={() => pile.pousser({ t: 'lieu' })} label="Ajouter un commerce ou un lieu"><View style={{ padding: 14, gap: 12, flexDirection: 'row', alignItems: 'center' }}>
         <Ic nom="storefront" taille={28} couleur={c.accent} /><View style={{ flex: 1, gap: 2 }}><T v="carte">Ajouter un commerce ou un lieu</T><T v="petit">Boutique, artisan, école, dispensaire : complète l'annuaire du village.</T></View><Ic nom="suivant" taille={18} couleur={c.discret} />
       </View></Carte>}
       <View style={{ flexDirection: 'row', gap: 12 }}>

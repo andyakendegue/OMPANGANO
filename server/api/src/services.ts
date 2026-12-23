@@ -19,6 +19,8 @@ import { journaliser, parametre, str, type Ctx } from './ctx.ts';
 import { modulesActuels } from './contenus.ts';
 import { baseApi } from './media.ts';
 import { creationsServables } from './regie.ts';
+import { pubsVedettes } from './vedettes.ts';
+import { ligneCarte } from './annoncesLogement.ts';
 import { profilAcces, verifierRegle } from './profil_acces.ts';
 import { modeTest } from './offre.ts';
 import { APPAREIL_RE, droitsEcrans, libererEcran, reserverEcran } from './ecrans.ts';
@@ -90,7 +92,7 @@ interface Salle { id: string; hote: string; titre: string; cree: number; membres
 const salles = new Map<string, Salle>();
 export const MAX_GROUPE = 4;
 
-export function registerServices(ctx: Ctx) {
+export function registerServices(ctx: Ctx, storage?: import('./storage.ts').MediaStorage) {
   const { app, db, fail, acteur, ensureUser, env, cles } = ctx;
   const admin = async (req: any) => { const a = await acteur(req); if (!a.isAdmin) fail(403, 'Réservé aux administrateurs.'); return a; };
   const staff = async (req: any) => { const a = await acteur(req); if (!a.isStaff) fail(403, 'Réservé aux modérateurs.'); return a; };
@@ -246,13 +248,14 @@ export function registerServices(ctx: Ctx) {
     const plafonds = await parametre<Record<string, number>>(db, 'pub_plafonds', {});
     const jour = new Date().toISOString().slice(0, 10);
     const filtre = (r: any[]) => r.filter(x => { const p = Number(x.data.plafond_jour) || plafonds.parCreationJour || 0; const pc = Number(x.plafond_campagne) || 0; return (!p || x.vus < p) && (!pc || x.vus_campagne < pc); });
-    const propres = filtre(await creationsServables(db, zone, jour));
+    const propres = [...await pubsVedettes(db, zone), ...filtre(await creationsServables(db, zone, jour))];
     if (propres.length || zone.startsWith('partout_')) return propres;
     // Aucune création propre à la zone : les créations « partout » du même format (aucun écran sans publicité, 15 nov. 2026).
     const format = ZONES[zone as ZonePub]?.format === 'plein_ecran' ? 'partout_plein_ecran' : 'partout_bandeau';
     return filtre(await creationsServables(db, format, jour));
   };
-  const versPub = (c: any, zone: string) => ({ id: c.id, zone, image: c.data.image ?? null, lien: c.data.lien ?? null, titre: c.data.titre ?? null, texte_alt: c.data.texte_alt, annonceur: c.data.annonceur ?? null, cta: c.data.cta ?? null, format: c.data.format ?? 'bandeau' });
+  const imageAnnonce = async (a: any): Promise<string | null> => { const l = await ligneCarte(storage, a) as any; return (l.logement ?? l.fiche)?.couvertureUrl ?? null; };
+  const versPub = async (c: any, zone: string) => ({ id: c.id, zone, ...(c.annonce ? { annonceId: c.annonce.id } : {}), image: c.annonce ? await imageAnnonce(c.annonce) : c.data.image ?? null, lien: c.data.lien ?? null, titre: c.data.titre ?? null, texte_alt: c.data.texte_alt, annonceur: c.data.annonceur ?? null, cta: c.data.cta ?? null, format: c.data.format ?? 'bandeau' });
 
   /**
    * Publicité selon le forfait (décision de Capp, 13 nov. 2026) : chaque formule active coupe la publicité sur « tout » ou sur des modules
@@ -281,7 +284,9 @@ export function registerServices(ctx: Ctx) {
     if (!dispo.length) return { pub: null };
     // Plein écran : durée minimale d'affichage avant de pouvoir continuer (réglable : pub_plafonds.pleinEcranSecondes).
     const attente = Math.max(3, Math.min(60, Number((await parametre<Record<string, number>>(db, 'pub_plafonds', {})).pleinEcranSecondes) || 10));
-    return { pub: { ...versPub(dispo[Math.floor(Math.random() * dispo.length)], zone), attente_s: attente } };
+    // Une annonce d'habitant payée passe avant dans cet emplacement ; la régie garde les publicités glissées dans la liste (/v1/pub/fil)
+    const payees = dispo.filter((c: any) => c.annonce), choix = payees.length ? payees : dispo;
+    return { pub: { ...await versPub(choix[Math.floor(Math.random() * choix.length)], zone), attente_s: attente } };
   });
 
   /** Fil : plusieurs créations différentes pour les glisser dans une liste (publication sponsorisée, mention « Publicité » côté application). */
@@ -293,7 +298,7 @@ export function registerServices(ctx: Ctx) {
     const ok = zoneAffichable(zone as ZonePub, { active: !!fonctions.publicite, ...(await contextePub(a.auth.uid, a.role)), profil: await profilAge(a.auth.uid), enLigne: true, activiteEnCours: false });
     if (!ok) return { pubs: [] };
     const dispo = (await servables(zone)).sort(() => Math.random() - 0.5).slice(0, Math.min(6, Math.max(1, Number(n) || 3)));
-    return { pubs: dispo.map(c => versPub(c, zone)) };
+    return { pubs: await Promise.all(dispo.map(c => versPub(c, zone))) };
   });
 
   app.post('/v1/pub/evenement', async (req, reply) => {

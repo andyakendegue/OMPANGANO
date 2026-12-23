@@ -3,7 +3,7 @@
  * jamais en tête de liste ni en fin, jamais deux de suite, et l'application affiche toujours la mention « Publicité ».
  */
 export type ElementFil<T> = { type: 'item'; item: T; cle: string } | { type: 'pub'; pub: PubFil; cle: string };
-export interface PubFil { id: string; zone: string; image: string | null; lien: string | null; titre: string | null; texte_alt: string; annonceur: string | null; cta?: string | null; format?: string }
+export interface PubFil { id: string; zone: string; annonceId?: string; image: string | null; lien: string | null; titre: string | null; texte_alt: string; annonceur: string | null; cta?: string | null; format?: string }
 
 /** `premier` : nombre d'éléments avant la première publicité ; `intervalle` : éléments entre deux publicités. */
 export function melangerPubs<T>(items: readonly T[], pubs: readonly PubFil[], cleDe: (i: T, n: number) => string = (_, n) => String(n), o: { premier?: number; intervalle?: number } = {}): ElementFil<T>[] {

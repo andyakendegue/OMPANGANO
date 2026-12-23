@@ -1,12 +1,12 @@
 /**
- * Ajouter un lieu à l'annuaire (commerce, artisan, santé, administration…) ou corriger une fiche existante. Ouvert à tout
- * compte ; un modérateur relit avant publication. La saisie est gardée sur le téléphone jusqu'à l'envoi.
+ * Ajouter un lieu à l'annuaire (commerce, artisan, santé, administration…) ou corriger une fiche existante. Réservé aux
+ * contributeurs choisis et aux administrateurs ; un modérateur relit avant publication. La saisie est gardée sur le téléphone jusqu'à l'envoi.
  * Gain de temps : ville, quartier et marché trouvés d'après la position (calcul sur le téléphone, rien n'est envoyé).
  */
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useEffect, useRef, useState } from 'react';
 import { Pressable, View } from 'react-native';
-import { enListe, idType, lieuProche, lieuxRessemblants, memeType, mesContenus, rechercherTypes, villeProche, prefixeMediasAnnonce, publierContenu, supprimerContenu, validerPropositionLieu, type Ligne } from '@nkala/noyau';
+import { enListe, idType, lieuProche, lieuxRessemblants, memeType, mesContenus, peutAjouterLieu, rechercherTypes, villeProche, prefixeMediasAnnonce, publierContenu, supprimerContenu, validerPropositionLieu, type Ligne } from '@nkala/noyau';
 import { useAuth } from './AuthProvider';
 import { ChoixPosition } from './annonces/ChoixPosition';
 import { Bouton, Carte, Champ, Chargement, Ecran, Entete, EtatVide, Ic, Pastille, Puce, Rangee, SectionTitre, T, useConfirmer, useToast, Visuel } from './kit';
@@ -130,6 +130,7 @@ export function ProposerLieu({ retour, corriger, type, cat, site }: { retour: ()
 
   const titre = corriger ? 'Corriger cette fiche' : 'Ajouter un lieu';
   if (!uid) return <Ecran><Entete titre={titre} retour={retour} /><EtatVide icone="verrou" titre="Un compte est nécessaire" texte="Connectez-vous pour ajouter un commerce ou un lieu." /></Ecran>;
+  if (!peutAjouterLieu(profil)) return <Ecran><Entete titre={titre} retour={retour} /><EtatVide icone="verrou" titre="Réservé aux contributeurs" texte="Les lieux sont ajoutés par les contributeurs choisis par l'équipe." /></Ecran>;
   if (!b || chargement) return <Ecran><Entete titre={titre} retour={retour} /><Chargement /></Ecran>;
   const set = (p: Partial<Brouillon>) => { setB(x => (x ? { ...x, ...p } : x)); setErreurs(e => (e.length ? [] : e)); };
   const cats = familles(res.categories_lieux ?? [], !!demo.types_commerces), types = res.types_commerces ?? [];

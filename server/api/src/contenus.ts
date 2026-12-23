@@ -12,9 +12,11 @@ import type { Queryable } from './db.ts';
 import { profilAcces } from './profil_acces.ts';
 import { journaliser, parametre, str, type Ctx } from './ctx.ts';
 import type { MediaStorage } from './storage.ts';
-import { cheminsDe, lignePublique, marquerAEffacer, preparerAnnonceLogement, requeteAnnonces, signerLogement } from './annoncesLogement.ts';
+import { cheminsDe, ligneCarte, lignePublique, marquerAEffacer, preparerAnnonceLogement, requeteAnnonces, signerLogement } from './annoncesLogement.ts';
 import { alertesConcernees, etatQuota, filtresAlerte, preparerAnnonceGenerique, reglageAnnonces, reserverPublication } from './annoncesGeneriques.ts';
 import { envoyerPush } from './push.ts';
+import { validerReglageVedettes } from '../../../packages/noyau/src/vedettes.ts';
+import { estContributeur, MESSAGE_CONTRIBUTEUR, routesContributeurs } from './contributeurs.ts';
 import { COLLECTION_LIEUX, copierPhotoLieu, preparerLieu, publierLieu, vueProposition } from './lieuxProposes.ts';
 
 const MODULES = ['ompangano', 'onenji', 'azeva', 'ontci', 'nkala', 'traducteur'];
@@ -228,6 +230,8 @@ export function registerContenus({ app, db, fail, acteur, notify, env }: Ctx, st
     return db.query(`SELECT id, collection, par, format, mode, total, valides, erreurs, at FROM contenus_imports ORDER BY at DESC LIMIT 100`);
   });
 
+  routesContributeurs(app, { db, admin, fail });
+
   // ---------------------------------------------------------------- contenus d'utilisateurs et modération
   const collectionUtilisateur = (c: string) => UTILISATEUR[c] ?? fail(404, 'Collection inconnue.');
 
@@ -239,6 +243,7 @@ export function registerContenus({ app, db, fail, acteur, notify, env }: Ctx, st
     if (accordParentRequis((await db.query<any>(`SELECT data FROM users WHERE id = $1`, [a.auth.uid]))[0]?.data)) return fail(403, MESSAGE_ACCORD_PARENT);
     const corps = (req.body || {}) as Record<string, unknown>;
     if (collection === COLLECTION_LIEUX) {
+      if (!a.isAdmin && !(await estContributeur(db, a.auth.uid))) return fail(403, MESSAGE_CONTRIBUTEUR);
       const r = await preparerLieu(db, storage, a.auth.uid, corps);
       if (!r.ok) return reply.status(400).send({ error: r.erreurs.join(' '), erreurs: r.erreurs });
       // Réponse perdue puis nouvel essai : la même proposition (même brouillon) est mise à jour, pas doublée
@@ -379,6 +384,7 @@ export function registerContenus({ app, db, fail, acteur, notify, env }: Ctx, st
     const r = await db.query<any>(`UPDATE contenus SET deleted_at = clock_timestamp(), publie = false, updated_at = clock_timestamp() WHERE collection = $1 AND id = $2 AND owner_id = $3 RETURNING data`, [collection, id, a.auth.uid]);
     const fiche = r[0]?.data?.logement ?? r[0]?.data?.fiche;
     if (collection === 'annonces' && fiche) await marquerAEffacer(db, id, cheminsDe(fiche), 'supprime');
+    if (r.length && collection === 'annonces') await db.query(`UPDATE vedettes SET statut = 'annulee' WHERE type = 'annonce' AND cible_id = $1 AND statut <> 'annulee'`, [id]);
     if (r[0]?.data?.lieu?.photo) await marquerAEffacer(db, id, [r[0].data.lieu.photo], 'supprime');
     notify('contenus');
     return reply.status(204).send();
@@ -388,10 +394,11 @@ export function registerContenus({ app, db, fail, acteur, notify, env }: Ctx, st
   // Filtres : categorie, ville, quartier, transaction, type, prix_min, prix_max, chambres_min, meuble, avec360, avecVideo, certifiee,
   // equip (ids séparés par des virgules), lat, lng, rayon_km (≤ 50), tri (recent | prix | -prix | distance | completude), page, limite (≤ 50).
   app.get('/pub/annonces', async (req, reply) => {
-    const { sql, params, avecPos } = requeteAnnonces(req.query as Record<string, string>);
+    const { sql, params, avecPos, carte } = requeteAnnonces(req.query as Record<string, string>);
     const r = await db.query<any>(sql, params);
     // Une réponse calculée autour de la position de quelqu'un ne va pas dans un cache partagé.
     reply.header('Cache-Control', avecPos ? 'private, max-age=30' : 'public, max-age=30');
+    if (carte) return Promise.all(r.map(x => ligneCarte(storage, x)));
     return storage ? Promise.all(r.map(x => lignePublique(storage, x))) : r.map(x => ({ ...ligne(x), cree: x.created_at }));
   });
 
@@ -551,7 +558,7 @@ export function registerContenus({ app, db, fail, acteur, notify, env }: Ctx, st
   });
 
   // ---------------------------------------------------------------- réglages et interrupteurs
-  const CLES = ['annonces', 'modules', 'modules_admin', 'fonctions', 'ia_quotas', 'ia_contexte', 'ia_tarifs', 'pub_plafonds', 'maintenance', 'contact', 'cours_distance'];
+  const CLES = ['annonces', 'modules', 'modules_admin', 'fonctions', 'ia_quotas', 'ia_contexte', 'ia_tarifs', 'pub_plafonds', 'maintenance', 'contact', 'cours_distance', 'vedettes'];
   app.get('/v1/admin/parametres', async (req) => {
     await staff(req);
     const r = await db.query<any>(`SELECT cle, valeur, par, updated_at FROM parametres ORDER BY cle`);
@@ -571,6 +578,10 @@ export function registerContenus({ app, db, fail, acteur, notify, env }: Ctx, st
       const t = validerTarifCours(valeur);
       if (!t) return fail(400, 'Tarif invalide : prix_heure_fcfa et minimum_fcfa entiers positifs, plans_inclus liste de formules.');
       valeur = t;
+    } else if (cle === 'vedettes') {
+      const v = validerReglageVedettes(valeur);
+      if (!v.ok) return fail(400, v.erreurs.join(' '));
+      valeur = v.reglage;
     } else if (cle === 'ia_contexte' || cle === 'ia_tarifs') {
       // Règles de contexte (inclus, max, politique) et tarifs de l'assistant (devise, prix par million, frais d'excès)
       if (!valeur || typeof valeur !== 'object') return fail(400, 'Objet attendu.');

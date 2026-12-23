@@ -4,6 +4,8 @@ import { Pressable, View } from 'react-native';
 import { categorieAnnonce, champsPour, distanceM, formaterDistance, formaterPrix, libelleValeur, type AnnoncePublique } from '@nkala/noyau';
 import { Bouton, Carte, Ecran, Entete, Feuille, Ic, Pastille, SectionTitre, T } from '../kit';
 import { useTheme } from '../Prefs';
+import { couleurAnnonce } from '../iconesNkala';
+import { EmplacementCarte } from './EmplacementCarte';
 import { ActionsLogement, Galerie, type MediaVu } from '../logement/DetailLogement';
 
 export type FicheVue = Partial<AnnoncePublique> & { medias?: MediaVu[]; couvertureUrl?: string; positionReelle?: { lat: number; lng: number } };
@@ -48,6 +50,7 @@ export function VueAnnonce({ a, pos }: { a: AnnonceGeneriqueVue; pos?: { lat: nu
           ))}
         </View></Carte></>}
       <SectionTitre titre="Emplacement" />
+      <EmplacementCarte point={pt} titre={a.titre ?? 'Annonce'} icone={cat?.id ?? 'divers'} couleur={couleurAnnonce(cat?.id)} approx={!!F.masquee} sansTrajet={!a.id} />
       <Carte plat><View style={{ padding: 14, gap: 6 }}>
         <View style={{ flexDirection: 'row', gap: 10 }}><Ic nom="village" taille={18} couleur={c.accent} /><T v="corps" style={{ flex: 1 }}>{[F.quartier, a.ville].filter(Boolean).join(', ') || 'Quartier non précisé'}</T></View>
         {!!F.repere && <View style={{ flexDirection: 'row', gap: 10 }}><Ic nom="flag-outline" taille={18} couleur={c.accent} /><T v="corps" style={{ flex: 1 }}>{F.repere}</T></View>}

@@ -55,6 +55,17 @@ export const ICONES_NKALA: Record<string, { d: string; p: string }> = {
   loisirs: { d: 'M9 17.2V5.8L19.5 3.5v11.7M9 9.6l10.5-2.3', p: rond(6.7, 17.5, 2.5) + rond(17.2, 15.5, 2.5) },
   // Arche et lumière, commune à tous les cultes
   cultes: { d: 'M5 20.5v-8.5a7 7 0 0 1 14 0v8.5M3 20.5h18M9.3 20.5V16a2.7 2.7 0 0 1 5.4 0v4.5M12 5V2.8', p: rond(12, 9.7, 1.5) },
+  // ---- catégories d'annonces (celles de l'automobile et des services sont communes à l'annuaire)
+  // Clé : un logement à louer ou à vendre
+  logement: { d: 'M11.6 12.4 20.5 3.5M17.2 6.8l2.8 2.8M14.2 9.8l2.2 2.2M13 16a5 5 0 1 1-10 0a5 5 0 0 1 10 0Z', p: rond(8, 16, 1.6) },
+  // Téléviseur sur son pied
+  equipement: { d: 'M3.5 5.5h17v11h-17ZM12 16.5v4M7.5 20.5h9', p: rond(12, 11, 1.9) },
+  // Badge de travail
+  emploi: { d: 'M5 7.5h14v13H5ZM9.5 7.5V3.8h5v3.7M8.3 17.6a3.7 3.7 0 0 1 7.4 0', p: rond(12, 11.8, 1.7) },
+  // Empreinte de patte
+  animaux: { d: 'M12 12.3c2.7 0 5 2.7 5 5.2a2.5 2.5 0 0 1-2.5 2.6c-1 0-1.5-.5-2.5-.5s-1.5.5-2.5.5A2.5 2.5 0 0 1 7 17.5c0-2.5 2.3-5.2 5-5.2Z', p: rond(5, 11.6, 1.6) + rond(9.2, 6.8, 1.7) + rond(14.8, 6.8, 1.7) + rond(19, 11.6, 1.6) },
+  // Étiquette
+  divers: { d: 'M12.3 3.5h8.2v8.2L11.7 20.5l-8.2-8.2Z', p: rond(16.4, 7.6, 1.5) },
   // Repère
   autres: { d: 'M12 21s-7.2-6.2-7.2-11.3a7.2 7.2 0 0 1 14.4 0C19.2 14.8 12 21 12 21Z', p: rond(12, 9.7, 2.4) },
 };
@@ -68,3 +79,7 @@ export function encreSur(couleur: string): string {
   const l = 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2];
   return Number.isFinite(l) && (l + 0.05) / 0.056 < 1.02 / (l + 0.05) ? '#FDFAF7' : '#170D08';
 }
+
+/** Catégories d'annonces : couleurs d'origine, tant que la console n'a pas répondu. */
+const COULEURS: Record<string, string> = { logement: '#F59E0B', auto: '#C85A32', equipement: '#7C3AED', emploi: '#0D9488', services: '#FDE047', animaux: '#B45309', divers: '#D9693F' };
+export const couleurAnnonce = (id?: string, cats: { id: string; couleur?: string }[] = []) => { const k = cats.find(x => x.id === id)?.couleur; return /^#[0-9a-f]{6}$/i.test(k ?? '') ? k as string : COULEURS[id ?? ''] ?? '#C85A32'; };

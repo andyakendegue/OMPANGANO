@@ -11,11 +11,15 @@ import * as Notifications from 'expo-notifications';
 import type * as TaskManagerT from 'expo-task-manager';
 import { moduleNatifPresent, moduleParesseux } from '../natif';
 import { Platform } from 'react-native';
-import { distanceM } from '@nkala/noyau';
+import { chargerAnnoncesFiltrees, distanceM, formaterPrix, idRecherche, rechercheActive, zonesASurveiller, ZONES_MAX, type RechercheSuivie, type ZoneAnnonce } from '@nkala/noyau';
 
 export const TACHE_GEOFENCE = 'nkala-geofence';
 const CLE = 'nkala_alertes_logement';
-export const MAX_ALERTES = 20;
+const CLE_RECHERCHES = 'nkala_recherches_suivies';
+export const MAX_ALERTES = ZONES_MAX;
+export const MAX_RECHERCHES = 5;
+/** Les annonces d'une recherche suivie sont relues au plus toutes les 6 h, à l'ouverture de l'app. */
+const RELIRE_MS = 6 * 3600_000;
 export const RAYONS_ALERTE = [100, 300, 500, 1000];
 const DELAI_MS = 24 * 3600_000;
 
@@ -31,13 +35,70 @@ export async function lireAlertes(): Promise<AlerteLogement[]> {
 }
 const ecrire = (a: AlerteLogement[]) => AsyncStorage.setItem(CLE, JSON.stringify(a)).catch(() => {});
 
+// ------------------------------------------------------------------ recherches suivies : « me prévenir quand je passe près d'une annonce comme celles-ci »
+export async function lireRecherches(): Promise<RechercheSuivie[]> {
+  try { return JSON.parse((await AsyncStorage.getItem(CLE_RECHERCHES)) || '[]'); } catch { return []; }
+}
+const ecrireRecherches = (r: RechercheSuivie[]) => AsyncStorage.setItem(CLE_RECHERCHES, JSON.stringify(r)).catch(() => {});
+/** Annonces publiées qui répondent à la recherche. Le serveur reçoit les mots cherchés, jamais la position. */
+async function zonesDe(filtres: RechercheSuivie['filtres'], rayonM: number, avant: ZoneAnnonce[] = []): Promise<ZoneAnnonce[]> {
+  const l = await chargerAnnoncesFiltrees({ carte: 1, ...filtres });
+  return l.flatMap(a => {
+    const X = a.logement ?? a.fiche, p = X?.positionPublique; if (!p) return [];
+    return [{ annonceId: a.id, titre: a.titre ?? 'Annonce', prixLabel: Number(a.prix) > 0 ? formaterPrix(Number(a.prix)) : '', quartier: X.quartier, lat: p.lat, lng: p.lng, rayonM: X.masquee ? Math.max(300, rayonM) : rayonM, dernierEnvoi: avant.find(z => z.annonceId === a.id)?.dernierEnvoi }];
+  });
+}
+export async function suivreRecherche(nom: string, filtres: RechercheSuivie['filtres'], rayonM: number): Promise<{ ok: boolean; message: string }> {
+  if (!alertesDisponibles) return { ok: false, message: "Disponible dans l'application mobile." };
+  const id = idRecherche(filtres), autres = (await lireRecherches()).filter(r => r.id !== id);
+  if (autres.filter(r => rechercheActive(r)).length >= MAX_RECHERCHES) return { ok: false, message: `${MAX_RECHERCHES} recherches suivies au plus : retirez-en une dans « Mes alertes ».` };
+  let zones: ZoneAnnonce[];
+  try { zones = await zonesDe(filtres, rayonM); } catch { return { ok: false, message: 'Pas de réseau : réessayez dans un instant.' }; }
+  await ecrireRecherches([...autres, { id, nom, filtres, rayonM, actif: true, creeLe: Date.now(), majLe: Date.now(), zones }]);
+  const p = await demanderPermissions();
+  await reenregistrerZones();
+  if (p === 'refusee') return { ok: true, message: "Recherche suivie, mais la localisation est refusée : l'alerte ne fonctionnera qu'après l'avoir autorisée." };
+  if (p === 'app_ouverte') return { ok: true, message: "Recherche suivie, mais seulement quand l'application est ouverte (localisation « toujours » refusée)." };
+  return { ok: true, message: 'C\'est noté : vous serez prévenu en passant près d\'une de ces annonces, pendant 30 jours.' };
+}
+export async function basculerRecherche(id: string, actif: boolean) {
+  // Réactiver relance les 30 jours
+  await ecrireRecherches((await lireRecherches()).map(r => (r.id === id ? { ...r, actif, ...(actif ? { creeLe: Date.now() } : {}) } : r)));
+  await reenregistrerZones();
+}
+export async function supprimerRecherche(id: string) {
+  await ecrireRecherches((await lireRecherches()).filter(r => r.id !== id));
+  await reenregistrerZones();
+}
+/** Relit les annonces des recherches suivies : les nouvelles sont surveillées, les annonces retirées ne le sont plus. */
+export async function actualiserRecherches() {
+  if (!alertesDisponibles) return;
+  for (const r of (await lireRecherches()).filter(x => rechercheActive(x) && Date.now() - x.majLe > RELIRE_MS)) {
+    try {
+      const zones = await zonesDe(r.filtres, r.rayonM, r.zones);
+      await ecrireRecherches((await lireRecherches()).map(x => (x.id === r.id ? { ...x, zones, majLe: Date.now() } : x)));
+    } catch { /* hors ligne : on garde les zones connues */ }
+  }
+}
+/** Zones surveillées maintenant ; la dernière position connue sert, sur le téléphone, à prendre les plus proches. */
+async function zonesActuelles(pos?: { lat: number; lng: number } | null): Promise<ZoneAnnonce[]> {
+  let p = pos ?? null;
+  if (!p) { const d = await Location.getLastKnownPositionAsync().catch(() => null); if (d) p = { lat: d.coords.latitude, lng: d.coords.longitude }; }
+  return zonesASurveiller(await lireAlertes(), await lireRecherches(), p);
+}
+
 /** Notifie si la règle des 24 h le permet. Utilisé par la tâche de fond et par la surveillance app ouverte. */
 async function notifierEntree(annonceId: string) {
-  const alertes = await lireAlertes();
-  const a = alertes.find(x => x.annonceId === annonceId && x.actif);
-  if (!a || (a.dernierEnvoi && Date.now() - a.dernierEnvoi < DELAI_MS)) return;
-  a.dernierEnvoi = Date.now();
-  await ecrire(alertes);
+  const alertes = await lireAlertes(), recherches = await lireRecherches();
+  const seule = alertes.find(x => x.annonceId === annonceId);
+  if (seule && !seule.actif) return;
+  const trouvees = recherches.filter(r => rechercheActive(r)).flatMap(r => r.zones.filter(z => z.annonceId === annonceId));
+  const a = seule ?? trouvees[0];
+  const dernier = Math.max(0, seule?.dernierEnvoi ?? 0, ...trouvees.map(z => z.dernierEnvoi ?? 0));
+  if (!a || Date.now() - dernier < DELAI_MS) return;
+  for (const z of [...(seule ? [seule] : []), ...trouvees]) z.dernierEnvoi = Date.now();
+  if (seule) await ecrire(alertes);
+  if (trouvees.length) await ecrireRecherches(recherches);
   await Notifications.scheduleNotificationAsync({
     content: { title: 'Vous êtes à proximité', body: [a.titre, a.quartier].filter(Boolean).join(', ') + (a.prixLabel ? ` — ${a.prixLabel}` : ''), data: { type: 'logement', annonceId } },
     trigger: null,
@@ -76,7 +137,7 @@ export async function demanderPermissions(): Promise<EtatPermission> {
 /** Réenregistre toutes les zones actives (au démarrage, après chaque changement). */
 export async function reenregistrerZones() {
   if (!alertesDisponibles) return;
-  const actives = (await lireAlertes()).filter(a => a.actif).slice(0, MAX_ALERTES);
+  const actives = await zonesActuelles();
   try {
     const demarre = await Location.hasStartedGeofencingAsync(TACHE_GEOFENCE).catch(() => false);
     if (!actives.length) { if (demarre) await Location.stopGeofencingAsync(TACHE_GEOFENCE); return; }
@@ -112,12 +173,13 @@ export async function supprimerAlerte(annonceId: string) {
 
 /** Sans localisation « toujours » : surveillance pendant que l'app est ouverte (renvoie la fonction d'arrêt). */
 export async function surveillerAppOuverte(): Promise<() => void> {
-  if (!alertesDisponibles || (await etatPermission()) !== 'app_ouverte' || !(await lireAlertes()).some(a => a.actif)) return () => {};
+  if (!alertesDisponibles || (await etatPermission()) !== 'app_ouverte' || !(await zonesActuelles()).length) return () => {};
   const dedans = new Set<string>();
   try {
     const s = await Location.watchPositionAsync({ accuracy: Location.Accuracy.Balanced, distanceInterval: 50, timeInterval: 30_000 }, async p => {
-      for (const a of (await lireAlertes()).filter(x => x.actif)) {
-        const d = distanceM({ lat: p.coords.latitude, lng: p.coords.longitude }, { lat: a.lat, lng: a.lng });
+      const ici = { lat: p.coords.latitude, lng: p.coords.longitude };
+      for (const a of await zonesActuelles(ici)) {
+        const d = distanceM(ici, { lat: a.lat, lng: a.lng });
         if (d <= a.rayonM && !dedans.has(a.annonceId)) { dedans.add(a.annonceId); await notifierEntree(a.annonceId); }
         else if (d > a.rayonM * 1.2) dedans.delete(a.annonceId);
       }

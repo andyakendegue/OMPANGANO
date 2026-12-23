@@ -37,6 +37,9 @@ import { registerVoixMyene } from './voixMyene.ts';
 import { registerSupervision } from './supervision.ts';
 import { registerMedia } from './media.ts';
 import { registerRegie } from './regie.ts';
+import { registerItineraire } from './itineraire.ts';
+import { registerVedettes } from './vedettes.ts';
+import { estContributeur } from './contributeurs.ts';
 import { registerRadio } from './radio.ts';
 import { registerLivres } from './livres.ts';
 import { registerPush } from './push.ts';
@@ -341,7 +344,7 @@ export async function buildApp(deps: Deps): Promise<FastifyInstance> {
   // ------------------------------------------------------------------ profil
   app.get('/v1/me', async (req) => {
     const row = await db.tx(q => ensureUser(q, req.auth!));
-    return userRow(row);
+    return { ...userRow(row), contributeur: await estContributeur(db, req.auth!.uid) };
   });
 
   /** Déconnecte toutes les sessions SMS du compte (téléphone perdu ou volé) ; l'appareil courant doit se reconnecter. */
@@ -378,7 +381,7 @@ export async function buildApp(deps: Deps): Promise<FastifyInstance> {
   app.patch('/v1/me', async (req) => {
     const body = (req.body || {}) as Record<string, unknown>;
     // Champs protégés ignorés (jamais d'erreur : un ancien client peut encore les envoyer)
-    const safe = cleanData(stripProtectedUserFields(body as Partial<UserProfile>, 'user') as Record<string, unknown>, ['email', 'createdAt', 'role', 'sessionsRevoqueesAvant', ...CHAMPS_ACCORDS]);
+    const safe = cleanData(stripProtectedUserFields(body as Partial<UserProfile>, 'user') as Record<string, unknown>, ['email', 'createdAt', 'role', 'contributeur', 'sessionsRevoqueesAvant', ...CHAMPS_ACCORDS]);
     const row = await db.tx(async q => {
       const u = await ensureUser(q, req.auth!);
       await q.query(`UPDATE users SET data = data || $2::jsonb WHERE id = $1`, [req.auth!.uid, JSON.stringify(await filtrerPatchAccords(q, req.auth!.uid, u.data, safe))]);
@@ -386,7 +389,7 @@ export async function buildApp(deps: Deps): Promise<FastifyInstance> {
     });
     // Accord de voix (ou accord parental) modifié : les cours suivent.
     if (['consentVoiceUsage', 'parentalVoiceConsent', 'legalGuardianName', 'birthDate'].some(k => k in safe)) majSons();
-    return userRow(row);
+    return { ...userRow(row), contributeur: await estContributeur(db, req.auth!.uid) };
   });
 
   // ------------------------------------------------------------------ phrases écartées et journal des fiches (administrateurs)
@@ -1269,7 +1272,7 @@ export async function buildApp(deps: Deps): Promise<FastifyInstance> {
   registerContenus(nk, storage);
   registerJeux(nk);
   registerAzeva(nk);
-  registerServices(nk);
+  registerServices(nk, storage);
   registerBibliotheque(nk);
   registerChats(nk);
   registerTravauxIa(nk);
@@ -1283,6 +1286,8 @@ export async function buildApp(deps: Deps): Promise<FastifyInstance> {
   registerAtelierAudio(nk, storage);
   registerCinematiquesVideo(nk, storage);
   registerRegie(nk);
+  registerVedettes(nk, storage);
+  registerItineraire(nk);
   registerRadio(nk);
   registerLivres(nk);
   registerPush(nk);

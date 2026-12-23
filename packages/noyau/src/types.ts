@@ -21,6 +21,8 @@ export interface UserProfile {
   phoneNumber?: string;
   photoURL?: string;
   role: UserRole;
+  /** Contributeur de l'annuaire, choisi par un administrateur : ajoute et corrige des lieux (renvoyé par /v1/me). */
+  contributeur?: boolean;
   status: AccountStatus;
   suspicionScore: number;
   xp: number;

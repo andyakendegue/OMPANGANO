@@ -9,12 +9,16 @@
 import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 import { normaliserTelephone } from '../../../packages/noyau/src/telephone.ts';
 import { codeDeSeance } from '../../../packages/noyau/src/coursDistance.ts';
+import { vedetteDuProduit } from '../../../packages/noyau/src/vedettes.ts';
+import { activerVedette, vedetteAPayer } from './vedettes.ts';
 import { accorderProduit, MESSAGE_VIDEO_STREAMING, produitVendUneVideo } from './achats.ts';
 import type { Queryable } from './db.ts';
 import { journaliser, str, type Ctx } from './ctx.ts';
 
 export const OPERATEURS = ['airtel', 'moov'] as const;
 const EXPIRATION_H = 24;
+/** Mise en avant : la place reste bloquée pendant le paiement, donc délai court (premier arrivé, premier servi). */
+const EXPIRATION_VEDETTE_H = 2;
 
 export const modeMobileMoney = (env: NodeJS.ProcessEnv): 'manuel' | 'api' | 'simulation' => {
   const m = env.MOBILEMONEY_FOURNISSEUR;
@@ -32,8 +36,12 @@ export function signatureValide(secret: string, corps: string, recu: string | un
 export async function confirmerPaiement(q: Queryable, id: string, par: string, transaction?: string): Promise<boolean> {
   const r = await q.query<any>(`UPDATE paiements SET statut = 'confirme', confirme_at = clock_timestamp(), confirme_par = $2, transaction_operateur = COALESCE($3, transaction_operateur) WHERE id = $1 AND statut IN ('en_attente','declare') RETURNING user_id, produit_id, reference`, [id, par, transaction ?? null]);
   if (!r.length) return false;
-  const seance = codeDeSeance(String(r[0].produit_id));
-  if (seance) {
+  const seance = codeDeSeance(String(r[0].produit_id)), vedette = vedetteDuProduit(String(r[0].produit_id));
+  if (vedette) {
+    // Mise en avant payée : l'annonce apparaît aussitôt, sans autre validation.
+    const motif = await activerVedette(q, vedette, r[0].user_id);
+    if (motif) await q.query(`UPDATE paiements SET note = $2 WHERE id = $1`, [id, motif]);
+  } else if (seance) {
     // Place payée : inscription au cours. Complet entre-temps : le paiement reste confirmé et noté pour remboursement par un administrateur.
     const ok = await q.query<any>(`UPDATE cours_planifies SET inscrits = array_append(inscrits, $2) WHERE code = $1 AND NOT ($2 = ANY(inscrits)) AND cardinality(inscrits) < 4 RETURNING code`, [seance, r[0].user_id]);
     if (!ok.length) await q.query(`UPDATE paiements SET note = 'cours complet ou annulé : à rembourser' WHERE id = $1`, [id]);
@@ -55,9 +63,14 @@ export function registerMobileMoney({ app, db, fail, acteur, env, notify }: Ctx)
     const tel = str(telephone) ? normaliserTelephone(telephone) : null;
     if (!str(produitId) || !OPERATEURS.includes(operateur as never) || !tel) return fail(400, 'Produit, opérateur (airtel ou moov) et numéro valides attendus.');
     // Place d'un cours à distance (« seance:<code> ») : prix fixé à la création du cours d'après le tarif générique des administrateurs.
-    const seance = codeDeSeance(produitId!);
+    const seance = codeDeSeance(produitId!), vedette = vedetteDuProduit(produitId!);
     let p: any;
-    if (seance) {
+    if (vedette) {
+      const v = await vedetteAPayer(db, vedette, a.auth.uid);
+      if (!v) return fail(409, 'Cette réservation a expiré : choisissez de nouveau votre place.');
+      if ((await db.query(`SELECT 1 FROM paiements WHERE produit_id = $1 AND statut IN ('en_attente','declare') AND expire_at > clock_timestamp()`, [produitId])).length) return fail(409, 'Un paiement est déjà en cours pour cette mise en avant.');
+      p = { data: v };
+    } else if (seance) {
       const c = (await db.query<any>(`SELECT * FROM cours_planifies WHERE code = $1 AND statut = 'prevu'`, [seance]))[0];
       if (!c || new Date(c.debut).getTime() + c.duree_min * 60_000 < Date.now()) return fail(404, 'Cours introuvable ou terminé.');
       if ((c.inscrits as string[]).includes(a.auth.uid)) return fail(409, 'Tu es déjà inscrit à ce cours.');
@@ -66,7 +79,7 @@ export function registerMobileMoney({ app, db, fail, acteur, env, notify }: Ctx)
       p = { data: { prix_fcfa: Number(c.prix_fcfa), titre: c.titre } };
     } else p = (await db.query<any>(`SELECT data FROM contenus WHERE collection = 'produits' AND id = $1 AND publie AND deleted_at IS NULL`, [produitId]))[0];
     if (!p || !(Number(p.data.prix_fcfa) > 0)) return fail(404, 'Produit introuvable ou sans prix.');
-    if (!seance && await produitVendUneVideo(db, p.data)) return fail(410, MESSAGE_VIDEO_STREAMING);
+    if (!seance && !vedette && await produitVendUneVideo(db, p.data)) return fail(410, MESSAGE_VIDEO_STREAMING);
     if (mode === 'manuel' && !numeroMarchand(operateur!)) return fail(503, 'Ce moyen de paiement n\'est pas encore ouvert.');
     const enCours = (await db.query<any>(`SELECT count(*)::int AS n FROM paiements WHERE user_id = $1 AND statut IN ('en_attente','declare') AND expire_at > clock_timestamp()`, [a.auth.uid]))[0].n;
     if (enCours >= 3) return fail(429, 'Tu as déjà trois paiements en attente. Termine-les ou attends leur expiration.');
@@ -82,7 +95,7 @@ export function registerMobileMoney({ app, db, fail, acteur, env, notify }: Ctx)
       } catch { return fail(502, 'Le service de paiement est injoignable.'); }
     } else instructions.etapes = ['Mode simulation : saisis le code 0000 pour confirmer.'];
     await db.query(`INSERT INTO paiements (id, reference, user_id, produit_id, montant_fcfa, operateur, telephone, mode, instructions, reference_externe, expire_at) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10, clock_timestamp() + ($11 || ' hours')::interval)`,
-      [id, reference, a.auth.uid, produitId, Number(p.data.prix_fcfa), operateur, tel, mode, JSON.stringify(instructions), externe, String(EXPIRATION_H)]);
+      [id, reference, a.auth.uid, produitId, Number(p.data.prix_fcfa), operateur, tel, mode, JSON.stringify(instructions), externe, String(vedette ? EXPIRATION_VEDETTE_H : EXPIRATION_H)]);
     return reply.status(201).send({ id, reference, statut: 'en_attente', mode, instructions });
   });
 

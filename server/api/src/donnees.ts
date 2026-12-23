@@ -38,6 +38,8 @@ export const DUREES = {
   comptesSupprimes: 400,  // au-delà, plus aucun jeton émis avant la suppression ne peut être valide
   journaux: 1825,         // journal_admin, item_audit (5 ans)
   paiements: 3650,        // obligation comptable (10 ans)
+  vedettes: 395,          // mises en avant terminées (13 mois) ; la preuve comptable est dans paiements
+  vedettesNonPayees: 30,  // réservations sans suite
   origineAConfirmer: 365, // ethnie, clans, village de l'ancienne inscription, mis de côté et restés sans réponse (migration 027)
   ecrans: 30,             // écrans en cours de lecture (formules par écrans) : donnée technique, 30 jours
   essaisAudio: 90,        // essais de l'Atelier audio (administrateurs) : paramètres et sons produits, 90 jours (purge dans atelierAudio.ts, qui efface aussi les fichiers)
@@ -53,8 +55,8 @@ async function tablesExistantes(q: Queryable): Promise<Set<string>> {
 const EXPORT: [string, string][] = [
   ['progression', 'user_id'], ['scores', 'user_id'], ['votes', 'user_id'], ['droits', 'user_id'], ['paiements', 'user_id'], ['lecture_ecrans', 'user_id'], ['cartes_essais', 'user_id'],
   ['achats_recus', 'user_id'], ['certificats', 'user_id'], ['ia_chats', 'user_id'], ['ia_usage', 'user_id'], ['user_mails', 'user_id'],
-  ['visit_sessions', 'user_id'], ['pub_evenements', 'user_id'], ['professeurs', 'user_id'], ['cours_planifies', 'hote_id'],
-  ['nkr_comptes', 'user_id'], ['medias_annonces_envois', 'user_id'], ['audio_essais', 'par'], ['accords', 'user_id'],
+  ['visit_sessions', 'user_id'], ['pub_evenements', 'user_id'], ['professeurs', 'user_id'], ['contributeurs', 'user_id'], ['cours_planifies', 'hote_id'],
+  ['nkr_comptes', 'user_id'], ['medias_annonces_envois', 'user_id'], ['audio_essais', 'par'], ['accords', 'user_id'], ['vedettes', 'user_id'],
 ];
 
 export async function exporterDonnees(q: Queryable, uid: string, storage: MediaStorage): Promise<Record<string, unknown>> {
@@ -106,7 +108,7 @@ export async function supprimerCompte(q: Queryable, uid: string, o: OptionsSuppr
 
   const effacer: [string, string][] = [
     ['progression', 'user_id'], ['scores', 'user_id'], ['votes', 'user_id'], ['droits', 'user_id'], ['certificats', 'user_id'], ['lecture_ecrans', 'user_id'], ['cartes_essais', 'user_id'],
-    ['ia_chats', 'user_id'], ['push_jetons', 'user_id'], ['user_mails', 'user_id'], ['professeurs', 'user_id'],
+    ['ia_chats', 'user_id'], ['push_jetons', 'user_id'], ['user_mails', 'user_id'], ['professeurs', 'user_id'], ['contributeurs', 'user_id'],
     ['medias_annonces_envois', 'user_id'], ['cours_planifies', 'hote_id'], ['accords', 'user_id'],
   ];
   for (const [table, col] of effacer) if (t.has(table)) await run(table, `DELETE FROM ${table} WHERE ${col} = $1`);
@@ -114,6 +116,10 @@ export async function supprimerCompte(q: Queryable, uid: string, o: OptionsSuppr
   for (const table of ['ia_usage', 'pub_evenements']) if (t.has(table)) await run(table, `UPDATE ${table} SET user_id = '${ANONYME}' WHERE user_id = $1`);
   const dataPrivee = (await q.query(`SELECT 1 FROM information_schema.columns WHERE table_schema = current_schema() AND table_name = 'contenus' AND column_name = 'data_privee'`)).length > 0;
   await run('contenus_retires', `UPDATE contenus SET deleted_at = COALESCE(deleted_at, clock_timestamp()), publie = false${dataPrivee ? ', data_privee = NULL' : ''} WHERE owner_id = $1`);
+  if (t.has('vedettes')) {
+    await q.query(`UPDATE vedettes SET cree_par = '${ANONYME}' WHERE cree_par = $1`, [uid]);
+    await run('vedettes', `UPDATE vedettes SET user_id = NULL, statut = 'annulee' WHERE user_id = $1`);
+  }
   if (t.has('nkr_comptes')) await run('nkorouna_gele', `UPDATE nkr_comptes SET gele = true WHERE user_id = $1`);
   await run('admin', `UPDATE admins SET deleted_at = clock_timestamp() WHERE id = $1 AND deleted_at IS NULL`);
   await run('profil', `DELETE FROM users WHERE id = $1`);
@@ -143,6 +149,8 @@ export async function purgerDonnees(db: Db): Promise<Record<string, number>> {
   await run('journal_admin', 'journal_admin', `DELETE FROM journal_admin WHERE at < $J`, DUREES.journaux);
   await run('item_audit', 'item_audit', `DELETE FROM item_audit WHERE at < $J`, DUREES.journaux);
   await run('paiements', 'paiements', `DELETE FROM paiements WHERE created_at < $J`, DUREES.paiements);
+  await run('vedettes_non_payees', 'vedettes', `DELETE FROM vedettes WHERE payee_le IS NULL AND created_at < $J`, DUREES.vedettesNonPayees);
+  await run('vedettes', 'vedettes', `DELETE FROM vedettes WHERE fin < ($J)::date`, DUREES.vedettes);
   await run('achats_recus', 'achats_recus', `DELETE FROM achats_recus WHERE at < $J`, DUREES.paiements);
   await run('origine_a_confirmer', 'users', `UPDATE users SET origine_a_confirmer = NULL, origine_mise_de_cote_le = NULL WHERE origine_mise_de_cote_le < $J`, DUREES.origineAConfirmer);
   await run('ecrans', 'lecture_ecrans', `DELETE FROM lecture_ecrans WHERE dernier < $J`, DUREES.ecrans);

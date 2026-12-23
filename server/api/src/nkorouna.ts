@@ -8,6 +8,8 @@
  *   NKOROUNA_ANCRAGE_URL / _SECRET   relais qui publie une racine de Merkle sur une blockchain et renvoie { reseau, transaction }
  *                                    (corps signé : en-tête x-signature = HMAC-SHA256 hexadécimal du JSON avec le secret)
  */
+import { vedetteDuProduit } from '../../../packages/noyau/src/vedettes.ts';
+import { activerVedette, vedetteAPayer } from './vedettes.ts';
 import { createHmac } from 'node:crypto';
 import { journaliser, str, type Ctx } from './ctx.ts';
 import type { Db } from './db.ts';
@@ -100,6 +102,22 @@ export function registerNkorouna({ app, db, fail, acteur, env }: Ctx) {
     const a = await acteur(req);
     const { produitId, cle } = (req.body || {}) as { produitId?: string; cle?: string };
     if (!str(produitId) || !str(cle) || !CLE.test(cle)) return fail(400, 'Produit et clé d\'achat (8 à 64 caractères) attendus.');
+    const vedette = vedetteDuProduit(produitId);
+    if (vedette) {
+      // Mise en avant d'une annonce : prix fixé à la réservation. Si la place n'est plus libre, tout est annulé et rien n'est débité.
+      return garde(() => db.tx(async q => {
+        const reference = `depense:${a.auth.uid}:${cle}`;
+        const v = await vedetteAPayer(q, vedette, a.auth.uid);
+        if (!v && !(await q.query(`SELECT 1 FROM nkr_mouvements WHERE reference = $1`, [reference])).length) return fail(409, 'Cette réservation a expiré : choisissez de nouveau votre place.');
+        if (v && !v.prix_nkr) return fail(404, 'Le paiement en Nkorouna n\'est pas ouvert pour cette mise en avant.');
+        if (v && (await q.query(`SELECT 1 FROM paiements WHERE produit_id = $1 AND statut IN ('en_attente','declare') AND expire_at > clock_timestamp()`, [produitId])).length) return fail(409, 'Un paiement est déjà en cours pour cette mise en avant.');
+        if (!v) return { ok: true, deja: true, ...(await solde(q, a.auth.uid)) };
+        const { mouvement } = await ecrire(q, { nature: 'depense', debit: await ouvrirCompte(q, a.auth.uid), credit: COMPTES_SYSTEME.recettes, montant: v.prix_nkr!, reference, meta: { produit: produitId, titre: v.titre }, par: a.auth.uid });
+        const motif = await activerVedette(q, vedette, a.auth.uid);
+        if (motif) return fail(409, 'Cette place n\'est plus libre : rien n\'a été débité.');
+        return { ok: true, deja: false, mouvement: mouvement.id, ...(await solde(q, a.auth.uid)) };
+      }));
+    }
     const p = (await db.query<any>(`SELECT data FROM contenus WHERE collection = 'produits' AND id = $1 AND publie AND deleted_at IS NULL`, [produitId]))[0];
     const prix = Number(p?.data?.prix_nkr);
     if (!p || !(Number.isSafeInteger(prix) && prix > 0)) return fail(404, 'Produit introuvable ou sans prix en Nkorouna.');

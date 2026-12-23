@@ -210,7 +210,7 @@ export function ProfilContributeur() {
           <View style={s.carte}>
             <Text style={s.titre}>Statut & Privilèges :</Text>
             <Text style={s.discret}>Attribué par l'administration Nkala</Text>
-            <Text style={s.texteClair}>{profil.role === 'admin' ? '👑 Administrateur' : profil.role === 'validator' ? '🔍 Validateur Certifié' : '✍️ Contributeur'}</Text>
+            <Text style={s.texteClair}>{profil.role === 'admin' ? '👑 Administrateur' : profil.role === 'validator' ? '🔍 Validateur Certifié' : profil.contributeur ? '✍️ Contributeur' : 'Membre'}</Text>
           </View>
           <View style={s.carte}>
             <Text style={s.titre}>Stockage Hors-ligne & PWA :</Text>

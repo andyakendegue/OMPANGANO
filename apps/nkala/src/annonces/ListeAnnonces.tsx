@@ -8,14 +8,16 @@ import { useEffect, useState } from 'react';
 import { Image, Pressable, View, useWindowDimensions } from 'react-native';
 import {
   categorieAnnonce, chargerAnnoncesFiltrees, creerAlerteAnnonces, formaterDistance, formaterPrix, mesContenus, repositionnerAnnonce, resumeAnnonce, supprimerContenu,
-  type ChampAnnonce,
+  type ChampAnnonce, type Ligne,
 } from '@nkala/noyau';
 import { Bouton, Carte, Champ, Chargement, Ecran, Entete, EtatVide, Feuille, Ic, Pastille, Puce, Rangee, T, useConfirmer, useToast } from '../kit';
 import { useTheme } from '../Prefs';
-import { EmplacementPub } from '../Pub';
+import { EmplacementPub, FilAvecPubs } from '../Pub';
 import { useAuth } from '../AuthProvider';
 import { positionActuelle } from '../logement/medias';
 import { CarteOSM } from './CarteOSM';
+import { iconeAnnonce, pointsAnnonces } from './categoriesAnnonces';
+import { PropositionAlerte } from './PropositionAlerte';
 import { prixAnnonceGenerique, type AnnonceGeneriqueVue } from './DetailAnnonce';
 
 export type Affichage = 'liste' | 'grille' | 'carte';
@@ -48,7 +50,7 @@ export function useAffichage(cle: string): [Affichage, (a: Affichage) => void] {
 function Vignette({ a, hauteur }: { a: Annonce; hauteur: number }) {
   const { c } = useTheme();
   const url = a.fiche?.couvertureUrl;
-  return <View style={{ height: hauteur, backgroundColor: c.carte }}>{url ? <Image source={{ uri: url }} style={{ width: '100%', height: '100%' }} resizeMode="cover" /> : <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><Ic nom={categorieAnnonce(a.categorie_id)?.icon ?? 'pricetag'} taille={34} couleur={c.discret} /></View>}</View>;
+  return <View style={{ height: hauteur, backgroundColor: c.carte }}>{url ? <Image source={{ uri: url }} style={{ width: '100%', height: '100%' }} resizeMode="cover" /> : <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><Ic nom={iconeAnnonce(a.categorie_id)} taille={34} couleur={c.discret} /></View>}</View>;
 }
 function CarteListe({ a, onPress }: { a: Annonce; onPress: () => void }) {
   const { c } = useTheme();
@@ -135,7 +137,7 @@ export function ListeAnnonces({ categorie, onOuvrir, onPublier, onMesAnnonces }:
     catch (e) { toast((e as Error).message, 'erreur'); }
   };
   const largeurGrille = (Math.min(width, 640) - 32 - 12) / 2;
-  const points = (liste ?? []).filter(a => a.fiche?.positionPublique).map(a => ({ id: a.id, lat: a.fiche.positionPublique!.lat, lng: a.fiche.positionPublique!.lng, titre: a.titre ?? '', prix: prixAnnonceGenerique(a), approx: !!a.fiche.masquee }));
+  const points = pointsAnnonces((liste ?? []) as unknown as Ligne[]);
   const sel = liste?.find(a => a.id === choisi);
   return (
     <>
@@ -157,16 +159,17 @@ export function ListeAnnonces({ categorie, onOuvrir, onPublier, onMesAnnonces }:
         {profil && <Puce label="M'alerter" icone="cloche" onPress={alerte} />}
       </Rangee>
       <Rangee>{TRIS.map(([id, l]) => <Puce key={id} label={l} actif={f.tri === id} onPress={() => (id === 'distance' && !f.lat ? rayon(10) : set('tri', id))} />)}</Rangee>
+      <PropositionAlerte filtres={{ categorie, sc: f.sc as string | undefined, transaction: f.transaction as string | undefined, q }} nombre={liste?.length ?? 0} />
       <EmplacementPub zone="annonce_dans_liste" />
       {err ? <EtatVide icone="alerte" titre="Annonces indisponibles" texte="Réessayez quand vous aurez du réseau." /> : !liste ? <Chargement lignes={2} /> :
         liste.length === 0 ? <EtatVide icone={cat.icon} titre="Aucune annonce trouvée" texte={nbFiltres || q ? 'Élargissez la recherche ou les filtres.' : 'Soyez le premier à publier.'} /> :
         affichage === 'carte' ? <View style={{ gap: 10 }}>
-          <CarteOSM points={points} moi={moi} rayonKm={(f.rayon_km as number) ?? null} choisi={choisi} onChoix={setChoisi} hauteur={420} />
+          <CarteOSM mots="annonces" points={points} moi={moi} rayonKm={(f.rayon_km as number) ?? null} choisi={choisi} onChoix={setChoisi} hauteur={420} />
           <T v="petit">{points.length} annonce{points.length > 1 ? 's' : ''} sur la carte. Rayon : touchez une distance ci-dessus.</T>
           {sel && <CarteListe a={sel} onPress={() => onOuvrir(sel)} />}
         </View> :
         affichage === 'grille' ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>{liste.map(a => <CarteGrille key={a.id} a={a} largeur={largeurGrille} onPress={() => onOuvrir(a)} />)}</View> :
-        liste.map(a => <CarteListe key={a.id} a={a} onPress={() => onOuvrir(a)} />)}
+        <FilAvecPubs items={liste} zone="annonce_dans_liste" cle={a => a.id} rendu={a => <CarteListe a={a} onPress={() => onOuvrir(a)} />} />}
       <Feuille visible={feuille} onClose={() => setFeuille(false)} titre="Filtres">
         <T v="libelle">Type d'annonce</T>
         <Rangee>{cat.transactions.map(t => <Puce key={t.id} label={t.label} actif={f.transaction === t.id} onPress={() => set('transaction', f.transaction === t.id ? undefined : t.id)} />)}</Rangee>
@@ -187,7 +190,7 @@ export function ListeAnnonces({ categorie, onOuvrir, onPublier, onMesAnnonces }:
 }
 
 /** « Mes annonces » : statut (en attente, publiée, refusée et son motif), modifier, supprimer, repositionner une annonce publiée. */
-export function MesAnnonces({ retour, onOuvrir, onModifier }: { retour: () => void; onOuvrir: (a: Annonce) => void; onModifier: (a: Annonce) => void }) {
+export function MesAnnonces({ retour, onOuvrir, onModifier, onMettreEnAvant }: { onMettreEnAvant: (a: Annonce) => void; retour: () => void; onOuvrir: (a: Annonce) => void; onModifier: (a: Annonce) => void }) {
   const { c } = useTheme();
   const toast = useToast();
   const [dialogue, confirmer] = useConfirmer();
@@ -208,6 +211,7 @@ export function MesAnnonces({ retour, onOuvrir, onModifier }: { retour: () => vo
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, alignItems: 'center' }}>
             <Pastille label={a.statut === 'publie' ? 'Publiée' : a.statut === 'refuse' ? 'Refusée' : 'En relecture'} couleur={a.statut === 'publie' ? c.succes : a.statut === 'refuse' ? c.erreur : c.texte} fond={c.carte} />
             {a.statut === 'publie' && <Bouton label="Repositionner" icone="fleche_haut" petit large={false} variante="fantome" onPress={async () => { try { const r = await repositionnerAnnonce(a.id); toast(`Annonce remontée en tête. Prochaine fois : ${new Date(r.prochaine).toLocaleDateString('fr-FR')}.`, 'succes'); charger(); } catch (e) { toast((e as Error).message, 'erreur'); } }} />}
+            {a.statut === 'publie' && <Bouton label="Mettre en avant" icone="etoile" petit large={false} variante="ambre" onPress={() => onMettreEnAvant(a)} />}
             {<Bouton label="Modifier" petit large={false} variante="fantome" onPress={() => onModifier(a)} />}
             <Bouton label="Supprimer" icone="supprimer" petit large={false} variante="fantome" onPress={() => supprimer(a)} />
           </View>

@@ -105,7 +105,7 @@ export interface TotauxIa { entree: number; sortie: number; cout: number; jetons
 export const adminCoutsIa = () => api<CoutsIa>('GET', '/v1/admin/ia/couts');
 
 // ------------------------------------------------------------------ publicité, droits, licences
-export interface CreationPub { id: string; zone: string; image: string | null; lien: string | null; titre: string | null; texte_alt: string; annonceur: string | null }
+export interface CreationPub { id: string; zone: string; /** Annonce d'un habitant mise en avant par la publicité : s'ouvre dans l'app. */ annonceId?: string; image: string | null; lien: string | null; titre: string | null; texte_alt: string; annonceur: string | null }
 export const demanderPub = (zone: string, activite = false) => api<{ pub: CreationPub | null }>('GET', `/v1/pub?zone=${zone}${activite ? '&activite=1' : ''}`);
 export const signalerPub = (type: 'affichage' | 'clic', creationId: string, zone: string) => api('POST', '/v1/pub/evenement', { type, creationId, zone });
 export const reclamerRecompensePub = (creationId: string, tempsVuMs: number) => api<{ accorde: boolean; coeurs: number; restantAujourdhui: number }>('POST', '/v1/pub/recompense', { creationId, tempsVuMs });
@@ -193,6 +193,10 @@ export const moiCoursDistance = () => api<{ peutAnimer: boolean; admin: boolean;
 export const adminProfesseurs = () => api<{ uid: string; nom: string; email: string | null; depuis: string }[]>('GET', '/v1/admin/professeurs');
 export const adminNommerProfesseur = (userId: string) => api('POST', '/v1/admin/professeurs', { userId });
 export const adminRetirerProfesseur = (uid: string) => api('DELETE', `/v1/admin/professeurs/${encodeURIComponent(uid)}`);
+/** Contributeurs de l'annuaire, nommés par un administrateur. */
+export const adminContributeurs = () => api<{ uid: string; nom: string; depuis: string }[]>('GET', '/v1/admin/contributeurs');
+export const adminNommerContributeur = (userId: string) => api('POST', '/v1/admin/contributeurs', { userId });
+export const adminRetirerContributeur = (uid: string) => api('DELETE', `/v1/admin/contributeurs/${encodeURIComponent(uid)}`);
 export const mesCoursPrevus = () => api<CoursPrevu[]>('GET', '/v1/appels/planning');
 export const lireCoursPrevu = (code: string) => api<CoursPrevu>('GET', `/v1/appels/planning/${encodeURIComponent(code)}`);
 export const inscrireCoursPrevu = (code: string) => api<CoursPrevu>('POST', `/v1/appels/planning/${encodeURIComponent(code)}/inscrire`);
@@ -418,3 +422,20 @@ export const adminCinematiqueModifier = (id: string, b: { publie?: boolean; vide
 export const adminCinematiquesToutes = (video: string) => api<{ crees: number; total: number }>('POST', '/v1/admin/cinematiques/toutes', { video });
 export const adminCinematiqueEnvoi = (b: { titre: string; taille: number; type: string; cible?: string }) => api<{ dossier: string; url: string }>('POST', '/v1/admin/cinematiques/videos', b);
 export const adminCinematiqueConditionner = (dossier: string) => api<{ statut: string }>('POST', `/v1/admin/cinematiques/videos/${encodeURIComponent(dossier)}/conditionner`);
+
+// ------------------------------------------------------------------ mises en avant (carrousel « À la une », publicité des annonces)
+export interface Vedette { id: string; type: 'annonce' | 'lieu'; cible_id: string; support: 'carrousel' | 'pub'; place: number; debut: string; fin: string; prix_fcfa: number; prix_nkr: number | null; expire_at: string | null; titre: string | null; visible: boolean | null; produit: string;
+  statut: 'a_payer' | 'verification' | 'a_venir' | 'en_cours' | 'terminee' | 'annulee' | 'expiree' }
+export interface OffreVedettes { ouvert: boolean; durees: number[]; avance_max_jours: number; places: number; des_prix_jour: number | null; pub: boolean }
+export const chargerVedettes = (type: 'annonce' | 'lieu') => api<{ place: number; id: string; annonce?: Record<string, any> }[]>('GET', `/pub/vedettes?type=${type}`);
+export const chargerOffreVedettes = () => api<OffreVedettes>('GET', '/pub/vedettes/offre');
+export const chargerPlacesVedettes = (support: 'carrousel' | 'pub', debut: string, jours: number) => api<{ places: import('./vedettes').PlaceVue[] }>('GET', `/v1/vedettes/places?support=${support}&debut=${debut}&jours=${jours}`);
+export const reserverVedette = (v: { annonceId: string; support: 'carrousel' | 'pub'; place?: number; debut: string; jours: number }) => api<Vedette>('POST', '/v1/vedettes', v);
+export const mesVedettes = () => api<Vedette[]>('GET', '/v1/vedettes');
+export const annulerVedette = (id: string) => api('DELETE', `/v1/vedettes/${id}`);
+export const adminVedettes = () => api<Vedette[]>('GET', '/v1/admin/vedettes');
+export const adminPoserVedette = (v: { type: 'annonce' | 'lieu'; cible_id: string; place: number; debut: string; fin: string; prix_fcfa?: number }) => api<{ id: string }>('POST', '/v1/admin/vedettes', v);
+export const adminRetirerVedette = (id: string) => api('DELETE', `/v1/admin/vedettes/${id}`);
+/** Chemin par les rues, calculé par le service de Nkala. À n'appeler que s'il est ouvert : la position part alors au serveur, qui ne la garde pas. */
+export const itineraireOuvert = () => api<{ ouvert: boolean }>('GET', '/pub/itineraire');
+export const calculerItineraire = (de: { lat: number; lng: number }, vers: { lat: number; lng: number }) => api<{ metres: number; secondes: number; trajet: [number, number][] }>('POST', '/v1/itineraire', { de, vers });

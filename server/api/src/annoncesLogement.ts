@@ -7,6 +7,7 @@ import {
 } from '../../../packages/noyau/src/logement.ts';
 import type { MediaStorage } from './storage.ts';
 import { categorieAnnonce } from '../../../packages/noyau/src/annonces.ts';
+import { motsAnnonces } from '../../../packages/noyau/src/rechercheAnnonces.ts';
 import type { Queryable } from './db.ts';
 
 /** Durée de validité des URL de lecture des médias d'annonce (6 h). */
@@ -50,6 +51,15 @@ export async function lignePublique(storage: MediaStorage, r: { id: string; data
   return out;
 }
 
+/** Annonce allégée pour la carte et le carrousel : de quoi dessiner le repère et une vignette, sans signer tous les médias. */
+export async function ligneCarte(storage: MediaStorage | undefined, r: { id: string; data: any; created_at?: unknown }) {
+  const { titre, prix, ville, auteur, categorie_id, logement, fiche } = r.data ?? {};
+  const X = logement ?? fiche, medias = (X?.medias ?? []) as MediaAnnonce[], couv = medias.find(m => m.id === X?.couverture) ?? medias[0];
+  const chemin = couv && (couv.type === 'video' ? couv.cheminVignette : couv.cheminVignette ?? couv.chemin);
+  const leger = X && { ...X, medias: undefined, couvertureUrl: chemin && storage ? await storage.presignGet(chemin, TTL_MEDIAS_ANNONCE_S) : undefined };
+  return { id: r.id, titre, prix, ville, auteur, categorie_id, cree: r.created_at, ...(logement ? { logement: leger } : fiche ? { fiche: leger } : {}) };
+}
+
 /** Marque des fichiers pour effacement (après 30 jours, par scripts/purger_medias_annonces.ts). */
 export async function marquerAEffacer(q: Queryable, annonceId: string, chemins: string[], raison: string) {
   for (const c of chemins) await q.query(`INSERT INTO medias_annonces_a_effacer (chemin, annonce_id, raison) VALUES ($1,$2,$3) ON CONFLICT (chemin) DO NOTHING`, [c, annonceId, raison]);
@@ -77,8 +87,21 @@ export function requeteAnnonces(qs: Record<string, string | undefined>) {
   if (qs.transaction) w.push(`${L}->>'transaction' = ${$(qs.transaction)}`);
   if (qs.type) w.push(`${L}->>'typeBien' = ${$(qs.type)}`);
   if (qs.sc) w.push(`${F}->>'sousCategorie' = ${$(qs.sc)}`);
-  // Recherche libre dans le titre et la description
-  if (qs.q && qs.q.trim()) { const t = `%${qs.q.trim().slice(0, 80).replace(/[%_\\]/g, m => '\\' + m)}%`; w.push(`(data->>'titre' ILIKE ${$(t)} OR data->>'description' ILIKE ${$(t)})`); }
+  // Recherche plein texte (mêmes règles que rechercheAnnonces.ts) : chaque mot doit répondre, dans les textes ou dans les catalogues
+  if (qs.q && qs.q.trim()) {
+    const mots = motsAnnonces(qs.q);
+    if (!mots.length) w.push('false');
+    const texte = `' ' || regexp_replace(translate(replace(lower(concat_ws(' ', data->>'titre', data->>'description', data->>'ville', ${L}->>'quartier', ${L}->>'repere', (${F}->'champs')::text)), 'œ', 'oe'), 'àâäáãåçéèêëíìîïñóòôöõúùûüýÿ', 'aaaaaaceeeeiiiinooooouuuuyy'), '[^a-z0-9+]+', ' ', 'g')`;
+    for (const m of mots) {
+      const ou = [`${texte} LIKE ${$(`% ${m.mot}%`)}`];
+      if (m.categories.length) ou.push(`data->>'categorie_id' = ANY(${$(m.categories)}::text[])`);
+      if (m.sousCategories.length) ou.push(`(data->>'categorie_id') || '/' || (${F}->>'sousCategorie') = ANY(${$(m.sousCategories)}::text[])`);
+      if (m.typesDeBien.length) ou.push(`${L}->>'typeBien' = ANY(${$(m.typesDeBien)}::text[])`);
+      if (m.transactions.length) ou.push(`(data->>'categorie_id') || '/' || COALESCE(${L}->>'transaction', ${F}->>'transaction') = ANY(${$(m.transactions)}::text[])`);
+      if (m.options.length) ou.push(`EXISTS (SELECT 1 FROM jsonb_each(CASE WHEN jsonb_typeof(${F}->'champs') = 'object' THEN ${F}->'champs' ELSE '{}'::jsonb END) ch WHERE ch.value ?| ${$(m.options)}::text[])`);
+      w.push(`(${ou.join(' OR ')})`);
+    }
+  }
   // Champs du catalogue de la catégorie : f_<champ>=valeur (choix, oui/non, texte), f_<champ>_min / f_<champ>_max (nombres, années)
   const cat = qs.categorie ? categorieAnnonce(qs.categorie) : undefined;
   if (cat) for (const c of cat.champs) {
@@ -130,8 +153,11 @@ export function requeteAnnonces(qs: Record<string, string | undefined>) {
   const limite = Math.min(50, Math.max(1, num('limite') ?? 50));
   const page = Math.max(1, Math.floor(num('page') ?? 1));
   // Les anciennes routes renvoyaient jusqu'à 100 annonces sans pagination : on garde 100 quand rien n'est précisé.
-  const lim = qs.limite || qs.page ? limite : 100;
+  // Carte : annonces placées seulement, lignes allégées (ligneCarte), jusqu'à 500.
+  const carte = qs.carte === '1';
+  if (carte) w.push('lat IS NOT NULL');
+  const lim = carte ? 500 : qs.limite || qs.page ? limite : 100;
   const filtreRayon = rayonM !== undefined ? `WHERE distance_m <= ${$(rayonM)}` : '';
   const sql = `SELECT * FROM (SELECT id, data, created_at, ${distance} AS distance_m FROM contenus WHERE ${w.join(' AND ')}) a ${filtreRayon} ORDER BY ${ordre} LIMIT ${lim} OFFSET ${(page - 1) * lim}`;
-  return { sql, params: p, avecPos };
+  return { sql, params: p, avecPos, carte };
 }

@@ -1,3 +1,5 @@
+import { router } from 'expo-router';
+import { demanderOuvertureAnnonce } from './logement/alertesProximite';
 import { useEffect, useRef, useState } from 'react';
 import { Linking, Pressable, Text, View } from 'react-native';
 import NetInfo from '@react-native-community/netinfo';
@@ -66,7 +68,7 @@ export function EmplacementPub({ zone }: { zone: ZonePub }) {
   const { hauteur } = ZONES[zone];
   return (
     <Pressable accessibilityRole={creation.lien ? 'link' : 'image'} accessibilityLabel={`Publicité : ${creation.texte_alt}`}
-      onPress={() => { if (creation.lien) { signalerPub('clic', creation.id, zone).catch(() => {}); Linking.openURL(creation.lien).catch(() => {}); } }}
+      onPress={() => { if (creation.annonceId) { signalerPub('clic', creation.id, zone).catch(() => {}); demanderOuvertureAnnonce(creation.annonceId); try { router.navigate('/(tabs)/village'); } catch { /* déjà sur le Village */ } } else if (creation.lien) { signalerPub('clic', creation.id, zone).catch(() => {}); Linking.openURL(creation.lien).catch(() => {}); } }}
       style={{ height: hauteur ?? 50, borderRadius: 14, overflow: 'hidden', borderWidth: 1, borderColor: c.bord, backgroundColor: c.carte, flexDirection: 'row', alignItems: 'center' }}>
       <Visuel uri={creation.image} largeur={(hauteur ?? 50) * 2} hauteur={hauteur ?? 50} rayon={0} icone="etiquette" />
       <View style={{ flex: 1, paddingHorizontal: 12 }}>
@@ -106,7 +108,9 @@ export function PubDansListe({ pub }: { pub: PubFil }) {
   const { c } = useTheme();
   const compte = useRef(false);
   useEffect(() => { if (!compte.current) { compte.current = true; signalerPub('affichage', pub.id, pub.zone).catch(() => {}); } }, [pub.id, pub.zone]);
-  const ouvrir = () => { if (pub.lien) { signalerPub('clic', pub.id, pub.zone).catch(() => {}); Linking.openURL(pub.lien).catch(() => {}); } };
+  const ouvrir = () => {
+    if (pub.annonceId) { signalerPub('clic', pub.id, pub.zone).catch(() => {}); demanderOuvertureAnnonce(pub.annonceId); try { router.navigate('/(tabs)/village'); } catch { /* déjà sur le Village */ } return; }
+    if (pub.lien) { signalerPub('clic', pub.id, pub.zone).catch(() => {}); Linking.openURL(pub.lien).catch(() => {}); } };
   return (
     <View accessibilityLabel={`Publicité : ${pub.texte_alt}`} style={{ borderRadius: 20, overflow: 'hidden', borderWidth: 1, borderColor: c.bordAmbre, backgroundColor: c.carte }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 14, paddingTop: 12 }}>
@@ -116,7 +120,7 @@ export function PubDansListe({ pub }: { pub: PubFil }) {
       {pub.image ? <Visuel uri={pub.image} largeur="100%" hauteur={150} rayon={0} icone="etiquette" style={{ marginTop: 10 }} /> : null}
       <View style={{ padding: 14, gap: 10 }}>
         <Text style={{ fontFamily: polices.corpsMoyen, fontSize: 15, lineHeight: 21, color: c.texte }}>{pub.titre || pub.texte_alt}</Text>
-        {pub.lien ? <Pressable accessibilityRole="link" accessibilityLabel={`${pub.cta || 'Découvrir'} : ${pub.texte_alt}`} onPress={ouvrir} style={{ alignSelf: 'flex-start', paddingHorizontal: 16, height: 38, borderRadius: 12, borderWidth: 1.5, borderColor: c.accent, justifyContent: 'center' }}><Text style={{ fontFamily: polices.titre, fontSize: 14, color: c.accent }}>{pub.cta || 'Découvrir'}</Text></Pressable> : null}
+        {pub.lien || pub.annonceId ? <Pressable accessibilityRole="link" accessibilityLabel={`${pub.cta || 'Découvrir'} : ${pub.texte_alt}`} onPress={ouvrir} style={{ alignSelf: 'flex-start', paddingHorizontal: 16, height: 38, borderRadius: 12, borderWidth: 1.5, borderColor: c.accent, justifyContent: 'center' }}><Text style={{ fontFamily: polices.titre, fontSize: 14, color: c.accent }}>{pub.cta || 'Découvrir'}</Text></Pressable> : null}
       </View>
     </View>
   );

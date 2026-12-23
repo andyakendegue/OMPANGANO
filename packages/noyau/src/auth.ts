@@ -31,3 +31,5 @@ export const peutModerer = (role?: UserRole) => role === 'admin';
 /** Les validateurs ont leur espace dans « Contribuer » ; les administrateurs modèrent depuis l'administration. */
 export const estValidateur = (role?: UserRole) => role === 'validator';
 export const estAdmin = (role?: UserRole) => role === 'admin';
+/** Ajouter ou corriger un lieu de l'annuaire : contributeurs choisis et administrateurs. */
+export const peutAjouterLieu = (p?: Pick<UserProfile, 'role' | 'contributeur'> | null) => !!p && (estAdmin(p.role) || p.contributeur === true);

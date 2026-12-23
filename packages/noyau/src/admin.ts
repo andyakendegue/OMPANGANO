@@ -70,7 +70,7 @@ export const chargerSegments = () => api<SegmentsCommunaute>('GET', '/v1/users/s
 export const modifierUtilisateur = (id: string, patch: { role?: UserRole; status?: AccountStatus }) =>
   api<UserProfile>('PATCH', `/v1/users/${encodeURIComponent(id)}`, patch);
 
-export const LIBELLE_ROLE: Record<UserRole, string> = { user: 'Contributeur', validator: 'Validateur', admin: 'Administrateur' };
+export const LIBELLE_ROLE: Record<UserRole, string> = { user: 'Membre', validator: 'Validateur', admin: 'Administrateur' };
 export const LIBELLE_COMPTE: Record<AccountStatus, string> = { active: 'Actif', flagged: 'Signalé', suspended: 'Suspendu' };
 
 // ------------------------------------------------------------------ médias

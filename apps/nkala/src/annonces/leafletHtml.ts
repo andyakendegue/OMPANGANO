@@ -24,6 +24,10 @@ export interface ConfigCarte {
   plein?: boolean;
   /** Hauteur couverte en bas par une fiche (px) : le repère choisi reste visible au-dessus. */
   couvertBas?: number;
+  /** Chemin tracé vers le point choisi ; `droit` : ligne droite en pointillés, sans calcul des rues. */
+  trajet?: { points: [number, number][]; droit?: boolean } | null;
+  /** Ce que comptent les repères réunis (« lieux », « annonces »). */
+  mots?: string;
 }
 
 const echapper = (o: unknown) => JSON.stringify(o).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
@@ -55,24 +59,31 @@ function groupes(cfg){var pts=cfg.points||[];if(!cfg.plein||carte.getZoom()>=18)
     if(g)g.push(p);else{g=[p];g.centre=q;g.seul=p.id===cfg.choisi;l.push(g);}});return l;}
 function poserPoints(){var cfg=dernier;if(!cfg)return;repPoints.clearLayers();
   groupes(cfg).forEach(function(g){
-    if(g.length>1){var n=L.marker(carte.containerPointToLatLng(g.centre),{icon:nombre(g.length),alt:g.length+' lieux',title:g.length+' lieux'});n.on('click',function(){carte.fitBounds(g.map(function(p){return[p.lat,p.lng];}),{paddingTopLeft:[50,140],paddingBottomRight:[50,60],maxZoom:18});});n.addTo(repPoints);return;}
+    if(g.length>1){var n=L.marker(carte.containerPointToLatLng(g.centre),{icon:nombre(g.length),alt:g.length+' '+(cfg.mots||'lieux'),title:g.length+' '+(cfg.mots||'lieux')});n.on('click',function(){carte.fitBounds(g.map(function(p){return[p.lat,p.lng];}),{paddingTopLeft:[50,140],paddingBottomRight:[50,60],maxZoom:18});});n.addTo(repPoints);return;}
     var p=g[0];
     var choisi=cfg.choisi===p.id;
     var m=p.icone?L.marker([p.lat,p.lng],{icon:dessin(p,choisi),zIndexOffset:choisi?1000:0,title:p.titre,alt:p.titre,keyboard:true}):p.approx?L.circle([p.lat,p.lng],{radius:300,color:'#B45309',weight:1,fillOpacity:0.15})
       :L.circleMarker([p.lat,p.lng],{radius:choisi?13:9,color:'#170D08',weight:choisi?4:2,fillColor:p.couleur||(choisi?'#C85A32':'#F59E0B'),fillOpacity:1});
+    if(p.icone&&p.approx)L.circle([p.lat,p.lng],{radius:300,color:p.couleur||'#B45309',weight:1,fillOpacity:0.12,interactive:false}).addTo(repPoints);
     if(!cfg.plein)m.bindPopup('<b>'+esc(p.titre)+'</b>'+(p.prix?'<br><span class="prix">'+esc(p.prix)+'</span>':''));
     m.on('click',function(){envoyer({t:'choix',id:p.id});});
     m.addTo(repPoints);
   });
 }
 carte.on('zoomend',poserPoints);
+var cheminVu='';
+function tracer(cfg){var t=cfg.trajet;if(!t||!t.points||t.points.length<2){cheminVu='';return false;}
+  L.polyline(t.points,{color:'#FDFAF7',weight:9,opacity:.9,interactive:false}).addTo(calque);var l=L.polyline(t.points,{color:'#2563EB',weight:5,dashArray:t.droit?'2 10':null,lineCap:'round',interactive:false}).addTo(calque);
+  var cle=t.points.length+':'+t.points[0]+':'+t.points[t.points.length-1];if(cle===cheminVu)return false;cheminVu=cle;
+  carte.fitBounds(l.getBounds(),cfg.plein?{paddingTopLeft:[40,130],paddingBottomRight:[40,(cfg.couvertBas||0)+30],maxZoom:17}:{padding:[30,30],maxZoom:17});return true;}
 function maj(cfg){
   if(cfg.placer!==undefined){majRepere(cfg);return;}
-  dernier=cfg;calque.clearLayers();var b=(cfg.points||[]).map(function(p){return[p.lat,p.lng];});poserPoints();
-  var sel=(cfg.points||[]).filter(function(p){return p.id===cfg.choisi;})[0];if(sel&&cfg.plein&&!cfg.recadrer&&!premier)montrer([sel.lat,sel.lng],cfg.couvertBas);
+  dernier=cfg;calque.clearLayers();var trace=tracer(cfg);var b=(cfg.points||[]).map(function(p){return[p.lat,p.lng];});poserPoints();
+  var sel=(cfg.points||[]).filter(function(p){return p.id===cfg.choisi;})[0];if(sel&&cfg.plein&&!cfg.recadrer&&!premier&&!cfg.trajet)montrer([sel.lat,sel.lng],cfg.couvertBas);
   if(cfg.moi){L.circleMarker([cfg.moi.lat,cfg.moi.lng],{radius:7,color:'#fff',weight:2,fillColor:'#2563EB',fillOpacity:1}).addTo(calque);b.push([cfg.moi.lat,cfg.moi.lng]);
     if(cfg.rayonKm){var cer=L.circle([cfg.moi.lat,cfg.moi.lng],{radius:cfg.rayonKm*1000,color:'#2563EB',weight:2,fillOpacity:0.06}).addTo(calque);if(premier||cfg.recadrer){carte.fitBounds(cer.getBounds(),{padding:[20,20]});premier=false;return;}}}
-  if(b.length&&(premier||cfg.recadrer)){if(b.length===1)carte.setView(b[0],14);else carte.fitBounds(b,cfg.plein?{paddingTopLeft:[40,130],paddingBottomRight:[40,60],maxZoom:17}:{padding:[30,30],maxZoom:15});premier=false;}
+  if(trace){premier=false;return;}
+  if(b.length&&(premier||cfg.recadrer)&&!cfg.trajet){if(b.length===1)carte.setView(b[0],14);else carte.fitBounds(b,cfg.plein?{paddingTopLeft:[40,130],paddingBottomRight:[40,60],maxZoom:17}:{padding:[30,30],maxZoom:15});premier=false;}
 }
 carte.on('moveend',function(){var c=carte.getCenter();envoyer({t:'centre',lat:c.lat,lng:c.lng});});
 window.nkalaCarte={maj:maj};

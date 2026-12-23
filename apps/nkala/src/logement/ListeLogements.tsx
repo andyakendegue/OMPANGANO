@@ -3,7 +3,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useEffect, useState } from 'react';
 import { Image, Pressable, View } from 'react-native';
 import {
-  CATALOGUE_LOGEMENT, chargerLogements, formaterDistance, itemEquipement, libelleTypeBien, resumePieces, TRANSACTIONS, type FiltresLogement,
+  CATALOGUE_LOGEMENT, chargerLogements, formaterDistance, itemEquipement, libelleTypeBien, resumePieces, TRANSACTIONS, type FiltresLogement, type Ligne,
 } from '@nkala/noyau';
 import { Bouton, Carte, Champ, Chargement, EtatVide, Feuille, Ic, Pastille, Puce, Rangee, T } from '../kit';
 import { useTheme } from '../Prefs';
@@ -12,6 +12,7 @@ import { EmplacementPub, FilAvecPubs } from '../Pub';
 import { positionActuelle } from './medias';
 import { prixAnnonce, type AnnonceVue } from './DetailLogement';
 import { CarteOSM } from '../annonces/CarteOSM';
+import { pointsAnnonces } from '../annonces/categoriesAnnonces';
 import { ChoixAffichage, RAYONS_KM, useAffichage } from '../annonces/ListeAnnonces';
 
 type Annonce = AnnonceVue & { id: string; cree?: string };
@@ -46,11 +47,11 @@ function CarteLogement({ a, onPress }: { a: Annonce; onPress: () => void }) {
 /** Carte OpenStreetMap des logements, avec le cercle du rayon choisi autour de la position de la personne. */
 function CarteLogements({ liste, onOuvrir, moi, rayonKm }: { liste: Annonce[]; onOuvrir: (a: Annonce) => void; moi: { lat: number; lng: number } | null; rayonKm?: number }) {
   const [sel, setSel] = useState<string | null>(null);
-  const pts = liste.filter(a => a.logement?.positionPublique).map(a => ({ id: a.id, lat: a.logement.positionPublique!.lat, lng: a.logement.positionPublique!.lng, titre: a.titre ?? '', prix: prixAnnonce(a), approx: !!a.logement.masquee }));
+  const pts = pointsAnnonces(liste as unknown as Ligne[]);
   const choisi = liste.find(a => a.id === sel);
   return (
     <View style={{ gap: 10 }}>
-      <CarteOSM points={pts} moi={moi} rayonKm={rayonKm ?? null} choisi={sel} onChoix={setSel} hauteur={420} />
+      <CarteOSM mots="annonces" points={pts} moi={moi} rayonKm={rayonKm ?? null} choisi={sel} onChoix={setSel} hauteur={420} />
       <T v="petit">{pts.length} logement{pts.length > 1 ? 's' : ''} sur la carte. Les emplacements masqués apparaissent en zone approximative.</T>
       {choisi && <CarteLogement a={choisi} onPress={() => onOuvrir(choisi)} />}
     </View>

@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Linking, Platform, Pressable, View } from 'react-native';
 import * as Location from 'expo-location';
 import {
-  chargerAnnonce, chargerAnnonces, distanceKm, enListe, estOuvert, jourLocal, mesContenus, publierContenu, resultatsSondage, voterSondage, type Ligne,
+  chargerAnnonce, chargerAnnonces, chargerVedettes, distanceKm, enListe, estOuvert, jourLocal, mesContenus, publierContenu, resultatsSondage, voterSondage, type Ligne,
 } from '@nkala/noyau';
 import { useAuth } from './AuthProvider';
 import { Bouton, Carte, Champ, Chargement, Ecran, Entete, EtatVide, Ic, Pastille, Puce, Rangee, SectionTitre, T, Visuel, useToast } from './kit';
@@ -23,10 +23,16 @@ import { PublierAnnonce } from './annonces/PublierAnnonce';
 import { ProposerLieu } from './ProposerLieu';
 import { imageLieu } from './imageLieu';
 import { DetailAnnonceGenerique, type AnnonceGeneriqueVue } from './annonces/DetailAnnonce';
-import { categorieAnnonce, contientMots, gardesEnCours, rechercherTypes, texteLieu, titreCategorieLieu } from '@nkala/noyau';
+import { peutAjouterLieu, categorieAnnonce, contientMots, gardesEnCours, rechercherTypes, texteLieu, titreCategorieLieu } from '@nkala/noyau';
 import { familles } from './familles';
 import { encreSur } from './iconesNkala';
 import { CarteOSM } from './annonces/CarteOSM';
+import { CarteAnnonces } from './annonces/CarteAnnonces';
+import { CarrouselVedettes } from './annonces/CarrouselVedettes';
+import { EmplacementCarte } from './annonces/EmplacementCarte';
+import { IndexAnnonces, LigneAnnonce, ResultatsAnnonces } from './annonces/IndexAnnonces';
+import { MettreEnAvant } from './annonces/MettreEnAvant';
+import { avecIcones, titreCategorieAnnonce } from './annonces/categoriesAnnonces';
 import { CarteVillage, pointsCarte } from './CarteVillage';
 import { MiseEnGarde, PastilleVerifie, SignalerFraude, nonVerifie } from './NonVerifie';
 import { useTempsOnglet } from './Mesure';
@@ -35,7 +41,7 @@ import { ecouterOuvertureAnnonce, prendreAnnonceEnAttente } from './logement/ale
 type Section = 'chercher' | 'annonces' | 'actus' | 'commune' | 'magazine' | 'services';
 type E =
   | { t: 'racine' } | { t: 'resultats'; q: string; cat?: string; type?: string } | { t: 'carte'; cat?: string; site?: string } | { t: 'lieu'; id: string } | { t: 'garde' } | { t: 'explorer'; id: string } | { t: 'ajouterLieu'; corriger?: Ligne; type?: string; cat?: string; site?: Ligne }
-  | { t: 'annonce'; a: Ligne } | { t: 'publier' } | { t: 'publierLogement' } | { t: 'alertes' } | { t: 'publierAnnonce'; categorie: string } | { t: 'mesAnnonces' } | { t: 'modifierAnnonce'; b: BrouillonLogement } | { t: 'actu'; id: string } | { t: 'article'; id: string } | { t: 'signaler' } | { t: 'taxi' } | { t: 'idee' };
+  | { t: 'annonce'; a: Ligne } | { t: 'annoncesCat'; cat: string } | { t: 'annoncesTrouvees'; q: string } | { t: 'carteAnnonces'; cat?: string; q?: string } | { t: 'mettreEnAvant'; a: Ligne } | { t: 'publier' } | { t: 'publierLogement' } | { t: 'alertes' } | { t: 'publierAnnonce'; categorie: string } | { t: 'mesAnnonces' } | { t: 'modifierAnnonce'; b: BrouillonLogement } | { t: 'actu'; id: string } | { t: 'article'; id: string } | { t: 'signaler' } | { t: 'taxi' } | { t: 'idee' };
 type Pile = ReturnType<typeof usePile<E>>;
 const num = (v: unknown) => Number(v) || 0;
 
@@ -60,6 +66,7 @@ export function Village() {
   const [section, setSection] = useState<Section>('chercher');
   const { res, demo, chargement } = useContenus(['categories_lieux', 'types_commerces', 'lieux', 'gardes', 'actualites', 'magazine', 'services', 'categories_annonces', 'sondages']);
   const P = usePosition();
+  const toast = useToast();
   // Notification « Vous êtes à proximité » touchée : ouvrir l'annonce de logement
   useEffect(() => {
     const ouvrir = () => { const id = prendreAnnonceEnAttente(); if (!id) return; setSection('annonces'); chargerAnnonce(id).then(a => pile.pousser({ t: 'annonce', a: a as Ligne })).catch(() => {}); };
@@ -74,9 +81,10 @@ export function Village() {
   }, [res, demo]);
   if (chargement) return <Ecran><Chargement /></Ecran>;
   const deGarde = gardesEnCours(res.gardes ?? [], res.lieux ?? [], jourLocal());
-  const D = { cats, types, lieux, deGarde, gardes: res.gardes ?? [], actus: res.actualites ?? [], mag: res.magazine ?? [], services: res.services ?? [], catAnn: res.categories_annonces ?? [], sondages: res.sondages ?? [] };
+  const D = { cats, types, lieux, deGarde, gardes: res.gardes ?? [], actus: res.actualites ?? [], mag: res.magazine ?? [], services: res.services ?? [], catAnn: avecIcones(res.categories_annonces ?? []), sondages: res.sondages ?? [] };
   const e = pile.ecran;
   const ctx = { D, pile, P, setSection };
+  const ouvrirAnnonce = (id: string) => { chargerAnnonce(id).then(a => pile.pousser({ t: 'annonce', a: a as Ligne })).catch(err => toast((err as Error).message, 'erreur')); };
   switch (e.t) {
     case 'resultats': return <Resultats q={e.q} cat={e.cat} type={e.type} {...ctx} />;
     case 'explorer': return <Explorer id={e.id} {...ctx} />;
@@ -85,14 +93,18 @@ export function Village() {
     case 'garde': return <Garde {...ctx} />;
     case 'ajouterLieu': return <ProposerLieu retour={pile.retour} corriger={e.corriger} type={e.type} cat={e.cat} site={e.site} />;
     case 'annonce': return <DetailAnnonce a={e.a} pile={pile} />;
+    case 'annoncesCat': return <AnnoncesCategorie cat={e.cat} {...ctx} />;
+    case 'annoncesTrouvees': return <ResultatsAnnonces q={e.q} cats={D.catAnn} retour={pile.retour} onOuvrir={ouvrirAnnonce} onCarte={(q, cat) => pile.pousser({ t: 'carteAnnonces', q, cat })} />;
+    case 'carteAnnonces': return <CarteAnnonces cat={e.cat} q={e.q} cats={D.catAnn} P={P} retour={pile.retour} onOuvrir={ouvrirAnnonce} />;
+    case 'mettreEnAvant': return <MettreEnAvant a={e.a} retour={pile.retour} />;
     case 'publier': return <Publier D={D} pile={pile} />;
     case 'publierLogement': return <PublierLogement retour={pile.retour} />;
     case 'publierAnnonce': return <PublierAnnonce categorie={e.categorie} retour={pile.retour} />;
     case 'modifierAnnonce': return e.b.fiche && (e.b.fiche as { categorie?: string }).categorie
       ? <PublierAnnonce categorie={(e.b.fiche as unknown as { categorie: string }).categorie} aModifier={e.b} retour={pile.retour} />
       : <PublierLogement aModifier={e.b} retour={pile.retour} />;
-    case 'mesAnnonces': return <MesAnnonces retour={pile.retour} onModifier={a => { pile.pousser({ t: 'modifierAnnonce', b: brouillonDepuisAnnonce(a as unknown as AnnonceAModifier) }); }} onOuvrir={a => pile.pousser({ t: 'annonce', a: a as unknown as Ligne })} />;
-    case 'alertes': return <Ecran bas={40}><Entete titre="Mes alertes" sous="Logements suivis à proximité" retour={pile.retour} /><MesAlertes onOuvrir={id => chargerAnnonce(id).then(a => pile.pousser({ t: 'annonce', a: a as Ligne })).catch(() => {})} /></Ecran>;
+    case 'mesAnnonces': return <MesAnnonces retour={pile.retour} onModifier={a => { pile.pousser({ t: 'modifierAnnonce', b: brouillonDepuisAnnonce(a as unknown as AnnonceAModifier) }); }} onOuvrir={a => pile.pousser({ t: 'annonce', a: a as unknown as Ligne })} onMettreEnAvant={a => pile.pousser({ t: 'mettreEnAvant', a: a as unknown as Ligne })} />;
+    case 'alertes': return <Ecran bas={40}><Entete titre="Mes alertes" sous="Prévenu en passant à côté" retour={pile.retour} /><MesAlertes onOuvrir={ouvrirAnnonce} /></Ecran>;
     case 'actu': return <DetailTexte l={D.actus.find(x => x.id === e.id)} pile={pile} />;
     case 'article': return <DetailTexte l={D.mag.find(x => x.id === e.id)} pile={pile} verrou />;
     case 'signaler': return <Signaler pile={pile} />;
@@ -103,7 +115,8 @@ export function Village() {
         <Entete titre="Village" sous="Chercher, trouver, s'entraider" />
         <Rangee>{([['chercher', 'Annuaire'], ['annonces', 'Annonces'], ['actus', 'Actualités'], ['commune', 'Commune+'], ['magazine', 'Magazine'], ['services', 'Services']] as [Section, string][]).map(([id, l]) => <Puce key={id} label={l} actif={section === id} onPress={() => setSection(id)} />)}</Rangee>
         {section === 'chercher' && <Chercher {...ctx} />}
-        {section === 'annonces' && <Annonces {...ctx} />}
+        {section === 'annonces' && <IndexAnnonces cats={D.catAnn} onChercher={q => pile.pousser({ t: 'annoncesTrouvees', q })} onCategorie={cat => pile.pousser({ t: 'annoncesCat', cat })} onCarte={() => pile.pousser({ t: 'carteAnnonces' })} onOuvrir={ouvrirAnnonce}
+          onPublier={() => pile.pousser({ t: 'publier' })} onMesAnnonces={() => pile.pousser({ t: 'mesAnnonces' })} onAlertes={() => pile.pousser({ t: 'alertes' })} />}
         {section === 'actus' && <Actus {...ctx} />}
         {section === 'commune' && <Commune {...ctx} />}
         {section === 'magazine' && <Magazine {...ctx} />}
@@ -124,10 +137,14 @@ const OuvertPastille = ({ h }: { h?: string }) => { const { c } = useTheme(); co
 // ------------------------------------------------------------------ chercher (71, 72)
 function Chercher({ D, pile }: Ctx) {
   const { c } = useTheme();
+  const { profil } = useAuth();
   const [q, setQ] = useState('');
   const [recents, setRecents] = useState<string[]>([]);
   useEffect(() => { AsyncStorage.getItem('nkala_village_recents').then(v => v && setRecents(JSON.parse(v))).catch(() => {}); }, []);
   const lancer = (texte: string, cat?: string, type?: string) => { const t = texte.trim(); if (t) { const n = [t, ...recents.filter(x => x !== t)].slice(0, 6); setRecents(n); AsyncStorage.setItem('nkala_village_recents', JSON.stringify(n)).catch(() => {}); } pile.pousser({ t: 'resultats', q: t, cat, type }); };
+  const [une, setUne] = useState<string[]>([]);
+  useEffect(() => { chargerVedettes('lieu').then(l => setUne(l.map(x => x.id))).catch(() => {}); }, []);
+  const vedettes = une.flatMap(id => D.lieux.filter(l => l.id === id));
   const sugg = q.trim().length >= 2 ? D.lieux.filter(l => contientMots(l.cherche, q)).slice(0, 5) : [];
   const metiers = rechercherTypes(q, D.types, 8);
   return (
@@ -137,13 +154,15 @@ function Chercher({ D, pile }: Ctx) {
       {sugg.length > 0 && <Carte plat>{sugg.map(l => <Pressable key={l.id} accessibilityRole="button" onPress={() => pile.pousser({ t: 'lieu', id: l.id })} style={{ padding: 12, flexDirection: 'row', gap: 10, alignItems: 'center' }}><Ic nom="chercher" taille={18} couleur={c.discret} /><T v="corps" fort>{l.nom}</T></Pressable>)}</Carte>}
       {!q && recents.length > 0 && <Rangee>{recents.map(r => <Puce key={r} label={r} icone="horloge" onPress={() => lancer(r)} />)}</Rangee>}
       {D.deGarde.size > 0 && <Carte accent="#0D9488" onPress={() => pile.pousser({ t: 'garde' })} label="Pharmacies de garde"><View style={{ padding: 16, flexDirection: 'row', gap: 12, alignItems: 'center' }}><Ic nom="croix" taille={28} couleur="#0D9488" /><View style={{ flex: 1 }}><T v="carte">Pharmacies de garde</T><T v="petit">{D.deGarde.size} ouverte{D.deGarde.size > 1 ? 's' : ''} jour et nuit en ce moment</T></View><Ic nom="suivant" taille={18} couleur={c.discret} /></View></Carte>}
+      {vedettes.length > 0 && <><SectionTitre titre="À la une" />
+        <CarrouselVedettes onOuvrir={id => pile.pousser({ t: 'lieu', id })} diapos={vedettes.map(l => { const k = D.cats.find(x => x.id === l.categorie_id); return { id: l.id, titre: l.nom, sous: [l.metiers || k?.titre, l.quartier, l.ville].filter(Boolean).join(' · '), image: imageLieu(l.photo), couleur: k?.couleur ?? '#C85A32', icone: k?.icone || 'batiment' }; })} /></>}
       <Carte accent="#2563EB" onPress={() => pile.pousser({ t: 'carte' })} label="Voir la carte"><View style={{ padding: 16, flexDirection: 'row', gap: 12, alignItems: 'center' }}><Ic nom="carte" taille={28} couleur="#2563EB" /><View style={{ flex: 1 }}><T v="carte">Voir la carte</T><T v="petit">Commerces, marchés et services autour de vous</T></View><Ic nom="suivant" taille={18} couleur={c.discret} /></View></Carte>
       <SectionTitre titre="Catégories" />
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
         {avecGarde(D.cats).map(k => <Pressable key={k.id} accessibilityRole="button" accessibilityLabel={k.titre} onPress={() => (k.id === GARDE ? pile.pousser({ t: 'garde' }) : lancer('', k.id))} style={{ width: '48%', minHeight: 96, borderRadius: 18, padding: 14, justifyContent: 'space-between', backgroundColor: (k.couleur ?? c.accent) + '33', borderWidth: 1, borderColor: (k.couleur ?? c.accent) + '88' }}>
           <View style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: k.couleur ?? c.accent, alignItems: 'center', justifyContent: 'center' }}><Ic nom={k.icone || 'etiquette'} taille={24} couleur={encreSur(k.couleur ?? c.accent)} /></View><T v="carte">{k.titre}</T></Pressable>)}
       </View>
-      <Carte plat onPress={() => pile.pousser({ t: 'ajouterLieu' })} label="Ajouter un commerce ou un lieu"><View style={{ padding: 16, flexDirection: 'row', gap: 12, alignItems: 'center' }}><Ic nom="storefront" taille={26} couleur={c.accent} /><View style={{ flex: 1 }}><T v="carte">Ajouter un commerce ou un lieu</T><T v="petit">Gaz, vulcanisateur, vendeur de café… Il apparaîtra après relecture.</T></View><Ic nom="suivant" taille={18} couleur={c.discret} /></View></Carte>
+      {peutAjouterLieu(profil) && <Carte plat onPress={() => pile.pousser({ t: 'ajouterLieu' })} label="Ajouter un commerce ou un lieu"><View style={{ padding: 16, flexDirection: 'row', gap: 12, alignItems: 'center' }}><Ic nom="storefront" taille={26} couleur={c.accent} /><View style={{ flex: 1 }}><T v="carte">Ajouter un commerce ou un lieu</T><T v="petit">Gaz, vulcanisateur, vendeur de café… Il apparaîtra après relecture.</T></View><Ic nom="suivant" taille={18} couleur={c.discret} /></View></Carte>}
       <EmplacementPub zone="annonce_en_tete" />
     </>
   );
@@ -168,6 +187,7 @@ function CarteLieu({ l, cat, pos, garde, onPress }: { l: Ligne; cat?: Ligne; pos
 
 // ------------------------------------------------------------------ résultats (73), carte (74), fiche (75), garde (76)
 function Resultats({ q, cat, type, D, pile, P }: Ctx & { q: string; cat?: string; type?: string }) {
+  const ajout = peutAjouterLieu(useAuth().profil);
   const [ouvert, setOuvert] = useState(false);
   const [c0, setC0] = useState<string | undefined>(cat);
   // Choisir une catégorie remplace le mot cherché : « restaurant » puis « Pharmacies » ne trouvait plus rien
@@ -188,7 +208,7 @@ function Resultats({ q, cat, type, D, pile, P }: Ctx & { q: string; cat?: string
       <Rangee>{avecGarde(D.cats).map(k => <Puce key={k.id} label={k.titre} actif={c0 === k.id} onPress={() => { setC0(c0 === k.id ? undefined : k.id); setMetier(undefined); setMot(''); }} />)}</Rangee>
       {metiers.length > 0 && <Rangee>{metiers.map(t => <Puce key={t.id} label={t.titre} actif={metier === t.id} onPress={() => { setMetier(metier === t.id ? undefined : t.id); setMot(''); }} />)}</Rangee>}
       {liste.length === 0 && c0 === GARDE ? <EtatVide icone="croix" titre="Pas de garde publiée" texte="Le planning n'est pas encore à jour." action="Voir les pharmacies" onAction={() => { setC0('pharmacie'); setOuvert(false); }} /> :
-        liste.length === 0 ? <EtatVide icone="chercher" titre={typeChoisi ? `Pas encore d'adresse : ${typeChoisi.titre}` : 'Aucun résultat'} texte={typeChoisi ? 'Vous en connaissez un ? Ajoutez-le pour aider les autres.' : 'Essayez un autre mot, ou ajoutez ce lieu pour aider les autres.'} action="Ajouter un lieu" onAction={() => pile.pousser({ t: 'ajouterLieu', type: metier, cat: c0 === GARDE ? 'pharmacie' : c0 })} /> :
+        liste.length === 0 ? <EtatVide icone="chercher" titre={typeChoisi ? `Pas encore d'adresse : ${typeChoisi.titre}` : 'Aucun résultat'} texte={!ajout ? 'Essayez un autre mot ou une autre catégorie.' : typeChoisi ? 'Vous en connaissez un ? Ajoutez-le pour aider les autres.' : 'Essayez un autre mot, ou ajoutez ce lieu pour aider les autres.'} {...(ajout ? { action: 'Ajouter un lieu', onAction: () => pile.pousser({ t: 'ajouterLieu', type: metier, cat: c0 === GARDE ? 'pharmacie' : c0 }) } : {})} /> :
         <FilAvecPubs items={liste} zone="carte_partenaire" cle={l => l.id} rendu={l => <CarteLieu l={l} garde={D.deGarde.get(l.id)} cat={D.cats.find(k => k.id === l.categorie_id)} pos={P.pos} onPress={() => pile.pousser({ t: 'lieu', id: l.id })} />} />}
     </Ecran>
   );
@@ -196,6 +216,7 @@ function Resultats({ q, cat, type, D, pile, P }: Ctx & { q: string; cat?: string
 
 /** Intérieur d'un marché, d'une galerie ou d'un centre commercial. Le guide (plan, allées, trajet jusqu'à l'étal) viendra ici : LANCEMENT, VIL2. */
 function Explorer({ id, ...ctx }: Ctx & { id: string }) {
+  const ajout = peutAjouterLieu(useAuth().profil);
   const { D, pile, P } = ctx;
   const { c } = useTheme();
   const [q, setQ] = useState('');
@@ -215,14 +236,15 @@ function Explorer({ id, ...ctx }: Ctx & { id: string }) {
         <View pointerEvents="none" style={{ position: 'absolute', right: 10, top: 10 }}><Pastille label="Agrandir" couleur={c.fort} fond={c.fond2} /></View>
       </Pressable>
       {liste.map(l => <CarteLieu key={l.id} l={l} cat={D.cats.find(k => k.id === l.categorie_id)} pos={P.pos} onPress={() => pile.pousser({ t: 'lieu', id: l.id })} />)}
-      {dedans.length === 0 && <EtatVide icone="storefront" titre="Aucun commerce répertorié" texte="Ajoutez le premier commerce de ce lieu." />}
-      <Bouton label="Ajouter un commerce ici" icone="ajouter" onPress={() => pile.pousser({ t: 'ajouterLieu', site })} />
+      {dedans.length === 0 && <EtatVide icone="storefront" titre="Aucun commerce répertorié" texte={ajout ? 'Ajoutez le premier commerce de ce lieu.' : 'Les commerces de ce lieu arriveront bientôt.'} />}
+      {ajout && <Bouton label="Ajouter un commerce ici" icone="ajouter" onPress={() => pile.pousser({ t: 'ajouterLieu', site })} />}
       <Carte plat accent={c.accent}><View style={{ padding: 14, gap: 4 }}><T v="carte">Guide du marché : bientôt</T><T v="petit">Plan des allées et trajet jusqu'à l'étal ou à la boutique.</T></View></Carte>
     </Ecran>
   );
 }
 
 function Fiche({ id, D, pile, P }: Ctx & { id: string }) {
+  const ajout = peutAjouterLieu(useAuth().profil);
   const l = D.lieux.find(x => x.id === id);
   const { c } = useTheme();
   if (!l) return <Ecran><Entete titre="Lieu introuvable" retour={pile.retour} /></Ecran>;
@@ -241,13 +263,14 @@ function Fiche({ id, D, pile, P }: Ctx & { id: string }) {
         {!!l.adresse && <View style={{ flexDirection: 'row', gap: 10 }}><Ic nom="village" taille={18} couleur={c.accent} /><T v="corps" style={{ flex: 1 }}>{[l.adresse, l.quartier, l.ville].filter(Boolean).join(', ')}</T></View>}
         {!!l.horaires && <View style={{ flexDirection: 'row', gap: 10 }}><Ic nom="horloge" taille={18} couleur={c.accent} /><T v="corps" style={{ flex: 1 }}>{garde ? `Jour et nuit pendant la garde. Ensuite : ${l.horaires}` : l.horaires}</T></View>}
       </View></Carte>
+      {!!num(l.latitude) && <EmplacementCarte point={{ lat: num(l.latitude), lng: num(l.longitude) }} titre={l.nom} icone={garde ? GARDE : l.categorie_id} couleur={cat?.couleur ?? '#C85A32'} />}
       <View style={{ flexDirection: 'row', gap: 12 }}>
         <Bouton label="Appeler" icone="telephone" desactive={!l.telephone} onPress={() => Linking.openURL(`tel:${l.telephone}`).catch(() => {})} style={{ flex: 1 }} />
         <Bouton label="Itinéraire" icone="itineraire" variante="ambre" desactive={!num(l.latitude)} onPress={itineraire} style={{ flex: 1 }} />
       </View>
       {!!l.whatsapp && <Bouton label="WhatsApp" variante="fantome" icone="envoyer" onPress={() => Linking.openURL(`https://wa.me/${String(l.whatsapp).replace(/\D/g, '')}`).catch(() => {})} />}
       {l.categorie_id === 'marches' && <Bouton label="Explorer" icone="storefront" onPress={() => pile.pousser({ t: 'explorer', id: l.id })} />}
-      <Bouton label="Corriger cette fiche" variante="fantome" petit icone="create-outline" onPress={() => pile.pousser({ t: 'ajouterLieu', corriger: l })} />
+      {ajout && <Bouton label="Corriger cette fiche" variante="fantome" petit icone="create-outline" onPress={() => pile.pousser({ t: 'ajouterLieu', corriger: l })} />}
       <SignalerFraude l={l} />
     </Ecran>
   );
@@ -270,29 +293,25 @@ function Garde({ D, pile, P }: Ctx) {
 }
 
 // ------------------------------------------------------------------ annonces (77, 78, 79)
-/** Catégorie d'annonces gardée au retour d'une fiche (la section est démontée pendant qu'une fiche est ouverte). */
-let derniereCategorie: string | undefined;
-function Annonces({ D, pile }: Ctx) {
-  const { c } = useTheme();
-  const [cat, setCat0] = useState<string | undefined>(derniereCategorie);
-  const setCat = (k: string | undefined) => { derniereCategorie = k; setCat0(k); };
+/** Annonces d'une catégorie : filtres du catalogue, liste, grille ou carte ; liste simple pour une catégorie ajoutée dans la console. */
+function AnnoncesCategorie({ cat, D, pile }: Ctx & { cat: string }) {
+  const ouvrir = (a: unknown) => pile.pousser({ t: 'annonce', a: a as Ligne }), mes = () => pile.pousser({ t: 'mesAnnonces' });
+  return (
+    <Ecran bas={90}>
+      <Entete titre={titreCategorieAnnonce(cat, D.catAnn) || 'Annonces'} retour={pile.retour} />
+      <Bouton label="Voir la carte" icone="carte" petit variante="fantome" onPress={() => pile.pousser({ t: 'carteAnnonces', cat })} />
+      {cat === 'logement' ? <ListeLogements onOuvrir={ouvrir} onPublier={() => pile.pousser({ t: 'publierLogement' })} onAlertes={() => pile.pousser({ t: 'alertes' })} onMesAnnonces={mes} />
+        : categorieAnnonce(cat) ? <ListeAnnonces categorie={cat} onOuvrir={ouvrir} onPublier={() => pile.pousser({ t: 'publierAnnonce', categorie: cat })} onMesAnnonces={mes} />
+        : <ListeSimple cat={cat} D={D} onOuvrir={ouvrir} />}
+    </Ecran>
+  );
+}
+function ListeSimple({ cat, D, onOuvrir }: { cat: string; D: Ctx['D']; onOuvrir: (a: Ligne) => void }) {
   const [liste, setListe] = useState<Ligne[] | null>(null);
   const [err, setErr] = useState(false);
-  useEffect(() => { if (cat === 'logement' || categorieAnnonce(cat)) return; setListe(null); setErr(false); chargerAnnonces(cat).then(l => setListe(l as Ligne[])).catch(() => setErr(true)); }, [cat]);
-  const puces = <Rangee><Puce label="Toutes" actif={!cat} onPress={() => setCat(undefined)} />{D.catAnn.map(k => <Puce key={k.id} label={k.titre} icone={k.icone} actif={cat === k.id} onPress={() => setCat(k.id)} />)}</Rangee>;
-  // Logement : liste riche (filtres, distance, 360°), formulaire complet
-  // Autres catégories du catalogue (auto, équipement, emploi, services, animaux, divers) : même richesse que le logement.
-  if (cat && categorieAnnonce(cat)) return <>{puces}<ListeAnnonces categorie={cat} onOuvrir={a => pile.pousser({ t: 'annonce', a: a as unknown as Ligne })} onPublier={() => pile.pousser({ t: 'publierAnnonce', categorie: cat })} onMesAnnonces={() => pile.pousser({ t: 'mesAnnonces' })} /></>;
-  if (cat === 'logement') return <>{puces}<ListeLogements onOuvrir={a => pile.pousser({ t: 'annonce', a: a as unknown as Ligne })} onPublier={() => pile.pousser({ t: 'publierLogement' })} onAlertes={() => pile.pousser({ t: 'alertes' })} onMesAnnonces={() => pile.pousser({ t: 'mesAnnonces' })} /></>;
-  return (
-    <>
-      {puces}
-      <Bouton label="Publier une annonce" icone="ajouter" variante="ambre" onPress={() => pile.pousser({ t: 'publier' })} />
-      <EmplacementPub zone="annonce_dans_liste" />
-      {err ? <EtatVide icone="alerte" titre="Annonces indisponibles" texte="Réessaie quand tu auras du réseau." /> : !liste ? <Chargement lignes={2} /> : liste.length === 0 ? <EtatVide icone="etiquette" titre="Aucune annonce ici" texte="Sois le premier à publier." /> :
-        <FilAvecPubs items={liste} zone="annonce_dans_liste" cle={a => a.id} rendu={a => <Carte onPress={() => pile.pousser({ t: 'annonce', a })} label={a.titre}>{a.logement?.couvertureUrl && <Visuel uri={a.logement.couvertureUrl} hauteur={120} largeur="100%" rayon={0} icone="maison" />}<View style={{ padding: 14, gap: 4 }}><T v="carte">{a.titre}</T>{num(a.prix) > 0 && <T v="sousTitre" couleur={c.accent}>{num(a.prix).toLocaleString('fr-FR')} FCFA</T>}<T v="petit">{[a.ville, a.auteur].filter(Boolean).join(' · ')}</T></View></Carte>} />}
-    </>
-  );
+  useEffect(() => { chargerAnnonces(cat).then(l => setListe(l as Ligne[])).catch(() => setErr(true)); }, [cat]);
+  return err ? <EtatVide icone="alerte" titre="Annonces indisponibles" texte="Réessayez quand vous aurez du réseau." /> : !liste ? <Chargement lignes={2} /> : liste.length === 0 ? <EtatVide icone="etiquette" titre="Aucune annonce ici" texte="Soyez le premier à publier." />
+    : <FilAvecPubs items={liste} zone="annonce_dans_liste" cle={a => a.id} rendu={a => <LigneAnnonce a={a} cats={D.catAnn} onPress={() => onOuvrir(a)} />} />;
 }
 function DetailAnnonce({ a, pile }: { a: Ligne; pile: Pile }) {
   const { c } = useTheme();

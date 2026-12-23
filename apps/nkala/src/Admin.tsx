@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Alert, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useAudioPlayer } from 'expo-audio';
 import {
-  chargerFileModeration, chargerUtilisateurs, chargerUtilisateursPage, chargerSegments, chargerStatsContributions, formaterHeures, MYENE_TRIBES, TRANCHES_AGE, tribuDuDialecte, estAdmin, evaluerContribution, LIBELLE_COMPTE, LIBELLE_ROLE,
+  adminContributeurs, adminNommerContributeur, adminRetirerContributeur, chargerFileModeration, chargerUtilisateurs, chargerUtilisateursPage, chargerSegments, chargerStatsContributions, formaterHeures, MYENE_TRIBES, TRANCHES_AGE, tribuDuDialecte, estAdmin, evaluerContribution, LIBELLE_COMPTE, LIBELLE_ROLE,
   LIBELLE_STATUT, modifierUtilisateur, resoudreMedia,
   type AccountStatus, type Contribution, type FileModeration, type PageUtilisateurs, type StatsContributions, type SegmentsCommunaute, type UserProfile, type UserRole,
   type VerdictOrthographe, type VerdictPrononciation,
@@ -275,6 +275,13 @@ export function Utilisateurs() {
   const [age, setAge] = useState('');
   const [page, setPage] = useState(1);
   const [ouvert, setOuvert] = useState<string | null>(null);
+  const [contributeurs, setContributeurs] = useState<{ uid: string; nom: string }[]>([]);
+  const admin = estAdmin(profil?.role);
+  useEffect(() => { if (admin) adminContributeurs().then(setContributeurs).catch(() => {}); }, [admin]);
+  const nommer = async (uid: string, oui: boolean) => {
+    try { await (oui ? adminNommerContributeur(uid) : adminRetirerContributeur(uid)); setContributeurs(await adminContributeurs()); }
+    catch (e) { alerte('Modification impossible', (e as Error).message); }
+  };
 
   // Recherche différée : une requête seulement quand la frappe s'arrête.
   useEffect(() => { const t = setTimeout(() => { setQEnvoye(q.trim()); setPage(1); }, 400); return () => clearTimeout(t); }, [q]);
@@ -298,7 +305,6 @@ export function Utilisateurs() {
 
   if (erreur && !donnees) return <Text style={s.erreur}>Indisponible : {erreur}</Text>;
   if (!donnees) return <ActivityIndicator color={couleurs.ambre} />;
-  const admin = estAdmin(profil?.role);
   const nb = (m: Record<string, number> | undefined, k: string) => (m ? m[k] || 0 : 0);
   return (
     <View style={{ gap: 10 }}>
@@ -319,20 +325,23 @@ export function Utilisateurs() {
           </Pressable>
         ))}
       </View>
+      {contributeurs.length > 0 && <Text style={s.discret}>Contributeurs de l’annuaire : {contributeurs.map(x => x.nom).join(', ')}</Text>}
       <Text style={s.discret}>{donnees.total.toLocaleString('fr-FR')} utilisateur(s) correspondant(s)</Text>
       {donnees.items.map(u => (
         <View key={u.id} style={s.carte}>
           <Pressable onPress={() => setOuvert(ouvert === u.id ? null : u.id)} style={s.ligneSimple}>
             <View style={{ flex: 1 }}>
               <Text style={s.nom} numberOfLines={1}>{u.fullName || u.displayName}</Text>
-              <Text style={s.discret} numberOfLines={1}>{u.email} · {LIBELLE_ROLE[u.role]} · {LIBELLE_COMPTE[u.status]} · {u.xp} XP</Text>
+              <Text style={s.discret} numberOfLines={1}>{u.email} · {LIBELLE_ROLE[u.role]}{contributeurs.some(x => x.uid === u.id) ? ' · Contributeur' : ''} · {LIBELLE_COMPTE[u.status]} · {u.xp} XP</Text>
             </View>
             <Text style={s.lien}>{ouvert === u.id ? '▲' : '▼'}</Text>
           </Pressable>
           {ouvert === u.id && admin && u.id !== profil?.id && (
             <View style={{ gap: 8, marginTop: 6 }}>
               <Text style={s.etiquette}>Rôle</Text>
-              <Choix valeurs={[['user', 'Contributeur'], ['validator', 'Validateur'], ['admin', 'Admin']]} actif={u.role} onChoix={v => changer(u, { role: v as UserRole })} />
+              <Choix valeurs={[['user', 'Membre'], ['validator', 'Validateur'], ['admin', 'Admin']]} actif={u.role} onChoix={v => changer(u, { role: v as UserRole })} />
+              <Text style={s.etiquette}>Contributeur de l’annuaire (ajoute et corrige des lieux)</Text>
+              <Choix valeurs={[['oui', 'Oui'], ['non', 'Non']]} actif={contributeurs.some(x => x.uid === u.id) ? 'oui' : 'non'} onChoix={v => nommer(u.id, v === 'oui')} />
               <Text style={s.etiquette}>Compte</Text>
               <Choix valeurs={[['active', 'Actif'], ['flagged', 'Signalé'], ['suspended', 'Suspendu']]} actif={u.status} onChoix={v => changer(u, { status: v as AccountStatus })} />
             </View>

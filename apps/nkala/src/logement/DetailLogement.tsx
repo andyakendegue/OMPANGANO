@@ -4,14 +4,16 @@ import { Image, Linking, Modal, Platform, Pressable, ScrollView, Share, View, us
 import { useVideoPlayer, VideoView } from 'expo-video';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
-  CHARGES_COMPRISES, distanceM, formaterDistance, formaterPrix, libellePiece, libelleTypeBien, publierContenu, TRANSACTIONS,
+  CHARGES_COMPRISES, distanceM, DUREE_RECHERCHE_MS, rechercheActive, type RechercheSuivie, formaterDistance, formaterPrix, libellePiece, libelleTypeBien, publierContenu, TRANSACTIONS,
   type LogementPublic, type MediaAnnonce,
 } from '@nkala/noyau';
 import { Bouton, Carte, EtatVide, Feuille, Ic, Pastille, Puce, Rangee, SectionTitre, T, useToast } from '../kit';
 import { useTheme } from '../Prefs';
+import { EmplacementCarte } from '../annonces/EmplacementCarte';
+import { couleurAnnonce } from '../iconesNkala';
 import { AffichageEquipements } from './Equipements';
 import { Visionneuse360, type Pano } from './Visionneuse360';
-import { ajouterAlerte, alertesDisponibles, basculerAlerte, lireAlertes, RAYONS_ALERTE, supprimerAlerte, type AlerteLogement } from './alertesProximite';
+import { ajouterAlerte, alertesDisponibles, basculerAlerte, basculerRecherche, lireAlertes, lireRecherches, supprimerRecherche, RAYONS_ALERTE, supprimerAlerte, type AlerteLogement } from './alertesProximite';
 
 /** Média avec adresses lisibles : URL signée (serveur) ou fichier local (aperçu du brouillon). */
 export type MediaVu = MediaAnnonce & { url?: string; urlVignette?: string; urlHd?: string; uri?: string; uriVignette?: string; uriHd?: string };
@@ -170,6 +172,7 @@ export function VueLogement({ a, pos }: { a: AnnonceVue; pos?: { lat: number; ln
       <AffichageEquipements valeurs={L.equipements} />
       {conditions.length > 0 && <><SectionTitre titre="Conditions" /><Carte plat><View style={{ padding: 14 }}>{conditions.map(([l, v]) => <LigneCond key={l} l={l} v={v} />)}</View></Carte></>}
       <SectionTitre titre="Emplacement" />
+      <EmplacementCarte point={pt} titre={a.titre ?? 'Logement'} icone="logement" couleur={couleurAnnonce('logement')} approx={!!L.masquee} sansTrajet={!a.id} />
       <Carte plat><View style={{ padding: 14, gap: 6 }}>
         <View style={{ flexDirection: 'row', gap: 10 }}><Ic nom="village" taille={18} couleur={c.accent} /><T v="corps" style={{ flex: 1 }}>{[L.quartier, a.ville].filter(Boolean).join(', ') || 'Quartier non précisé'}</T></View>
         {!!L.repere && <View style={{ flexDirection: 'row', gap: 10 }}><Ic nom="flag-outline" taille={18} couleur={c.accent} /><T v="corps" style={{ flex: 1 }}>{L.repere}</T></View>}
@@ -207,7 +210,7 @@ export function ActionsLogement({ a, onSignale }: { a: AnnonceVue & { id: string
     <>
       <Carte plat onPress={() => setFeuille(true)} label="M'alerter quand je passe à proximité"><View style={{ padding: 14, flexDirection: 'row', gap: 12, alignItems: 'center' }}>
         <Ic nom="cloche" taille={22} couleur={alerte?.actif ? c.accent : c.discret} />
-        <View style={{ flex: 1 }}><T v="carte">M'alerter quand je passe à proximité</T><T v="petit">{!alertesDisponibles ? "Disponible dans l'application mobile" : alerte?.actif ? `Alerte active à ${alerte.rayonM} m` : 'Notification quand vous passez près de ce logement'}</T></View>
+        <View style={{ flex: 1 }}><T v="carte">M'alerter quand je passe à proximité</T><T v="petit">{!alertesDisponibles ? "Disponible dans l'application mobile" : alerte?.actif ? `Alerte active à ${alerte.rayonM} m` : 'Notification quand vous passez près de cette annonce'}</T></View>
       </View></Carte>
       <View style={{ flexDirection: 'row', gap: 12 }}>
         <Bouton label="Appeler" icone="telephone" desactive={!tel} onPress={() => Linking.openURL(`tel:${tel}`).catch(() => {})} style={{ flex: 1 }} />
@@ -220,7 +223,7 @@ export function ActionsLogement({ a, onSignale }: { a: AnnonceVue & { id: string
       <Bouton label="Signaler cette annonce" variante="fantome" petit onPress={async () => { try { await publierContenu('signalements', { titre: `Annonce ${a.id}`, description: `Annonce signalée : ${a.titre}`, categorie: 'annonce' }); toast('Signalement envoyé, merci.', 'succes'); } catch (e) { toast((e as Error).message, 'erreur'); } onSignale?.(); }} />
       <Feuille visible={feuille} onClose={() => setFeuille(false)} titre="Alerte de proximité">
         {!alertesDisponibles ? <T v="corps">Disponible dans l'application mobile Nkala (Android et iPhone).</T> : <>
-          <T v="corps">Nkala vous préviendra par une notification quand vous passerez près de ce logement, même application fermée, au plus une fois par jour.</T>
+          <T v="corps">Nkala vous préviendra par une notification quand vous passerez près de cette annonce, même application fermée, au plus une fois par jour.</T>
           <T v="petit">Pour cela, le téléphone va demander l'accès à votre position « toujours ». Votre position reste sur votre téléphone : elle n'est jamais envoyée à Nkala. Sans cet accès, l'alerte ne fonctionne que lorsque l'application est ouverte.</T>
           <T v="libelle">Rayon</T>
           <Rangee>{RAYONS_ALERTE.map(r => <Puce key={r} label={r < 1000 ? `${r} m` : '1 km'} actif={rayon === r} onPress={() => setRayon(r)} />)}</Rangee>
@@ -237,14 +240,24 @@ export function ActionsLogement({ a, onSignale }: { a: AnnonceVue & { id: string
 export function MesAlertes({ onOuvrir }: { onOuvrir: (annonceId: string) => void }) {
   const { c } = useTheme();
   const [liste, setListe] = useState<AlerteLogement[] | null>(null);
-  const charger = () => lireAlertes().then(setListe);
+  const [recherches, setRecherches] = useState<RechercheSuivie[]>([]);
+  const charger = () => { lireRecherches().then(setRecherches); return lireAlertes().then(setListe); };
   useEffect(() => { charger(); }, []);
   if (!alertesDisponibles) return <EtatVide icone="cloche" titre="Alertes de proximité" texte="Disponible dans l'application mobile." />;
   if (!liste) return null;
-  if (!liste.length) return <EtatVide icone="cloche" titre="Aucune alerte" texte="Sur une annonce de logement, touchez « M'alerter quand je passe à proximité »." />;
+  if (!liste.length && !recherches.length) return <EtatVide icone="cloche" titre="Aucune alerte" texte="Sur une annonce, touchez « M'alerter quand je passe à proximité », ou faites une recherche : l'application vous le proposera." />;
   return (
     <View style={{ gap: 10 }}>
-      <T v="petit">{liste.filter(a => a.actif).length} / 20 alertes actives. Elles sont gardées sur ce téléphone seulement.</T>
+      <T v="petit">Vos alertes sont gardées sur ce téléphone seulement. Il surveille 20 annonces à la fois, les plus proches de vous.</T>
+      {recherches.map(r => { const vive = rechercheActive(r); return (
+        <Carte key={r.id} plat><View style={{ padding: 14, gap: 8 }}>
+          <View style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}><Ic nom="chercher" taille={18} couleur={vive ? c.accent : c.discret} /><T v="carte" style={{ flex: 1 }}>{r.nom}</T></View>
+          <T v="petit">{vive ? `${r.zones.length} annonce${r.zones.length > 1 ? 's' : ''} · rayon ${r.rayonM} m · jusqu'au ${new Date(r.creeLe + DUREE_RECHERCHE_MS).toLocaleDateString('fr-FR')}` : r.actif ? 'Terminée après 30 jours' : 'Désactivée'}</T>
+          <View style={{ flexDirection: 'row', gap: 10 }}>
+            <Bouton label={vive ? 'Désactiver' : 'Réactiver'} petit large={false} variante="fantome" onPress={async () => { await basculerRecherche(r.id, !vive); charger(); }} />
+            <Bouton label="Supprimer" petit large={false} variante="fantome" onPress={async () => { await supprimerRecherche(r.id); charger(); }} />
+          </View>
+        </View></Carte>); })}
       {liste.map(a => (
         <Carte key={a.annonceId} plat><View style={{ padding: 14, gap: 8 }}>
           <Pressable accessibilityRole="button" onPress={() => onOuvrir(a.annonceId)}><T v="carte">{a.titre}</T><T v="petit">{[a.quartier, a.prixLabel, `rayon ${a.rayonM} m`].filter(Boolean).join(' · ')}</T></Pressable>

@@ -32,6 +32,8 @@ async function call(method: string, url: string, token?: string, body?: unknown)
 }
 async function user(uid: string) { const token = tok(uid, { email: `${uid}@x.com` }); await call('GET', '/v1/me', token); await call('PATCH', '/v1/me', token, { displayName: uid, birthDate: '1990-01-01' }); return token; }
 
+/** Contributeur choisi par un administrateur : le seul, avec lui, à ajouter un lieu. */
+async function contributeur(uid: string) { const t = await user(uid); assert.equal((await call('POST', '/v1/admin/contributeurs', ADMIN, { userId: uid })).status, 201); return t; }
 
 before(async () => {
   db = await createPgliteDb();
@@ -68,7 +70,7 @@ test('pharmacies : la garde se choisit parmi elles, pendant sa période seulemen
 });
 
 test('API lieux : proposer, relire, publier, corriger, refuser', async () => {
-  const t = await user('li1');
+  const t = await contributeur('li1');
   assert.equal((await call('POST', '/v1/utilisateur/lieux_proposes', undefined, lieu('li1'))).status, 401);
   assert.equal((await call('POST', '/v1/utilisateur/lieux_proposes', t, lieu('li1', { categorie_id: 'inconnue' }))).status, 400);
   const p = await call('POST', '/v1/utilisateur/lieux_proposes', t, lieu('li1'));
@@ -89,7 +91,7 @@ test('API lieux : proposer, relire, publier, corriger, refuser', async () => {
   assert.equal(ph.statusCode, 302); assert.match(String(ph.headers.location), /images\/lieux\//);
   assert.equal((await call('POST', `/v1/admin/moderation/lieux_proposes/${p.body.id}`, ADMIN, { decision: 'refuser' })).status, 409);
   // Correction par un autre habitant : les champs remplis changent, le reste demeure
-  const t2 = await user('li2');
+  const t2 = await contributeur('li2');
   const { photo: _p, telephone: _t, ...sansPhoto } = lieu('li2', { brouillonId: 'lieu_correction', lieu_id: l.id, horaires: '24h/24' });
   const co = await call('POST', '/v1/utilisateur/lieux_proposes', t2, sansPhoto);
   assert.equal(co.status, 201, JSON.stringify(co.body));
@@ -102,6 +104,23 @@ test('API lieux : proposer, relire, publier, corriger, refuser', async () => {
   const mes = (await call('GET', '/v1/utilisateur/lieux_proposes', t2)).body;
   assert.equal(mes.find((x: any) => x.id === r.body.id).motif_refus, 'Doublon');
   assert.equal((await publics()).length, 1);
+});
+
+test('API contributeurs : nommés par un administrateur seulement, retirés aussitôt', async () => {
+  const t = await user('ct1'), envoi = (n: string) => call('POST', '/v1/utilisateur/lieux_proposes', t, lieu('ct1', { brouillonId: n, photo: undefined }));
+  assert.equal((await envoi('contrib_un')).status, 403, 'un membre n\'ajoute pas de lieu');
+  assert.equal((await call('POST', '/v1/admin/contributeurs', t, { userId: 'ct1' })).status, 403);
+  assert.equal((await call('GET', '/v1/admin/contributeurs', t)).status, 403); assert.equal((await call('DELETE', '/v1/admin/contributeurs/li1', t)).status, 403);
+  assert.equal((await call('PATCH', '/v1/me', t, { contributeur: true })).body.contributeur, false, 'on ne se nomme pas soi-même');
+  assert.equal((await envoi('contrib_un')).status, 403);
+  assert.equal((await call('POST', '/v1/admin/contributeurs', ADMIN, { userId: 'personne' })).status, 404);
+  assert.equal((await call('POST', '/v1/admin/contributeurs', ADMIN, { userId: 'ct1' })).status, 201);
+  assert.equal((await call('GET', '/v1/me', t)).body.contributeur, true); assert.equal((await envoi('contrib_un')).status, 201);
+  assert.ok((await call('GET', '/v1/admin/contributeurs', ADMIN)).body.some((x: any) => x.uid === 'ct1'));
+  assert.equal((await call('DELETE', '/v1/admin/contributeurs/ct1', ADMIN)).status, 204);
+  assert.equal((await call('GET', '/v1/me', t)).body.contributeur, false); assert.equal((await envoi('contrib_deux')).status, 403);
+  await call('PATCH', '/v1/me', ADMIN, { birthDate: '1990-01-01' }); // sans date de naissance, l'accord d'un parent est demandé
+  assert.equal((await call('POST', '/v1/utilisateur/lieux_proposes', ADMIN, lieu('capp', { brouillonId: 'contrib_admin', photo: undefined }))).status, 201, 'un administrateur ajoute toujours');
 });
 
 const contenu = (n: string) => JSON.parse(readFileSync(new URL(`../../../packages/noyau/contenu/${n}.json`, import.meta.url), 'utf8')) as any[];
@@ -136,7 +155,7 @@ test('API métiers : choisir, proposer un nouveau métier, le retrouver dans la 
   const imp = await call('POST', '/v1/admin/contenus/types_commerces/import', ADMIN, { lignes: contenu('types_commerces'), mode: 'ajouter' });
   assert.equal(imp.status, 200); assert.equal(imp.body.erreurs.length, 0);
   await call('POST', '/v1/admin/contenus/lieux/import', ADMIN, { lignes: [{ id: 'mar1', categorie_id: 'marches', nom: 'Marché', publie: 'oui' }], mode: 'ajouter' });
-  const t = await user('me1'), base = (n: string, o: Record<string, unknown>) => lieu('me1', { brouillonId: n, photo: undefined, ...o });
+  const t = await contributeur('me1'), base = (n: string, o: Record<string, unknown>) => lieu('me1', { brouillonId: n, photo: undefined, ...o });
   const poster = (o: unknown) => call('POST', '/v1/utilisateur/lieux_proposes', t, o);
   assert.equal((await poster(base('metier_inconnu', { types: ['nexiste-pas'] }))).status, 400);
   assert.equal((await poster(base('metier_site', { site_id: 'co1' }))).status, 400, 'une boutique n\'est pas un marché');
@@ -153,7 +172,7 @@ test('API métiers : choisir, proposer un nouveau métier, le retrouver dans la 
 });
 
 test('API fraude : non vérifié par défaut, vérifié sur décision, signalement privé qui retire la fiche', async () => {
-  const t = await user('fr1'), autre = await user('fr2'), lire = async (id: string) => ((await call('GET', '/pub/contenus/lieux')).body.lignes as any[]).find(x => x.id === id);
+  const t = await contributeur('fr1'), autre = await user('fr2'), lire = async (id: string) => ((await call('GET', '/pub/contenus/lieux')).body.lignes as any[]).find(x => x.id === id);
   const poster = async (n: string) => (await call('POST', '/v1/utilisateur/lieux_proposes', t, lieu('fr1', { brouillonId: n, nom: n, photo: undefined, categorie_id: 'energie', verifie: true }))).body.id as string;
   const a = await poster('fraude_un'), b = await poster('fraude_deux');
   await call('POST', `/v1/admin/moderation/lieux_proposes/${a}`, ADMIN, { decision: 'publier' });

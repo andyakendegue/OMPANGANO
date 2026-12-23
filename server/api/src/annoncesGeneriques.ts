@@ -4,6 +4,7 @@
  * (notification poussée à la publication). Décisions de Capp du 18/11/2026 (NKALA_COMPLET_PLAN.md, lot L1).
  */
 import { preparerAnnoncePublique, validerFicheAnnonce, categorieAnnonce, type AnnoncePublique } from '../../../packages/noyau/src/annonces.ts';
+import { annonceRepond } from '../../../packages/noyau/src/rechercheAnnonces.ts';
 import type { LogementPrive } from '../../../packages/noyau/src/logement.ts';
 import type { MediaStorage } from './storage.ts';
 import type { Queryable } from './db.ts';
@@ -88,7 +89,7 @@ export function correspond(f: FiltresAlerte, data: any, pos: { lat: number; lng:
   if (f.sc && data?.fiche?.sousCategorie !== f.sc) return false;
   if (f.transaction && X.transaction !== f.transaction) return false;
   if (f.ville && !`${data?.ville ?? ''} ${X.quartier ?? ''}`.toLowerCase().includes(f.ville.toLowerCase())) return false;
-  if (f.q && !`${data?.titre ?? ''} ${data?.description ?? ''}`.toLowerCase().includes(f.q.toLowerCase())) return false;
+  if (f.q && !annonceRepond(data ?? {}, f.q)) return false;
   if (f.prix_max !== undefined && !(Number(data?.prix) > 0 && Number(data.prix) <= f.prix_max)) return false;
   if (f.lat !== undefined && f.lng !== undefined && f.rayon_km !== undefined) { if (!pos || dist(pos, { lat: f.lat, lng: f.lng }) > f.rayon_km * 1000) return false; }
   return true;

@@ -9,6 +9,7 @@ import { estMineur } from '../../../packages/noyau/src/accordVoix.ts';
 import type { Queryable } from './db.ts';
 import { journaliser, str, type Ctx } from './ctx.ts';
 import { userRow } from './model.ts';
+import { estContributeur } from './contributeurs.ts';
 
 /** Champs qu'un simple PATCH du profil ne peut pas écrire : ils portent un accord ou en dépendent. Ignorés sans erreur (anciennes versions de l'app). */
 export const CHAMPS_ACCORDS = [...CHAMPS_ORIGINE, 'accordsVersion', 'accordCompteParent', 'legalGuardianLink', 'legalGuardianContact', 'parentalVoiceConsent', 'parentalConsentAt', 'parentalConsentVersion'];
@@ -70,7 +71,7 @@ export function registerAccords({ app, db, fail, ensureUser, notify }: Ctx, majS
     });
     majSons();
     notify('users');
-    return userRow(row);
+    return { ...userRow(row), contributeur: await estContributeur(db, req.auth!.uid) };
   });
 
   app.get('/v1/me/accords', async (req) =>
@@ -89,7 +90,7 @@ export function registerAccords({ app, db, fail, ensureUser, notify }: Ctx, majS
     });
     majSons();
     notify('users');
-    return userRow(row);
+    return { ...userRow(row), contributeur: await estContributeur(db, req.auth!.uid) };
   });
 
   // ------------------------------------------------------------------ origine : ethnie, clans, village
@@ -117,7 +118,7 @@ export function registerAccords({ app, db, fail, ensureUser, notify }: Ctx, majS
       return lire(q, uid);
     });
     notify('users');
-    return userRow(row);
+    return { ...userRow(row), contributeur: await estContributeur(db, req.auth!.uid) };
   });
 
   /** Retrait de l'accord, ou refus de reprendre les réponses de l'ancienne inscription : tout est effacé. */
@@ -130,6 +131,6 @@ export function registerAccords({ app, db, fail, ensureUser, notify }: Ctx, majS
       return lire(q, req.auth!.uid);
     });
     notify('users');
-    return userRow(row);
+    return { ...userRow(row), contributeur: await estContributeur(db, req.auth!.uid) };
   });
 }
