@@ -3,6 +3,7 @@ Nouveautés de cette version :
 • Village : un annuaire de 24 catégories et plus de 240 métiers, du dépôt de gaz au vendeur de café.
 • Une vraie carte en plein écran, avec nos propres icônes.
 • Ajoute un commerce ou un lieu : il paraît après relecture.
+• Commerces non vérifiés signalés, et un bouton pour dénoncer une arnaque.
 • Pharmacies de garde bien séparées des autres.
 • Annonces : photos 360° guidées, du sol au plafond, et tes informations ne se perdent plus en route.
 </fr-FR>
@@ -11,6 +12,7 @@ What's new in this version:
 • Village: a directory of 24 categories and over 240 trades, from gas depots to coffee sellers.
 • A real full-screen map, with our own icons.
 • Add a shop or a place: it appears once reviewed.
+• Unverified shops are labelled, with a button to report a scam.
 • On-duty pharmacies are now clearly separate from the others.
 • Listings: guided 360° photos, from floor to ceiling, and your details no longer get lost along the way.
 </en-US>

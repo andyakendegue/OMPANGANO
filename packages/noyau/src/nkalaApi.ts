@@ -214,7 +214,7 @@ export const adminEcrireParametre = (cle: string, valeur: unknown) => api('PUT',
 export const adminSupervision = () => api<Record<string, any>>('GET', '/v1/admin/supervision');
 export const adminSeries = (jours = 14) => api<Record<string, any>>('GET', `/v1/admin/supervision/series?jours=${jours}`);
 export const adminModeration = (collection?: string) => api<Record<string, any>[]>('GET', `/v1/admin/moderation${collection ? `?collection=${collection}` : ''}`);
-export const adminDecider = (collection: string, id: string, decision: 'publier' | 'refuser', motif?: string) => api('POST', `/v1/admin/moderation/${collection}/${id}`, { decision, motif });
+export const adminDecider = (collection: string, id: string, decision: 'publier' | 'refuser', motif?: string, plus?: { verifie?: boolean; retirer?: boolean }) => api('POST', `/v1/admin/moderation/${collection}/${id}`, { decision, motif, ...plus });
 export const adminJournal = () => api<{ id: number; par: string; action: string; cible: string | null; at: string }[]>('GET', '/v1/admin/journal');
 export const adminDroits = (userId?: string) => api<Record<string, any>[]>('GET', `/v1/admin/droits${userId ? `?userId=${encodeURIComponent(userId)}` : ''}`);
 export const adminAccorderDroit = (b: { userId: string; type: string; jours?: number; contenuId?: string; produitId?: string }) => api('POST', '/v1/admin/droits', b);

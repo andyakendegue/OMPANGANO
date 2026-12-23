@@ -58,13 +58,13 @@ async function creerTypes(q: Queryable, l: PropositionLieu): Promise<string[]> {
   return [...new Set(ids)];
 }
 
-/** Écrit la fiche officielle (création ou correction), dans la transaction de la décision du modérateur. */
-export async function publierLieu(q: Queryable, l: PropositionLieu, lieuId: string, photo: { chemin: string; url: string } | null): Promise<string | null> {
+/** Écrit la fiche officielle (création ou correction), dans la transaction de la décision du modérateur. `verifie` : il a vu la patente ou la place payée. */
+export async function publierLieu(q: Queryable, l: PropositionLieu, lieuId: string, photo: { chemin: string; url: string } | null, verifie = false): Promise<string | null> {
   const ancien = await officiel(q, lieuId);
   if (l.lieu_id && !ancien) return 'Ce lieu n\'existe plus dans l\'annuaire.';
   const { brouillonId: _b, lieu_id: _l, photo: _p, types: _t, types_libres: _n, ...champs } = l;
   const types = await creerTypes(q, l);
-  const ligne = { ...(ancien?.data ?? { verifie: false }), ...champs, ...(types.length ? { types } : {}), ...(photo ? { photo: photo.url } : {}), publie: true, id: lieuId };
+  const ligne = { ...(ancien?.data ?? { verifie: false }), ...champs, ...(types.length ? { types } : {}), ...(photo ? { photo: photo.url } : {}), ...(verifie ? { verifie: true } : {}), publie: true, id: lieuId };
   const r = validerLignes(schemaDe('lieux')!, [ligne]);
   if (r.erreurs.length) return r.erreurs.map(e => `${e.champ ?? ''} : ${e.message}`).join(' ; ');
   const privee = photo ? { photo: photo.chemin } : (ancien?.data_privee ?? null);

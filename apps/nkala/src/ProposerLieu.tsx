@@ -207,6 +207,7 @@ export function ProposerLieu({ retour, corriger, type, cat, site }: { retour: ()
       <T v="petit">Photographiez la façade, sans personne reconnaissable.</T>
 
       {erreurs.length > 0 && <Carte plat accent={c.erreur}><View style={{ padding: 14, gap: 4 }}><T v="carte" couleur={c.erreur}>À compléter</T>{erreurs.map(x => <T key={x} v="corps">{x}</T>)}</View></Carte>}
+      {!corriger && <T v="petit">La fiche portera la mention « Non vérifié » tant que l'équipe n'a pas vu une patente ou une place de marché payée.</T>}
       <Bouton label={corriger ? 'Envoyer la correction' : 'Envoyer pour relecture'} icone="envoyer" charge={occupe} onPress={envoyer} />
 
       {!corriger && mes.length > 0 && <><SectionTitre titre="Mes lieux proposés" />{mes.map(m => (

@@ -431,7 +431,7 @@ export function registerContenus({ app, db, fail, acteur, notify, env }: Ctx, st
     const a = await staff(req);
     const { collection, id } = req.params as { collection: string; id: string };
     collectionUtilisateur(collection);
-    const b = (req.body || {}) as { decision?: string; motif?: string };
+    const b = (req.body || {}) as { decision?: string; motif?: string; verifie?: boolean; retirer?: boolean };
     if (!['publier', 'refuser'].includes(b.decision || '')) return fail(400, 'Décision attendue : publier ou refuser.');
     const publie = b.decision === 'publier';
     const propose = collection === COLLECTION_LIEUX ? (await db.query<any>(`SELECT data, statut FROM contenus WHERE collection = $1 AND id = $2 AND owner_id IS NOT NULL AND deleted_at IS NULL`, [collection, id]))[0] : null;
@@ -442,11 +442,16 @@ export function registerContenus({ app, db, fail, acteur, notify, env }: Ctx, st
     if (publie && lieu?.photo && !photo) return fail(502, 'La photo n\'a pas pu être copiée : réessayez.');
     const maj = await db.tx(async q => {
       if (lieu) {
-        if (publie) { const err = await publierLieu(q, lieu, lieuId, photo); if (err) return fail(400, err); }
+        if (publie) { const err = await publierLieu(q, lieu, lieuId, photo, b.verifie === true); if (err) return fail(400, err); }
         if (lieu.photo) await marquerAEffacer(q, id, [lieu.photo], publie ? 'remplace' : 'refuse');
       }
       const r = await q.query<any>(`UPDATE contenus SET publie = $3 AND $1 <> 'lieux_proposes', statut = $4, data = data || $5::jsonb, updated_at = clock_timestamp() WHERE collection = $1 AND id = $2 AND owner_id IS NOT NULL RETURNING data, owner_id, lat, lng, (SELECT count(*) FROM journal_admin WHERE action = 'moderation_publie' AND cible = $1 || '/' || $2) AS deja`,
         [collection, id, publie, publie ? 'publie' : 'refuse', JSON.stringify(b.motif ? { motif_refus: String(b.motif).slice(0, 300) } : {})]);
+      // Fraude confirmée : la fiche signalée quitte l'annuaire (elle reste dans la console)
+      if (publie && b.retirer === true && collection === 'signalements' && str(r[0]?.data?.lieu_id)) {
+        const f = await q.query(`UPDATE contenus SET publie = false, statut = 'brouillon', data = data || '{"publie":false}'::jsonb, updated_at = clock_timestamp() WHERE collection = 'lieux' AND id = $1 AND owner_id IS NULL RETURNING id`, [r[0].data.lieu_id]);
+        if (f.length) await journaliser(q, a.auth.uid, 'lieu_retire_fraude', `lieux/${r[0].data.lieu_id}`, { signalement: id });
+      }
       const fiche = r[0]?.data?.logement ?? r[0]?.data?.fiche;
       if (!publie && fiche) await marquerAEffacer(q, id, cheminsDe(fiche), 'refuse');
       await journaliser(q, a.auth.uid, publie ? 'moderation_publie' : 'moderation_refuse', `${collection}/${id}`, { motif: b.motif });

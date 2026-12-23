@@ -28,6 +28,7 @@ import { familles } from './familles';
 import { encreSur } from './iconesNkala';
 import { CarteOSM } from './annonces/CarteOSM';
 import { CarteVillage, pointsCarte } from './CarteVillage';
+import { MiseEnGarde, PastilleVerifie, SignalerFraude, nonVerifie } from './NonVerifie';
 import { useTempsOnglet } from './Mesure';
 import { ecouterOuvertureAnnonce, prendreAnnonceEnAttente } from './logement/alertesProximite';
 
@@ -155,7 +156,8 @@ function CarteLieu({ l, cat, pos, garde, onPress }: { l: Ligne; cat?: Ligne; pos
     <Carte onPress={onPress} label={l.nom}>
       <Visuel uri={imageLieu(l.photo)} couleur={(cat?.couleur ?? '#3B1D10')} hauteur={110} largeur="100%" rayon={0} icone={cat?.icone || 'batiment'} />
       <View style={{ padding: 14, gap: 4 }}>
-        <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}><T v="carte" style={{ flex: 1 }}>{l.nom}</T>{l.verifie === true && <Ic nom="bouclier" taille={16} couleur={c.succes} />}<OuvertPastille h={garde ? '24h/24' : l.horaires} /></View>
+        <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}><T v="carte" style={{ flex: 1 }}>{l.nom}</T>{!nonVerifie(l) && <Ic nom="bouclier" taille={16} couleur={c.succes} />}<OuvertPastille h={garde ? '24h/24' : l.horaires} /></View>
+        {nonVerifie(l) && <View style={{ flexDirection: 'row' }}><PastilleVerifie l={l} /></View>}
         {garde && <T v="petit" couleur={c.succes}>De garde jour et nuit, jusqu'au {jusquAu(garde.fin)}</T>}
         {!!l.metiers && <T v="petit" couleur={c.accent} numberOfLines={2}>{l.metiers}</T>}
         <T v="petit">{[l.quartier, l.ville, km !== null && `${km.toFixed(1)} km`, num(l.note) > 0 && `★ ${num(l.note).toFixed(1)}`].filter(Boolean).join(' · ')}</T>
@@ -231,7 +233,8 @@ function Fiche({ id, D, pile, P }: Ctx & { id: string }) {
     <Ecran bas={40}>
       <Entete titre={l.nom} sous={cat?.titre} retour={pile.retour} />
       <Visuel uri={imageLieu(l.photo)} couleur={cat?.couleur} hauteur={190} largeur="100%" icone={cat?.icone || 'batiment'} />
-      <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}><OuvertPastille h={garde ? '24h/24' : l.horaires} />{garde && <Pastille label={`De garde jusqu'au ${jusquAu(garde.fin)}`} couleur={c.succes} fond={c.carte} />}{l.verifie === true && <Pastille label="Vérifié" couleur={c.succes} fond={c.carte} />}{num(l.note) > 0 && <Pastille label={`★ ${num(l.note).toFixed(1)}`} couleur={c.accent} fond={c.carte} />}{km !== null && <Pastille label={`${km.toFixed(1)} km`} fond={c.carte} />}</View>
+      <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}><OuvertPastille h={garde ? '24h/24' : l.horaires} />{garde && <Pastille label={`De garde jusqu'au ${jusquAu(garde.fin)}`} couleur={c.succes} fond={c.carte} />}<PastilleVerifie l={l} />{num(l.note) > 0 && <Pastille label={`★ ${num(l.note).toFixed(1)}`} couleur={c.accent} fond={c.carte} />}{km !== null && <Pastille label={`${km.toFixed(1)} km`} fond={c.carte} />}</View>
+      <MiseEnGarde l={l} />
       {!!l.metiers && <T v="corps" couleur={c.accent}>{l.metiers}</T>}
       {!!l.description && <T v="corps">{l.description}</T>}
       <Carte plat><View style={{ padding: 14, gap: 8 }}>
@@ -245,6 +248,7 @@ function Fiche({ id, D, pile, P }: Ctx & { id: string }) {
       {!!l.whatsapp && <Bouton label="WhatsApp" variante="fantome" icone="envoyer" onPress={() => Linking.openURL(`https://wa.me/${String(l.whatsapp).replace(/\D/g, '')}`).catch(() => {})} />}
       {l.categorie_id === 'marches' && <Bouton label="Explorer" icone="storefront" onPress={() => pile.pousser({ t: 'explorer', id: l.id })} />}
       <Bouton label="Corriger cette fiche" variante="fantome" petit icone="create-outline" onPress={() => pile.pousser({ t: 'ajouterLieu', corriger: l })} />
+      <SignalerFraude l={l} />
     </Ecran>
   );
 }

@@ -12,6 +12,7 @@ import { useCacherAssistant } from './Assistant';
 import { ICONES_NKALA, encreSur } from './iconesNkala';
 import { imageLieu } from './imageLieu';
 import { Bouton, BoutonIcone, Ic, Pastille, Puce, T, Visuel } from './kit';
+import { PastilleVerifie, aEviter } from './NonVerifie';
 import { usePrefs, useTheme } from './Prefs';
 import { polices } from './theme';
 
@@ -110,7 +111,8 @@ export function CarteVillage({ cat, site, D, cats, P, retour, onFiche }: {
           </View>
           <BoutonIcone nom="fermer" label="Fermer" rond taille={40} onPress={fermer} />
         </View>
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>{ouvert !== null && <Pastille label={garde ? 'De garde, jour et nuit' : ouvert ? 'Ouvert' : 'Fermé'} couleur={ouvert ? c.succes : c.erreur} fond={c.carte} />}{!!l.horaires && !garde && <T v="petit">{l.horaires}</T>}</View>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}><PastilleVerifie l={l} />{ouvert !== null && <Pastille label={garde ? 'De garde, jour et nuit' : ouvert ? 'Ouvert' : 'Fermé'} couleur={ouvert ? c.succes : c.erreur} fond={c.carte} />}{!!l.horaires && !garde && <T v="petit">{l.horaires}</T>}</View>
+        {aEviter(l) && <T v="petit" couleur={c.fort}>Pour éviter les arnaques, préférez un commerce vérifié et ne payez jamais d'avance.</T>}
         <View style={{ flexDirection: 'row', gap: 10 }}>
           <Bouton label="Voir la fiche" petit onPress={() => onFiche(l.id)} style={{ flex: 1 }} />
           <Bouton label="Itinéraire" petit variante="ambre" icone="itineraire" onPress={itineraire} style={{ flex: 1 }} />

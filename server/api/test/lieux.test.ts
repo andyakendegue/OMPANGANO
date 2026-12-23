@@ -152,6 +152,22 @@ test('API métiers : choisir, proposer un nouveau métier, le retrouver dans la 
   assert.deepEqual(l.types, ['depot-de-gaz', 'point-mobile-money', 'vendeur-de-glacons-piles', 'vulcanisateur']); assert.equal(l.site_id, 'mar1'); assert.equal(l.types_libres, undefined);
 });
 
+test('API fraude : non vérifié par défaut, vérifié sur décision, signalement privé qui retire la fiche', async () => {
+  const t = await user('fr1'), autre = await user('fr2'), lire = async (id: string) => ((await call('GET', '/pub/contenus/lieux')).body.lignes as any[]).find(x => x.id === id);
+  const poster = async (n: string) => (await call('POST', '/v1/utilisateur/lieux_proposes', t, lieu('fr1', { brouillonId: n, nom: n, photo: undefined, categorie_id: 'energie', verifie: true }))).body.id as string;
+  const a = await poster('fraude_un'), b = await poster('fraude_deux');
+  await call('POST', `/v1/admin/moderation/lieux_proposes/${a}`, ADMIN, { decision: 'publier' });
+  await call('POST', `/v1/admin/moderation/lieux_proposes/${b}`, ADMIN, { decision: 'publier', verifie: true });
+  assert.deepEqual([(await lire(a)).verifie, (await lire(b)).verifie], [false, true], 'un habitant ne peut pas se dire vérifié');
+  const s = await call('POST', '/v1/utilisateur/signalements', autre, { titre: 'Fraude signalée', description: 'Faux commerce', categorie: 'fraude', lieu_id: a });
+  assert.equal(s.status, 201);
+  assert.equal((await call('GET', '/pub/contenus/signalements')).status, 404, 'jamais public');
+  assert.equal((await call('POST', `/v1/admin/moderation/signalements/${s.body.id}`, autre, { decision: 'publier', retirer: true })).status, 403);
+  assert.ok(await lire(a), 'un signalement seul ne retire rien');
+  assert.equal((await call('POST', `/v1/admin/moderation/signalements/${s.body.id}`, ADMIN, { decision: 'publier', retirer: true })).status, 200);
+  assert.deepEqual([await lire(a), !!(await lire(b))], [undefined, true]);
+});
+
 test('API gardes : seulement une pharmacie de l\'annuaire', async () => {
   await call('POST', '/v1/admin/contenus/categories_lieux/import', ADMIN, { lignes: [{ id: 'pharmacie', titre: 'Pharmacies', publie: 'oui' }], mode: 'ajouter' });
   await call('POST', '/v1/admin/contenus/lieux/import', ADMIN, { lignes: [{ id: 'ph1', categorie_id: 'pharmacie', nom: 'Pharmacie', publie: 'oui' }, { id: 'co1', categorie_id: 'commerces', nom: 'Boutique', publie: 'oui' }], mode: 'ajouter' });
