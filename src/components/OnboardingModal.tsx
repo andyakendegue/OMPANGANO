@@ -647,7 +647,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                 <strong>(1)</strong> Mes textes, traductions, images et enregistrements vocaux sont collectés par <strong>Essaka Engineering</strong> (Port-Gentil, Gabon, RCCM RG/POG 2022 A 1290) dans le cadre du programme participatif <strong>Nkala</strong>.{' '}
                 <strong>(2)</strong> Ils servent à entraîner et améliorer des modèles d'intelligence artificielle valorisant les langues gabonaises, utilisés notamment dans l'application <strong>Nkala</strong>.{' '}
                 <strong>(3)</strong> Ma participation individuelle est valorisée par un système de <strong>Points d'Expérience (XP), de Rangs culturels, de Badges et de Défis</strong> pouvant donner lieu à des récompenses en fonction de mes accomplissements validés.{' '}
-                <strong>(4)</strong> Je dispose d'un droit d'accès, de correction, de suppression (sous 60 jours) et de retrait (Loi n° 001/2011 & CNPDCP).{' '}
+                <strong>(4)</strong> Je dispose d'un droit d'accès, de correction, de suppression (sous 60 jours) et de retrait (Loi n° 001/2011 modifiée par la loi n° 025/2023, APDPVP).{' '}
                 <strong>(5)</strong> Je participe librement et conserve mes droits d'auteur (OAPI Accord de Bangui Annexe VII).
               </p>
             </div>

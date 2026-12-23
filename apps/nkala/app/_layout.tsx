@@ -20,6 +20,7 @@ import { PrefsProvider, usePrefs } from '../src/Prefs';
 import { ProgresProvider } from '../src/Progres';
 import { TempsReel } from '../src/TempsReel';
 import { sombre } from '../src/theme';
+import { accordsAJour } from '@nkala/noyau';
 import { SplashAnime } from '../src/SplashAnime';
 
 // Démarrage : l'image fixe de l'écran natif ne reste que le temps de charger le JavaScript, puis l'écran animé (SplashAnime)
@@ -42,8 +43,8 @@ function Pile({ auPret }: { auPret: () => void }) {
   useEffect(() => { if (prete) auPret(); }, [prete, auPret]);
   if (!prete) return <Attente />;
   const connecte = !!profil;
-  // Le profil existe dès la première connexion ; la filiation et les consentements doivent être renseignés avant d'entrer.
-  const inscrit = connecte && !!profil?.registrationCompleted;
+  // Le profil existe dès la première connexion ; les accords en vigueur (accords.ts) sont demandés avant d'entrer, aussi aux comptes existants.
+  const inscrit = connecte && accordsAJour(profil);
   const entree = prefs.entreeVue;
   const dedans = entree && (inscrit || (invite && !connecte));
   return (

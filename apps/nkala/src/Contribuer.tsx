@@ -100,7 +100,7 @@ function Podium({ pile }: { pile: Pile }) {
             <View style={{ width: '100%', height: [70, 100, 50][i], borderTopLeftRadius: 12, borderTopRightRadius: 12, backgroundColor: c.carte, borderWidth: 1, borderColor: c.bordAmbre, alignItems: 'center', paddingTop: 8 }}><T v="titre" couleur={c.accent}>{[2, 1, 3][i]}</T><T v="petit">{x.xp} XP</T></View></View>)}
         </View>
         {moi >= 0 && <Pastille label={`Ta place : ${moi + 1}`} couleur={c.accent} fond={c.carte} />}
-        {l.slice(3, 40).map((x, i) => <Carte key={x.id} plat style={x.id === profil?.id ? { borderColor: c.accent } : undefined}><View style={{ padding: 12, flexDirection: 'row', alignItems: 'center', gap: 12 }}><T v="carte" style={{ width: 32 }}>{i + 4}</T><Avatar nom={x.displayName} taille={34} /><View style={{ flex: 1 }}><T v="carte" numberOfLines={1}>{x.displayName}</T><T v="petit">{x.tribe}</T></View><T v="carte" couleur={c.accent}>{x.xp}</T></View></Carte>)}
+        {l.slice(3, 40).map((x, i) => <Carte key={x.id} plat style={x.id === profil?.id ? { borderColor: c.accent } : undefined}><View style={{ padding: 12, flexDirection: 'row', alignItems: 'center', gap: 12 }}><T v="carte" style={{ width: 32 }}>{i + 4}</T><Avatar nom={x.displayName} taille={34} /><View style={{ flex: 1 }}><T v="carte" numberOfLines={1}>{x.displayName}</T><T v="petit">{x.level}</T></View><T v="carte" couleur={c.accent}>{x.xp}</T></View></Carte>)}
       </>}
     </Ecran>
   );

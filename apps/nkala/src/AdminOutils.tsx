@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { ActivityIndicator, Alert, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import {
-  chargerUtilisateurs, csvReponses, csvUtilisateurs, doublonsParNom, etatServeur, lireCollection, nomFichierExport, supprimerElement,
+  avecAccordIa, chargerUtilisateurs, csvReponses, csvUtilisateurs, doublonsParNom, etatServeur, lireCollection, nomFichierExport, supprimerElement,
   synchroniserCatalogue, toutesLesContributions, LIBELLE_STATUT,
   type ClanRegistry, type ContributionStatus, type VillageRegistry,
 } from '@nkala/noyau';
@@ -53,8 +53,10 @@ function Export() {
     let l = await toutesLesContributions(statut, n => setEtat(`${n} contributions lues…`));
     if (avecAudio === 'voix') l = l.filter(c => c.audioUrl);
     if (avecAudio === 'texte') l = l.filter(c => !c.audioUrl);
-    await partagerFichier(nomFichierExport('reponses', 'csv'), csvReponses(l));
-    return `${l.length} réponse(s) exportée(s).`;
+    // Les auteurs qui ont retiré leur accord pour l'IA ne sont jamais exportés.
+    const permis = avecAccordIa(l);
+    await partagerFichier(nomFichierExport('reponses', 'csv'), csvReponses(permis));
+    return `${permis.length} réponse(s) exportée(s)${permis.length < l.length ? `, ${l.length - permis.length} exclue(s) : accord IA retiré` : ''}.`;
   });
   const utilisateurs = () => lancer(async () => {
     const l = await chargerUtilisateurs();

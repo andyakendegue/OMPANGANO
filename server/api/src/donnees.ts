@@ -38,6 +38,7 @@ export const DUREES = {
   comptesSupprimes: 400,  // au-delà, plus aucun jeton émis avant la suppression ne peut être valide
   journaux: 1825,         // journal_admin, item_audit (5 ans)
   paiements: 3650,        // obligation comptable (10 ans)
+  origineAConfirmer: 365, // ethnie, clans, village de l'ancienne inscription, mis de côté et restés sans réponse (migration 027)
   ecrans: 30,             // écrans en cours de lecture (formules par écrans) : donnée technique, 30 jours
   essaisAudio: 90,        // essais de l'Atelier audio (administrateurs) : paramètres et sons produits, 90 jours (purge dans atelierAudio.ts, qui efface aussi les fichiers)
   // Hors base : sauvegardes chiffrées et copies faites avant une mise à jour, 2 jours en pré-production (BACKUP_GARDE_JOURS, server/backup/backup.sh)
@@ -53,7 +54,7 @@ const EXPORT: [string, string][] = [
   ['progression', 'user_id'], ['scores', 'user_id'], ['votes', 'user_id'], ['droits', 'user_id'], ['paiements', 'user_id'], ['lecture_ecrans', 'user_id'], ['cartes_essais', 'user_id'],
   ['achats_recus', 'user_id'], ['certificats', 'user_id'], ['ia_chats', 'user_id'], ['ia_usage', 'user_id'], ['user_mails', 'user_id'],
   ['visit_sessions', 'user_id'], ['pub_evenements', 'user_id'], ['professeurs', 'user_id'], ['cours_planifies', 'hote_id'],
-  ['nkr_comptes', 'user_id'], ['medias_annonces_envois', 'user_id'], ['audio_essais', 'par'],
+  ['nkr_comptes', 'user_id'], ['medias_annonces_envois', 'user_id'], ['audio_essais', 'par'], ['accords', 'user_id'],
 ];
 
 export async function exporterDonnees(q: Queryable, uid: string, storage: MediaStorage): Promise<Record<string, unknown>> {
@@ -106,7 +107,7 @@ export async function supprimerCompte(q: Queryable, uid: string, o: OptionsSuppr
   const effacer: [string, string][] = [
     ['progression', 'user_id'], ['scores', 'user_id'], ['votes', 'user_id'], ['droits', 'user_id'], ['certificats', 'user_id'], ['lecture_ecrans', 'user_id'], ['cartes_essais', 'user_id'],
     ['ia_chats', 'user_id'], ['push_jetons', 'user_id'], ['user_mails', 'user_id'], ['professeurs', 'user_id'],
-    ['medias_annonces_envois', 'user_id'], ['cours_planifies', 'hote_id'],
+    ['medias_annonces_envois', 'user_id'], ['cours_planifies', 'hote_id'], ['accords', 'user_id'],
   ];
   for (const [table, col] of effacer) if (t.has(table)) await run(table, `DELETE FROM ${table} WHERE ${col} = $1`);
   for (const table of ['visit_sessions', 'app_errors']) if (t.has(table)) await run(table, `UPDATE ${table} SET user_id = NULL WHERE user_id = $1`);
@@ -143,6 +144,7 @@ export async function purgerDonnees(db: Db): Promise<Record<string, number>> {
   await run('item_audit', 'item_audit', `DELETE FROM item_audit WHERE at < $J`, DUREES.journaux);
   await run('paiements', 'paiements', `DELETE FROM paiements WHERE created_at < $J`, DUREES.paiements);
   await run('achats_recus', 'achats_recus', `DELETE FROM achats_recus WHERE at < $J`, DUREES.paiements);
+  await run('origine_a_confirmer', 'users', `UPDATE users SET origine_a_confirmer = NULL, origine_mise_de_cote_le = NULL WHERE origine_mise_de_cote_le < $J`, DUREES.origineAConfirmer);
   await run('ecrans', 'lecture_ecrans', `DELETE FROM lecture_ecrans WHERE dernier < $J`, DUREES.ecrans);
   await run('cartes_essais', 'cartes_essais', `DELETE FROM cartes_essais WHERE at < $J`, DUREES.ecrans);
   if (t.has('purges')) await db.query(`INSERT INTO purges (detail) VALUES ($1)`, [JSON.stringify(d)]);

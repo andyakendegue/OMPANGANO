@@ -157,7 +157,7 @@ export const TermsConsentModal: React.FC<TermsConsentModalProps> = ({
             </div>
 
             <span className="text-[11px] px-2.5 py-1 rounded-xl bg-[#27150c] text-[#fed7aa] border border-[#4a2412] font-semibold">
-              Droit Gabonais • Loi n° 001/2011 (CNPDCP) & OAPI
+              Droit Gabonais • Loi n° 001/2011 modifiée par la loi n° 025/2023 (APDPVP) & OAPI
             </span>
           </div>
 
@@ -180,7 +180,7 @@ export const TermsConsentModal: React.FC<TermsConsentModalProps> = ({
               <>
                 Charte de contribution individuelle, de protection des données et de valorisation des accomplissements (Badges,
                 Points XP & Récompenses) du programme <strong className="text-[#f59e0b]">Nkala</strong>,
-                établie selon le droit gabonais (Loi n° 001/2011 & CNPDCP, Accord de Bangui OAPI Annexe VII) entre{' '}
+                établie selon le droit gabonais (Loi n° 001/2011 modifiée par la loi n° 025/2023, APDPVP, Accord de Bangui OAPI Annexe VII) entre{' '}
                 <strong className="text-white">ESSAKA ENGINEERING</strong> et chaque contributeur individuel.
               </>
             )}
@@ -298,7 +298,7 @@ export const TermsConsentModal: React.FC<TermsConsentModalProps> = ({
                     4
                   </span>
                   <p className="text-xs text-[#fed7aa] leading-relaxed">
-                    Conformément à la <strong className="text-white">loi gabonaise n° 001/2011 et aux prescriptions de la CNPDCP</strong>, je dispose à tout moment
+                    Conformément à la <strong className="text-white">loi gabonaise n° 001/2011 modifiée par la loi n° 025/2023 et aux prescriptions de l'APDPVP</strong>, je dispose à tout moment
                     d'un droit d'accès, de rectification, de suppression (sous 60 jours) et de retrait de mon consentement. Mes données brutes ne sont jamais revendues à des tiers.
                   </p>
                 </div>
@@ -503,9 +503,9 @@ export const TermsConsentModal: React.FC<TermsConsentModalProps> = ({
               </div>
 
               <div className="space-y-1.5">
-                <h4 className="font-bold text-white text-xs uppercase text-[#fde047]">Article 5 – Protection des Données Personnelles (Loi n° 001/2011 & CNPDCP)</h4>
+                <h4 className="font-bold text-white text-xs uppercase text-[#fde047]">Article 5 – Protection des Données Personnelles (Loi n° 001/2011 modifiée par la loi n° 025/2023, APDPVP)</h4>
                 <p>
-                  Le traitement des données personnelles respecte la <strong>loi gabonaise n° 001/2011 du 25 septembre 2011</strong> relative à la protection des données à caractère personnel ainsi que les prescriptions de la <strong>Commission Nationale pour la Protection des Données à Caractère Personnel (CNPDCP)</strong>.
+                  Le traitement des données personnelles respecte la <strong>loi gabonaise n° 001/2011 du 25 septembre 2011, modifiée par la loi n° 025/2023,</strong> relative à la protection des données à caractère personnel ainsi que les prescriptions de l'<strong>Autorité pour la Protection des Données Personnelles et de la Vie Privée (APDPVP)</strong>.
                 </p>
                 <p>
                   Chaque Contributeur dispose d'un droit d'accès, de rectification, d'opposition et de suppression de ses Données, ainsi que du droit de retirer son consentement à tout moment. En cas de retrait, Essaka cesse d'utiliser les Données pour de nouveaux entraînements et les supprime de ses bases dans un délai maximal de <strong>60 jours</strong>. <strong>Engagement de non-revente :</strong> Essaka ne vend ni ne cède jamais les Données brutes des Contributeurs à des tiers.

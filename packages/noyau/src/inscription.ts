@@ -2,6 +2,7 @@ import { api } from './api';
 import { enregistrerElement, nouvelId } from './contenu';
 import type { ClanRegistry, TribeName, UserProfile, VillageRegistry } from './types';
 import { estMineur, VERSION_ACCORD_PARENTAL } from './accordVoix';
+import { VERSION_ACCORDS, type ParentSignataire } from './accords';
 
 /** Réponse valide quand on ignore un clan, une tribu de parent ou un village (ex. un seul parent myènè). Identique au site web. */
 export const JE_NE_SAIS_PAS = 'Je ne sais pas';
@@ -10,73 +11,58 @@ export const JE_NE_SAIS_PAS = 'Je ne sais pas';
 export const TRIBUS: TribeName[] = ['Orungu', 'Mpongwè', 'Galoa', 'Nkomi', 'Enenga', 'Adyumba'];
 
 /** Version des conditions acceptées (identique à TermsConsentModal.tsx). */
-export const VERSION_CONDITIONS = '2.1-contributeur-badges-xp-2026';
+export const VERSION_CONDITIONS = '2.2-apdpvp-2026-12-23';
 
+/** Inscription (23 déc. 2026) : plus aucune question sur l'ethnie, les clans ou le village (demandés au premier cours, accords.ts). */
 export interface FormInscription {
   nomComplet: string;
   contact: string;
   dateNaissance: string; // AAAA-MM-JJ
-  lieuNaissance: string;
-  tribu: TribeName;
-  clanPaternel: string;
-  clanMaternel: string;
-  village: string;
   conditions: boolean;
-  donnees: boolean;
+  /** Entraînement de l'IA avec les contributions écrites : obligatoire pour créer un compte. */
+  ia: boolean;
   voix: boolean;
   image: boolean;
-  tuteur?: string;
-  /** Accord du parent ou représentant légal pour la voix d'un mineur (accordVoix.ts). */
-  accordParental?: boolean;
+  /** Nom écrit par la personne ou, pour un mineur, par son parent. */
+  signature: string;
+  /** Mineur : parent ou représentant légal, et son accord pour tout le compte. */
+  parent?: ParentSignataire;
+  accordCompte?: boolean;
 }
 
-/** Premier message d'erreur (null = valide). Mêmes règles que OnboardingModal.tsx. */
-export function validerInscription(f: FormInscription): string | null {
-  if (!f.nomComplet.trim()) return 'Le nom complet est obligatoire pour accéder à Nkala.';
-  if (!f.contact.trim()) return 'Un contact (téléphone, WhatsApp ou email) est obligatoire.';
-  if (f.dateNaissance && (!/^\d{4}-\d{2}-\d{2}$/.test(f.dateNaissance) || Number.isNaN(Date.parse(f.dateNaissance)))) return 'Date de naissance au format AAAA-MM-JJ.';
-  if (!f.lieuNaissance.trim()) return 'Le lieu de naissance est obligatoire.';
-  if (!f.clanPaternel.trim()) return 'Veuillez sélectionner ou ajouter votre clan paternel.';
-  if (!f.clanMaternel.trim()) return 'Veuillez sélectionner ou ajouter votre clan maternel.';
-  if (!f.village.trim()) return 'Veuillez sélectionner ou saisir votre village d’origine.';
-  if (!f.conditions || !f.donnees) return "Vous devez accepter les Conditions Générales de la plateforme et valider l'autorisation d'utilisation de vos données pour poursuivre.";
-  // Voix et mineurs (22 nov. 2026) : la date de naissance dit s'il faut l'accord d'un parent ; un mineur nomme son parent ou représentant légal.
-  if (f.voix && !f.dateNaissance) return "Pour autoriser l'usage de la voix, indiquez la date de naissance (AAAA-MM-JJ).";
-  if (f.dateNaissance && estMineur(f.dateNaissance)) {
-    if (!(f.tuteur ?? '').trim()) return 'Pour un contributeur mineur, le nom et la qualité du parent ou représentant légal sont obligatoires.';
-    if (f.voix && !f.accordParental) return "La voix d'un mineur ne peut être enregistrée qu'avec l'accord de son parent ou représentant légal : cochez l'accord parental, ou décochez l'usage de la voix.";
+const dateValide = (d: string) => /^\d{4}-\d{2}-\d{2}$/.test(d) && !Number.isNaN(Date.parse(d)) && new Date(d).toISOString().slice(0, 10) === d;
+
+/** Premier message d'erreur (null = valide). Même règle dans l'app et sur le serveur. */
+export function validerInscription(f: FormInscription, maintenant = Date.now()): string | null {
+  if (!f.nomComplet.trim()) return 'Le nom complet est obligatoire.';
+  if (!f.contact.trim()) return 'Un contact (téléphone, WhatsApp ou e-mail) est obligatoire.';
+  if (!dateValide(f.dateNaissance) || Date.parse(f.dateNaissance) > maintenant || Date.parse(f.dateNaissance) < Date.parse('1900-01-01')) return 'Indique la date de naissance au format AAAA-MM-JJ.';
+  if ([f.nomComplet, f.contact, f.signature, f.parent?.nom ?? '', f.parent?.lien ?? '', f.parent?.contact ?? ''].some(x => x.length > 200)) return 'Réponse trop longue (200 caractères au plus).';
+  if (estMineur(f.dateNaissance, maintenant)) {
+    if (!f.parent?.nom.trim() || !f.parent.lien.trim() || !f.parent.contact.trim()) return "Avant 18 ans, un parent ou représentant légal donne son nom, son lien avec l'enfant et son contact.";
+    if (!f.accordCompte) return "Avant 18 ans, l'accord du parent est nécessaire pour créer le compte.";
   }
+  if (!f.conditions) return "Les conditions d'utilisation doivent être acceptées pour créer un compte.";
+  if (!f.ia) return "L'accord pour l'intelligence artificielle est nécessaire pour créer un compte. Sans lui, Nkala reste utilisable comme invité.";
+  if (f.signature.trim().length < 2) return 'Écris le nom du signataire pour signer.';
   return null;
 }
 
-/** Corps du PATCH /v1/me. Les champs protégés (rôle, XP, badges…) sont ignorés par le serveur et donc absents. */
+/** Profil écrit par le serveur à partir du formulaire validé (jamais par PATCH /v1/me). */
 export function profilDepuisInscription(f: FormInscription, maintenant = new Date()): Partial<UserProfile> {
-  const nom = f.nomComplet.trim();
+  const nom = f.nomComplet.trim(), le = maintenant.toISOString(), mineur = estMineur(f.dateNaissance, maintenant.getTime());
   return {
-    fullName: nom,
-    displayName: nom,
-    contact: f.contact.trim(),
-    birthDate: f.dateNaissance,
-    birthPlace: f.lieuNaissance.trim(),
-    tribe: f.tribu,
-    paternalClan: f.clanPaternel.trim(),
-    maternalClan: f.clanMaternel.trim(),
-    villageOfOrigin: f.village.trim(),
-    registrationCompleted: true,
-    termsAccepted: true,
-    dataUsageAccepted: true,
-    consentVoiceUsage: f.voix,
-    consentImageUsage: f.image,
-    partnerAssociation: 'Contributeur Individuel',
-    electronicSignature: `Lu et approuvé - ${nom}`,
-    legalGuardianName: f.tuteur?.trim() || undefined,
-    ...(estMineur(f.dateNaissance) ? { parentalVoiceConsent: !!(f.voix && f.accordParental), ...(f.voix && f.accordParental ? { parentalConsentAt: maintenant.toISOString(), parentalConsentVersion: VERSION_ACCORD_PARENTAL } : {}) } : {}),
-    termsAcceptedAt: maintenant.toISOString(),
-    termsVersion: VERSION_CONDITIONS,
+    fullName: nom, displayName: nom, contact: f.contact.trim(), birthDate: f.dateNaissance,
+    registrationCompleted: true, termsAccepted: true, dataUsageAccepted: true, consentVoiceUsage: f.voix, consentImageUsage: f.image,
+    partnerAssociation: 'Contributeur Individuel', electronicSignature: `Lu et approuvé - ${f.signature.trim()}`,
+    legalGuardianName: mineur ? f.parent!.nom.trim() : '', legalGuardianLink: mineur ? f.parent!.lien.trim() : '', legalGuardianContact: mineur ? f.parent!.contact.trim() : '',
+    accordCompteParent: mineur, parentalVoiceConsent: mineur && f.voix,
+    ...(mineur && f.voix ? { parentalConsentAt: le, parentalConsentVersion: VERSION_ACCORD_PARENTAL } : {}),
+    termsAcceptedAt: le, termsVersion: VERSION_CONDITIONS, accordsVersion: VERSION_ACCORDS,
   };
 }
 
-export const enregistrerInscription = (f: FormInscription) => api<UserProfile>('PATCH', '/v1/me', profilDepuisInscription(f));
+export const enregistrerInscription = (f: FormInscription) => api<UserProfile>('POST', '/v1/me/inscription', f);
 
 /** Un contributeur peut AJOUTER son clan ou son village (jamais modifier : règle du serveur). */
 export async function ajouterClan(nom: string, tribu: TribeName): Promise<ClanRegistry> {

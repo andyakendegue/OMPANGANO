@@ -72,8 +72,6 @@ export interface LeaderboardEntry {
   displayName: string;
   fullName: string;
   photoURL?: string;
-  tribe?: string;
-  villageOfOrigin?: string;
   xp: number;
   level: string;
   levelIndex: number;
@@ -90,8 +88,6 @@ export function buildLeaderboardEntry(p: UserProfile): LeaderboardEntry {
     displayName: p.displayName || '',
     fullName: p.fullName || p.displayName || '',
     photoURL: p.photoURL || '',
-    tribe: p.tribe || '',
-    villageOfOrigin: p.villageOfOrigin || '',
     xp: p.xp || 0,
     level: p.level || getLevelForXp(p.xp || 0).name,
     levelIndex: p.levelIndex || getLevelForXp(p.xp || 0).index,
@@ -110,8 +106,8 @@ export function leaderboardEntryToProfile(e: LeaderboardEntry): UserProfile {
     displayName: e.displayName,
     fullName: e.fullName,
     photoURL: e.photoURL,
-    tribe: (e.tribe || 'Orungu') as UserProfile['tribe'],
-    villageOfOrigin: e.villageOfOrigin || '',
+    tribe: '' as UserProfile['tribe'],
+    villageOfOrigin: '',
     xp: e.xp || 0,
     level: e.level,
     levelIndex: e.levelIndex,

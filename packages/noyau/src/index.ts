@@ -15,6 +15,7 @@ export * from './fraude';
 export * from './export';
 export * from './inscription';
 export * from './accordVoix';
+export * from './accords';
 export * from './azeva';
 export * from './acces';
 export * from './publicite';

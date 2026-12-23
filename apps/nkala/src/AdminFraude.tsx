@@ -43,7 +43,7 @@ export function AntiFraude() {
     return suspects.filter(u => {
       if (filtre === 'critique' && u.risque !== 'critique') return false;
       if (filtre === 'modere' && u.risque === 'faible') return false;
-      return !t || `${u.fullName} ${u.displayName} ${u.tribe} ${u.villageOfOrigin}`.toLowerCase().includes(t);
+      return !t || `${u.fullName} ${u.displayName}`.toLowerCase().includes(t);
     });
   }, [suspects, filtre, q]);
 
@@ -75,8 +75,7 @@ export function AntiFraude() {
             <Text style={s.nom} numberOfLines={1}>{u.fullName || u.displayName}</Text>
             <Text style={[s.score, { color: u.scoreCalcule >= 60 ? '#ef4444' : u.scoreCalcule >= 30 ? '#f59e0b' : '#22c55e' }]}>{u.scoreCalcule}/100</Text>
           </View>
-          <Text style={s.discret}>{u.contact || u.email || 'contact non renseigné'} · {u.tribe || 'ethnie inconnue'} · {LIBELLE_COMPTE[u.status]}</Text>
-          <Text style={s.texte}>Clans : {u.paternalClan || 'N/A'} / {u.maternalClan || 'N/A'} · Village : {u.villageOfOrigin || 'non déclaré'}</Text>
+          <Text style={s.discret}>{u.contact || u.email || 'contact non renseigné'} · {LIBELLE_COMPTE[u.status]}</Text>
           <Text style={s.texte}>{u.contributionsCount || 0} contributions · {u.recordingsCount || 0} voix</Text>
           {u.raisons.map((r, i) => <Text key={i} style={s.alerte}>• {r}</Text>)}
           <View style={s.ligneSimple}>

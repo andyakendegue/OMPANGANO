@@ -209,6 +209,9 @@ Elles s'appliquent à toute personne et à tout agent (Claude ou autre) qui modi
 4. **Déclaration d'applicabilité (SoA)** : les 93 mesures de l'annexe A, appliquées ou exclues avec justification. Les § 1 à 4 de ce document en fournissent la partie technique.
 5. **Objectifs de sécurité** mesurables (6.2), par exemple : zéro secret publié, correctif d'une faille critique sous 7 jours, essai de restauration mensuel.
 6. **Inventaire des actifs** (A.5.9) et **registre des traitements de données personnelles** (A.5.34).
+   - **Accords** (table `accords`, 23/12/2026) : texte exact, version, signataire, lien avec l'enfant, dates. Finalité : preuve du consentement. Durée : celle du compte. Couvert par l'export, la suppression et la fusion.
+   - **Origine** (`tribe`, `paternalClan`, `maternalClan`, `villageOfOrigin` dans `users.data`) : donnée sensible, écrite par la seule route `POST /v1/me/origine`, après accord écrit. Finalités : variété et notifications de cours ; totaux internes. Jamais montrée aux autres comptes, jamais transmise à l'État. Durée : jusqu'au retrait ou à la suppression du compte.
+   - **Origine à confirmer** (`users.origine_a_confirmer`) : réponses de l'ancienne inscription, inutilisées. Durée : jusqu'à la réponse de la personne, 365 jours au plus (`DUREES.origineAConfirmer`).
 7. **Registre des fournisseurs** et de leurs engagements (A.5.19 à A.5.22) : Google, Apple, Twilio, Anthropic, RunPod, Expo, GitHub, hébergeur, opérateurs Mobile Money.
 8. **Procédures** : gestion des accès (arrivée, départ, revue trimestrielle des administrateurs), gestion des incidents, sauvegarde et restauration, continuité d'activité (A.5.29, A.5.30), gestion des changements.
 9. **Preuves de compétence et de sensibilisation** (7.2, 7.3) pour chaque personne ayant accès à la production.

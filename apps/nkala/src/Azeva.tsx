@@ -331,10 +331,10 @@ function Classements({ retour, jeux }: { retour: () => void; jeux: Ligne[] }) {
     <Ecran bas={40}>
       <Entete titre="Classements" retour={retour} />
       {!profil ? <EtatVide icone="verrou" titre="Un compte est nécessaire" texte="Connecte-toi pour apparaître dans les classements." /> : <>
-        <Rangee>{[['tous', 'Tous'], ['amis', 'Amis'], ['village', 'Mon village'], ['ethnie', 'Mon ethnie']].map(([id, l]) => <Puce key={id} label={l} actif={groupe === id} onPress={() => setGroupe(id)} />)}</Rangee>
+        <Rangee>{[['tous', 'Tous'], ['amis', 'Amis']].map(([id, l]) => <Puce key={id} label={l} actif={groupe === id} onPress={() => setGroupe(id)} />)}</Rangee>
         <Rangee>{[['jour', 'Aujourd\'hui'], ['semaine', 'Semaine'], ['mois', 'Mois'], ['tout', 'Toujours']].map(([id, l]) => <Puce key={id} label={l} actif={portee === id} onPress={() => setPortee(id)} />)}</Rangee>
         {err ? <EtatVide icone="alerte" titre="Classement indisponible" texte="Réessaie quand tu auras du réseau." /> : !liste ? <Chargement /> : liste.length === 0 ? <EtatVide mascotte titre="Personne ici pour l'instant" texte="Joue une partie : tu seras le premier !" /> :
-          liste.map(l => <Carte key={l.id} plat style={l.moi ? { borderColor: c.accent } : undefined}><View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12 }}><T v="titre" style={{ width: 40 }} couleur={l.rang <= 3 ? c.modules.azeva : c.fort}>{l.rang}</T><View style={{ flex: 1 }}><T v="carte">{l.nom}{l.moi ? ' (moi)' : ''}</T><T v="petit">{l.tribu ?? ''} · {l.parties} partie{l.parties > 1 ? 's' : ''}</T></View><T v="carte" couleur={c.accent}>{l.points}</T></View></Carte>)}
+          liste.map(l => <Carte key={l.id} plat style={l.moi ? { borderColor: c.accent } : undefined}><View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12 }}><T v="titre" style={{ width: 40 }} couleur={l.rang <= 3 ? c.modules.azeva : c.fort}>{l.rang}</T><View style={{ flex: 1 }}><T v="carte">{l.nom}{l.moi ? ' (moi)' : ''}</T><T v="petit">{l.parties} partie{l.parties > 1 ? 's' : ''}</T></View><T v="carte" couleur={c.accent}>{l.points}</T></View></Carte>)}
       </>}
     </Ecran>
   );

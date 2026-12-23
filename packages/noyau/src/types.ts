@@ -11,10 +11,11 @@ export interface UserProfile {
   contact: string;
   birthDate: string;
   birthPlace: string;
-  tribe: TribeName;
-  paternalClan: string;
-  maternalClan: string;
-  villageOfOrigin: string;
+  /** Origine : absente tant que l'accord du premier cours n'est pas donné ; `tribe` peut aussi valoir une réponse hors myènè (accords.ts). */
+  tribe?: TribeName;
+  paternalClan?: string;
+  maternalClan?: string;
+  villageOfOrigin?: string;
   registrationCompleted: boolean;
   email?: string;
   phoneNumber?: string;
@@ -49,6 +50,13 @@ export interface UserProfile {
   parentalVoiceConsent?: boolean;
   parentalConsentAt?: string;
   parentalConsentVersion?: string;
+  /** Accords d'inscription en vigueur (accords.ts), accord du parent pour tout le compte d'un mineur, son lien et son contact. */
+  accordsVersion?: string;
+  accordCompteParent?: boolean;
+  legalGuardianLink?: string;
+  legalGuardianContact?: string;
+  /** Version de l'accord sur l'origine : sans lui, ethnie, clans et village sont absents. */
+  accordOrigine?: string;
   createdAt: string;
   updatedAt: string;
 }
@@ -169,9 +177,8 @@ export interface Contribution {
   itemId: string;
   userId: string;
   userDisplayName: string;
-  userTribe?: string;
-  userPaternalClan?: string;
-  userMaternalClan?: string;
+  /** Réponse de l'équipe seulement : false quand l'auteur a retiré son accord pour l'IA. */
+  accordIa?: boolean;
   userPhotoURL?: string;
   frenchText: string;
   originalMyeneText: string;

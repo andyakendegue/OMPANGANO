@@ -1,14 +1,11 @@
 import { api } from './api';
 import { avecCache } from './cache';
-import type { TribeName } from './types';
 
 export interface LigneClassement {
   id: string;
   displayName: string;
   fullName?: string;
   photoURL?: string;
-  tribe?: TribeName | string;
-  villageOfOrigin?: string;
   xp: number;
   level: string;
   levelIndex: number;

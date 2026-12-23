@@ -18,10 +18,6 @@ export function cheminEnregistrement(uid: string, itemId: string, mime: string):
 
 export const consentementDonne = (p?: UserProfile | null) => !!p?.termsAccepted && !!p?.dataUsageAccepted;
 
-/** Enregistre le consentement aux conditions et à l'usage des données (exigé par le serveur avant toute contribution). */
-export const accepterConsentement = () =>
-  api<UserProfile>('PATCH', '/v1/me', { termsAccepted: true, dataUsageAccepted: true, termsAcceptedAt: new Date().toISOString() });
-
 export interface SaisieContribution {
   orthographeCorrecte: boolean;
   orthographeProposee?: string;
@@ -46,9 +42,6 @@ export function construireContribution(profil: UserProfile, fiche: Questionnaire
     itemId: fiche.id,
     userId: profil.id,
     userDisplayName: profil.fullName || profil.displayName || 'Contributeur Myènè',
-    userTribe: profil.tribe,
-    userPaternalClan: profil.paternalClan,
-    userMaternalClan: profil.maternalClan,
     userPhotoURL: profil.photoURL,
     frenchText: fiche.frenchText,
     originalMyeneText: fiche.myeneText,

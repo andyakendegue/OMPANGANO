@@ -1,0 +1,135 @@
+/**
+ * Accords des utilisateurs : inscription, accord du parent, origine (premier cours), retrait. Règles et textes : packages/noyau/src/accords.ts.
+ * Le texte gardé comme preuve est celui du serveur, jamais celui envoyé par l'application.
+ */
+import type { FastifyRequest } from 'fastify';
+import { accordParentRequis, CHAMPS_ORIGINE, ethnieMyene, texteAccord, validerOrigine, VERSION_ACCORD_ORIGINE, VERSION_ACCORDS, type FormOrigine, type TypeAccord } from '../../../packages/noyau/src/accords.ts';
+import { profilDepuisInscription, validerInscription, type FormInscription } from '../../../packages/noyau/src/inscription.ts';
+import { estMineur } from '../../../packages/noyau/src/accordVoix.ts';
+import type { Queryable } from './db.ts';
+import { journaliser, str, type Ctx } from './ctx.ts';
+import { userRow } from './model.ts';
+
+/** Champs qu'un simple PATCH du profil ne peut pas écrire : ils portent un accord ou en dépendent. Ignorés sans erreur (anciennes versions de l'app). */
+export const CHAMPS_ACCORDS = [...CHAMPS_ORIGINE, 'accordsVersion', 'accordCompteParent', 'legalGuardianLink', 'legalGuardianContact', 'parentalVoiceConsent', 'parentalConsentAt', 'parentalConsentVersion'];
+/** Une fois les accords donnés, ils ne changent plus par PATCH : ni l'identité du signataire, ni la date de naissance (un mineur deviendrait adulte). */
+const CHAMPS_SIGNES = ['birthDate', 'legalGuardianName', 'electronicSignature', 'termsAccepted', 'termsAcceptedAt', 'termsVersion', 'registrationCompleted'];
+const CHAMP_ACCORD: Record<string, TypeAccord> = { dataUsageAccepted: 'ia', consentVoiceUsage: 'voix', consentImageUsage: 'image' };
+/** PATCH d'un compte qui a donné ses accords : un retrait (false) est suivi, un accord (true) est ignoré, il se signe. */
+export async function filtrerPatchAccords(q: Queryable, uid: string, data: Record<string, unknown>, corps: Record<string, unknown>): Promise<Record<string, unknown>> {
+  if (!data?.accordsVersion) return corps;
+  const garde = { ...corps };
+  for (const k of CHAMPS_SIGNES) delete garde[k];
+  for (const [k, type] of Object.entries(CHAMP_ACCORD)) if (k in garde) { if (garde[k] === false) await retirer(q, uid, type); else delete garde[k]; }
+  return garde;
+}
+/** Origine de l'auteur recopiée par les anciennes versions de l'app dans chaque contribution : jamais enregistrée. */
+export const ORIGINE_CONTRIBUTION = ['userTribe', 'userPaternalClan', 'userMaternalClan'];
+
+export const MESSAGE_ACCORD_PARENT = "Avant 18 ans, l'accord d'un parent est nécessaire. Mets Nkala à jour, puis complète l'inscription avec lui.";
+async function donner(q: Queryable, uid: string, type: TypeAccord, version: string, mineur: boolean, signataire: string, qualite: string | null) {
+  await retirer(q, uid, type);
+  await q.query(`INSERT INTO accords (user_id, type, version, texte, signataire, qualite) VALUES ($1,$2,$3,$4,$5,$6)`, [uid, type, version, texteAccord(type, mineur), signataire, qualite]);
+}
+const retirer = (q: Queryable, uid: string, type: TypeAccord) => q.query(`UPDATE accords SET retire_le = clock_timestamp() WHERE user_id = $1 AND type = $2 AND retire_le IS NULL`, [uid, type]);
+const lire = async (q: Queryable, uid: string) => (await q.query<any>(`SELECT * FROM users WHERE id = $1 FOR UPDATE`, [uid]))[0];
+const texte = (v: unknown) => (str(v) ? v : '');
+
+export function registerAccords({ app, db, fail, ensureUser, notify }: Ctx, majSons: () => void) {
+  const compte = async (q: Queryable, req: FastifyRequest) => {
+    await ensureUser(q, req.auth!);
+    const u = await lire(q, req.auth!.uid);
+    if (u.status === 'suspended') fail(403, 'Compte suspendu.');
+    return u;
+  };
+
+  /** Inscription, ou accords redonnés par un compte existant. */
+  app.post('/v1/me/inscription', async (req) => {
+    const b = (req.body || {}) as Record<string, any>;
+    const f: FormInscription = {
+      nomComplet: texte(b.nomComplet), contact: texte(b.contact), dateNaissance: texte(b.dateNaissance),
+      conditions: b.conditions === true, ia: b.ia === true, voix: b.voix === true, image: b.image === true, signature: texte(b.signature),
+      accordCompte: b.accordCompte === true,
+      ...(b.parent && typeof b.parent === 'object' ? { parent: { nom: texte(b.parent.nom), lien: texte(b.parent.lien), contact: texte(b.parent.contact) } } : {}),
+    };
+    const erreur = validerInscription(f);
+    if (erreur) fail(400, erreur);
+    const mineur = estMineur(f.dateNaissance), qualite = mineur ? f.parent!.lien.trim() : null;
+    // Le nom écrit pour signer : celui du parent pour un mineur (demandé ainsi par l'écran).
+    const signataire = f.signature.trim();
+    const row = await db.tx(async q => {
+      const u = await compte(q, req), uid = req.auth!.uid;
+      await q.query(`UPDATE users SET data = data || $2::jsonb WHERE id = $1`, [uid, JSON.stringify(profilDepuisInscription(f))]);
+      await donner(q, uid, 'conditions', VERSION_ACCORDS, mineur, signataire, qualite);
+      await donner(q, uid, 'ia', VERSION_ACCORDS, mineur, signataire, qualite);
+      for (const [type, oui] of [['voix', f.voix], ['image', f.image], ['compte', mineur]] as const) {
+        if (oui) await donner(q, uid, type, VERSION_ACCORDS, mineur, signataire, qualite); else await retirer(q, uid, type);
+      }
+      await journaliser(q, uid, u.data?.registrationCompleted ? 'accords_redonnes' : 'inscription', uid, { version: VERSION_ACCORDS, mineur, voix: f.voix, image: f.image });
+      return lire(q, uid);
+    });
+    majSons();
+    notify('users');
+    return userRow(row);
+  });
+
+  app.get('/v1/me/accords', async (req) =>
+    db.query(`SELECT type, version, texte, signataire, qualite, donne_le, retire_le FROM accords WHERE user_id = $1 ORDER BY donne_le DESC, id DESC LIMIT 200`, [req.auth!.uid]));
+
+  app.delete('/v1/me/accords/:type', async (req) => {
+    const champ = Object.keys(CHAMP_ACCORD).find(k => CHAMP_ACCORD[k] === (req.params as { type: string }).type);
+    if (!champ) return fail(400, 'Accord inconnu.');
+    const type = (req.params as { type: TypeAccord }).type;
+    const row = await db.tx(async q => {
+      await compte(q, req);
+      await retirer(q, req.auth!.uid, type);
+      await q.query(`UPDATE users SET data = data || $2::jsonb WHERE id = $1`, [req.auth!.uid, JSON.stringify({ [champ]: false, ...(type === 'voix' ? { parentalVoiceConsent: false } : {}) })]);
+      await journaliser(q, req.auth!.uid, 'accord_retire', req.auth!.uid, { type });
+      return lire(q, req.auth!.uid);
+    });
+    majSons();
+    notify('users');
+    return userRow(row);
+  });
+
+  // ------------------------------------------------------------------ origine : ethnie, clans, village
+  app.get('/v1/me/origine/a-confirmer', async (req) => ({
+    origine: (await db.query<any>(`SELECT origine_a_confirmer AS o FROM users WHERE id = $1`, [req.auth!.uid]))[0]?.o ?? null,
+  }));
+
+  app.post('/v1/me/origine', async (req) => {
+    const b = (req.body || {}) as Record<string, unknown>;
+    const f: FormOrigine = {
+      ethnie: texte(b.ethnie), clanPaternel: texte(b.clanPaternel), clanMaternel: texte(b.clanMaternel), village: texte(b.village),
+      variete: texte(b.variete), accord: b.accord === true, signature: texte(b.signature),
+    };
+    const erreur = validerOrigine(f);
+    if (erreur) fail(400, erreur);
+    const row = await db.tx(async q => {
+      const u = await compte(q, req), uid = req.auth!.uid, d = u.data || {};
+      if (accordParentRequis(d)) fail(403, MESSAGE_ACCORD_PARENT);
+      if (d.accordsVersion !== VERSION_ACCORDS) fail(403, "Complète d'abord ton inscription.");
+      const mineur = estMineur(d.birthDate), myene = !!ethnieMyene(f.ethnie);
+      // Clans et village : seulement pour une personne myènè (on ne garde pas ce qu'on n'a pas demandé).
+      const origine = { tribe: f.ethnie, accordOrigine: VERSION_ACCORD_ORIGINE, ...(myene ? { paternalClan: f.clanPaternel.trim(), maternalClan: f.clanMaternel.trim(), villageOfOrigin: f.village.trim() } : {}) };
+      await q.query(`UPDATE users SET data = (data - $3::text[]) || $2::jsonb, origine_a_confirmer = NULL, origine_mise_de_cote_le = NULL WHERE id = $1`, [uid, JSON.stringify(origine), [...CHAMPS_ORIGINE]]);
+      await donner(q, uid, 'origine', VERSION_ACCORD_ORIGINE, mineur, f.signature.trim(), mineur ? d.legalGuardianLink || null : null);
+      return lire(q, uid);
+    });
+    notify('users');
+    return userRow(row);
+  });
+
+  /** Retrait de l'accord, ou refus de reprendre les réponses de l'ancienne inscription : tout est effacé. */
+  app.delete('/v1/me/origine', async (req) => {
+    const row = await db.tx(async q => {
+      await compte(q, req);
+      await retirer(q, req.auth!.uid, 'origine');
+      await q.query(`UPDATE users SET data = data - $2::text[], origine_a_confirmer = NULL, origine_mise_de_cote_le = NULL WHERE id = $1`, [req.auth!.uid, [...CHAMPS_ORIGINE]]);
+      await journaliser(q, req.auth!.uid, 'accord_retire', req.auth!.uid, { type: 'origine' });
+      return lire(q, req.auth!.uid);
+    });
+    notify('users');
+    return userRow(row);
+  });
+}

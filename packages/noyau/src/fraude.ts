@@ -2,7 +2,7 @@ import type { UserProfile } from './types';
 
 export type NiveauRisque = 'faible' | 'modere' | 'critique';
 
-/** Copie de calculateSuspicionScore (src/services/seedData.ts) : mêmes règles et mêmes seuils que le web. */
+/** Copie de calculateSuspicionScore (src/services/seedData.ts) : sans les règles sur les clans et le village (23 déc. 2026) : l'origine n'est demandée qu'au premier cours, son absence n'est pas un indice. */
 export function analyserSuspicion(user: Partial<UserProfile>, maintenant = Date.now()): { score: number; raisons: string[]; risque: NiveauRisque } {
   let score = 0;
   const raisons: string[] = [];
@@ -11,8 +11,6 @@ export function analyserSuspicion(user: Partial<UserProfile>, maintenant = Date.
   const jours = user.createdAt ? Math.floor((maintenant - new Date(user.createdAt).getTime()) / 86_400_000) : 0;
 
   if (jours >= 2 && contribs === 0 && voix === 0) { score += 45; raisons.push('Inscrit depuis plus de 48h sans aucune contribution linguistique'); }
-  if (!user.paternalClan || !user.maternalClan || user.paternalClan === user.maternalClan) { score += 25; raisons.push('Anomalie généalogique (clans identiques ou absents)'); }
-  if (!user.villageOfOrigin || user.villageOfOrigin.length < 3) { score += 20; raisons.push('Village d’origine non spécifié ou invalide'); }
   if (jours >= 5 && contribs < 2) { score += 20; raisons.push('Stagnation prolongée après démarrage'); }
 
   const n = Math.min(100, score);

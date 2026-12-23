@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, Image, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Alert, Image, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import NetInfo from '@react-native-community/netinfo';
 import { useRouter } from 'expo-router';
 import { AudioModule, RecordingPresets, setAudioModeAsync, useAudioPlayer, useAudioRecorder } from 'expo-audio';
@@ -17,7 +17,8 @@ import { lancerSynchro } from './synchro';
 import { Chargement } from './Chargement';
 import { useCatalogueEnChargement } from './syncEtat';
 import { useEtatSync } from './syncEtat';
-import { ConditionsModale } from './Conditions';
+import Inscription from './Inscription';
+import { usePrefs } from './Prefs';
 import { FaqModale } from './Faq';
 import { nombreEnAttente, rejouerFile, soumettre } from './fileAttente';
 import { CelebrationDefi } from './Recompenses';
@@ -34,7 +35,8 @@ const demander = (m: string): Promise<boolean> =>
     : new Promise(r => Alert.alert('Nkala', m, [{ text: 'Non', style: 'cancel', onPress: () => r(false) }, { text: 'Oui', onPress: () => r(true) }]));
 
 export function Collecte({ onGuide }: { onGuide?: () => void }) {
-  const { profil, recharger } = useAuth();
+  const { profil } = useAuth();
+  const { prefs } = usePrefs();
   const routeur = useRouter();
   const [enLigne, setEnLigne] = useState(true);
   const [tribu, setTribu] = useState<string>('all');
@@ -157,7 +159,7 @@ export function Collecte({ onGuide }: { onGuide?: () => void }) {
       if (annule) return;
       setFiche(f); setSucces(false); setOrthographe(null); setProposee(''); setSens('exact'); setTypeSens('correction_sens');
       setSensPropose(''); setSensSecondaire(''); setNotes(''); setAudioUri(null); setDuree(0);
-      setVariante(dialecteDeLaTribu(profil?.tribe || f?.dialect));
+      setVariante(dialecteDeLaTribu(prefs.varianteChoisie ? prefs.variante : f?.dialect));
     })();
     return () => { annule = true; };
   }, [courant]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -241,9 +243,9 @@ export function Collecte({ onGuide }: { onGuide?: () => void }) {
     <View style={s.rappel}>
       <Text style={s.rappelTexte}>
         <Text style={{ fontWeight: '900', color: '#fde047' }}>Rappel Contributeur Enregistré : </Text>
-        Veuillez accepter les Conditions Générales de Contribution Individuelle (Nkala – Essaka Engineering) et valider l'utilisation de vos données pour poursuivre vos contributions et débloquer vos points, badges et récompenses d'accomplissement.
+        Pour contribuer, il faut accepter les conditions et l'usage de vos contributions écrites par l'intelligence artificielle.
       </Text>
-      <Pressable style={s.rappelBouton} onPress={() => setConditions(true)}><Text style={s.rappelBoutonTexte}>Lire & Accepter les Conditions</Text></Pressable>
+      <Pressable style={s.rappelBouton} onPress={() => setConditions(true)}><Text style={s.rappelBoutonTexte}>Revoir mes accords</Text></Pressable>
     </View>
   );
 
@@ -259,7 +261,7 @@ export function Collecte({ onGuide }: { onGuide?: () => void }) {
       <Confettis declencheur={confettis} />
       <CelebrationDefi defis={defis} />
       {rappel}
-      <ConditionsModale visible={conditions} rappel onClose={() => { setConditions(false); recharger(); }} />
+      <Modal visible={conditions} animationType="slide" onRequestClose={() => setConditions(false)}><Inscription modifier onTermine={() => setConditions(false)} /></Modal>
       <FaqModale visible={faq} tribu={profil.tribe} filtreTribu={tribu} onFiltreTribu={setTribu} onClose={() => setFaq(false)} />
 
       {/* Défi hebdomadaire */}

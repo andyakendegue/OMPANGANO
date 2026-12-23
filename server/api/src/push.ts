@@ -1,5 +1,5 @@
 /**
- * Notifications poussées : enregistrement des jetons Expo, envoi depuis la console (tous, comptes précis, ethnie, rôle) et historique.
+ * Notifications poussées : enregistrement des jetons Expo, envoi depuis la console (tous, comptes précis, rôle ; ethnie pour les cours seulement) et historique.
  * PUSH_FOURNISSEUR=expo|simulation (auto : expo ; l'API Expo Push n'exige pas de clé, EXPO_ACCESS_TOKEN la sécurise si activé). Simulation : rien n'est envoyé.
  */
 import type { Ctx } from './ctx.ts';
@@ -38,12 +38,17 @@ export function registerPush({ app, db, fail, acteur, env }: Ctx) {
 
   app.post('/v1/admin/push/envoyer', async (req) => {
     const a = await admin(req);
-    const { titre, corps, cible } = (req.body || {}) as { titre?: string; corps?: string; cible?: { tous?: boolean; userIds?: string[]; tribu?: string; role?: string } };
+    const { titre, corps, cible } = (req.body || {}) as { titre?: string; corps?: string; cible?: { tous?: boolean; userIds?: string[]; tribu?: string; role?: string; usage?: string } };
     if (!str(titre) || !str(corps) || !titre.trim() || !corps.trim() || titre.length > 80 || corps.length > 300) return fail(400, 'Titre (80 caractères) et message (300 caractères) attendus.');
     const c = cible ?? { tous: true };
     const params: unknown[] = []; let filtre = 'TRUE';
     if (c.userIds?.length) { params.push(c.userIds.filter(str).slice(0, 5000)); filtre = `j.user_id = ANY($${params.length}::text[])`; }
-    else if (c.tribu) { params.push(c.tribu); filtre = `u.data->>'tribe' = $${params.length}`; }
+    else if (c.tribu) {
+      // Décision de Capp (23 déc. 2026) : l'ethnie ne sert qu'aux notifications de cours, avec l'accord en vigueur.
+      if (c.usage !== 'cours') return fail(400, "L'envoi par ethnie est réservé aux notifications de cours.");
+      params.push(c.tribu);
+      filtre = `u.data->>'tribe' = $${params.length} AND EXISTS (SELECT 1 FROM accords ac WHERE ac.user_id = j.user_id AND ac.type = 'origine' AND ac.retire_le IS NULL)`;
+    }
     else if (c.role) { params.push(c.role); filtre = `u.role = $${params.length}`; }
     else if (!c.tous) return fail(400, 'Cible attendue.');
     const jetons = (await db.query<any>(`SELECT j.jeton FROM push_jetons j LEFT JOIN users u ON u.id = j.user_id WHERE ${filtre} LIMIT 20000`, params)).map(r => r.jeton as string);

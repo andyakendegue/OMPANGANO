@@ -74,7 +74,7 @@ const { indexerDocument, configIa, fournisseurEmbeddingParDefaut } = await impor
 await indexerDocument(db, fournisseurEmbeddingParDefaut(), 'demo-doc', await configIa(db));
 
 // Compte administrateur de démonstration déjà inscrit (sans passer par le long formulaire de filiation)
-await db.query(`INSERT INTO users (id, role, data) VALUES ('tel_24100000001','user',$1) ON CONFLICT (id) DO NOTHING`, [JSON.stringify({ displayName: 'Admin démo', fullName: 'Admin démo', birthDate: '1985-01-01', registrationCompleted: true, termsAccepted: true, dataUsageAccepted: true, phone: '+24100000001', tribe: 'Orungu' })]);
+await db.query(`INSERT INTO users (id, role, data) VALUES ('tel_24100000001','user',$1) ON CONFLICT (id) DO NOTHING`, [JSON.stringify({ displayName: 'Admin démo', fullName: 'Admin démo', birthDate: '1985-01-01', registrationCompleted: true, termsAccepted: true, dataUsageAccepted: true, phone: '+24100000001', accordsVersion: 'accords-v1-2026-12-23' })]);
 
 const verify = async () => { throw new Error('Firebase désactivé en démonstration : connexion par SMS'); };
 const app = await buildApp({ db, verify, storage, corsOrigins: ['http://localhost:5173', 'http://127.0.0.1:5173', 'http://localhost:8081', 'http://localhost:19006', ...(process.env.DEMO_CORS ? process.env.DEMO_CORS.split(',') : [])], logger: false, sessionSecret: 'demo-secret-nkala-0123456789abcdef' });

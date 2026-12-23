@@ -4,14 +4,7 @@
  * de son parent ou représentant légal, nommé. Règle unique, appliquée par l'app (avant l'envoi) et par le serveur (à la réception
  * et à chaque réutilisation). Date de naissance inconnue = mineur (prudence).
  */
-export const VERSION_ACCORD_PARENTAL = 'accord-parental-voix-v1-2026-11-22';
-
-/** Texte de l'accord, montré au parent et gardé tel quel dans le profil (version ci-dessus). */
-export const TEXTE_ACCORD_PARENTAL =
-  "Je suis le parent ou le représentant légal de ce contributeur mineur. J'autorise Essaka Engineering à enregistrer sa voix dans Nkala, " +
-  "à la faire écouter par un correcteur, à l'utiliser dans l'application et à s'en servir pour entraîner ses modèles d'intelligence artificielle " +
-  "(reconnaissance des sons et voix de la langue myènè). Je peux retirer cet accord à tout moment depuis le profil : ses enregistrements " +
-  'ne seront alors plus utilisés.';
+export const VERSION_ACCORD_PARENTAL = 'accord-parental-voix-v2-2026-12-23';
 
 export interface ProfilVoix {
   termsAccepted?: boolean;

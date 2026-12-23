@@ -27,6 +27,7 @@ import { FicheGrammaire, ListeGrammaire } from './OnenjiGrammaire';
 import { supprimerUnite, telechargerUnite, useHorsLigne } from './OnenjiHorsLigne';
 import { useErreurs, useTestNiveau } from './OnenjiEtat';
 import { usePile } from './Pile';
+import { AvantCours } from './PremierCours';
 import { usePrefs, useTheme } from './Prefs';
 import { useProgres } from './Progres';
 import { EmplacementPub, FilAvecPubs, PubEntreEcrans, useSansPublicite } from './Pub';
@@ -73,12 +74,12 @@ export function Onenji() {
 
   switch (e.t) {
     case 'parcours': return <ParcoursEcran id={e.id} D={D} pile={pile} />;
-    case 'lecon': return <LeconFlux e={e} D={D} pile={pile} />;
+    case 'lecon': return <AvantCours retour={pile.retour}><LeconFlux e={e} D={D} pile={pile} /></AvantCours>;
     case 'fin': return <FinLecon lecon={e.lecon} resultat={e.res} xpGagne={e.xp} onSuite={() => pile.retour()} exercices={D.exercices.filter(x => x.lecon_id === e.lecon.id)} />;
     case 'grammaire': return <ListeGrammaire fiches={D.grammaire} retour={pile.retour} ouvrir={id => pile.pousser({ t: 'fiche', id })} />;
     case 'fiche': return <FicheGrammaire fiche={D.grammaire.find(f => f.id === e.id)} retour={pile.retour} />;
     case 'certificats': return <MesCertificats retour={pile.retour} ouvrir={id => { const p = D.parcours.find(x => x.id === id); if (p) pile.pousser({ t: 'certificat', parcours: p }); }} />;
-    case 'test': return <TestFlux D={D} pile={pile} />;
+    case 'test': return <AvantCours retour={pile.retour}><TestFlux D={D} pile={pile} /></AvantCours>;
     case 'resultatTest': return <ResultatTest D={D} pile={pile} />;
     case 'revision': return <Revision D={D} pile={pile} />;
     case 'controle': {
@@ -263,7 +264,7 @@ function ChoixVariante({ visible, onClose }: { visible: boolean; onClose: () => 
     <Feuille visible={visible} onClose={onClose} titre="Ma variante">
       <T v="petit">Les leçons montrent les mots de ta variante quand ils existent ; sinon la forme commune, puis l'orungu. Chaque mot affiche son dialecte et sa source.</T>
       <View style={{ gap: 8, marginTop: 10 }}>
-        {liste.map(([k, l]) => <Puce key={k} label={l} actif={actuelle === k} onPress={() => { regler({ variante: k }); onClose(); }} />)}
+        {liste.map(([k, l]) => <Puce key={k} label={l} actif={actuelle === k} onPress={() => { regler({ variante: k, varianteChoisie: true }); onClose(); }} />)}
       </View>
       <T v="petit" fort style={{ marginTop: 14 }}>Signes de lecture</T>
       <T v="petit">Le tréma et l'apostrophe inversée ‘ aident à lire ; on les apprend à l'étape Ikôkô. Tu peux les masquer dans la barre de lettres.</T>

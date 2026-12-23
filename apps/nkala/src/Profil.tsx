@@ -11,6 +11,7 @@ import { useAuth } from './AuthProvider';
 import { catalogue } from './catalogue';
 import { ConditionsModale } from './Conditions';
 import Inscription from './Inscription';
+import { MesAccords } from './MesAccords';
 import { MonCompte } from './MonCompte';
 import { useVersionDonnees } from './donnees';
 import { contributionsEnFile, nombreEnAttente, retirerDeLaFile } from './fileAttente';
@@ -114,7 +115,7 @@ export function ProfilContributeur() {
         </View>
         <View style={s.pile}>
           <Pressable style={s.petit} onPress={() => emettre('guide')}><Text style={s.petitTexte}>Guide & Objectifs</Text></Pressable>
-          <Pressable style={s.petit} onPress={() => setFiliation(true)}><Text style={s.petitTexte}>Modifier Généalogie</Text></Pressable>
+          <Pressable style={s.petit} onPress={() => setFiliation(true)}><Text style={s.petitTexte}>Modifier mes informations</Text></Pressable>
         </View>
       </View>
 
@@ -127,27 +128,15 @@ export function ProfilContributeur() {
       {section === 'apercu' && (
         <>
           <View style={s.carte}>
-            <Text style={s.titre}>Filiation Nkala Enregistrée  Certifiée Conforme</Text>
-            <Text style={s.texte}>Ethnie Myènè : {profil.tribe || 'Enenga'}</Text>
-            <Text style={s.texte}>Clan Paternel : {profil.paternalClan || 'Avandji'}</Text>
-            <Text style={s.texte}>Clan Maternel : {profil.maternalClan || 'Imvona'}</Text>
-            <Text style={s.texte}>Village d'Origine : {profil.villageOfOrigin || 'Lambaréné'}</Text>
-            <Text style={s.texte}>Lieu de Naissance : {profil.birthPlace || 'Lambaréné'}</Text>
+            <Text style={s.titre}>Mon identité</Text>
+            {!!profil.birthPlace && <Text style={s.texte}>Lieu de Naissance : {profil.birthPlace}</Text>}
             <Text style={s.texte}>Date de Naissance : {profil.birthDate || 'Non spécifiée'}</Text>
           </View>
 
           <View style={s.carte}>
-            <Text style={s.titre}>Conditions & Consentement d'Utilisation des Données  <Text style={{ color: accepte ? '#86efac' : '#fca5a5', fontSize: 11 }}>{accepte ? '✓ Signé & Validé' : 'À valider'}</Text></Text>
-            <Text style={s.discret}>Charte de Contribution Individuelle, Utilisation des Données et Système de Badges, Points & Récompenses Nkala (Essaka Engineering, Droit gabonais Loi n° 001/2011 & OAPI).</Text>
-            {accepte && (
-              <>
-                <Text style={s.texte}>Statut d'engagement : Contributeur Individuel Direct</Text>
-                <Text style={s.texte}>Validé le : {profil.termsAcceptedAt ? new Date(profil.termsAcceptedAt).toLocaleDateString('fr-FR', { day: '2-digit', month: 'long', year: 'numeric' }) : 'Enregistré'}</Text>
-                <Text style={s.texte}>Autorisations accordées : Données IA ✓ • Voix {profil.consentVoiceUsage !== false ? '✓' : 'Non'} • Image {profil.consentImageUsage ? '✓' : 'Non'}</Text>
-                <Text style={s.texte}>Mention électronique : {profil.electronicSignature || `Lu et approuvé - ${profil.fullName}`}</Text>
-              </>
-            )}
-            <Pressable style={s.petit} onPress={() => setConditions(true)}><Text style={s.petitTexte}>{accepte ? 'Relire les Conditions' : 'Lire & Accepter les Conditions'}</Text></Pressable>
+            <Text style={s.titre}>Conditions d'utilisation</Text>
+            <Text style={s.discret}>Vos accords se lisent et se retirent dans « Compte & données ».</Text>
+            <Pressable style={s.petit} onPress={() => setConditions(true)}><Text style={s.petitTexte}>Relire les conditions</Text></Pressable>
           </View>
 
           <View style={s.grille}>
@@ -229,6 +218,7 @@ export function ProfilContributeur() {
             <Pressable style={s.petit} onPress={() => emettre('horsligne')}><Text style={s.petitTexte}>Gérer le pack</Text></Pressable>
             <Pressable style={s.alerte} onPress={() => confirmer('Vider le cache hors-ligne ?', async () => { await catalogue.vider(); setNbFiches(0); })}><Text style={s.danger}>Vider le cache hors-ligne</Text></Pressable>
           </View>
+          <MesAccords />
           <MonCompte />
           <Pressable onPress={deconnexion}><Text style={s.danger}>{MYENE.KA_MENE.mot} · Se déconnecter</Text></Pressable>
         </>

@@ -11,7 +11,7 @@ const assembler = (entetes: string[], lignes: unknown[][]) =>
 export const ENTETES_REPONSES = [
   'ID_Contribution', 'Expression_Francaise', 'Texte_Original_Myene', 'Orthographe_Confirmee_Correcte', 'Variante_Orthographique_Proposee',
   'Sens_Francais_Exact', 'Type_Precision_Francaise', 'Signification_Ou_Tournure_Proposee', 'Sens_Secondaire_Ou_Litteral', 'Variante_Dialecte',
-  'Statut_Validation', 'Nom_Contributeur', 'ID_Contributeur', 'Tribu_Contributeur', 'URL_Enregistrement_Audio', 'Duree_Audio_Secondes',
+  'Statut_Validation', 'Nom_Contributeur', 'ID_Contributeur', 'URL_Enregistrement_Audio', 'Duree_Audio_Secondes',
   'Date_Soumission', 'Nom_Validateur', 'Notes_Validation', 'Commentaire_Culturel',
 ];
 
@@ -19,15 +19,15 @@ export function csvReponses(l: Contribution[]): string {
   return assembler(ENTETES_REPONSES, l.map(c => [
     c.id, c.frenchText, c.originalMyeneText, c.isSpellingCorrect ? 'OUI' : 'NON', c.proposedSpelling || '',
     c.isFrenchMeaningExact !== false ? 'OUI' : 'NON', c.frenchMeaningType || 'exact', c.proposedFrenchMeaning || '', c.secondaryMeaning || '',
-    c.dialectVariant || 'enenga', c.status, c.userDisplayName, c.userId, c.userTribe || '', c.audioUrl || '', c.audioDuration || 0,
+    c.dialectVariant || 'enenga', c.status, c.userDisplayName, c.userId, c.audioUrl || '', c.audioDuration || 0,
     c.createdAt, c.validatorDisplayName || '', c.validatorNotes || '', c.comment || '',
   ]));
 }
 
 export const ENTETES_UTILISATEURS = [
   'ID_Utilisateur', 'Nom_Affichage', 'Nom_Complet', 'Email', 'Telephone', 'Role', 'Statut_Compte', 'Conditions_Et_Annexe1_Acceptees',
-  'Autorisation_Donnees_IA', 'Autorisation_Voix', 'Autorisation_Image', 'Association_Partenaire', 'Date_Signature_Consentement', 'Ethnie',
-  'Clan_Paternel', 'Clan_Maternel', 'Village_Origine', 'XP', 'Niveau_Sagesse', 'Nombre_Contributions', 'Nombre_Enregistrements_Audio',
+  'Autorisation_Donnees_IA', 'Autorisation_Voix', 'Autorisation_Image', 'Association_Partenaire', 'Date_Signature_Consentement',
+  'XP', 'Niveau_Sagesse', 'Nombre_Contributions', 'Nombre_Enregistrements_Audio',
   'Nombre_Validations', 'Score_Suspicion', 'Date_Inscription',
 ];
 
@@ -36,7 +36,7 @@ export function csvUtilisateurs(l: UserProfile[]): string {
     u.id, u.displayName, u.fullName, u.email || '', u.phoneNumber || u.contact || '', u.role, u.status,
     u.termsAccepted && u.dataUsageAccepted ? 'OUI' : 'EN_ATTENTE', u.dataUsageAccepted ? 'OUI' : 'NON',
     u.consentVoiceUsage !== false ? 'OUI' : 'NON', u.consentImageUsage ? 'OUI' : 'NON', u.partnerAssociation || '',
-    u.termsAcceptedAt || '', u.tribe, u.paternalClan, u.maternalClan, u.villageOfOrigin, u.xp, u.level,
+    u.termsAcceptedAt || '', u.xp, u.level,
     u.contributionsCount || 0, u.recordingsCount || 0, u.validationsCount || 0, u.suspicionScore || 0, u.createdAt,
   ]));
 }
@@ -52,6 +52,9 @@ export async function toutesLesContributions(statut: ContributionStatus | 'all',
   }
   return out;
 }
+
+/** Réponses utilisables pour l'entraînement : l'auteur n'a pas retiré son accord. */
+export const avecAccordIa = (l: Contribution[]) => l.filter(c => c.accordIa !== false);
 
 export const nomFichierExport = (base: string, ext: 'csv' | 'json', date = new Date()) => `nkala_${base}_${date.toISOString().slice(0, 10)}.${ext}`;
 

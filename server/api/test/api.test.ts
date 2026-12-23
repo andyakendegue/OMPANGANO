@@ -97,10 +97,10 @@ test('création de profil : valeurs initiales, rôle user', async () => {
 
 test('un contributeur ne se donne pas le rôle admin ni des XP (champs protégés ignorés)', async () => {
   const { token, uid } = await newUser();
-  const r = await call('PATCH', '/v1/me', token, { role: 'admin', xp: 99999, status: 'active', badges: ['x'], contributionsCount: 50, villageOfOrigin: 'Ozouri' });
+  const r = await call('PATCH', '/v1/me', token, { role: 'admin', xp: 99999, status: 'active', badges: ['x'], contributionsCount: 50, favoriteItemIds: ['f1'] });
   assert.equal(r.status, 200);
   assert.equal(r.body.role, 'user'); assert.equal(r.body.xp, 0); assert.deepEqual(r.body.badges, []); assert.equal(r.body.contributionsCount, 0);
-  assert.equal(r.body.villageOfOrigin, 'Ozouri');
+  assert.deepEqual(r.body.favoriteItemIds, ['f1']);
   assert.equal((await call('PATCH', `/v1/users/${uid}`, token, { role: 'admin' })).status, 403);
   assert.equal((await call('PUT', '/v1/admins/' + uid, token, { role: 'admin' })).status, 403);
 });
@@ -148,14 +148,17 @@ test('un admin change un rôle, un statut ; rétrograder retire les droits', asy
   assert.equal((await call('PATCH', `/v1/users/${u.uid}`, SUPER, { role: 'bidon' })).status, 400);
 });
 
+/** Origine déjà donnée avec l'accord (la route elle-même est testée dans accords.test.ts). */
+const donnerOrigine = (uid: string, tribe: string) => db.query(`UPDATE users SET data = data || $2::jsonb WHERE id = $1`, [uid, JSON.stringify({ tribe, villageOfOrigin: 'Port-Gentil', paternalClan: 'A' })]);
+
 test('classement public : seulement les champs publics', async () => {
   const u = await newUser();
-  await call('PATCH', '/v1/me', u.token, { contact: '+241000', birthDate: '1990-01-01', tribe: 'Orungu', villageOfOrigin: 'Port-Gentil' });
+  await call('PATCH', '/v1/me', u.token, { contact: '+241000', birthDate: '1990-01-01' });
+  await donnerOrigine(u.uid, 'Orungu');
   const board = (await call('GET', '/v1/leaderboard', u.token)).body as any[];
   const mine = board.find(e => e.id === u.uid);
   assert.ok(mine);
-  assert.equal(mine.villageOfOrigin, 'Port-Gentil');
-  for (const k of ['contact', 'birthDate', 'email', 'role', 'status', 'paternalClan', 'electronicSignature']) assert.ok(!(k in mine), `${k} ne doit pas être public`);
+  for (const k of ['tribe', 'villageOfOrigin', 'contact', 'birthDate', 'email', 'role', 'status', 'paternalClan', 'electronicSignature']) assert.ok(!(k in mine), `${k} ne doit pas être public`);
 });
 
 // ---------------------------------------------------------------- contributions
@@ -207,7 +210,7 @@ test('personne ne valide sa propre contribution (validateur ni admin)', async ()
   const c = await submit(v, await newItem());
   assert.equal((await call('POST', `/v1/contributions/${c}/validate`, v.token, { status: 'approved' })).status, 403);
   await call('GET', '/v1/me', SUPER);
-  await call('PATCH', '/v1/me', SUPER, { termsAccepted: true, dataUsageAccepted: true });
+  await call('PATCH', '/v1/me', SUPER, { termsAccepted: true, dataUsageAccepted: true, birthDate: '1990-01-01' });
   const c2 = await submit({ token: SUPER }, await newItem());
   assert.equal((await call('POST', `/v1/contributions/${c2}/validate`, SUPER, { status: 'approved' })).status, 403);
 });
@@ -227,7 +230,8 @@ test('communauté : liste paginée, filtres ethnie/âge et segments', async () =
   const an = new Date().getUTCFullYear();
   for (let i = 0; i < 5; i++) {
     const u = await newUser(`seg${i}`);
-    await call('PATCH', '/v1/me', u.token, { tribe: i < 3 ? 'Nkomi' : 'Galoa', birthDate: `${an - (i < 3 ? 20 : 40)}-01-01` });
+    await donnerOrigine(u.uid, i < 3 ? 'Nkomi' : 'Galoa');
+    await call('PATCH', '/v1/me', u.token, { birthDate: `${an - (i < 3 ? 20 : 40)}-01-01` });
   }
   const tout = (await call('GET', '/v1/users', adm.token)).body;
   assert.ok(Array.isArray(tout));
@@ -461,7 +465,7 @@ test('GET /v1/games/audio : seulement les voix validées, consentement respecté
   const refus = await newUser('ga');
   // Mineur avec l'accord de son parent (22 nov. 2026) ; l'accord sera retiré après l'enregistrement.
   const mineur = await newUser('ga');
-  await call('PATCH', '/v1/me', mineur.token, { birthDate: '2014-05-01', legalGuardianName: 'Marie, mère', parentalVoiceConsent: true });
+  assert.equal((await call('POST', '/v1/me/inscription', mineur.token, { nomComplet: 'Enfant', contact: '+241', dateNaissance: '2014-05-01', conditions: true, ia: true, voix: true, image: false, signature: 'Marie', accordCompte: true, parent: { nom: 'Marie', lien: 'mère', contact: '+241' } })).status, 200);
   const val = await newUser('ga', { role: 'validator' });
   const jouer = await newUser('ga');
   const item = await newItem({ dialect: 'nkomi', myeneText: 'Mbolo test', frenchText: 'Bonjour test' });
@@ -471,7 +475,7 @@ test('GET /v1/games/audio : seulement les voix validées, consentement respecté
   const d = await submit(mineur, item, { audioStoragePath: `recordings/${mineur.uid}/d.m4a`, audioMimeType: 'audio/mp4' });
   // Autorisations retirées après l'enregistrement : la voix n'est plus réutilisée.
   await call('PATCH', '/v1/me', refus.token, { consentVoiceUsage: false });
-  await call('PATCH', '/v1/me', mineur.token, { parentalVoiceConsent: false });
+  assert.equal((await call('DELETE', '/v1/me/accords/voix', mineur.token)).status, 200);
   const valider = (id: string, status: string, p = 'correct') =>
     call('POST', `/v1/contributions/${id}/validate`, val.token, { status, spellingVerdict: 'correct', pronunciationVerdict: p });
   await valider(a, 'approved'); await valider(b, 'approved'); await valider(d, 'approved');

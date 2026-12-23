@@ -8,8 +8,6 @@ import { couleurs, stylesDyn } from './theme';
 
 if (Platform.OS === 'android') UIManager.setLayoutAnimationEnabledExperimental?.(true);
 
-const TRIBUS = ['Toutes', 'Orungu', 'Mpongwè', 'Galoa', 'Nkomi', 'Enenga', 'Adyumba'];
-const nomTribu = (t: string) => (t === 'Toutes' ? 'Toutes les Ethnies' : t);
 interface Retour { rangGagne: number; xpGagne: number; rang: number }
 
 /** Classement : en-tête du contributeur, badges, podium, transitions de rang animées et simulation d'XP (comme LeaderboardAndRewards du site web). */
@@ -18,7 +16,6 @@ export function Classement() {
   const version = useVersionDonnees();
   const [lignes, setLignes] = useState<LigneClassement[] | null>(null);
   const [erreur, setErreur] = useState<string | null>(null);
-  const [tribu, setTribu] = useState('Toutes');
   const [nom, setNom] = useState('');
   const [boosts, setBoosts] = useState<Record<string, number>>({});
   const [retours, setRetours] = useState<Record<string, Retour>>({});
@@ -41,13 +38,13 @@ export function Classement() {
     if (profil) {
       const ex = m.get(profil.id);
       m.set(profil.id, { ...(ex || { id: profil.id, displayName: profil.displayName, level: profil.level, levelIndex: profil.levelIndex, contributionsCount: 0, recordingsCount: 0, validationsCount: 0, badgesCount: 0 }),
-        xp: Math.max(ex?.xp || 0, profil.xp || 0), tribe: profil.tribe, villageOfOrigin: profil.villageOfOrigin, fullName: profil.fullName } as LigneClassement);
+        xp: Math.max(ex?.xp || 0, profil.xp || 0), fullName: profil.fullName } as LigneClassement);
     }
     const q = nom.trim().toLowerCase();
     return [...m.values()].map(u => { const xp = (u.xp || 0) + (boosts[u.id] || 0); const l = niveauPourXp(xp); return { ...u, xp, level: l.name, levelIndex: l.index }; })
-      .filter(u => (tribu === 'Toutes' || u.tribe === tribu) && (!q || (u.fullName || u.displayName || '').toLowerCase().includes(q) || (u.villageOfOrigin || '').toLowerCase().includes(q)))
+      .filter(u => !q || (u.fullName || u.displayName || '').toLowerCase().includes(q))
       .sort((a, b) => (b.xp || 0) - (a.xp || 0));
-  }, [lignes, profil, boosts, tribu, nom]);
+  }, [lignes, profil, boosts, nom]);
 
   // Détection des gains d'XP et des montées de rang : l'indicateur reste 4,2 s, la liste se réordonne avec une animation.
   useEffect(() => {
@@ -88,7 +85,6 @@ export function Classement() {
         <Text style={s.niv}>Niv. {niveau.index}</Text>
         <Text style={s.nomJoueur}>{profil?.fullName || profil?.displayName || 'Contributeur Nkala'}</Text>
         <Text style={s.discret}>{niveau.name}</Text>
-        <Text style={s.discret}>Ethnie {profil?.tribe || 'Myènè'} • {profil?.villageOfOrigin || 'Village non spécifié'}</Text>
         <Text style={s.xpGrand}>✨ {xpMoi} Points XP</Text>
         <Text style={s.discret}>🔥 Série : {profil?.streakDays || 1} jours</Text>
         <Text style={s.discret}>Vers le niveau suivant  {suivant ? `${xpMoi} / ${suivant.minXp} XP` : 'Niveau MAX'}</Text>
@@ -106,11 +102,6 @@ export function Classement() {
       </View>
 
       <TextInput style={s.champ} placeholder="Chercher un contributeur" placeholderTextColor={couleurs.discret} value={nom} onChangeText={setNom} />
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
-        {TRIBUS.map(t => (
-          <Pressable key={t} onPress={() => setTribu(t)} style={[s.puce, tribu === t && s.puceActive]}><Text style={[s.puceTexte, tribu === t && { color: '#fff', fontWeight: '700' }]}>{nomTribu(t)}</Text></Pressable>
-        ))}
-      </ScrollView>
 
       {tries.length >= 3 && (
         <View style={s.podium}>
@@ -119,7 +110,6 @@ export function Classement() {
               <Text style={{ fontSize: 22 }}>{i === 1 ? '👑' : i === 0 ? '🥈' : '🥉'}</Text>
               <Text style={s.nomPodium} numberOfLines={1}>{nomDe(u)}</Text>
               <Text style={s.xp}>{u.xp} XP</Text>
-              <Text style={s.discret}>{u.tribe}</Text>
             </View>
           ))}
         </View>
@@ -132,7 +122,7 @@ export function Classement() {
             <Text style={s.rang}>{rang <= 3 ? ['🥇', '🥈', '🥉'][rang - 1] : `#${rang}`}</Text>
             <View style={{ flex: 1 }}>
               <Text style={s.nom} numberOfLines={1}>{nomDe(u)}{moi ? '  (Vous)' : ''}</Text>
-              <Text style={s.discret} numberOfLines={1}>{[u.tribe, u.villageOfOrigin, u.level].filter(Boolean).join(' · ')}</Text>
+              <Text style={s.discret} numberOfLines={1}>{u.level}</Text>
               {r && <Text style={s.retour}>{r.rangGagne > 0 ? `▲ +${r.rangGagne} rang${r.rangGagne > 1 ? 's' : ''} ` : ''}{r.xpGagne > 0 ? `+${r.xpGagne} XP` : ''}</Text>}
             </View>
             <Text style={s.xp}>{u.xp} XP</Text>

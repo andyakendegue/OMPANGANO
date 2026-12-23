@@ -25,6 +25,9 @@ export async function fusionnerComptes(q: Queryable, de: string, vers: string): 
   await q.query(`UPDATE votes SET user_id = $2 WHERE user_id = $1 AND sondage_id NOT IN (SELECT sondage_id FROM votes WHERE user_id = $2)`, [de, vers]);
   await q.query(`DELETE FROM votes WHERE user_id = $1`, [de]);
   await q.query(`UPDATE contenus SET owner_id = $2 WHERE owner_id = $1`, [de, vers]);
+  // Accords : l'historique suit ; ceux du compte principal restent seuls en vigueur. L'origine du compte retiré est effacée.
+  await q.query(`UPDATE accords SET retire_le = clock_timestamp() WHERE user_id = $1 AND retire_le IS NULL`, [de]);
+  await q.query(`UPDATE accords SET user_id = $2 WHERE user_id = $1`, [de, vers]);
   // Progression : leçons et unités réunies, séries et compteurs au plus fort
   const pa = (await q.query<any>(`SELECT data FROM progression WHERE user_id = $1`, [de]))[0]?.data, pb = (await q.query<any>(`SELECT data FROM progression WHERE user_id = $1`, [vers]))[0]?.data;
   if (pa) {
@@ -39,7 +42,7 @@ export async function fusionnerComptes(q: Queryable, de: string, vers: string): 
     await q.query(`INSERT INTO progression (user_id, data) VALUES ($1,$2) ON CONFLICT (user_id) DO UPDATE SET data = EXCLUDED.data, updated_at = clock_timestamp()`, [vers, JSON.stringify(m)]);
     await q.query(`DELETE FROM progression WHERE user_id = $1`, [de]);
   }
-  await q.query(`UPDATE users SET deleted_at = clock_timestamp(), data = data - 'phone' WHERE id = $1`, [de]);
+  await q.query(`UPDATE users SET deleted_at = clock_timestamp(), origine_a_confirmer = NULL, origine_mise_de_cote_le = NULL, data = data - 'phone' - 'tribe' - 'paternalClan' - 'maternalClan' - 'villageOfOrigin' - 'accordOrigine' WHERE id = $1`, [de]);
   return { xp: Number(src.xp) };
 }
 

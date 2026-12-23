@@ -22,6 +22,8 @@ import { deriverCles } from './cles.ts';
 import { empreinteCompte, registerDonnees } from './donnees.ts';
 import { estJetonSession, fournisseurParDefaut, lireSession, type FournisseurSms } from './sms.ts';
 import { registerContenus } from './contenus.ts';
+import { accordParentRequis } from '../../../packages/noyau/src/accords.ts';
+import { CHAMPS_ACCORDS, filtrerPatchAccords, MESSAGE_ACCORD_PARENT, ORIGINE_CONTRIBUTION, registerAccords } from './accords.ts';
 import { registerJeux } from './jeux.ts';
 import { registerAzeva } from './azeva.ts';
 import { registerServices } from './services.ts';
@@ -376,10 +378,10 @@ export async function buildApp(deps: Deps): Promise<FastifyInstance> {
   app.patch('/v1/me', async (req) => {
     const body = (req.body || {}) as Record<string, unknown>;
     // Champs protégés ignorés (jamais d'erreur : un ancien client peut encore les envoyer)
-    const safe = cleanData(stripProtectedUserFields(body as Partial<UserProfile>, 'user') as Record<string, unknown>, ['email', 'createdAt', 'role', 'sessionsRevoqueesAvant']);
+    const safe = cleanData(stripProtectedUserFields(body as Partial<UserProfile>, 'user') as Record<string, unknown>, ['email', 'createdAt', 'role', 'sessionsRevoqueesAvant', ...CHAMPS_ACCORDS]);
     const row = await db.tx(async q => {
-      await ensureUser(q, req.auth!);
-      await q.query(`UPDATE users SET data = data || $2::jsonb WHERE id = $1`, [req.auth!.uid, JSON.stringify(safe)]);
+      const u = await ensureUser(q, req.auth!);
+      await q.query(`UPDATE users SET data = data || $2::jsonb WHERE id = $1`, [req.auth!.uid, JSON.stringify(await filtrerPatchAccords(q, req.auth!.uid, u.data, safe))]);
       return (await q.query<any>(`SELECT * FROM users WHERE id = $1`, [req.auth!.uid]))[0];
     });
     // Accord de voix (ou accord parental) modifié : les cours suivent.
@@ -474,13 +476,15 @@ export async function buildApp(deps: Deps): Promise<FastifyInstance> {
     const limit = Math.min(Math.max(Number(qs.limit) || 30, 1), 100);
     const offset = Math.max(Number(qs.offset) || 0, 0);
     const rows = await db.query<any>(
-      `SELECT * FROM contributions WHERE deleted_at IS NULL AND ($1 = 'all' OR status = $1)
-       ORDER BY created_at, id LIMIT $2 OFFSET $3`,
+      `SELECT c.*, COALESCE(u.data->>'dataUsageAccepted', 'true') <> 'false' AS accord_ia
+         FROM contributions c LEFT JOIN users u ON u.id = c.user_id WHERE c.deleted_at IS NULL AND ($1 = 'all' OR c.status = $1)
+        ORDER BY c.created_at, c.id LIMIT $2 OFFSET $3`,
       [status, limit, offset]
     );
     const counts: Record<string, number> = {};
     for (const r of await db.query<any>(`SELECT status, count(*) AS n FROM contributions WHERE deleted_at IS NULL GROUP BY status`)) counts[r.status] = Number(r.n);
-    return { records: rows.map(contributionRow), counts };
+    // accordIa : false quand l'auteur a retiré son accord ; ses réponses sont exclues des exports.
+    return { records: rows.map(r => ({ ...contributionRow(r), accordIa: r.accord_ia })), counts };
   });
 
   // Jeux sonores : enregistrements VALIDÉS (contribution approuvée, voix non contestée) dont l'auteur n'a pas retiré
@@ -512,7 +516,7 @@ export async function buildApp(deps: Deps): Promise<FastifyInstance> {
   // Contributions approuvées (ou texte approuvé) seulement, sans identité de contributeur.
   app.get('/v1/items/annotations', async () => {
     const rows = await db.query<any>(
-      `SELECT c.item_id, c.data->>'dialectVariant' AS variant, u.data->>'tribe' AS user_tribe,
+      `SELECT c.item_id, c.data->>'dialectVariant' AS variant,
               c.data->>'proposedSpelling' AS spelling, c.data->>'proposedFrenchMeaning' AS french_meaning,
               c.data->>'secondaryMeaning' AS secondary
          FROM contributions c
@@ -521,7 +525,7 @@ export async function buildApp(deps: Deps): Promise<FastifyInstance> {
         ORDER BY c.created_at DESC LIMIT 5000`
     );
     return rows.map(r => ({
-      itemId: r.item_id, variant: r.variant || r.user_tribe || null, spelling: r.spelling || null,
+      itemId: r.item_id, variant: r.variant || null, spelling: r.spelling || null,
       frenchMeaning: r.french_meaning || null, secondaryMeaning: r.secondary || null
     }));
   });
@@ -529,8 +533,7 @@ export async function buildApp(deps: Deps): Promise<FastifyInstance> {
   app.get('/v1/leaderboard', async () => {
     const rows = await db.query<any>(`SELECT * FROM leaderboard ORDER BY xp DESC, id LIMIT 500`);
     return rows.map(r => ({
-      id: r.id, displayName: r.display_name, fullName: r.full_name, photoURL: r.photo_url, tribe: r.tribe,
-      villageOfOrigin: r.village_of_origin, xp: r.xp, level: r.level, levelIndex: r.level_index,
+      id: r.id, displayName: r.display_name, fullName: r.full_name, photoURL: r.photo_url, xp: r.xp, level: r.level, levelIndex: r.level_index,
       contributionsCount: r.contributions_count, recordingsCount: r.recordings_count,
       validationsCount: r.validations_count, badgesCount: r.badges_count, updatedAt: iso(r.updated_at)
     }));
@@ -578,8 +581,8 @@ export async function buildApp(deps: Deps): Promise<FastifyInstance> {
     const a = await actorOf(req);
     if (!a.isAdmin) fail(403, 'Réservé aux administrateurs.');
     const rows = await db.query<any>(
-      `SELECT c.id, c.item_id, c.user_id, c.status, c.audio_storage_path, c.created_at, c.data, i.category AS theme
-         FROM contributions c LEFT JOIN items i ON i.id = c.item_id WHERE c.deleted_at IS NULL`);
+      `SELECT c.id, c.item_id, c.user_id, c.status, c.audio_storage_path, c.created_at, c.data, i.category AS theme, u.data->>'tribe' AS ethnie
+         FROM contributions c LEFT JOIN items i ON i.id = c.item_id LEFT JOIN users u ON u.id = c.user_id WHERE c.deleted_at IS NULL`);
     const totalItems = Number((await db.query<any>(`SELECT count(*)::int AS n FROM items WHERE deleted_at IS NULL`))[0]?.n || 0);
     const dec = (n: number) => Math.round(n * 100) / 100;
     const vide = () => ({ contributions: 0, approuvees: 0, enregistrements: 0, secondes: 0, secondesApprouvees: 0, contributeurs: new Set<string>() });
@@ -602,7 +605,7 @@ export async function buildApp(deps: Deps): Promise<FastifyInstance> {
       const audio = !!r.audio_storage_path;
       const sec = audio ? Math.max(0, Number(d.audioDuration) || 0) : 0;
       cumul(global, r, sec, audio);
-      cumul((parEthnie[d.userTribe || 'inconnue'] ||= vide()), r, sec, audio);
+      cumul((parEthnie[r.ethnie || 'inconnue'] ||= vide()), r, sec, audio);
       cumul((parTheme[r.theme || 'autre'] ||= vide()), r, sec, audio);
       parStatut[r.status] = (parStatut[r.status] || 0) + 1;
       if (r.item_id) { questions.add(r.item_id); if (r.status === 'approved') questionsApprouvees.add(r.item_id); }
@@ -681,7 +684,7 @@ export async function buildApp(deps: Deps): Promise<FastifyInstance> {
       }
       if (body.weeklyProgress !== undefined) set('weekly_progress', JSON.stringify(body.weeklyProgress || {}));
       if (body.completedChallenges !== undefined) set('completed_challenges', JSON.stringify(body.completedChallenges || []));
-      const rest = cleanData(body, [...PROTECTED_USER_FIELDS, 'email', 'createdAt', 'sessionsRevoqueesAvant']);
+      const rest = cleanData(body, [...PROTECTED_USER_FIELDS, 'email', 'createdAt', 'sessionsRevoqueesAvant', ...CHAMPS_ACCORDS]);
       if (Object.keys(rest).length) set('data', JSON.stringify({ ...cur.data, ...rest }));
       if (sets.length) await q.query(`UPDATE users SET ${sets.join(', ')} WHERE id = $1`, vals);
       if (body.role !== undefined) {
@@ -845,6 +848,8 @@ export async function buildApp(deps: Deps): Promise<FastifyInstance> {
       if (user.status === 'suspended') fail(403, 'Compte suspendu.');
       const u = userRow(user);
       if (!u.termsAccepted || !u.dataUsageAccepted) fail(403, 'Le consentement aux conditions et à l\'usage des données est requis.');
+      // 429 et non 403 : une ancienne version de l'app garde alors la contribution dans sa file au lieu de l'effacer du téléphone.
+      if (accordParentRequis(u as any)) fail(429, MESSAGE_ACCORD_PARENT);
       if (body.audioStoragePath && !voixAutorisee(u as any)) fail(403, MESSAGE_VOIX_REFUSEE);
       const prior = (await q.query<any>(`SELECT * FROM contributions WHERE id = $1`, [id]))[0];
       if (prior) {
@@ -852,7 +857,7 @@ export async function buildApp(deps: Deps): Promise<FastifyInstance> {
         if (prior.user_id !== uid) fail(409, 'Identifiant déjà utilisé.');
         return prior;
       }
-      const data = cleanData(body, CONTRIBUTION_SERVER_FIELDS);
+      const data = cleanData(body, [...CONTRIBUTION_SERVER_FIELDS, ...ORIGINE_CONTRIBUTION]);
       delete data.itemId; delete data.audioStoragePath; delete data.audioMimeType;
       data.createdAt = body.createdAt && !Number.isNaN(Date.parse(body.createdAt)) ? body.createdAt : new Date().toISOString();
       const created = await q.query<any>(
@@ -880,7 +885,7 @@ export async function buildApp(deps: Deps): Promise<FastifyInstance> {
         const err = mediaPathError(body.audioStoragePath, cur.user_id, false, 'recording');
         if (err) fail(400, err);
       }
-      const data = cleanData(body, [...CONTRIBUTION_SERVER_FIELDS, 'itemId', 'audioStoragePath', 'audioMimeType']);
+      const data = cleanData(body, [...CONTRIBUTION_SERVER_FIELDS, ...ORIGINE_CONTRIBUTION, 'itemId', 'audioStoragePath', 'audioMimeType']);
       await q.query(
         `UPDATE contributions SET data = (CASE WHEN $3::text IS NULL THEN data ELSE data - 'audioVide' END) || $2::jsonb,
                 audio_storage_path = COALESCE($3, audio_storage_path), audio_mime_type = COALESCE($4, audio_mime_type)
@@ -1060,9 +1065,7 @@ export async function buildApp(deps: Deps): Promise<FastifyInstance> {
     if (table === 'items' && (!ligne || ligne.deleted_at || ligne.m !== data.myeneText || ligne.f !== data.frenchText)) {
       await journaliser(q, [{ itemId: id, action: ligne ? 'modifie' : 'cree', acteur: a.auth.uid, source: 'put', ancienMyene: ligne?.m ?? null, nouveauMyene: str(data.myeneText) ? (data.myeneText as string) : null, ancienFrancais: ligne?.f ?? null, nouveauFrancais: str(data.frenchText) ? (data.frenchText as string) : null, dateClient: str(body.updatedAt) ? (body.updatedAt as string) : null }]);
     }
-    if (table === 'clans' || table === 'villages') {
-      await q.query(`UPDATE ${table} SET data = jsonb_set(data, '{createdBy}', to_jsonb($2::text)) WHERE id = $1 AND NOT (data ? 'createdBy')`, [id, a.auth.uid]);
-    }
+    // Clans et villages : l'auteur n'est plus gardé (23 déc. 2026), il disait à tous à quel clan appartient un compte.
     if (table === 'admins') {
       /* La table admins est tenue par PATCH /v1/users/:id ; l'écriture directe reste réservée aux admins. */
     }
@@ -1262,6 +1265,7 @@ export async function buildApp(deps: Deps): Promise<FastifyInstance> {
     acteur: async (req: FastifyRequest) => { const a = await actorOf(req); return { auth: a.auth, isAdmin: a.isAdmin, isStaff: a.isStaff, role: a.role, status: a.status }; },
     ensureUser, notify, env: process.env, sms: deps.sms ?? fournisseurParDefaut(), ia: deps.ia ?? fournisseurIaParDefaut(), embed: deps.embed ?? fournisseurEmbeddingParDefaut(), secret, cles: deriverCles(secret)
   };
+  registerAccords(nk, majSons);
   registerContenus(nk, storage);
   registerJeux(nk);
   registerAzeva(nk);

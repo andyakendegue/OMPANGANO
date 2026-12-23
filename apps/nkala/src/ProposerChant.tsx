@@ -12,13 +12,14 @@ import { consentementDonne, construireContribution, voixAutorisee, type Question
 import { useAuth } from './AuthProvider';
 import { soumettre } from './fileAttente';
 import { Bouton, Carte, Champ, Ecran, Entete, EtatVide, Ic, Mascotte, Onde, Puce, T } from './kit';
-import { useTheme } from './Prefs';
+import { usePrefs, useTheme } from './Prefs';
 
 export const GENRE_CHANT = 'chant_enfance';
 
 export function ProposerChant({ retour }: { retour: () => void }) {
   const { c } = useTheme();
   const { profil } = useAuth();
+  const { prefs } = usePrefs();
   const rec = useAudioRecorder(RecordingPresets.HIGH_QUALITY);
   const [etat, setEtat] = useState<'attente' | 'enreg' | 'fait' | 'refus'>('attente');
   const [uri, setUri] = useState<string | null>(null);
@@ -53,7 +54,7 @@ export function ProposerChant({ retour }: { retour: () => void }) {
     setEnvoi('encours');
     try {
       const id = `chant-${profil.id.slice(0, 8)}-${Date.now()}`;
-      const fiche = { id, myeneText: paroles.trim(), frenchText: sens.trim(), dialect: profil.tribe || 'orungu', category: GENRE_CHANT } as unknown as QuestionnaireItem;
+      const fiche = { id, myeneText: paroles.trim(), frenchText: sens.trim(), dialect: prefs.variante || 'orungu', category: GENRE_CHANT } as unknown as QuestionnaireItem;
       const contribution = construireContribution(profil, fiche, {
         orthographeCorrecte: true, sensFrancaisExact: true, dureeAudio: 0, mimeAudio: 'audio/mp4',
         commentaire: `Chant de notre enfance : « ${titre.trim()} »${deQui.trim() ? ` ; appris de : ${deQui.trim()}` : ''}.`,

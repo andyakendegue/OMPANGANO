@@ -100,7 +100,7 @@ function CarteModeration({ c, surFait }: { c: Contribution; surFait: () => void 
       <Text style={s.texteClair}>« {c.frenchText} »</Text>
       <Text style={s.texte}>Texte initial Myènè : <Text style={{ fontWeight: '800', color: couleurs.ambre }}>{c.originalMyeneText}</Text></Text>
       <Text style={s.nom}>{c.userDisplayName}</Text>
-      <Text style={s.discret}>{c.userTribe ? `Ethnie ${c.userTribe}` : 'Ethnie non renseignée'} • {new Date(c.createdAt).toLocaleDateString()}</Text>
+      <Text style={s.discret}>{c.dialectVariant ? `Variante ${c.dialectVariant}` : 'Variante non précisée'} • {new Date(c.createdAt).toLocaleDateString()}</Text>
 
       <View style={s.colonne}>
         <View style={s.ligneSimple}>
@@ -168,8 +168,8 @@ export function Moderation() {
     const t = q.trim().toLowerCase();
     return (file?.records || []).filter(c =>
       c.userId !== profil?.id && !(c.audioVide && c.status === 'pending') &&
-      (tribu === 'all' || tribuDuDialecte(c.userTribe) === tribu || tribuDuDialecte(c.dialectVariant) === tribu) &&
-      (!t || `${c.frenchText} ${c.originalMyeneText} ${c.proposedSpelling} ${c.proposedFrenchMeaning} ${c.secondaryMeaning} ${c.userDisplayName} ${c.userTribe}`.toLowerCase().includes(t)));
+      (tribu === 'all' || tribuDuDialecte(c.dialectVariant) === tribu) &&
+      (!t || `${c.frenchText} ${c.originalMyeneText} ${c.proposedSpelling} ${c.proposedFrenchMeaning} ${c.secondaryMeaning} ${c.userDisplayName} ${c.dialectVariant}`.toLowerCase().includes(t)));
   }, [file, q, tribu, profil?.id]);
 
   const n = (st: string) => (file?.counts as Record<string, number> | undefined)?.[st] || 0;
@@ -325,7 +325,7 @@ export function Utilisateurs() {
           <Pressable onPress={() => setOuvert(ouvert === u.id ? null : u.id)} style={s.ligneSimple}>
             <View style={{ flex: 1 }}>
               <Text style={s.nom} numberOfLines={1}>{u.fullName || u.displayName}</Text>
-              <Text style={s.discret} numberOfLines={1}>{u.email} · {u.tribe || 'Autre'} · {LIBELLE_ROLE[u.role]} · {LIBELLE_COMPTE[u.status]} · {u.xp} XP</Text>
+              <Text style={s.discret} numberOfLines={1}>{u.email} · {LIBELLE_ROLE[u.role]} · {LIBELLE_COMPTE[u.status]} · {u.xp} XP</Text>
             </View>
             <Text style={s.lien}>{ouvert === u.id ? '▲' : '▼'}</Text>
           </Pressable>

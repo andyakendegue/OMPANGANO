@@ -25,7 +25,7 @@ export const TEXTES_CONDITIONS: Record<string, BlocTexte[]> = {
     },
     {
       "type": "p",
-      "texte": "Conformément à la loi gabonaise n° 001/2011 et aux prescriptions de la CNPDCP, je dispose à tout moment d'un droit d'accès, de rectification, de suppression (sous 60 jours) et de retrait de mon consentement. Mes données brutes ne sont jamais revendues à des tiers."
+      "texte": "Conformément à la loi gabonaise n° 001/2011 modifiée par la loi n° 025/2023 et aux prescriptions de l'APDPVP, je dispose à tout moment d'un droit d'accès, de rectification, de suppression (sous 60 jours) et de retrait de mon consentement. Mes données brutes ne sont jamais revendues à des tiers."
     },
     {
       "type": "p",
@@ -147,11 +147,11 @@ export const TEXTES_CONDITIONS: Record<string, BlocTexte[]> = {
     },
     {
       "type": "h4",
-      "texte": "Article 5 – Protection des Données Personnelles (Loi n° 001/2011 & CNPDCP)"
+      "texte": "Article 5 – Protection des Données Personnelles (Loi n° 001/2011 modifiée par la loi n° 025/2023, APDPVP)"
     },
     {
       "type": "p",
-      "texte": "Le traitement des données personnelles respecte la loi gabonaise n° 001/2011 du 25 septembre 2011 relative à la protection des données à caractère personnel ainsi que les prescriptions de la Commission Nationale pour la Protection des Données à Caractère Personnel (CNPDCP)."
+      "texte": "Le traitement des données personnelles respecte la loi gabonaise n° 001/2011 du 25 septembre 2011, modifiée par la loi n° 025/2023, relative à la protection des données à caractère personnel ainsi que les prescriptions de l'Autorité pour la Protection des Données Personnelles et de la Vie Privée (APDPVP)."
     },
     {
       "type": "p",

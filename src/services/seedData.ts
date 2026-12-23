@@ -1012,16 +1012,6 @@ export function calculateSuspicionScore(user: Partial<UserProfile>): { score: nu
     reasons.push('Inscrit depuis plus de 48h sans aucune contribution linguistique');
   }
 
-  if (!user.paternalClan || !user.maternalClan || user.paternalClan === user.maternalClan) {
-    score += 25;
-    reasons.push('Anomalie généalogique (clans identiques ou absents)');
-  }
-
-  if (!user.villageOfOrigin || user.villageOfOrigin.length < 3) {
-    score += 20;
-    reasons.push('Village d’origine non spécifié ou invalide');
-  }
-
   if (daysSinceCreation >= 5 && contribs < 2) {
     score += 20;
     reasons.push('Stagnation prolongée après démarrage');

@@ -2,6 +2,8 @@
  * Contenus pilotés par fichiers JSON/CSV : lecture publique des contenus publiés, import/export par l'administration,
  * contenus d'utilisateurs (annonces, signalements, idées…) avec modération, sondages, réglages et interrupteurs.
  */
+import { accordParentRequis } from '../../../packages/noyau/src/accords.ts';
+import { MESSAGE_ACCORD_PARENT } from './accords.ts';
 import { SCHEMAS, schemaDe, estPrivee } from '../../../packages/noyau/src/contenu/schemas.ts';
 import { validerTarifCours } from '../../../packages/noyau/src/coursDistance.ts';
 import { validerLignes, validerTexte, modeleCsv } from '../../../packages/noyau/src/contenu/valider.ts';
@@ -234,6 +236,7 @@ export function registerContenus({ app, db, fail, acteur, notify, env }: Ctx, st
     const cfg = collectionUtilisateur(collection);
     const a = await acteur(req);
     if (a.status === 'suspended') return fail(403, 'Compte suspendu.');
+    if (accordParentRequis((await db.query<any>(`SELECT data FROM users WHERE id = $1`, [a.auth.uid]))[0]?.data)) return fail(403, MESSAGE_ACCORD_PARENT);
     const corps = (req.body || {}) as Record<string, unknown>;
     if (collection === COLLECTION_LIEUX) {
       const r = await preparerLieu(db, storage, a.auth.uid, corps);

@@ -27,7 +27,7 @@ export const envoyerPartie = (p: { jeuId: string; bonnes: number; erreurs: numbe
   api<ResultatXp & { score: number; succesDebloques: { id: string; titre: string; xp: number }[]; serie: number; defiRempli: boolean }>('POST', '/v1/jeux/partie', p);
 export const envoyerChapitre = (livreId: string, chapitreId: string, bonnes: number, sur: number) =>
   api<ResultatXp & { premiereFois: boolean; succesDebloques: { id: string; titre: string; xp: number }[]; serie: number; chapitresLus: number }>('POST', '/v1/bibliotheque/chapitre', { livreId, chapitreId, bonnes, sur });
-export interface LigneClassementJeux { rang: number; id: string; nom: string; tribu: string | null; points: number; parties: number; moi: boolean }
+export interface LigneClassementJeux { rang: number; id: string; nom: string; points: number; parties: number; moi: boolean }
 export const chargerClassementJeux = (portee: string, groupe: string, jeu?: string) =>
   api<{ classement: LigneClassementJeux[]; maPlace: number | null }>('GET', `/v1/jeux/classement?portee=${portee}&groupe=${groupe}${jeu ? `&jeu=${encodeURIComponent(jeu)}` : ''}`);
 export const chargerMotDuJour = () => api<{ jour: string; mot: { id: string; myene: string; francais: string; audio?: string | null } | null }>('GET', '/pub/mot-du-jour');

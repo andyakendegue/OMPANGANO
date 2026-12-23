@@ -472,9 +472,11 @@ export function TestNiveau({ parcours, unites, lecons, exercices, onFini, onQuit
   const { c } = useTheme();
   const questions = useMemo(() => composerTestNiveau(parcours, unites, lecons, exercices), [parcours, unites, lecons, exercices]);
   const [demarre, setDemarre] = useState(false);
-  // Lot 9 du cursus v3 : première question pour l'adulte, « Parles-tu déjà orungu ? » (null : pas encore répondu).
+  // Lot 9 du cursus v3 : première question pour l'adulte, « Parles-tu déjà nkomi ? » selon la variété choisie (null : pas encore répondu).
   const [locuteur, setLocuteur] = useState<boolean | null>(null);
   const [reponses, setReponses] = useState<boolean[]>([]);
+  // La question suit la variété choisie avant le premier cours ; sans choix, elle parle du myènè.
+  const langue = prefs.varianteChoisie ? libelleDialecte(prefs.variante).toLowerCase() : 'myènè';
   const enfant = prefs.mode === 'enfant';
   if (enfant) {
     const naissance = profil?.birthDate ? new Date(profil.birthDate).getTime() : NaN;
@@ -494,7 +496,7 @@ export function TestNiveau({ parcours, unites, lecons, exercices, onFini, onQuit
     <Ecran>
       <View style={{ alignItems: 'center', gap: 12 }}>
         <Mascotte taille={120} humeur="parle" />
-        <T v="titre" style={{ textAlign: 'center' }}>Parles-tu déjà orungu ?</T>
+        <T v="titre" style={{ textAlign: 'center' }}>Parles-tu déjà {langue} ?</T>
         <T v="corps" style={{ textAlign: 'center' }}>Si tu le parles déjà, Kak'Igonjo regarde ce que tu sais écrire, puis tu apprends à écrire ce que tu dis.</T>
       </View>
       <Bouton label="Oui, je le parle" variante="ambre" onPress={() => setLocuteur(true)} />

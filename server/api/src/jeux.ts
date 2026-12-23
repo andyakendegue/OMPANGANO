@@ -291,21 +291,19 @@ export function registerJeux({ app, db, fail, acteur, ensureUser, notify, cles }
     const a = await acteur(req);
     const { portee = 'semaine', groupe = 'tous', jeu, niveau } = req.query as Record<string, string>;
     const depuis = portee === 'jour' ? `s.jour = current_date` : portee === 'mois' ? `s.at > clock_timestamp() - interval '30 days'` : portee === 'tout' ? 'true' : `s.at > clock_timestamp() - interval '7 days'`;
-    const moi = (await db.query<any>(`SELECT data FROM users WHERE id = $1`, [a.auth.uid]))[0]?.data ?? {};
     const params: unknown[] = [];
     let filtre = '';
     if (jeu) { params.push(jeu); filtre += ` AND s.jeu_id = $${params.length}`; }
     if (Number(niveau) >= 1) { params.push(Number(niveau)); filtre += ` AND s.niveau = $${params.length}`; }
-    if (groupe === 'ethnie' && moi.tribe) { params.push(moi.tribe); filtre += ` AND u.data->>'tribe' = $${params.length}`; }
-    if (groupe === 'village' && moi.villageOfOrigin) { params.push(moi.villageOfOrigin); filtre += ` AND u.data->>'villageOfOrigin' = $${params.length}`; }
+    // Plus de classement par ethnie ni par village (23 déc. 2026) : il montrait l'origine des autres joueurs.
     if (groupe === 'amis') {
       const d = await lireProgression(db, a.auth.uid);
       params.push([a.auth.uid, ...d.amis]); filtre += ` AND s.user_id = ANY($${params.length}::text[])`;
     }
     const rows = await db.query<any>(
-      `SELECT s.user_id AS id, COALESCE(u.data->>'displayName', 'Joueur') AS nom, u.data->>'tribe' AS tribu, sum(s.score)::int AS points, count(*)::int AS parties
+      `SELECT s.user_id AS id, COALESCE(u.data->>'displayName', 'Joueur') AS nom, sum(s.score)::int AS points, count(*)::int AS parties
        FROM scores s JOIN users u ON u.id = s.user_id AND u.deleted_at IS NULL AND u.status <> 'suspended'
-       WHERE ${depuis} ${filtre} GROUP BY s.user_id, u.data->>'displayName', u.data->>'tribe' ORDER BY points DESC, s.user_id LIMIT 50`, params);
+       WHERE ${depuis} ${filtre} GROUP BY s.user_id, u.data->>'displayName' ORDER BY points DESC, s.user_id LIMIT 50`, params);
     const classement = rows.map((r, i) => ({ rang: i + 1, ...r, moi: r.id === a.auth.uid }));
     return { portee, groupe, classement, maPlace: classement.find(r => r.moi)?.rang ?? null };
   });
