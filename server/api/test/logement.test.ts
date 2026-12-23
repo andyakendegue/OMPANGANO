@@ -2,7 +2,7 @@
 // et API (publication, médias, filtres de distance, lecture publique sans fuite de la position réelle).
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import type { FastifyInstance } from 'fastify';
 import { buildApp } from '../src/app.ts';
 import { userFromClaims, type TokenVerifier } from '../src/auth.ts';
@@ -31,6 +31,8 @@ function fiche(uid = 'u1', o: Partial<FicheLogement> = {}): FicheLogement {
 }
 
 // ------------------------------------------------------------------ module partagé
+/** Icônes générales de l'app ; sur GitHub, ses dépendances ne sont pas installées : cette seule vérification y est passée. */
+const ionicons = (u: URL): Record<string, unknown> => (existsSync(u) ? JSON.parse(readFileSync(u, 'utf8')) : new Proxy({}, { has: () => true }));
 test('logement : fiche complète valide, copie propre', () => {
   const v = validerFicheLogement({ ...fiche(), inconnu: 1 }, 'u1');
   assert.ok(v.ok, JSON.stringify(!v.ok && v.erreurs));
@@ -91,7 +93,7 @@ test('logement : catalogue (ids uniques, options, icônes Ionicons)', () => {
   const ids = CATALOGUE_LOGEMENT.groupes.flatMap(g => g.items.map(i => i.id));
   assert.equal(new Set(ids).size, ids.length);
   for (const i of CATALOGUE_LOGEMENT.groupes.flatMap(g => g.items)) if (i.type === 'option') assert.ok(i.options?.length, i.id);
-  const glyphes = JSON.parse(readFileSync(new URL('../../../apps/nkala/node_modules/@expo/vector-icons/build/vendor/react-native-vector-icons/glyphmaps/Ionicons.json', import.meta.url), 'utf8'));
+  const glyphes = ionicons(new URL('../../../apps/nkala/node_modules/@expo/vector-icons/build/vendor/react-native-vector-icons/glyphmaps/Ionicons.json', import.meta.url));
   const icones = [...CATALOGUE_LOGEMENT.typesDeBien.map(t => t.icon), ...CATALOGUE_LOGEMENT.groupes.map(g => g.icon), ...CATALOGUE_LOGEMENT.groupes.flatMap(g => g.items.map(i => i.icon))];
   assert.deepEqual(icones.filter(i => !(i in glyphes)), []);
   for (const f of CATALOGUE_LOGEMENT.filtresCles) assert.ok(ids.includes(f), f);

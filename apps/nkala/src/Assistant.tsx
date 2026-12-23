@@ -27,6 +27,10 @@ const CLE_REPONSES_MYENE = 'nkala_kakigonjo_reponses_myene';
 
 /** Ouvre le chat flottant depuis n'importe quel écran (carte « Parler à Kak'Igonjo » d'Onênji, par exemple). */
 
+/** Écrans plein écran (carte du village) : le vieil homme s'efface tant qu'ils sont ouverts. */
+let caches = 0; const surCache = new Set<() => void>();
+export function useCacherAssistant() { useEffect(() => { caches++; surCache.forEach(f => f()); return () => { caches--; surCache.forEach(f => f()); }; }, []); }
+function useAssistantCache() { const [n, setN] = useState(caches); useEffect(() => { const f = () => setN(caches); surCache.add(f); f(); return () => { surCache.delete(f); }; }, []); return n > 0; }
 export function ouvrirAssistant() { ecouteurs.forEach(f => f()); }
 
 // Le dessin du vieux sage est dans KakIgonjo.tsx (partagé avec la mascotte du kit).
@@ -236,6 +240,7 @@ export function AssistantFlottant() {
   const nouveauChat = useCallback(() => { setVue('chat'); setChat(null); setBulles([accueil()]); setRefus(null); setErreur(null); }, [nomProfil]);
   const rafraichir = useCallback(async () => { try { const r = await listerChats(); setChats(r.chats); return r.chats; } catch { return null; } }, []);
 
+  const cache = useAssistantCache();
   // À la première ouverture : reprendre le chat le plus récent. Changement de compte : tout oublier.
   useEffect(() => { charges.current = false; setChats([]); nouveauChat(); }, [uid, nouveauChat]);
   // Le modèle dort après 5 minutes sans question : on le réveille dès l'ouverture, pendant que l'utilisateur écrit.
@@ -303,7 +308,7 @@ export function AssistantFlottant() {
   };
 
   // Outils internes : pas d'assistant par-dessus.
-  if (/^\/(admin|validation)/.test(chemin)) return null;
+  if (/^\/(admin|validation)/.test(chemin) || cache) return null;
 
   // Géométrie : au-dessus de la barre d'onglets (et du mini-lecteur), ou du clavier.
   const bas = clavier > 0 ? clavier + 10 : 57 + Math.max(ins.bottom, 10) + (courant ? 68 : 0) + 12;

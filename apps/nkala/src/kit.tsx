@@ -14,6 +14,7 @@ import { usePrefs, useTheme } from './Prefs';
 import { degrades, marque, ombres, polices, rayons, texte as styles } from './theme';
 import { FAMILLES_API, FAMILLES_GRAPHIE, LETTRES_MYENE, SIGNES_LECTURE, insererSon, normaliserSaisieMyene, type FamilleSons } from '@nkala/noyau';
 import { VieilOrungu } from './KakIgonjo';
+import { ICONES_NKALA } from './iconesNkala';
 
 // ------------------------------------------------------------------ icônes sémantiques → Ionicons
 const ICONES: Record<string, keyof typeof Ionicons.glyphMap> = {
@@ -31,6 +32,12 @@ const ICONES: Record<string, keyof typeof Ionicons.glyphMap> = {
 };
 export function Ic({ nom, taille = 22, couleur, style }: { nom: string; taille?: number; couleur?: string; style?: StyleProp<TextStyle> }) {
   const { c } = useTheme();
+  const nk = nom.startsWith('nk-') ? ICONES_NKALA[nom.slice(3)] : undefined;
+  if (nk) return (
+    <View style={style as StyleProp<ViewStyle>}><Svg width={taille} height={taille} viewBox="0 0 24 24" fill="none">
+      <Path d={nk.d} stroke={couleur ?? c.texte} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" /><Path d={nk.p} fill={couleur ?? c.texte} />
+    </Svg></View>
+  );
   return <Ionicons name={ICONES[nom] ?? (nom as keyof typeof Ionicons.glyphMap) ?? 'ellipse'} size={taille} color={couleur ?? c.texte} style={style} />;
 }
 

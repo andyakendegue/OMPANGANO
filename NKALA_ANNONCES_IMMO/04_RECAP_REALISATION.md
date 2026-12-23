@@ -97,3 +97,9 @@ Ce sont des modules natifs : il faut **un nouveau build** (`npx expo run:android
 - **Ajout d'un lieu plus rapide** : ville, quartier et marché trouvés d'après le repère (liste de 35 villes du Gabon dans l'app, rien n'est envoyé) ; repère posé seul si la localisation est déjà permise ; même numéro pour WhatsApp en un toucher. Tout reste modifiable.
 - **Vérifié** : 341 tests du serveur, parcours web local (recherche, carte, exploration, ajout avec un métier nouveau, ville remplie).
 - **À savoir** : tant que le serveur n'est pas déployé, l'app affiche sa copie des catégories et des métiers, mais l'envoi d'un lieu échoue. Coordonnées des villes approximatives (centre-ville).
+
+## Suite du 23/12/2026 : serveur déployé, icônes Nkala, carte plein écran
+- **Serveur en production** : commit 8b8e951, contrôle de sécurité réussi ; `server/scripts/lot28_annuaire.mts` a mis en ligne 24 catégories et 246 métiers (état d'avant : `/opt/ompangano/backups/lot28-avant-20261223.json`).
+- **Icônes propres à Nkala** (`apps/nkala/src/iconesNkala.ts`) : 24 catégories et les pharmacies de garde, selon `NKALA_IDENTITE_VISUELLE.md` § 6.3 (grille de 24, trait de 2, bouts arrondis) ; signature : une petite forme pleine. Planche : `livrables/icones/` (`server/scripts/planche_icones.ts`). Une catégorie créée dans la console sans dessin garde l'icône générale choisie ; sur la carte, elle prend le repère « Autres lieux ».
+- **Carte plein écran** (`CarteVillage.tsx`) : en haut, seulement le retour et la recherche (avec le bouton du filtre). La fiche et le filtre montent du bas, par-dessus la carte ; on les ferme en glissant, en touchant la carte ou la croix. Repères trop serrés réunis avec leur nombre. L'assistant s'efface sur cet écran. Le même écran sert à « Explorer » un marché (« Agrandir »).
+- **Vérifié** sur le web (format téléphone) et 342 tests ; cette partie n'est ni commitée ni publiée dans les magasins.

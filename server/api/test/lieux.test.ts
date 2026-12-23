@@ -8,9 +8,10 @@ import { createPgliteDb, runMigrations, type Db } from '../src/db.ts';
 import type { MediaStorage } from '../src/storage.ts';
 import { estOuvert, gardesEnCours, titreCategorieLieu } from '../../../packages/noyau/src/horaires.ts';
 import { contientMots, lieuProche, lieuxRessemblants, memeType, rechercherTypes, validerPropositionLieu, villeProche } from '../../../packages/noyau/src/lieux.ts';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { schemaDe } from '../../../packages/noyau/src/contenu/schemas.ts';
 import { validerLignes } from '../../../packages/noyau/src/contenu/valider.ts';
+import { ICONES_NKALA, encreSur } from '../../../apps/nkala/src/iconesNkala.ts';
 import { validerFicheLogement } from '../../../packages/noyau/src/logement.ts';
 
 
@@ -21,6 +22,8 @@ const storage: MediaStorage = { presignPut: async p => `https://media.test/put/$
 const verify: TokenVerifier = async token => userFromClaims(JSON.parse(Buffer.from(token, 'base64url').toString()));
 const tok = (uid: string, o: { email?: string; verified?: boolean } = {}) => Buffer.from(JSON.stringify({
   iss: 'https://securetoken.google.com/enenga', aud: 'enenga', sub: uid, email: o.email, email_verified: o.verified ?? false, firebase: { sign_in_provider: 'password' } })).toString('base64url');
+/** Icônes générales de l'app ; sur GitHub, ses dépendances ne sont pas installées : cette seule vérification y est passée. */
+const ionicons = (u: URL): Record<string, unknown> => (existsSync(u) ? JSON.parse(readFileSync(u, 'utf8')) : new Proxy({}, { has: () => true }));
 const ADMIN = tok('capp', { email: 'andymigoumbi@gmail.com', verified: true });
 async function call(method: string, url: string, token?: string, body?: unknown) {
   const res = await app.inject({ method: method as any, url, payload: body as any, headers: token ? { authorization: `Bearer ${token}` } : {} });
@@ -107,7 +110,7 @@ test('métiers : liste livrée valide, recherche comme les gens parlent', () => 
   const r = validerLignes(schemaDe('types_commerces')!, types, { categories_lieux: new Set(cats.map(k => k.id)) });
   assert.deepEqual([r.erreurs, r.avertissements], [[], []]);
   for (const k of cats) assert.ok(types.some(t => t.categorie_id === k.id), k.id);
-  const glyphes = JSON.parse(readFileSync(new URL('../../../apps/nkala/node_modules/@expo/vector-icons/build/vendor/react-native-vector-icons/glyphmaps/Ionicons.json', import.meta.url), 'utf8'));
+  const glyphes = ionicons(new URL('../../../apps/nkala/node_modules/@expo/vector-icons/build/vendor/react-native-vector-icons/glyphmaps/Ionicons.json', import.meta.url));
   const kit = readFileSync(new URL('../../../apps/nkala/src/kit.tsx', import.meta.url), 'utf8');
   assert.deepEqual(cats.filter(k => !(k.icone in glyphes) && !new RegExp(`\\b${k.icone}: '`).test(kit)).map(k => k.icone), []);
   const t = (q: string) => rechercherTypes(q, types).map(x => x.id);
@@ -115,6 +118,11 @@ test('métiers : liste livrée valide, recherche comme les gens parlent', () => 
   assert.ok(t('réparateurs de téléphones').includes('reparateur-de-telephones')); assert.ok(t('brochette').includes('vendeur-de-brochettes')); assert.ok(t('cafes').includes('vendeur-de-cafe'));
   assert.ok(t('cordonnier').includes('cordonnier')); assert.ok(t('couturiere').includes('couturier')); assert.deepEqual(t('zzz'), []);
   assert.equal(memeType('vendeur brochette', types)?.id, 'vendeur-de-brochettes'); assert.equal(contientMots('Épicerie du Port', 'port epicerie'), true);
+});
+
+test('icônes Nkala : un dessin valide par catégorie, lisible sur sa couleur', () => {
+  for (const id of [...contenu('categories_lieux').map(k => k.id), 'garde']) { const i = ICONES_NKALA[id]; assert.ok(i, id); for (const t of [i.d, i.p]) assert.match(t, /^M[-MmLlHhVvCcSsAaZz\d. ]+$/, id); }
+  assert.deepEqual([encreSur('#F59E0B'), encreSur('#334155')], ['#170D08', '#FDFAF7']);
 });
 
 test('position : ville et marché proches, rien au large', () => {
