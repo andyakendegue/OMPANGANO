@@ -1,11 +1,12 @@
 /**
  * Achats intégrés et abonnements. ACHATS_FOURNISSEUR=simulation accepte les reçus « simule:<identifiant unique> » (développement, jamais en production) ;
- * apple et google exigent leurs identifiants (APPLE_ISSUER_ID, APPLE_KEY_ID, APPLE_PRIVATE_KEY, APPLE_BUNDLE_ID / GOOGLE_SERVICE_ACCOUNT_JSON, GOOGLE_PACKAGE_NAME)
- * et la vérification serveur (App Store Server API, Google Play Developer API) : branchées derrière `verifierRecu`, 501 tant que les identifiants manquent.
+ * les vrais achats Apple et Google passent par abonnementsMagasin.ts (« /v1/achats/magasin »), 501 tant que leurs identifiants manquent.
  * Un reçu ne crédite qu'une fois (table achats_recus).
  */
 import type { Queryable } from './db.ts';
 import { journaliser, str, type Ctx } from './ctx.ts';
+import { appleConfigure } from './magasinApple.ts';
+import { googleConfigure } from './magasinGoogle.ts';
 import { crediterAchat } from './nkorounaRegistre.ts';
 import { FORMULES_PAR_DEFAUT } from '../../../packages/noyau/src/formules.ts';
 
@@ -28,8 +29,7 @@ export async function verifierRecu(env: NodeJS.ProcessEnv, magasin: string, recu
     if (env.ACHATS_FOURNISSEUR !== 'simulation' || env.NODE_ENV === 'production') return { erreur: 'Reçus simulés refusés (ACHATS_FOURNISSEUR=simulation requis, hors production).', statut: 403 };
     return /^simule:[A-Za-z0-9_-]{4,80}$/.test(recu) ? { reference: recu } : { erreur: 'Reçu simulé invalide (simule:<identifiant>).', statut: 400 };
   }
-  if (magasin === 'apple') return env.APPLE_KEY_ID && env.APPLE_ISSUER_ID && env.APPLE_PRIVATE_KEY ? { erreur: 'Vérification App Store Server API : à écrire avec vos identifiants (voir SERVICES_A_CONNECTER.md).', statut: 501 } : { erreur: 'Apple non configuré (APPLE_ISSUER_ID, APPLE_KEY_ID, APPLE_PRIVATE_KEY).', statut: 501 };
-  if (magasin === 'google') return env.GOOGLE_SERVICE_ACCOUNT_JSON ? { erreur: 'Vérification Google Play : à écrire avec votre compte de service (voir SERVICES_A_CONNECTER.md).', statut: 501 } : { erreur: 'Google non configuré (GOOGLE_SERVICE_ACCOUNT_JSON).', statut: 501 };
+  if (magasin === 'apple' || magasin === 'google') return { erreur: 'Les achats des magasins passent par /v1/achats/magasin.', statut: 501 };
   return { erreur: 'Magasin inconnu.', statut: 400 };
 }
 
@@ -101,7 +101,7 @@ export function registerAchats({ app, db, fail, acteur, env, notify }: Ctx) {
     const visibles: any[] = [];
     for (const x of r) if (!(await produitVendUneVideo(db, x.data))) visibles.push({ ...x.data, id: x.id });
     reply.header('Cache-Control', 'public, max-age=60');
-    return { mode: env.ACHATS_FOURNISSEUR === 'simulation' ? 'simulation' : 'magasins', produits: visibles };
+    return { mode: env.ACHATS_FOURNISSEUR === 'simulation' ? 'simulation' : 'magasins', magasins: { apple: appleConfigure(env), google: googleConfigure(env) }, produits: visibles };
   });
 
   app.post('/v1/achats/recu', async (req) => {

@@ -1,12 +1,13 @@
 /**
  * Paiement d'un produit à l'unité (annonce supplémentaire, mise en avant) : Nkoruna si un prix en jetons existe, Mobile Money sur la
- * version web seulement (paiementLocal.ts ; achats intégrés à venir sur mobile).
+ * version web seulement (paiementLocal.ts), achat intégré sur mobile quand le magasin propose ce produit (OffreMagasin.tsx).
  */
 import { useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
 import { chargerModesPaiement, cleNkr, creerPaiement, declarerPaiement, depenserNkr, formaterPrix, lirePaiement, normaliserTelephone, simulerPaiement, type Paiement } from '@nkala/noyau';
 import { Bouton, Champ, Chargement, Puce, Rangee, T, useToast } from '../kit';
 import { useTheme } from '../Prefs';
+import { BoutonMagasin, useOffreMagasin } from '../OffreMagasin';
 import { ACHAT_MOBILE_BIENTOT, PAIEMENT_LOCAL } from '../paiementLocal';
 
 export function PayerProduit({ produit, prix, prixNkr, succes, attente, onPaye }: { produit: string; prix: number; prixNkr?: number | null; /** Message une fois payé. */ succes: string; /** Phrase affichée pendant la vérification. */ attente: string; onPaye: () => void }) {
@@ -18,6 +19,7 @@ export function PayerProduit({ produit, prix, prixNkr, succes, attente, onPaye }
   const [pay, setPay] = useState<Paiement | null>(null);
   const [trans, setTrans] = useState('');
   const [occupe, setOccupe] = useState(false);
+  const magasin = useOffreMagasin(produit);
   const fini = useRef(false), cle = useRef(cleNkr());
   const finir = () => { if (fini.current) return; fini.current = true; toast(succes, 'succes'); onPaye(); };
   useEffect(() => { fini.current = false; cle.current = cleNkr(); setPay(null); if (PAIEMENT_LOCAL) chargerModesPaiement().then(m => { setModes(m); setOp(m.operateurs[0]?.id ?? ''); }).catch(() => setModes({ mode: 'aucun', operateurs: [] })); }, [produit]);
@@ -36,7 +38,7 @@ export function PayerProduit({ produit, prix, prixNkr, succes, attente, onPaye }
   return (
     <View style={{ gap: 12 }}>
       {!!prixNkr && !pay && <Bouton label={`Payer ${prixNkr} Nkoruna`} icone="jeton" charge={occupe} onPress={enNkr} />}
-      {!PAIEMENT_LOCAL ? (!prixNkr && <T v="petit">{ACHAT_MOBILE_BIENTOT}</T>) : !pay ? (!modes ? <Chargement lignes={1} /> : modes.operateurs.length === 0 ? <T v="petit">Le paiement Mobile Money n'est pas encore ouvert.</T> : <>
+      {!PAIEMENT_LOCAL ? magasin ? <BoutonMagasin offre={magasin} onAchete={finir} /> : (!prixNkr && <T v="petit">{ACHAT_MOBILE_BIENTOT}</T>) : !pay ? (!modes ? <Chargement lignes={1} /> : modes.operateurs.length === 0 ? <T v="petit">Le paiement Mobile Money n'est pas encore ouvert.</T> : <>
         <T v="libelle">Mobile Money</T>
         <Rangee>{modes.operateurs.map(o => <Puce key={o.id} label={o.nom} actif={op === o.id} onPress={() => setOp(o.id)} />)}</Rangee>
         <Champ valeur={tel} onChange={setTel} placeholder="Votre numéro (+241 …)" clavier="phone-pad" />

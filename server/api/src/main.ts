@@ -5,6 +5,7 @@ import { createPgDb, runMigrations } from './db.ts';
 import { journaliserErreur } from './erreurs.ts';
 import { createS3Storage } from './storage.ts';
 import { purgerDonnees } from './donnees.ts';
+import { relireAbonnements } from './abonnementsMagasin.ts';
 import { ancrerEtPublier } from './nkorouna.ts';
 
 const cfg = loadConfig();
@@ -40,7 +41,12 @@ const ancrer = () => ancrerEtPublier(db, process.env, 'systeme').then(r => { if 
 setTimeout(ancrer, 5 * 60_000);
 const minuteurAncrage = setInterval(ancrer, 24 * 3600_000);
 
-const stop = async () => { clearInterval(minuteurPurge); clearInterval(minuteurAncrage); await app.close(); await db.close(); process.exit(0); };
+// Abonnements Apple et Google proches de leur fin : relus chaque heure, au cas où un message du magasin se serait perdu
+const relireMagasins = () => relireAbonnements(db, process.env).then(r => { if (r.relus || r.echecs) console.log('Abonnements des magasins :', JSON.stringify(r)); }).catch(e => console.error('relecture des abonnements échouée', e));
+setTimeout(relireMagasins, 2 * 60_000);
+const minuteurMagasins = setInterval(relireMagasins, 3600_000);
+
+const stop = async () => { clearInterval(minuteurMagasins); clearInterval(minuteurPurge); clearInterval(minuteurAncrage); await app.close(); await db.close(); process.exit(0); };
 process.on('SIGTERM', stop);
 process.on('SIGINT', stop);
 

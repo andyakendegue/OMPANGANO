@@ -58,7 +58,7 @@ Chaque branchement a une variable ; vide = simulation (rien ne casse). Liste com
 | Gestion RunPod | `RUNPOD_API_KEY`, `RUNPOD_REST_URL` | oui (pods fictifs) | Vérifier les routes REST avec votre compte (`server/api/src/runpod.ts`, une seule fonction `appel`) |
 | Régie | `REVIVE_URL`, `REVIVE_USER`, `REVIVE_PASSWORD` | oui (régie interne seule) | Installer Revive : `server/regie/README.md` (Docker absent du Mac : à faire sur le VPS) |
 | Notifications | `PUSH_FOURNISSEUR`, `EXPO_ACCESS_TOKEN` | `simulation` | Projet EAS (`eas init`) pour obtenir des jetons ; APNs pour iOS |
-| Achats | `ACHATS_FOURNISSEUR=simulation` ; `APPLE_*`, `GOOGLE_*` | oui | Écrire la vérification des reçus (`server/api/src/achats.ts`, `verifierRecu`) ; module d'achats natif (`react-native-iap` ou RevenueCat) dans une version de développement |
+| Achats | `ACHATS_FOURNISSEUR=simulation` ; `APPLE_*`, `GOOGLE_*`, `GOOGLE_PUBSUB_*` | oui | Codé le 23/12/2026. Réglages chez Apple et Google, clés et essais : `ACHATS_REGLAGES_APPLE_GOOGLE.md` |
 | Médias chiffrés | `SESSION_SECRET` (clé dérivée), `PUBLIC_API_URL` | — | Conditionner chaque média : `scripts/chiffrer_media.ts` ; colonne `protege = oui` |
 | Relais d'appels | `TURN_URLS`, `TURN_SECRET`, `STUN_URLS` | STUN public | coturn sur le VPS ; `react-native-webrtc` |
 

@@ -12,6 +12,7 @@ import { FetesProvider } from '../src/Fetes';
 import { ToastProvider } from '../src/kit';
 import { LecteurProvider } from '../src/Lecteur';
 import { MiseAJour } from '../src/MiseAJour';
+import { RepriseAchats } from '../src/achatsNatifs';
 import { Notifications_ } from '../src/Notifications';
 // Alertes de proximité des logements : la tâche de géorepérage doit être définie au chargement du JavaScript.
 import '../src/logement/alertesProximite';
@@ -77,7 +78,7 @@ export default function Racine() {
             <ProgresProvider>
               <LecteurProvider>
                 <TempsReel />
-                <Notifications_ /><EcouteAlertesLogement />
+                <Notifications_ /><EcouteAlertesLogement /><RepriseAchats />
                 <MiseAJour />
                 <Pile auPret={auPret} />
                 {splash}

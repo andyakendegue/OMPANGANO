@@ -51,7 +51,7 @@ export async function entreesTrimestre(q: Queryable, trimestre: string, p: Param
     if (seance) { const c = cours.get(seance[1]); paiements.push({ ...base, categorie: 'masterclass', hote_id: c?.hote_id ?? null, annule: !c || c.statut === 'annule' }); }
     else { const k = categorie(x.produit_id); paiements.push({ ...base, categorie: k.c, plan_id: k.plan ?? null }); }
   }
-  for (const x of await q.query<any>(`SELECT reference, produit_id, encaisse_fcfa, commission_fcfa, taxe_fcfa, rembourse_fcfa FROM achats_recus WHERE at >= $1 AND at < $2`, [d0, d1])) {
+  for (const x of await q.query<any>(`SELECT reference, produit_id, encaisse_fcfa, commission_fcfa, taxe_fcfa, rembourse_fcfa FROM achats_recus WHERE at >= $1 AND at < $2 AND environnement = 'production'`, [d0, d1])) {
     const k = categorie(x.produit_id), prix = Number(produits.get(x.produit_id)?.prix_fcfa) || 0;
     paiements.push({ id: `recu:${x.reference}`, categorie: k.c, plan_id: k.plan ?? null, encaisse: Number(x.encaisse_fcfa ?? prix) || 0, commission: Number(x.commission_fcfa) || 0, taxe: Number(x.taxe_fcfa) || 0, rembourse: Number(x.rembourse_fcfa) || 0 });
   }

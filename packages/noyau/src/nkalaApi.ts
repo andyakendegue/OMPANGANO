@@ -250,8 +250,14 @@ export const jouerDuel = (id: string, score: number) => api<Duel>('POST', `/v1/d
 
 // ------------------------------------------------------------------ publicités dans les listes, boutique, notifications
 export const demanderFilPub = (zone: string, n = 3) => api<{ pubs: import('./fil').PubFil[] }>('GET', `/v1/pub/fil?zone=${zone}&n=${n}`);
-export interface Produit { id: string; titre: string; type: 'abonnement' | 'achat' | 'consommable' | 'nkorouna'; prix_fcfa?: number; periode?: string; donne_acces?: string[]; nkorouna?: number; prix_nkr?: number; plan_id?: string }
-export const chargerProduits = () => api<{ mode: 'simulation' | 'magasins'; produits: Produit[] }>('GET', '/pub/produits');
+export interface Produit { id: string; titre: string; type: 'abonnement' | 'achat' | 'consommable' | 'nkorouna' | 'credit_annonce'; /** Identifiants des magasins (« produit:plan de base » chez Google). */ apple_id?: string; google_id?: string; prix_fcfa?: number; periode?: string; donne_acces?: string[]; nkorouna?: number; prix_nkr?: number; plan_id?: string }
+export const chargerProduits = () => api<{ mode: 'simulation' | 'magasins'; magasins?: Record<Magasin, boolean>; produits: Produit[] }>('GET', '/pub/produits');
+/** Achats intégrés (abonnementsMagasin.ts) : le serveur relit chaque achat chez Apple ou Google avant d'ouvrir quoi que ce soit. */
+export type Magasin = 'apple' | 'google';
+export interface AbonnementMagasin { magasin: Magasin; produit_id: string; statut: 'actif' | 'grace' | 'suspendu'; fin: string; renouvellement: boolean }
+export const preparerAchat = (magasin: Magasin, produitId: string) => api<{ jeton: string; identifiant: string; type: string; consommable: boolean; remplace: string | null }>('POST', '/v1/achats/preparer', { magasin, produitId });
+export const envoyerAchat = (magasin: Magasin, recu: string, produitMagasin: string) => api<{ ok: true; type: string; produitId: string; fin: string | null; statut: string; deja: boolean }>('POST', '/v1/achats/magasin', { magasin, recu, produitMagasin });
+export const lireAbonnementMagasin = () => api<{ abonnement: AbonnementMagasin | null }>('GET', '/v1/achats/abonnement');
 export const envoyerRecu = (magasin: string, produitId: string, recu: string) => api<{ ok: boolean; produitId: string; type: string }>('POST', '/v1/achats/recu', { magasin, produitId, recu });
 export const enregistrerJetonPush = (jeton: string, plateforme: string) => api('POST', '/v1/push/jeton', { jeton, plateforme });
 // administration : IA, RAG, RunPod, régie, notifications

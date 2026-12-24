@@ -41,6 +41,8 @@ export const DUREES = {
   vedettes: 395,          // mises en avant terminées (13 mois) ; la preuve comptable est dans paiements
   vedettesNonPayees: 30,  // réservations sans suite
   origineAConfirmer: 365, // ethnie, clans, village de l'ancienne inscription, mis de côté et restés sans réponse (migration 027)
+  abonnementsMagasin: 395, // abonnements Apple ou Google terminés (13 mois) ; la preuve comptable est dans achats_recus
+  messagesMagasin: 90,    // messages d'Apple et de Google déjà traités (aucune donnée personnelle)
   ecrans: 30,             // écrans en cours de lecture (formules par écrans) : donnée technique, 30 jours
   essaisAudio: 90,        // essais de l'Atelier audio (administrateurs) : paramètres et sons produits, 90 jours (purge dans atelierAudio.ts, qui efface aussi les fichiers)
   // Hors base : sauvegardes chiffrées et copies faites avant une mise à jour, 2 jours en pré-production (BACKUP_GARDE_JOURS, server/backup/backup.sh)
@@ -56,7 +58,7 @@ const EXPORT: [string, string][] = [
   ['progression', 'user_id'], ['scores', 'user_id'], ['votes', 'user_id'], ['droits', 'user_id'], ['paiements', 'user_id'], ['lecture_ecrans', 'user_id'], ['cartes_essais', 'user_id'],
   ['achats_recus', 'user_id'], ['certificats', 'user_id'], ['ia_chats', 'user_id'], ['ia_usage', 'user_id'], ['user_mails', 'user_id'],
   ['visit_sessions', 'user_id'], ['pub_evenements', 'user_id'], ['professeurs', 'user_id'], ['contributeurs', 'user_id'], ['cours_planifies', 'hote_id'],
-  ['nkr_comptes', 'user_id'], ['medias_annonces_envois', 'user_id'], ['audio_essais', 'par'], ['accords', 'user_id'], ['vedettes', 'user_id'],
+  ['nkr_comptes', 'user_id'], ['medias_annonces_envois', 'user_id'], ['audio_essais', 'par'], ['accords', 'user_id'], ['vedettes', 'user_id'], ['abonnements_magasin', 'user_id'],
 ];
 
 export async function exporterDonnees(q: Queryable, uid: string, storage: MediaStorage): Promise<Record<string, unknown>> {
@@ -109,11 +111,12 @@ export async function supprimerCompte(q: Queryable, uid: string, o: OptionsSuppr
   const effacer: [string, string][] = [
     ['progression', 'user_id'], ['scores', 'user_id'], ['votes', 'user_id'], ['droits', 'user_id'], ['certificats', 'user_id'], ['lecture_ecrans', 'user_id'], ['cartes_essais', 'user_id'],
     ['ia_chats', 'user_id'], ['push_jetons', 'user_id'], ['user_mails', 'user_id'], ['professeurs', 'user_id'], ['contributeurs', 'user_id'],
-    ['medias_annonces_envois', 'user_id'], ['cours_planifies', 'hote_id'], ['accords', 'user_id'],
+    ['medias_annonces_envois', 'user_id'], ['cours_planifies', 'hote_id'], ['accords', 'user_id'], ['jetons_achat', 'user_id'],
   ];
   for (const [table, col] of effacer) if (t.has(table)) await run(table, `DELETE FROM ${table} WHERE ${col} = $1`);
   for (const table of ['visit_sessions', 'app_errors']) if (t.has(table)) await run(table, `UPDATE ${table} SET user_id = NULL WHERE user_id = $1`);
-  for (const table of ['ia_usage', 'pub_evenements']) if (t.has(table)) await run(table, `UPDATE ${table} SET user_id = '${ANONYME}' WHERE user_id = $1`);
+  // Abonnement Apple ou Google : le magasin continue de le facturer tant que la personne ne l'arrête pas ; la ligne reste, sans son compte.
+  for (const table of ['ia_usage', 'pub_evenements', 'abonnements_magasin']) if (t.has(table)) await run(table, `UPDATE ${table} SET user_id = '${ANONYME}' WHERE user_id = $1`);
   const dataPrivee = (await q.query(`SELECT 1 FROM information_schema.columns WHERE table_schema = current_schema() AND table_name = 'contenus' AND column_name = 'data_privee'`)).length > 0;
   await run('contenus_retires', `UPDATE contenus SET deleted_at = COALESCE(deleted_at, clock_timestamp()), publie = false${dataPrivee ? ', data_privee = NULL' : ''} WHERE owner_id = $1`);
   if (t.has('vedettes')) {
@@ -152,6 +155,8 @@ export async function purgerDonnees(db: Db): Promise<Record<string, number>> {
   await run('vedettes_non_payees', 'vedettes', `DELETE FROM vedettes WHERE payee_le IS NULL AND created_at < $J`, DUREES.vedettesNonPayees);
   await run('vedettes', 'vedettes', `DELETE FROM vedettes WHERE fin < ($J)::date`, DUREES.vedettes);
   await run('achats_recus', 'achats_recus', `DELETE FROM achats_recus WHERE at < $J`, DUREES.paiements);
+  await run('abonnements_magasin', 'abonnements_magasin', `DELETE FROM abonnements_magasin WHERE statut IN ('expire', 'rembourse', 'remplace') AND fin < $J`, DUREES.abonnementsMagasin);
+  await run('messages_magasin', 'notifications_magasin', `DELETE FROM notifications_magasin WHERE at < $J`, DUREES.messagesMagasin);
   await run('origine_a_confirmer', 'users', `UPDATE users SET origine_a_confirmer = NULL, origine_mise_de_cote_le = NULL WHERE origine_mise_de_cote_le < $J`, DUREES.origineAConfirmer);
   await run('ecrans', 'lecture_ecrans', `DELETE FROM lecture_ecrans WHERE dernier < $J`, DUREES.ecrans);
   await run('cartes_essais', 'cartes_essais', `DELETE FROM cartes_essais WHERE at < $J`, DUREES.ecrans);

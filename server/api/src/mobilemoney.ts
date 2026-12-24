@@ -12,6 +12,7 @@ import { codeDeSeance } from '../../../packages/noyau/src/coursDistance.ts';
 import { vedetteDuProduit } from '../../../packages/noyau/src/vedettes.ts';
 import { activerVedette, vedetteAPayer } from './vedettes.ts';
 import { accorderProduit, MESSAGE_VIDEO_STREAMING, produitVendUneVideo } from './achats.ts';
+import { refusAbonnementMagasin } from './abonnementsMagasin.ts';
 import type { Queryable } from './db.ts';
 import { journaliser, str, type Ctx } from './ctx.ts';
 
@@ -80,6 +81,8 @@ export function registerMobileMoney({ app, db, fail, acteur, env, notify }: Ctx)
     } else p = (await db.query<any>(`SELECT data FROM contenus WHERE collection = 'produits' AND id = $1 AND publie AND deleted_at IS NULL`, [produitId]))[0];
     if (!p || !(Number(p.data.prix_fcfa) > 0)) return fail(404, 'Produit introuvable ou sans prix.');
     if (!seance && !vedette && await produitVendUneVideo(db, p.data)) return fail(410, MESSAGE_VIDEO_STREAMING);
+    const refus = await refusAbonnementMagasin(db, a.auth.uid, p.data);
+    if (refus) return fail(409, refus);
     if (mode === 'manuel' && !numeroMarchand(operateur!)) return fail(503, 'Ce moyen de paiement n\'est pas encore ouvert.');
     const enCours = (await db.query<any>(`SELECT count(*)::int AS n FROM paiements WHERE user_id = $1 AND statut IN ('en_attente','declare') AND expire_at > clock_timestamp()`, [a.auth.uid]))[0].n;
     if (enCours >= 3) return fail(429, 'Tu as déjà trois paiements en attente. Termine-les ou attends leur expiration.');

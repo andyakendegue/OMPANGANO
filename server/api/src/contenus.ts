@@ -558,7 +558,7 @@ export function registerContenus({ app, db, fail, acteur, notify, env }: Ctx, st
   });
 
   // ---------------------------------------------------------------- réglages et interrupteurs
-  const CLES = ['annonces', 'modules', 'modules_admin', 'fonctions', 'ia_quotas', 'ia_contexte', 'ia_tarifs', 'pub_plafonds', 'maintenance', 'contact', 'cours_distance', 'vedettes'];
+  const CLES = ['annonces', 'modules', 'modules_admin', 'fonctions', 'ia_quotas', 'ia_contexte', 'ia_tarifs', 'pub_plafonds', 'maintenance', 'contact', 'cours_distance', 'vedettes', 'achats'];
   app.get('/v1/admin/parametres', async (req) => {
     await staff(req);
     const r = await db.query<any>(`SELECT cle, valeur, par, updated_at FROM parametres ORDER BY cle`);
@@ -578,6 +578,11 @@ export function registerContenus({ app, db, fail, acteur, notify, env }: Ctx, st
       const t = validerTarifCours(valeur);
       if (!t) return fail(400, 'Tarif invalide : prix_heure_fcfa et minimum_fcfa entiers positifs, plans_inclus liste de formules.');
       valeur = t;
+    } else if (cle === 'achats') {
+      // Part gardée par Apple et Google, retirée des recettes avant les reversements (les relevés des magasins font foi).
+      const pct = valeur?.commission_pct;
+      if (typeof pct !== 'number' || !(pct >= 0 && pct <= 50)) return fail(400, 'Commission attendue : un pourcentage de 0 à 50.');
+      valeur = { commission_pct: pct };
     } else if (cle === 'vedettes') {
       const v = validerReglageVedettes(valeur);
       if (!v.ok) return fail(400, v.erreurs.join(' '));

@@ -8,14 +8,14 @@
  */
 import { useCallback, useEffect, useState } from 'react';
 import { Switch, View } from 'react-native';
-import { AVANTAGES, QUALITES_VIDEO, adminBasculerOffre, adminLignes, adminModifierLigne, adminOffre, api, avantagesFormule, type ModeIa, type ReglagesFormule } from '@nkala/noyau';
+import { AVANTAGES, QUALITES_VIDEO, adminBasculerOffre, adminEcrireParametre, adminLignes, adminModifierLigne, adminOffre, adminParametres, api, avantagesFormule, type ModeIa, type ReglagesFormule } from '@nkala/noyau';
 import { Bouton, Carte, Champ, Pastille, Puce, SectionTitre, T, useConfirmer, useToast } from './kit';
 import { oublierDroits } from './Droits';
 import { useTheme } from './Prefs';
 
 const MODULES_PUB = ['tout', 'commun', 'onenji', 'azeva', 'ontci', 'nkala'];
 type Formule = ReglagesFormule & { publie?: boolean; rang_min?: number };
-type ProduitLigne = { id: string; titre: string; type: string; prix_fcfa?: number; periode?: string; plan_id?: string; publie?: boolean };
+type ProduitLigne = { id: string; titre: string; type: string; prix_fcfa?: number; periode?: string; plan_id?: string; apple_id?: string; google_id?: string; publie?: boolean };
 
 export function FormulesAdmin() {
   const toast = useToast();
@@ -38,7 +38,24 @@ export function FormulesAdmin() {
       <T v="petit">Chaque formule se règle ici ; la boutique décrit ce qu'elle donne d'après ces réglages. Modèle du 29 nov. 2026 : les trois formules ouvrent tout (« Tout ») et ne diffèrent que par le nombre d'écrans et la qualité vidéo. La bibliothèque et les jeux restent gratuits ; les options payées en Nkorouna restent à part.</T>
       <Bouton label="Créer les formules manquantes et passer au modèle par écrans" variante="fantome" onPress={initialiser} />
       {plans.map(p => <CarteFormule key={p.id} plan={p} produit={produits.find(x => x.type === 'abonnement' && x.plan_id === p.id && x.periode !== 'an') ?? null} onEnregistre={charger} />)}
+      <CommissionMagasins />
     </View>
+  );
+}
+
+/** Part gardée par Apple et Google : retirée des recettes avant de calculer les reversements. */
+function CommissionMagasins() {
+  const toast = useToast();
+  const [pct, setPct] = useState('30');
+  useEffect(() => { adminParametres().then(r => { const x = r.parametres.achats?.commission_pct; if (typeof x === 'number') setPct(String(x)); }).catch(() => {}); }, []);
+  const enregistrer = () => adminEcrireParametre('achats', { commission_pct: Number(pct) }).then(() => toast('Commission enregistrée.', 'succes')).catch(e => toast((e as Error).message, 'erreur'));
+  return (
+    <Carte plat><View style={{ padding: 14, gap: 10 }}>
+      <SectionTitre titre="Commission d'Apple et de Google" />
+      <T v="petit">Pourcentage retiré des recettes des prochains achats avant les reversements. Les relevés d'Apple et de Google font foi.</T>
+      <Champ valeur={pct} onChange={t => setPct(t.replace(/\D/g, '').slice(0, 2))} clavier="number-pad" label="Commission (%)" />
+      <Bouton label="Enregistrer la commission" petit variante="fantome" desactive={!pct} onPress={enregistrer} />
+    </View></Carte>
   );
 }
 
@@ -47,7 +64,8 @@ function CarteFormule({ plan, produit, onEnregistre }: { plan: Formule; produit:
   const toast = useToast();
   const [f, setF] = useState<Formule>(plan);
   const [prix, setPrix] = useState(String(produit?.prix_fcfa ?? ''));
-  useEffect(() => { setF(plan); setPrix(String(produit?.prix_fcfa ?? '')); }, [plan, produit]);
+  const [apple, setApple] = useState(produit?.apple_id ?? ''), [google, setGoogle] = useState(produit?.google_id ?? '');
+  useEffect(() => { setF(plan); setPrix(String(produit?.prix_fcfa ?? '')); setApple(produit?.apple_id ?? ''); setGoogle(produit?.google_id ?? ''); }, [plan, produit]);
   const sansPub = Array.isArray(f.sans_pub) ? f.sans_pub : [];
   const basculePub = (m: string) => setF({ ...f, sans_pub: m === 'tout' ? (sansPub.includes('tout') ? [] : ['tout']) : sansPub.includes(m) ? sansPub.filter(x => x !== m) : [...sansPub.filter(x => x !== 'tout'), m] });
   const av = f.avantages ?? [];
@@ -56,7 +74,7 @@ function CarteFormule({ plan, produit, onEnregistre }: { plan: Formule; produit:
       const { id, ...reste } = f;
       await adminModifierLigne('plans', id, { ...reste, ecrans: f.ecrans ? Number(f.ecrans) : '', qualite_max: f.qualite_max ?? '', sans_pub: sansPub.join('|'), avantages: av.join('|'), ia_questions_semaine: f.ia === 'limitee' ? Number(f.ia_questions_semaine) || 0 : '', publie: f.publie !== false ? 'oui' : 'non', tout: f.tout ? 'oui' : 'non', igolani: f.igolani ? 'oui' : 'non' });
       const pid = produit?.id ?? `abo-${id}-mois`;
-      await adminModifierLigne('produits', pid, { titre: f.titre, type: 'abonnement', prix_fcfa: Number(prix) || 0, periode: 'mois', plan_id: id, publie: f.publie !== false ? 'oui' : 'non' });
+      await adminModifierLigne('produits', pid, { titre: f.titre, type: 'abonnement', prix_fcfa: Number(prix) || 0, periode: 'mois', plan_id: id, apple_id: apple.trim(), google_id: google.trim(), publie: f.publie !== false ? 'oui' : 'non' });
       toast(`Formule ${f.titre} enregistrée.`, 'succes'); onEnregistre();
     } catch (e) { toast((e as Error).message, 'erreur'); }
   };
@@ -88,6 +106,10 @@ function CarteFormule({ plan, produit, onEnregistre }: { plan: Formule; produit:
           <T v="corps">{a.libelle}</T>
         </View>
       ))}
+      <T v="petit" fort>Vente dans les applications</T>
+      <Champ valeur={apple} onChange={setApple} auto="none" label="Identifiant App Store (vide : pas vendu sur iPhone)" placeholder={`nkala.${f.id}.mois`} />
+      <Champ valeur={google} onChange={setGoogle} auto="none" label="Identifiant Google Play, avec le plan de base" placeholder={`nkala_${f.id}:mensuel`} />
+      <T v="petit" couleur={c.discret}>Le prix payé dans les applications est celui saisi chez Apple et Google. Le prix ci-dessus reste celui du site et des comptes.</T>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}><Switch value={f.publie !== false} onValueChange={v => setF({ ...f, publie: v })} /><T v="corps">Publiée (visible dans la boutique)</T></View>
       <T v="petit" couleur={c.discret}>Dans la boutique : {avantagesFormule(f).join(' · ') || '—'}</T>
       <Bouton label="Enregistrer cette formule" variante="ambre" onPress={enregistrer} />

@@ -1,7 +1,7 @@
 /**
  * Achats et abonnements : offres de la collection « produits », droits rafraîchis.
- * Paiement en FCFA (Mobile Money) sur la version web seulement ; dans les applications mobiles, achats intégrés des magasins
- * (à brancher, étape P8) et paiement en Nkoruna. Voir paiementLocal.ts.
+ * Paiement en FCFA (Mobile Money) sur la version web seulement ; dans les applications mobiles, achats intégrés d'Apple et de
+ * Google (achatsNatifs.ts, OffreMagasin.tsx) et paiement en Nkoruna. Voir paiementLocal.ts.
  */
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
@@ -10,6 +10,8 @@ import { activerCarte, avantagesFormule, chargerDroits, chargerModesPaiement, ch
 import { PortefeuilleNkorouna, formatNkr } from './Nkorouna';
 import { useAuth } from './AuthProvider';
 import { oublierDroits } from './Droits';
+import { MAGASIN, achatsPossibles } from './achatsNatifs';
+import { BoutonMagasin, PiedMagasin, prixMagasin, useOffresMagasin } from './OffreMagasin';
 import { useGlobale } from './Globale';
 import { Bouton, Carte, Champ, Chargement, EtatVide, Feuille, Ic, Pastille, Puce, Rangee, T, useToast } from './kit';
 import { useTheme } from './Prefs';
@@ -22,7 +24,9 @@ export function BoutiqueFeuille() {
   const { profil } = useAuth();
   const { c } = useTheme();
   const toast = useToast();
-  const [offres, setOffres] = useState<{ mode: 'simulation' | 'magasins'; produits: Produit[] } | null>(null);
+  const [offres, setOffres] = useState<Awaited<ReturnType<typeof chargerProduits>> | null>(null);
+  const [version, setVersion] = useState(0);
+  const enMagasin = useOffresMagasin(offres?.produits, !!MAGASIN && offres?.magasins?.[MAGASIN]);
   const [droits, setDroits] = useState<DroitsServeur | null>(null);
   const [occupe, setOccupe] = useState<string | null>(null);
   const [erreur, setErreur] = useState(false);
@@ -63,8 +67,9 @@ export function BoutiqueFeuille() {
     } catch (e) { toast((e as Error).message, 'erreur'); } finally { setOccupe(null); }
   };
   const ouvrirNkr = (p: Produit) => { if (!profil) { toast('Connecte-toi pour payer en Nkoruna.', 'info'); return; } setFlux(null); setEnNkr({ produit: p, cle: cleNkr() }); };
-  // Packs de Nkoruna payés en FCFA : version web seulement (achats intégrés à venir sur mobile).
-  const packs = (offres?.produits ?? []).filter(p => PAIEMENT_LOCAL && p.type === 'nkorouna').sort((a, b) => (a.nkorouna ?? 0) - (b.nkorouna ?? 0));
+  const apresAchat = () => { setVersion(v => v + 1); charger(); };
+  // Packs de Nkoruna : en FCFA sur le web ; sur mobile, seulement ceux que le magasin du téléphone propose.
+  const packs = (offres?.produits ?? []).filter(p => (PAIEMENT_LOCAL || enMagasin.has(p.id)) && p.type === 'nkorouna').sort((a, b) => (a.nkorouna ?? 0) - (b.nkorouna ?? 0));
   // Formules (Oma, Inina, Anyambiè…) : rangées selon leur ordre ; ce qu'elles donnent vient de leurs réglages (console › Formules).
   const plans = ((plansRes.plans ?? []) as unknown as ReglagesFormule[]);
   const planDe = (p: Produit) => plans.find(x => x.id === p.plan_id);
@@ -84,25 +89,29 @@ export function BoutiqueFeuille() {
             <Carte key={p.id} style={{ flexGrow: 1, flexBasis: 140 }}><View style={{ padding: 14, gap: 6, alignItems: 'center' }}>
               <Ic nom="piece" taille={24} couleur={c.accent} />
               <T v="carte">{formatNkr(p.nkorouna ?? 0)}</T>
-              <T v="petit">{prix(p)}</T>
-              <Bouton label="Acheter" variante="ambre" petit charge={occupe === p.id} onPress={() => { setEnNkr(null); acheter(p); }} />
+              {enMagasin.has(p.id) ? <BoutonMagasin offre={enMagasin.get(p.id)!} onAchete={apresAchat} /> : <>
+                <T v="petit">{prix(p)}</T>
+                <Bouton label="Acheter" variante="ambre" petit charge={occupe === p.id} onPress={() => { setEnNkr(null); acheter(p); }} />
+              </>}
             </View></Carte>))}
         </View>
       </>}
       {erreur ? <EtatVide icone="alerte" titre="Offres indisponibles" texte="Réessaie avec du réseau." action="Réessayer" onAction={charger} /> : !offres ? <Chargement lignes={2} /> : autres.length === 0 && packs.length === 0 ? <EtatVide icone="cadeau" titre="Les offres arrivent bientôt" /> :
         autres.map(p => {
           const possede = p.type === 'abonnement' ? (droits?.historique ?? []).some(h => h.produit_id === p.id && h.statut === 'actif' && (!h.fin || new Date(h.fin).getTime() > Date.now())) : (droits?.achats ?? []).some(a => (p.donne_acces ?? [p.id]).includes(a));
+          const magasin = enMagasin.get(p.id);
           const formule = p.type === 'abonnement' ? avantagesFormule(planDe(p)) : [];
           return (
             <Carte key={p.id}><View style={{ padding: 16, gap: 8 }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><T v="carte" style={{ flex: 1 }}>{p.titre}</T>{possede && <Pastille label="Acquis" couleur={c.succes} fond={c.carte} />}</View>
-              <T v="sousTitre" couleur={c.accent}>{fcfa(p) ? prix(p) : ''}{fcfa(p) && p.prix_nkr ? ' · ' : ''}{p.prix_nkr ? formatNkr(p.prix_nkr) : ''}{PAIEMENT_LOCAL && !p.prix_fcfa && !p.prix_nkr ? prix(p) : ''}</T>
-              {formule.length ? formule.map((x, i) => <T key={i} v="petit">• {x}</T>) : <T v="petit">{p.type === 'abonnement' ? 'Abonnement.' : p.type === 'achat' ? 'Achat à l\'unité, à vie.' : 'Consommable.'}</T>}
+              <T v="sousTitre" couleur={c.accent}>{fcfa(p) ? prix(p) : magasin ? prixMagasin(magasin) : ''}{(fcfa(p) || magasin) && p.prix_nkr ? ' · ' : ''}{p.prix_nkr ? formatNkr(p.prix_nkr) : ''}{PAIEMENT_LOCAL && !p.prix_fcfa && !p.prix_nkr ? prix(p) : ''}</T>
+              {formule.length ? formule.map((x, i) => <T key={i} v="petit">• {x}</T>) : <T v="petit">{p.type === 'abonnement' ? 'Abonnement.' : p.type === 'achat' ? 'Achat à l\'unité, à vie.' : p.type === 'credit_annonce' ? 'Pour publier au-delà de ton annonce gratuite du mois.' : 'Achat à l\'unité.'}</T>}
               {p.type === 'abonnement' && <T v="petit" couleur={c.discret}>Les cours, la bibliothèque et les jeux restent gratuits pour tous.</T>}
               {possede ? <Bouton label="Déjà acquis" variante="ambre" desactive onPress={() => {}} /> : <>
                 {PAIEMENT_LOCAL && (!p.prix_nkr || p.prix_fcfa) && <Bouton label={p.prix_nkr ? 'Payer en FCFA' : 'Acheter'} variante="ambre" charge={occupe === p.id} onPress={() => { setEnNkr(null); acheter(p); }} />}
-                {!!p.prix_nkr && <Bouton label={`Payer ${formatNkr(p.prix_nkr)}`} icone="piece" variante={fcfa(p) ? 'fantome' : 'ambre'} onPress={() => ouvrirNkr(p)} />}
-                {!PAIEMENT_LOCAL && !p.prix_nkr && <Bouton label={ACHAT_MOBILE_BIENTOT} variante="ambre" desactive onPress={() => {}} />}
+                {magasin && <BoutonMagasin offre={magasin} onAchete={apresAchat} />}
+                {!!p.prix_nkr && <Bouton label={`Payer ${formatNkr(p.prix_nkr)}`} icone="piece" variante={fcfa(p) || magasin ? 'fantome' : 'ambre'} onPress={() => ouvrirNkr(p)} />}
+                {!PAIEMENT_LOCAL && !magasin && !p.prix_nkr && <Bouton label={ACHAT_MOBILE_BIENTOT} variante="ambre" desactive onPress={() => {}} />}
               </>}
             </View></Carte>);
         })}
@@ -112,7 +121,7 @@ export function BoutiqueFeuille() {
           <T v="corps">Prix : {formatNkr(enNkr.produit.prix_nkr ?? 0)}{portefeuille ? ` · ton solde : ${formatNkr(portefeuille.solde)}` : ''}</T>
           {portefeuille && portefeuille.solde < (enNkr.produit.prix_nkr ?? 0) ? <>
             <T v="corps" couleur={c.erreur}>Il te manque {formatNkr((enNkr.produit.prix_nkr ?? 0) - portefeuille.solde)}.</T>
-            {packs[0] && <Bouton label={`Acheter ${formatNkr(packs[0].nkorouna ?? 0)} · ${prix(packs[0])}`} variante="ambre" onPress={() => { setEnNkr(null); acheter(packs[0]); }} />}
+            {PAIEMENT_LOCAL && packs[0] && <Bouton label={`Acheter ${formatNkr(packs[0].nkorouna ?? 0)} · ${prix(packs[0])}`} variante="ambre" onPress={() => { setEnNkr(null); acheter(packs[0]); }} />}
           </> : <Bouton label={`Confirmer · ${formatNkr(enNkr.produit.prix_nkr ?? 0)}`} variante="ambre" charge={occupe === 'nkr:' + enNkr.produit.id} desactive={!!portefeuille?.gele} onPress={payerNkr} />}
           <Bouton label="Annuler" variante="fantome" petit onPress={() => setEnNkr(null)} />
         </View></Carte>
@@ -139,7 +148,8 @@ export function BoutiqueFeuille() {
         </View></Carte>
       )}
       {offres?.mode === 'simulation' && <T v="petit" style={{ textAlign: 'center' }}>Mode simulation : aucun paiement réel.</T>}
-      <T v="petit" style={{ textAlign: 'center' }}>Restaurer mes achats : ils se rechargent automatiquement quand tu te reconnectes.</T>
+      <PiedMagasin produits={offres?.produits ?? []} abonnements={autres.some(p => p.type === 'abonnement' && enMagasin.has(p.id))} version={version} onChange={apresAchat} />
+      {!achatsPossibles() && <T v="petit" style={{ textAlign: 'center' }}>Tes achats se rechargent automatiquement quand tu te reconnectes.</T>}
     </Feuille>
   );
 }
