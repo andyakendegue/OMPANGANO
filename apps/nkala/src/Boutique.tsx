@@ -16,11 +16,13 @@ import { useGlobale } from './Globale';
 import { Bouton, Carte, Champ, Chargement, EtatVide, Feuille, Ic, Pastille, Puce, Rangee, T, useToast } from './kit';
 import { useTheme } from './Prefs';
 import { useContenus } from './useContenu';
+import { useFeuilleUsage } from './Usage';
 
 const prix = (p: Produit) => (p.prix_fcfa ? `${p.prix_fcfa.toLocaleString('fr-FR')} FCFA${p.periode === 'mois' ? ' / mois' : p.periode === 'an' ? ' / an' : ''}` : 'Prix à venir');
 
 export function BoutiqueFeuille() {
   const { boutique, fermerBoutique } = useGlobale();
+  useFeuilleUsage('accueil.boutique', boutique);
   const { profil } = useAuth();
   const { c } = useTheme();
   const toast = useToast();

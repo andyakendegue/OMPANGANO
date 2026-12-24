@@ -54,6 +54,7 @@ import { TAILLE_MIN_AUDIO } from '../../../shared/aRefaire.ts';
 import { aConvertir, assurerCopie, cheminCopie, cheminsValides, convertirEtRattacher, effacerSon } from './sons.ts';
 import { registerMobileMoney } from './mobilemoney.ts';
 import { registerReversements } from './reversements.ts';
+import { registerUsage } from './usage.ts';
 import { registerNkorouna } from './nkorouna.ts';
 import { registerExemples } from './exemples.ts';
 import { registerComptes } from './comptes.ts';
@@ -1298,6 +1299,7 @@ export async function buildApp(deps: Deps): Promise<FastifyInstance> {
   registerCartes(nk);
   registerMobileMoney(nk);
   registerReversements(nk);
+  registerUsage(nk);
   registerNkorouna(nk);
   registerExemples(nk);
   registerComptes(nk);

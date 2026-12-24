@@ -24,22 +24,27 @@ export interface ConfigCarte {
   plein?: boolean;
   /** Hauteur couverte en bas par une fiche (px) : le repère choisi reste visible au-dessus. */
   couvertBas?: number;
-  /** Chemin tracé vers le point choisi ; `droit` : ligne droite en pointillés, sans calcul des rues. */
-  trajet?: { points: [number, number][]; droit?: boolean } | null;
+  /** Chemin tracé le long des routes ; `de` et `vers` : le bout à pied entre la route et chaque point est en pointillés. */
+  trajet?: { points: [number, number][]; de?: { lat: number; lng: number }; vers?: { lat: number; lng: number } } | null;
   /** Ce que comptent les repères réunis (« lieux », « annonces »). */
   mots?: string;
 }
 
+/** Fond de carte : OpenStreetMap, ou celui que donne le serveur (CARTE_TUILES_URL), pour toutes les cartes à la fois. */
+let tuiles = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+export const definirTuiles = (url?: string) => { if (url && /^https:\/\/[^"'<>\s]+\{z\}[^"'<>\s]*$/.test(url)) tuiles = url; };
+
 const echapper = (o: unknown) => JSON.stringify(o).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
 
-export function htmlCarte(cfg: ConfigCarte): string {
-  return `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+/** `natif` : dans l'application, aucune adresse d'origine n'accompagne la demande des fonds de carte (règle d'OpenStreetMap). */
+export function htmlCarte(cfg: ConfigCarte, natif = false): string {
+  return `<!doctype html><html lang="fr"><head><meta charset="utf-8">${natif ? '<meta name="referrer" content="no-referrer">' : ''}<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <style>${LEAFLET_CSS}</style>
 <style>html,body,#c{margin:0;padding:0;width:100%;height:100%;background:#F7EEE6}.leaflet-popup-content{font-family:system-ui,sans-serif;font-size:13px;margin:8px 10px}.prix{color:#B45309;font-weight:700}</style>
 </head><body><div id="c"></div><script>${LEAFLET_JS}</script><script>(function(){
 function envoyer(m){try{var s=JSON.stringify(m);if(window.ReactNativeWebView){window.ReactNativeWebView.postMessage(s);}else if(window.parent!==window){m.source='nkala-carte';window.parent.postMessage(JSON.stringify(m),'*');}}catch(e){}}
 var carte=L.map('c',{zoomControl:${!cfg.plein},attributionControl:true}).setView([0.4162,9.4673],12);
-L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© contributeurs OpenStreetMap'}).addTo(carte);
+L.tileLayer(${echapper(tuiles)},{maxZoom:19,attribution:'© contributeurs OpenStreetMap'}).addTo(carte);
 if(${!!cfg.plein}&&!L.Browser.mobile)L.control.zoom({position:'bottomleft'}).addTo(carte);
 var calque=L.layerGroup().addTo(carte),premier=true,ici=null;
 function esc(t){return String(t||'').replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
@@ -73,7 +78,8 @@ function poserPoints(){var cfg=dernier;if(!cfg)return;repPoints.clearLayers();
 carte.on('zoomend',poserPoints);
 var cheminVu='';
 function tracer(cfg){var t=cfg.trajet;if(!t||!t.points||t.points.length<2){cheminVu='';return false;}
-  L.polyline(t.points,{color:'#FDFAF7',weight:9,opacity:.9,interactive:false}).addTo(calque);var l=L.polyline(t.points,{color:'#2563EB',weight:5,dashArray:t.droit?'2 10':null,lineCap:'round',interactive:false}).addTo(calque);
+  L.polyline(t.points,{color:'#FDFAF7',weight:9,opacity:.9,interactive:false}).addTo(calque);var l=L.polyline(t.points,{color:'#2563EB',weight:5,lineCap:'round',lineJoin:'round',interactive:false}).addTo(calque);
+  [[t.de,t.points[0]],[t.vers,t.points[t.points.length-1]]].forEach(function(x){if(x[0]&&carte.distance(x[0],x[1])>12)L.polyline([x[0],x[1]],{color:'#2563EB',weight:4,dashArray:'1 9',lineCap:'round',interactive:false}).addTo(calque);});
   var cle=t.points.length+':'+t.points[0]+':'+t.points[t.points.length-1];if(cle===cheminVu)return false;cheminVu=cle;
   carte.fitBounds(l.getBounds(),cfg.plein?{paddingTopLeft:[40,130],paddingBottomRight:[40,(cfg.couvertBas||0)+30],maxZoom:17}:{padding:[30,30],maxZoom:17});return true;}
 /* Bouton « Ma position » : point bleu et recentrage, au milieu de la partie que la fiche ne couvre pas. */
@@ -81,6 +87,7 @@ function centrer(p){if(!ici)ici=L.circleMarker(p,{radius:8,color:'#fff',weight:3
   var z=Math.max(carte.getZoom(),16),bas=(dernier&&dernier.couvertBas)||0;premier=false;carte.setView(carte.unproject(carte.project(p,z).add([0,bas/2]),z),z);if(dernier)maj(Object.assign({},dernier,{recadrer:false}));}
 function maj(cfg){
   if(cfg.placer!==undefined){majRepere(cfg);return;}
+  if(cfg.trajet&&(cfg.trajet.points||[]).length<2)cfg.trajet=null;
   dernier=cfg;calque.clearLayers();var trace=tracer(cfg);var b=(cfg.points||[]).map(function(p){return[p.lat,p.lng];});poserPoints();
   var sel=(cfg.points||[]).filter(function(p){return p.id===cfg.choisi;})[0];if(sel&&cfg.plein&&!cfg.recadrer&&!premier&&!cfg.trajet)montrer([sel.lat,sel.lng],cfg.couvertBas);
   if(cfg.moi){if(!ici)L.circleMarker([cfg.moi.lat,cfg.moi.lng],{radius:7,color:'#fff',weight:2,fillColor:'#2563EB',fillOpacity:1}).addTo(calque);b.push([cfg.moi.lat,cfg.moi.lng]);

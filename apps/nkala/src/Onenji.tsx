@@ -33,8 +33,10 @@ import { useProgres } from './Progres';
 import { EmplacementPub, FilAvecPubs, PubEntreEcrans, useSansPublicite } from './Pub';
 import { useContenus } from './useContenu';
 import { useSurchargeModule, useTempsOnglet } from './Mesure';
+import { usePartie } from './Usage';
 import { Verrou } from './Verrou';
 import { useMomentCinematique, VeilleesDeLEtape } from './Cinematique';
+import type { PartieUsage } from '@nkala/noyau';
 
 type E =
   | { t: 'hub' } | { t: 'parcours'; id: string } | { t: 'lecon'; lecon: Lecon; unite: Unite; parcours: Parcours }
@@ -49,6 +51,7 @@ const tri = <T extends Ligne>(l: T[]) => [...l].sort((a, b) => num(a.ordre) - nu
 export function Onenji() {
   const pile = usePile<E>({ t: 'hub' });
   useTempsOnglet('onenji');
+  usePartie(PARTIE[pile.ecran.t]);
   const { res: base, chargement: chargeBase } = useContenus(['parcours', 'unites', 'lecons', 'cours_artisans', 'chapitres', 'opportunites', 'grammaire']);
   // Exercices : collection privée, servie selon les droits du compte (14 nov. 2026) ; rechargée quand le compte ou ses droits changent.
   const { profil } = useAuth();
@@ -119,6 +122,13 @@ export function Onenji() {
 }
 type Donnees = { parcours: Parcours[]; unites: Unite[]; lecons: Lecon[]; exercices: Exercice[]; cours: Ligne[]; chapitres: Ligne[]; biblio: Ligne[]; opportunites: Ligne[]; grammaire: Ligne[] };
 type Pile = ReturnType<typeof usePile<E>>;
+/** Partie mesurée pour chaque écran ; null = l'écran se compte lui-même (sous-onglets, bibliothèque). */
+const PARTIE: Record<E['t'], PartieUsage | null> = {
+  hub: null, biblio: null, parcours: 'apprendre.cours', lecon: 'apprendre.lecon', fin: 'apprendre.lecon', controle: 'apprendre.controle', finUnite: 'apprendre.controle',
+  test: 'apprendre.test', resultatTest: 'apprendre.test', revision: 'apprendre.revision', grammaire: 'apprendre.grammaire', fiche: 'apprendre.grammaire',
+  certificat: 'apprendre.certificats', certificats: 'apprendre.certificats', artisans: 'apprendre.videos', cours: 'apprendre.videos', video: 'apprendre.video',
+  kakigonjo: 'aide.assistant', classe: 'apprendre.classe',
+};
 
 // ------------------------------------------------------------------ accueil : trois onglets sous la recherche (31)
 type SousOnglet = 'inenga' | 'igolani' | 'ezango';
@@ -150,6 +160,7 @@ function OngletsApprendre({ actif, choisir }: { actif: SousOnglet; choisir: (o: 
 
 function Hub({ D, pile }: { D: Donnees; pile: Pile }) {
   const [onglet, setOnglet] = useState<SousOnglet>(dernierSousOnglet);
+  usePartie(onglet === 'inenga' ? 'apprendre.cours' : onglet === 'igolani' ? 'apprendre.videos' : null);
   const { xp, rang, donnees } = useProgres();
   const { c } = useTheme();
   const choisir = (o: SousOnglet) => { dernierSousOnglet = o; setOnglet(o); };

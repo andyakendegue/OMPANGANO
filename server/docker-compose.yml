@@ -100,6 +100,9 @@ services:
       GOOGLE_PACKAGE_NAME: ${GOOGLE_PACKAGE_NAME:-nkala.essaka.engineering}
       GOOGLE_PUBSUB_AUDIENCE: ${GOOGLE_PUBSUB_AUDIENCE:-}
       GOOGLE_PUBSUB_EMAIL: ${GOOGLE_PUBSUB_EMAIL:-}
+      # Chemins par les routes (server/itineraire) et fond des cartes : vides = service fermé, fond OpenStreetMap
+      ITINERAIRE_URL: ${ITINERAIRE_URL:-}
+      CARTE_TUILES_URL: ${CARTE_TUILES_URL:-}
       PUBLIC_API_URL: ${PUBLIC_API_URL:-}
       MOBILEMONEY_FOURNISSEUR: ${MOBILEMONEY_FOURNISSEUR:-manuel}
       MOBILEMONEY_NUMERO_AIRTEL: ${MOBILEMONEY_NUMERO_AIRTEL:-}

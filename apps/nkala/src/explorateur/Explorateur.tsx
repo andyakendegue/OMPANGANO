@@ -1,6 +1,6 @@
 /**
- * Explorateur en réalité augmentée : la caméra s'ouvre, et les commerces, services et annonces des environs apparaissent dans leur
- * direction, avec leur distance. On touche un repère, sa fiche monte du bas sans quitter l'image.
+ * Explorateur en réalité augmentée : la caméra s'ouvre, et les environs apparaissent dans leur direction, avec leur distance.
+ * Ouvert depuis l'annuaire, il ne montre que les commerces et services ; depuis les annonces, que les annonces (demande de Capp, 24/12). On touche un repère, sa fiche monte du bas sans quitter l'image.
  * L'image reste sur le téléphone, la position aussi (annuaire et annonces sont chargés sans elle). Un logement dont l'adresse est masquée
  * n'est montré qu'à sa position approximative. Coupé à la vitesse d'une voiture.
  */
@@ -47,26 +47,26 @@ function useSuivi(essai: number): Suivi {
   return s;
 }
 
-type Genre = 'tout' | 'lieux' | 'annonces';
-export function Explorateur({ genre = 'tout', D, retour, onCarte, onLieu, onAnnonce }: {
-  genre?: Genre; D: { cats: Ligne[]; lieux: Ligne[]; catAnn: Ligne[]; deGarde: Map<string, { fin: string }> }; retour: () => void; onCarte: (g: Genre) => void; onLieu: (id: string) => void; onAnnonce: (id: string) => void;
+export type Genre = 'lieux' | 'annonces';
+const TITRES: Record<Genre, string> = { lieux: 'Commerces et services', annonces: 'Annonces' };
+export function Explorateur({ genre: g, D, retour, onCarte, onLieu, onAnnonce }: {
+  genre: Genre; D: { cats: Ligne[]; lieux: Ligne[]; catAnn: Ligne[]; deGarde: Map<string, { fin: string }> }; retour: () => void; onCarte: () => void; onLieu: (id: string) => void; onAnnonce: (id: string) => void;
 }) {
   const { c } = useTheme();
   const ins = useSafeAreaInsets();
   useCacherAssistant();
   const [essai, setEssai] = useState(0);
   const { pos, vitesse, refus } = useSuivi(essai);
-  const [g, setG] = useState<Genre>(genre);
   const [rayon, setRayon] = useState<number | null>(null);
   const [annonces, setAnnonces] = useState<Ligne[] | null>(null);
   const [choisi, setChoisi] = useState<string | null>(null);
   const [couvert, setCouvert] = useState(0);
   const [erreur, setErreur] = useState<string | null>(null);
-  useEffect(() => { chargerAnnoncesFiltrees({ carte: 1 }).then(l => setAnnonces(l as Ligne[])).catch(() => setAnnonces([])); }, [essai]);
+  useEffect(() => { if (g === 'annonces') chargerAnnoncesFiltrees({ carte: 1 }).then(l => setAnnonces(l as Ligne[])).catch(() => setAnnonces([])); }, [essai, g]);
 
   const points = useMemo(() => {
     const p = (prefixe: string, l: PointCarte[]) => l.map(x => ({ ...x, id: prefixe + x.id }));
-    return [...(g === 'annonces' ? [] : p('l:', pointsCarte(D.lieux, D.cats, D.deGarde))), ...(g === 'lieux' ? [] : p('a:', pointsAnnonces(annonces ?? [], D.catAnn)))];
+    return g === 'lieux' ? p('l:', pointsCarte(D.lieux, D.cats, D.deGarde)) : p('a:', pointsAnnonces(annonces ?? [], D.catAnn));
   }, [D.lieux, D.cats, D.deGarde.size, D.catAnn, annonces, g]); // eslint-disable-line react-hooks/exhaustive-deps
   const r = rayon ?? (pos ? rayonUtile(points, pos) : 1000);
   const { visibles, caches } = useMemo(() => (pos ? autourDeMoi(points, pos, r) : { visibles: [], caches: 0 }), [points, pos, r]);
@@ -98,12 +98,12 @@ export function Explorateur({ genre = 'tout', D, retour, onCarte, onLieu, onAnno
       <View pointerEvents="box-none" style={{ position: 'absolute', top: ins.top + 10, left: 12, right: 12, gap: 10 }}>
         <View pointerEvents="box-none" style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}>
           <BoutonIcone nom="retour" label="Fermer l'explorateur" rond taille={48} onPress={retour} />
-          <View style={{ flex: 1, minWidth: 0 }}><Rangee>{([['tout', 'Tout'], ['lieux', 'Commerces et services'], ['annonces', 'Annonces']] as [Genre, string][]).map(([id, t]) => <Puce key={id} label={t} actif={g === id} onPress={() => { setG(id); fermer(); }} />)}</Rangee></View>
-          <BoutonIcone nom="carte" label="Voir sur la carte" rond taille={48} onPress={() => onCarte(g)} />
+          <View pointerEvents="none" style={{ flex: 1, minWidth: 0, alignItems: 'center' }}><Pastille label={TITRES[g]} couleur={c.fort} fond={c.fond2} /></View>
+          <BoutonIcone nom="carte" label="Voir sur la carte" rond taille={48} onPress={onCarte} />
         </View>
         <Rangee>{RAYONS_AUTOUR.map(x => <Puce key={x} label={formaterDistance(x).replace(',0', '')} actif={r === x} onPress={() => { setRayon(x); fermer(); }} />)}</Rangee>
         {enVoiture ? <Carte plat accent={c.accent}><View style={{ padding: 14 }}><T v="carte">Explorateur en pause : vous roulez.</T><T v="petit">Il reprend quand vous ralentissez.</T></View></Carte>
-          : annonces && !visibles.length ? <Carte plat><View style={{ padding: 14, gap: 8 }}><T v="carte">{`Rien à moins de ${formaterDistance(r).replace(',0', '')}`}</T><T v="petit">{r < 5000 ? 'Élargissez la distance ci-dessus.' : 'Aucun lieu ni annonce enregistré près d\'ici pour l\'instant.'}</T></View></Carte>
+          : (g === 'lieux' || annonces) && !visibles.length ? <Carte plat><View style={{ padding: 14, gap: 8 }}><T v="carte">{`Rien à moins de ${formaterDistance(r).replace(',0', '')}`}</T><T v="petit">{r < 5000 ? 'Élargissez la distance ci-dessus.' : g === 'lieux' ? 'Aucun commerce ni service enregistré près d\'ici pour l\'instant.' : 'Aucune annonce près d\'ici pour l\'instant.'}</T></View></Carte>
           : caches > 0 ? <View style={{ flexDirection: 'row' }}><Pastille label={`${caches} de plus : réduisez la distance`} couleur={c.fort} fond={c.fond2} /></View> : null}
       </View>
 
@@ -130,7 +130,7 @@ export function Explorateur({ genre = 'tout', D, retour, onCarte, onLieu, onAnno
 }
 
 /** Entrée de l'explorateur, dans l'annuaire et dans les annonces. */
-export function CarteExplorateur({ onPress }: { onPress: () => void }) {
+export function CarteExplorateur({ genre, onPress }: { genre: Genre; onPress: () => void }) {
   const { c } = useTheme();
-  return <Carte accent="#C85A32" onPress={onPress} label="Explorer autour de moi avec la caméra"><View style={{ padding: 16, flexDirection: 'row', gap: 12, alignItems: 'center' }}><Ic nom="camera" taille={28} couleur={c.accent} /><View style={{ flex: 1 }}><T v="carte">Explorer autour de moi</T><T v="petit">Ouvrez la caméra : commerces et annonces apparaissent autour de vous</T></View><Ic nom="suivant" taille={18} couleur={c.discret} /></View></Carte>;
+  return <Carte accent="#C85A32" onPress={onPress} label="Explorer autour de moi avec la caméra"><View style={{ padding: 16, flexDirection: 'row', gap: 12, alignItems: 'center' }}><Ic nom="camera" taille={28} couleur={c.accent} /><View style={{ flex: 1 }}><T v="carte">Explorer autour de moi</T><T v="petit">{genre === 'lieux' ? 'Ouvrez la caméra : les commerces et services apparaissent autour de vous' : 'Ouvrez la caméra : les annonces apparaissent autour de vous'}</T></View><Ic nom="suivant" taille={18} couleur={c.discret} /></View></Carte>;
 }

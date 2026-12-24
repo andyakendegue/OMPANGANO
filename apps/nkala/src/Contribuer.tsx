@@ -15,9 +15,15 @@ import { ProfilContributeur } from './Profil';
 import { ThemeKey, ThemeSombre, useTheme } from './Prefs';
 import { useProgres } from './Progres';
 import { useSurchargeModule } from './Mesure';
+import { usePartie } from './Usage';
+import type { PartieUsage } from '@nkala/noyau';
 
 type E = { t: 'accueil' } | { t: 'collecte' } | { t: 'valider' } | { t: 'classement' } | { t: 'rangs' } | { t: 'defis' } | { t: 'ezango' } | { t: 'mes' } | { t: 'chant' } | { t: 'lieu' };
 type Pile = ReturnType<typeof usePile<E>>;
+const PARTIE: Record<E['t'], PartieUsage> = {
+  accueil: 'contribuer.accueil', collecte: 'contribuer.voix', mes: 'contribuer.voix', valider: 'contribuer.valider', ezango: 'contribuer.ikamba', chant: 'contribuer.chant',
+  lieu: 'contribuer.lieu', classement: 'contribuer.classement', rangs: 'contribuer.classement', defis: 'contribuer.classement',
+};
 
 /** Habille un écran historique (palette sombre) d'un bouton retour. */
 const Historique = ({ titre, pile, children, sombre }: { titre: string; pile: Pile; children: React.ReactNode; sombre?: boolean }) => {
@@ -30,6 +36,7 @@ const Historique = ({ titre, pile, children, sombre }: { titre: string; pile: Pi
 export function Contribuer({ retour }: { retour: () => void }) {
   const pile = usePile<E>({ t: 'accueil' });
   useSurchargeModule('ompangano');
+  usePartie(PARTIE[pile.ecran.t]);
   const { profil } = useAuth();
   if (!profil) return <Ecran><Entete titre="Contribuer" retour={retour} /><EtatVide mascotte titre="Un compte est nécessaire" texte="Crée un compte pour enregistrer ta voix et valider des phrases." /></Ecran>;
   const e = pile.ecran;

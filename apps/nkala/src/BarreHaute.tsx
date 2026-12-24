@@ -13,6 +13,7 @@ import { nombreEnAttente } from './fileAttente';
 import { InstallerApp } from './InstallerApp';
 import { useCatalogueEnChargement, useEtatSync } from './syncEtat';
 import { couleurs, stylesDyn } from './theme';
+import { useFeuilleUsage } from './Usage';
 
 /** Barre d'actions commune (équivalent de l'en-tête du site web) : guide, FAQ, hors-ligne, état du réseau, alertes. */
 /**
@@ -27,6 +28,10 @@ export function BarreHaute({ mode = 'complet' }: { mode?: 'complet' | 'barre' | 
   const [faq, setFaq] = useState(false);
   const [alertes, setAlertes] = useState(false);
   const [horsLigne, setHorsLigne] = useState(false);
+  useFeuilleUsage('aide.guide', guide);
+  useFeuilleUsage('aide.faq', faq);
+  useFeuilleUsage('aide.notifications', alertes);
+  useFeuilleUsage('aide.hors_ligne', horsLigne);
   const [enLigne, setEnLigne] = useState(true);
   const [nonLues, setNonLues] = useState(0);
   const [attente, setAttente] = useState(0);

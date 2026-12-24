@@ -8,11 +8,13 @@ import { useLecteur } from './Lecteur';
 import { EmplacementPub } from './Pub';
 import { useTheme } from './Prefs';
 import { polices } from './theme';
+import { useFeuilleUsage } from './Usage';
 
 const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 
 export function LecteurPlein() {
   const { lecteurPlein, fermerLecteur } = useGlobale();
+  useFeuilleUsage('ecouter.lecteur', lecteurPlein);
   const L = useLecteur();
   const { c } = useTheme();
   const [vue, setVue] = useState<'lecteur' | 'paroles' | 'file'>('lecteur');

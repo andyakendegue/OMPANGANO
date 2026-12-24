@@ -1,6 +1,7 @@
 import { useEffect, useSyncExternalStore } from 'react';
 import { AppState } from 'react-native';
-import { chargerModules, ecouterModules, versionDesModules } from '@nkala/noyau';
+import { chargerModules, ecouterModules, itineraireOuvert, versionDesModules } from '@nkala/noyau';
+import { definirTuiles } from './annonces/leafletHtml';
 
 /** Redessine le composant quand un interrupteur change (console, retour dans l'app). Renvoie le numéro de version. */
 export const useModules = (): number => useSyncExternalStore(ecouterModules, versionDesModules, versionDesModules);
@@ -15,6 +16,7 @@ export const RELECTURE_MODULES_MS = 30_000;
  */
 export function useRelectureModules(cle?: string) {
   useEffect(() => { void chargerModules(); }, [cle]);
+  useEffect(() => { itineraireOuvert().then(r => definirTuiles(r.tuiles)).catch(() => {}); }, []);
   useEffect(() => {
     const s = AppState.addEventListener('change', st => { if (st === 'active') void chargerModules(); });
     const t = setInterval(() => { if (AppState.currentState === 'active') void chargerModules(); }, RELECTURE_MODULES_MS);

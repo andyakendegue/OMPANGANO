@@ -20,6 +20,7 @@ import { EcouteAlertesLogement } from '../src/logement/EcouteAlertes';
 import { PrefsProvider, usePrefs } from '../src/Prefs';
 import { ProgresProvider } from '../src/Progres';
 import { TempsReel } from '../src/TempsReel';
+import { SuiviUsage } from '../src/Usage';
 import { sombre } from '../src/theme';
 import { accordsAJour } from '@nkala/noyau';
 import { SplashAnime } from '../src/SplashAnime';
@@ -77,7 +78,7 @@ export default function Racine() {
           <FetesProvider>
             <ProgresProvider>
               <LecteurProvider>
-                <TempsReel />
+                <TempsReel /><SuiviUsage />
                 <Notifications_ /><EcouteAlertesLogement /><RepriseAchats />
                 <MiseAJour />
                 <Pile auPret={auPret} />

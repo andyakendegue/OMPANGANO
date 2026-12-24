@@ -5,11 +5,14 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import type { WebView as WebViewT } from 'react-native-webview';
+import Constants from 'expo-constants';
 import { moduleRnPresent } from '../natif';
 import { T } from '../kit';
 import { basBouton, BoutonPosition } from './BoutonPosition';
 import { htmlCarte, type ConfigCarte } from './leafletHtml';
 
+/** OpenStreetMap demande que l'application se nomme (règle d'usage des fonds de carte). */
+const NOM_APP = `Nkala/${Constants.expoConfig?.version ?? '0'} (+https://essaka.engineering/nkala)`;
 let WebViewCharge: typeof WebViewT | null | undefined;
 function webView(): typeof WebViewT | null {
   if (WebViewCharge === undefined) {
@@ -25,7 +28,7 @@ export function CarteOSM({ hauteur = 380, onChoix, onPlace, onVide, onAgrandir, 
   const WebView = webView();
   const vue = useRef<WebViewT>(null);
   // La page est créée une fois ; les changements passent par nkalaCarte.maj (pas de rechargement des fonds de carte).
-  const html = useMemo(() => htmlCarte(cfg), []); // eslint-disable-line react-hooks/exhaustive-deps
+  const html = useMemo(() => htmlCarte(cfg, true), []); // eslint-disable-line react-hooks/exhaustive-deps
   const cle = JSON.stringify(cfg);
   // Choisir un repère ne recadre pas la carte : seulement quand les points ou le filtre de distance changent
   const cadrage = JSON.stringify([cfg.points.map(p => p.id).sort(), cfg.moi, cfg.rayonKm]), dernier = useRef(cadrage);
@@ -33,7 +36,7 @@ export function CarteOSM({ hauteur = 380, onChoix, onPlace, onVide, onAgrandir, 
   if (!WebView) return <View style={{ height: hauteur, alignItems: 'center', justifyContent: 'center' }}><T v="petit">Carte disponible dans la dernière version de l'application.</T></View>;
   return (
     <View style={cfg.plein ? { flex: 1 } : { height: hauteur, borderRadius: 20, overflow: 'hidden' }}>
-      <WebView ref={vue} originWhitelist={['*']} source={{ html, baseUrl: 'https://nkala.essaka.engineering/' }} javaScriptEnabled domStorageEnabled
+      <WebView ref={vue} originWhitelist={['*']} source={{ html, baseUrl: 'https://nkala.essaka.engineering/' }} javaScriptEnabled domStorageEnabled applicationNameForUserAgent={NOM_APP}
         style={{ flex: 1 }} nestedScrollEnabled
         onMessage={e => { try { const m = JSON.parse(e.nativeEvent.data); if (m.t === 'choix') onChoix?.(m.id); else if (m.t === 'vide') onVide?.(); else if (m.t === 'place') onPlace?.({ lat: m.lat, lng: m.lng }); } catch { /* étranger */ } }} />
       {onAgrandir && <Pressable accessibilityRole="button" accessibilityLabel="Agrandir la carte" onPress={onAgrandir} style={StyleSheet.absoluteFill} />}

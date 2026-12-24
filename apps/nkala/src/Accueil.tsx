@@ -15,10 +15,12 @@ import { usePrefs, useTheme, type NiveauAnim } from './Prefs';
 import { useProgres } from './Progres';
 import { EmplacementPub } from './Pub';
 import { useContenus } from './useContenu';
+import { usePartie } from './Usage';
 
 const prenom = (n?: string) => (n ?? '').trim().split(/\s+/)[0] || '';
 
 export function AccueilEcran() {
+  usePartie('accueil');
   const { c } = useTheme();
   const { profil, invite } = useAuth();
   const { prefs } = usePrefs();
@@ -64,6 +66,7 @@ export function AccueilEcran() {
 
 // ------------------------------------------------------------------ ma série (16)
 export function SerieEcran() {
+  usePartie('accueil.serie');
   const { c } = useTheme();
   const routeur = useRouter();
   const { donnees } = useProgres();
@@ -89,6 +92,7 @@ export function SerieEcran() {
 
 // ------------------------------------------------------------------ profil (17)
 export function ProfilEcran({ suite }: { suite: React.ReactNode }) {
+  usePartie('accueil.profil');
   const { c } = useTheme();
   const routeur = useRouter();
   const { profil } = useAuth();
@@ -135,6 +139,7 @@ function LierTelephone() {
 
 // ------------------------------------------------------------------ réglages (18)
 export function ReglagesEcran() {
+  usePartie('accueil.reglages');
   const { c } = useTheme();
   const routeur = useRouter();
   const { prefs, regler } = usePrefs();
@@ -161,6 +166,7 @@ export function ReglagesEcran() {
 
 // ------------------------------------------------------------------ espace parents (60)
 export function ParentsEcran() {
+  usePartie('accueil.parents');
   const { c } = useTheme();
   const routeur = useRouter();
   const toast = useToast();
@@ -191,6 +197,7 @@ export function ParentsEcran() {
 
 // ------------------------------------------------------------------ recherche globale (15)
 export function RechercheEcran() {
+  usePartie('accueil.recherche');
   const { c } = useTheme();
   const routeur = useRouter();
   const { res } = useContenus(['lecons', 'jeux', 'lieux', 'titres', 'actualites']);

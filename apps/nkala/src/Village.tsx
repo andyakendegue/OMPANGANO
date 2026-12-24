@@ -37,13 +37,22 @@ import { CarteVillage, pointsCarte } from './CarteVillage';
 import { CarteExplorateur, Explorateur } from './explorateur/Explorateur';
 import { MiseEnGarde, PastilleVerifie, SignalerFraude, nonVerifie } from './NonVerifie';
 import { useTempsOnglet } from './Mesure';
+import { usePartie } from './Usage';
 import { ecouterOuvertureAnnonce, prendreAnnonceEnAttente } from './logement/alertesProximite';
+import type { PartieUsage } from '@nkala/noyau';
 
 type Section = 'chercher' | 'annonces' | 'actus' | 'commune' | 'magazine' | 'services';
 type E =
-  | { t: 'racine' } | { t: 'resultats'; q: string; cat?: string; type?: string } | { t: 'carte'; cat?: string; site?: string } | { t: 'lieu'; id: string } | { t: 'garde' } | { t: 'explorer'; id: string } | { t: 'explorateur'; genre?: 'lieux' | 'annonces' } | { t: 'ajouterLieu'; corriger?: Ligne; type?: string; cat?: string; site?: Ligne }
+  | { t: 'racine' } | { t: 'resultats'; q: string; cat?: string; type?: string } | { t: 'carte'; cat?: string; site?: string } | { t: 'lieu'; id: string } | { t: 'garde' } | { t: 'explorer'; id: string } | { t: 'explorateur'; genre: 'lieux' | 'annonces' } | { t: 'ajouterLieu'; corriger?: Ligne; type?: string; cat?: string; site?: Ligne }
   | { t: 'annonce'; a: Ligne } | { t: 'annoncesCat'; cat: string } | { t: 'annoncesTrouvees'; q: string } | { t: 'carteAnnonces'; cat?: string; q?: string } | { t: 'mettreEnAvant'; a: Ligne } | { t: 'publier' } | { t: 'publierLogement' } | { t: 'alertes' } | { t: 'publierAnnonce'; categorie: string } | { t: 'mesAnnonces' } | { t: 'modifierAnnonce'; b: BrouillonLogement } | { t: 'actu'; id: string } | { t: 'article'; id: string } | { t: 'signaler' } | { t: 'taxi' } | { t: 'idee' };
 type Pile = ReturnType<typeof usePile<E>>;
+const PARTIE_SECTION: Record<Section, PartieUsage> = { chercher: 'village.annuaire', annonces: 'village.annonces', actus: 'village.actualites', commune: 'village.commune', magazine: 'village.magazine', services: 'village.services' };
+const PARTIE: Record<Exclude<E['t'], 'racine'>, PartieUsage> = {
+  resultats: 'village.annuaire', explorer: 'village.annuaire', carte: 'village.carte', explorateur: 'village.explorateur', lieu: 'village.lieu', garde: 'village.garde', ajouterLieu: 'contribuer.lieu',
+  annonce: 'village.annonce', annoncesCat: 'village.annonces', annoncesTrouvees: 'village.annonces', carteAnnonces: 'village.carte_annonces', mettreEnAvant: 'village.publier', publier: 'village.publier',
+  publierLogement: 'village.publier', publierAnnonce: 'village.publier', modifierAnnonce: 'village.publier', mesAnnonces: 'village.publier', alertes: 'village.alertes',
+  actu: 'village.actualites', article: 'village.magazine', signaler: 'village.commune', taxi: 'village.services', idee: 'village.commune',
+};
 const num = (v: unknown) => Number(v) || 0;
 
 interface Pos { latitude: number; longitude: number }
@@ -65,6 +74,7 @@ export function Village() {
   const pile = usePile<E>({ t: 'racine' });
   useTempsOnglet('nkala');
   const [section, setSection] = useState<Section>('chercher');
+  usePartie(pile.ecran.t === 'racine' ? PARTIE_SECTION[section] : PARTIE[pile.ecran.t]);
   const { res, demo, chargement } = useContenus(['categories_lieux', 'types_commerces', 'lieux', 'gardes', 'actualites', 'magazine', 'services', 'categories_annonces', 'sondages']);
   const P = usePosition();
   const toast = useToast();
@@ -90,7 +100,7 @@ export function Village() {
     case 'resultats': return <Resultats q={e.q} cat={e.cat} type={e.type} {...ctx} />;
     case 'explorer': return <Explorer id={e.id} {...ctx} />;
     case 'carte': return <CarteVillage cat={e.cat} site={D.lieux.find(l => l.id === e.site)} D={D} cats={avecGarde(D.cats)} P={P} retour={pile.retour} onExplorer={() => pile.pousser({ t: 'explorateur', genre: 'lieux' })} onFiche={id => pile.pousser({ t: 'lieu', id })} />;
-    case 'explorateur': return <Explorateur genre={e.genre} D={D} retour={pile.retour} onCarte={g => pile.pousser({ t: g === 'annonces' ? 'carteAnnonces' : 'carte' })} onLieu={id => pile.pousser({ t: 'lieu', id })} onAnnonce={ouvrirAnnonce} />;
+    case 'explorateur': return <Explorateur genre={e.genre} D={D} retour={pile.retour} onCarte={() => pile.pousser({ t: e.genre === 'annonces' ? 'carteAnnonces' : 'carte' })} onLieu={id => pile.pousser({ t: 'lieu', id })} onAnnonce={ouvrirAnnonce} />;
     case 'lieu': return <Fiche id={e.id} {...ctx} />;
     case 'garde': return <Garde {...ctx} />;
     case 'ajouterLieu': return <ProposerLieu retour={pile.retour} corriger={e.corriger} type={e.type} cat={e.cat} site={e.site} />;
@@ -117,7 +127,7 @@ export function Village() {
         <Entete titre="Village" sous="Chercher, trouver, s'entraider" />
         <Rangee>{([['chercher', 'Annuaire'], ['annonces', 'Annonces'], ['actus', 'Actualités'], ['commune', 'Commune+'], ['magazine', 'Magazine'], ['services', 'Services']] as [Section, string][]).map(([id, l]) => <Puce key={id} label={l} actif={section === id} onPress={() => setSection(id)} />)}</Rangee>
         {section === 'chercher' && <Chercher {...ctx} />}
-        {section === 'annonces' && <IndexAnnonces cats={D.catAnn} onChercher={q => pile.pousser({ t: 'annoncesTrouvees', q })} onCategorie={cat => pile.pousser({ t: 'annoncesCat', cat })} onCarte={() => pile.pousser({ t: 'carteAnnonces' })} onExplorer={() => pile.pousser({ t: 'explorateur' })} onOuvrir={ouvrirAnnonce}
+        {section === 'annonces' && <IndexAnnonces cats={D.catAnn} onChercher={q => pile.pousser({ t: 'annoncesTrouvees', q })} onCategorie={cat => pile.pousser({ t: 'annoncesCat', cat })} onCarte={() => pile.pousser({ t: 'carteAnnonces' })} onExplorer={() => pile.pousser({ t: 'explorateur', genre: 'annonces' })} onOuvrir={ouvrirAnnonce}
           onPublier={() => pile.pousser({ t: 'publier' })} onMesAnnonces={() => pile.pousser({ t: 'mesAnnonces' })} onAlertes={() => pile.pousser({ t: 'alertes' })} />}
         {section === 'actus' && <Actus {...ctx} />}
         {section === 'commune' && <Commune {...ctx} />}
@@ -155,7 +165,7 @@ function Chercher({ D, pile }: Ctx) {
       {metiers.length > 0 && <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{metiers.map(t => <Puce key={t.id} label={t.titre} icone={D.cats.find(k => k.id === t.categorie_id)?.icone} onPress={() => lancer('', t.categorie_id, t.id)} />)}</View>}
       {sugg.length > 0 && <Carte plat>{sugg.map(l => <Pressable key={l.id} accessibilityRole="button" onPress={() => pile.pousser({ t: 'lieu', id: l.id })} style={{ padding: 12, flexDirection: 'row', gap: 10, alignItems: 'center' }}><Ic nom="chercher" taille={18} couleur={c.discret} /><T v="corps" fort>{l.nom}</T></Pressable>)}</Carte>}
       {!q && recents.length > 0 && <Rangee>{recents.map(r => <Puce key={r} label={r} icone="horloge" onPress={() => lancer(r)} />)}</Rangee>}
-      <CarteExplorateur onPress={() => pile.pousser({ t: 'explorateur' })} />
+      <CarteExplorateur genre="lieux" onPress={() => pile.pousser({ t: 'explorateur', genre: 'lieux' })} />
       {D.deGarde.size > 0 && <Carte accent="#0D9488" onPress={() => pile.pousser({ t: 'garde' })} label="Pharmacies de garde"><View style={{ padding: 16, flexDirection: 'row', gap: 12, alignItems: 'center' }}><Ic nom="croix" taille={28} couleur="#0D9488" /><View style={{ flex: 1 }}><T v="carte">Pharmacies de garde</T><T v="petit">{D.deGarde.size} ouverte{D.deGarde.size > 1 ? 's' : ''} jour et nuit en ce moment</T></View><Ic nom="suivant" taille={18} couleur={c.discret} /></View></Carte>}
       {vedettes.length > 0 && <><SectionTitre titre="À la une" />
         <CarrouselVedettes onOuvrir={id => pile.pousser({ t: 'lieu', id })} diapos={vedettes.map(l => { const k = D.cats.find(x => x.id === l.categorie_id); return { id: l.id, titre: l.nom, sous: [l.metiers || k?.titre, l.quartier, l.ville].filter(Boolean).join(' · '), image: imageLieu(l.photo), couleur: k?.couleur ?? '#C85A32', icone: k?.icone || 'batiment' }; })} /></>}

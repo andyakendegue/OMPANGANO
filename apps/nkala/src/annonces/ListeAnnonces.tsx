@@ -19,6 +19,8 @@ import { CarteOSM } from './CarteOSM';
 import { iconeAnnonce, pointsAnnonces } from './categoriesAnnonces';
 import { PropositionAlerte } from './PropositionAlerte';
 import { prixAnnonceGenerique, type AnnonceGeneriqueVue } from './DetailAnnonce';
+import { LigneTrajet } from './LigneTrajet';
+import { useTrajet } from './useTrajet';
 
 export type Affichage = 'liste' | 'grille' | 'carte';
 type Annonce = AnnonceGeneriqueVue & { id: string; cree?: string; statut?: string; remonte_le?: string; motif_refus?: string };
@@ -138,7 +140,8 @@ export function ListeAnnonces({ categorie, onOuvrir, onPublier, onMesAnnonces }:
   };
   const largeurGrille = (Math.min(width, 640) - 32 - 12) / 2;
   const points = pointsAnnonces((liste ?? []) as unknown as Ligne[]);
-  const sel = liste?.find(a => a.id === choisi);
+  const sel = liste?.find(a => a.id === choisi), ptSel = points.find(p => p.id === choisi);
+  const t = useTrajet(ptSel ? { lat: ptSel.lat, lng: ptSel.lng } : null, choisi);
   return (
     <>
       <View style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}>
@@ -164,8 +167,9 @@ export function ListeAnnonces({ categorie, onOuvrir, onPublier, onMesAnnonces }:
       {err ? <EtatVide icone="alerte" titre="Annonces indisponibles" texte="Réessayez quand vous aurez du réseau." /> : !liste ? <Chargement lignes={2} /> :
         liste.length === 0 ? <EtatVide icone={cat.icon} titre="Aucune annonce trouvée" texte={nbFiltres || q ? 'Élargissez la recherche ou les filtres.' : 'Soyez le premier à publier.'} /> :
         affichage === 'carte' ? <View style={{ gap: 10 }}>
-          <CarteOSM mots="annonces" points={points} moi={moi} rayonKm={(f.rayon_km as number) ?? null} choisi={choisi} onChoix={setChoisi} hauteur={420} />
+          <CarteOSM mots="annonces" points={points} moi={t.trajet?.de ?? moi} rayonKm={(f.rayon_km as number) ?? null} trajet={t.trajet} choisi={choisi} onChoix={setChoisi} hauteur={420} />
           <T v="petit">{points.length} annonce{points.length > 1 ? 's' : ''} sur la carte. Rayon : touchez une distance ci-dessus.</T>
+          {ptSel && <LigneTrajet t={t} />}
           {sel && <CarteListe a={sel} onPress={() => onOuvrir(sel)} />}
         </View> :
         affichage === 'grille' ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>{liste.map(a => <CarteGrille key={a.id} a={a} largeur={largeurGrille} onPress={() => onOuvrir(a)} />)}</View> :

@@ -33,7 +33,8 @@ Tout le code de l'application et de l'administration est écrit et testé **sans
 - Niveau 2 (DRM Nkala) : étape T10, à concevoir avec le serveur de médias.
 
 ## 7. Carte et itinéraires
-- La carte actuelle est schématique (épingles placées par latitude et longitude). Brancher une carte routière (OpenStreetMap avec MapLibre ou `react-native-maps`) demande une version de développement ; l'itinéraire ouvre déjà Plans ou Google Maps.
+- **Fond de carte** : Leaflet et OpenStreetMap, sans compte ni clé. Pour en changer sur toutes les cartes sans nouvelle version de l'app : `CARTE_TUILES_URL`.
+- **Chemin par les routes** : OSRM, sur notre serveur (`server/itineraire`). Copier le dossier dans `/opt/itineraire`, lancer `./preparer.sh`, puis mettre `ITINERAIRE_URL=http://itineraire:5000` dans `server/.env` et relancer l'API. Mise à jour des routes chaque mois par cron.
 
 ## 8. Médias (images, audio, vidéo)
 - Le stockage Garage/S3 existe. Les colonnes `image`, `audio`, `video_url`, `audio_url`, `pochette` des fichiers CSV acceptent une adresse https ou un chemin du stockage.

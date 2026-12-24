@@ -18,6 +18,8 @@ import { useProgres } from './Progres';
 import { polices } from './theme';
 import { useContenus } from './useContenu';
 import { Verrou } from './Verrou';
+import { usePartie } from './Usage';
+import type { PartieUsage } from '@nkala/noyau';
 
 type E = { t: 'etagere' } | { t: 'livre'; id: string } | { t: 'lire'; livreId: string; idx: number } | { t: 'mots' } | { t: 'dico' };
 interface Mot { mot: string; sens: string; livre: string; le: number }
@@ -68,6 +70,7 @@ const sansAccent = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g,
  */
 export function Bibliotheque({ retour, entete }: { retour: () => void; entete?: React.ReactNode }) {
   const pile = usePile<E>({ t: 'etagere' });
+  usePartie(PARTIE[pile.ecran.t]);
   const { res } = useContenus(['opportunites']);
   const { r, regler } = useLecture();
   const e = pile.ecran;
@@ -109,6 +112,7 @@ function progressionLivre(l: Livre, chap: Chap[], donnees: Record<string, { bonn
 
 // ------------------------------------------------------------------ étagère
 type Pile = ReturnType<typeof usePile<E>>;
+const PARTIE: Record<E['t'], PartieUsage> = { etagere: 'apprendre.bibliotheque', livre: 'apprendre.bibliotheque', lire: 'apprendre.livre', mots: 'apprendre.dictionnaire', dico: 'apprendre.dictionnaire' };
 const ouvrirLivre = (l: Livre, pile: Pile) => { if (!Number(l.nb_chapitres) && l.url) Linking.openURL(String(l.url)).catch(() => {}); else pile.pousser({ t: 'livre', id: l.id }); };
 
 function Rayon({ nom, livres, pile, lectures, onTout }: { nom: string; livres: Livre[]; pile: Pile; lectures: Record<string, { bonnes: number; sur: number }> | undefined; onTout?: () => void }) {

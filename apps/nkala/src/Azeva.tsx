@@ -22,6 +22,8 @@ import { Confettis } from './Confettis';
 import { Image } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useTempsOnglet } from './Mesure';
+import { usePartie } from './Usage';
+import type { PartieUsage } from '@nkala/noyau';
 
 type E =
   | { t: 'hall' } | { t: 'salle'; id: string } | { t: 'niveaux'; jeu: Ligne } | { t: 'jeu'; jeu: Ligne; niveau: number; defiId?: string; decouverte?: boolean }
@@ -49,6 +51,7 @@ function useCoeurs() {
 export function Azeva() {
   const pile = usePile<E>({ t: 'hall' });
   useTempsOnglet('azeva');
+  usePartie(PARTIE[pile.ecran.t]);
   const { prefs } = usePrefs();
   const coeurs = useCoeurs();
   // Rien de tout cela n'est dans l'application : salles et jeux viennent du serveur, le contenu d'une partie arrive manche par manche.
@@ -86,6 +89,10 @@ export function Azeva() {
 }
 type Donnees = { salles: Ligne[]; jeux: Ligne[] };
 type Pile = ReturnType<typeof usePile<E>>;
+const PARTIE: Record<E['t'], PartieUsage> = {
+  hall: 'jouer.salles', salle: 'jouer.salles', niveaux: 'jouer.salles', coeur: 'jouer.salles', jeu: 'jouer.partie', resultat: 'jouer.partie',
+  classements: 'jouer.classements', duel: 'jouer.duel', collection: 'jouer.collection', defi: 'jouer.defi',
+};
 type Coeurs = ReturnType<typeof useCoeurs>;
 
 // ------------------------------------------------------------------ hall (46)

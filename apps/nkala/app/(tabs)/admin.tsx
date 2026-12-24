@@ -14,6 +14,7 @@ import { ForfaitsAdmin } from '../../src/AdminForfaits';
 import { AtelierAudioAdmin } from '../../src/AdminAudio';
 import { CinematiquesAdmin } from '../../src/AdminCinematiques';
 import { VedettesAdmin } from '../../src/AdminVedettes';
+import { UsageAdmin } from '../../src/AdminUsage';
 import { NkorounaAdmin, PaiementsAdmin, ContenusAdmin, InterrupteursAdmin, JournalAdmin, ModerationHabitants, SupervisionAdmin } from '../../src/AdminNkala';
 
 // Quatre groupes comme AdminDashboard.tsx. Les droits sont vérifiés par le serveur ; l'onglet n'est visible que des administrateurs.
@@ -25,6 +26,7 @@ export default function Administration() {
   return (
     <Section titre="Administration" onglets={[
       { id: 'supervision', label: 'Supervision', contenu: <SupervisionAdmin /> },
+      { id: 'usage', label: 'Parties utilisées', contenu: <UsageAdmin /> },
       { id: 'contenus', label: 'Contenus (CSV/JSON)', contenu: <ContenusAdmin /> },
       { id: 'ia', label: 'Assistant IA', contenu: <IaAdmin /> },
       { id: 'audio', label: 'Atelier audio', contenu: <AtelierAudioAdmin /> },

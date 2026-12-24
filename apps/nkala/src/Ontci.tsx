@@ -15,18 +15,22 @@ import { useTheme } from './Prefs';
 import { EmplacementPub } from './Pub';
 import { useContenus } from './useContenu';
 import { useTempsOnglet } from './Mesure';
+import { usePartie } from './Usage';
 import { Verrou } from './Verrou';
 import { useDroits } from './Droits';
 import { aAvantage } from '@nkala/noyau';
+import type { PartieUsage } from '@nkala/noyau';
 
 type E = { t: 'accueil' } | { t: 'album'; id: string } | { t: 'chercher' } | { t: 'ma' } | { t: 'radio' } | { t: 'tv' } | { t: 'chaine'; id: string } | { t: 'playlist'; id: string };
 type Pile = ReturnType<typeof usePile<E>>;
+const PARTIE: Record<E['t'], PartieUsage> = { accueil: 'ecouter.musique', album: 'ecouter.musique', chercher: 'ecouter.musique', ma: 'ecouter.musique', playlist: 'ecouter.musique', radio: 'ecouter.radio', tv: 'ecouter.tv', chaine: 'ecouter.tv' };
 
 const CLE_FAV = 'nkala_ontci_favoris', CLE_REC = 'nkala_ontci_recents';
 
 export function Ontci() {
   const pile = usePile<E>({ t: 'accueil' });
   useTempsOnglet('ontci');
+  usePartie(PARTIE[pile.ecran.t]);
   const { res, chargement } = useContenus(['artistes', 'albums', 'titres', 'radios', 'chaines_tv', 'playlists', 'genres']);
   const L = useLecteur();
   const { ouvrirLecteur } = useGlobale();

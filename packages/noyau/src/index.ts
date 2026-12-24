@@ -64,3 +64,4 @@ export * from './ouvertureJeux';
 export * from './vedettes';
 export * from './proximite';
 export * from './rechercheAnnonces';
+export * from './usage';

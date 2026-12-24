@@ -443,5 +443,9 @@ export const adminVedettes = () => api<Vedette[]>('GET', '/v1/admin/vedettes');
 export const adminPoserVedette = (v: { type: 'annonce' | 'lieu'; cible_id: string; place: number; debut: string; fin: string; prix_fcfa?: number }) => api<{ id: string }>('POST', '/v1/admin/vedettes', v);
 export const adminRetirerVedette = (id: string) => api('DELETE', `/v1/admin/vedettes/${id}`);
 /** Chemin par les rues, calculé par le service de Nkala. À n'appeler que s'il est ouvert : la position part alors au serveur, qui ne la garde pas. */
-export const itineraireOuvert = () => api<{ ouvert: boolean }>('GET', '/pub/itineraire');
-export const calculerItineraire = (de: { lat: number; lng: number }, vers: { lat: number; lng: number }) => api<{ metres: number; secondes: number; trajet: [number, number][] }>('POST', '/v1/itineraire', { de, vers });
+export const itineraireOuvert = () => api<{ ouvert: boolean; tuiles?: string }>('GET', '/pub/itineraire');
+export const calculerItineraire = (de: { lat: number; lng: number }, vers: { lat: number; lng: number }) => api<{ metres: number; secondes: number; trajet: [number, number][] }>('POST', '/pub/itineraire', { de, vers });
+
+// ------------------------------------------------------------------ parties utilisées (totaux sans identité, 24 déc. 2026)
+export const envoyerUsage = (b: { plateforme: import('./usage').PlateformeUsage; equipe: boolean; lignes: import('./usage').LigneUsage[] }) => api<void>('POST', '/pub/usage', b);
+export const adminUsage = (o: { jours: number; plateforme?: string; equipe?: boolean }) => api<import('./usage').TableauUsage>('GET', `/v1/admin/usage?jours=${o.jours}${o.plateforme ? `&plateforme=${o.plateforme}` : ''}${o.equipe ? '&equipe=1' : ''}`);

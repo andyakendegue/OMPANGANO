@@ -26,3 +26,4 @@ __pycache__/
 
 # Contrats (14 nov. 2026) : restent sur le Mac, jamais dans le dépôt.
 contrats/
+server/itineraire/data/

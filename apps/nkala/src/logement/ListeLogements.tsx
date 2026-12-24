@@ -14,6 +14,8 @@ import { prixAnnonce, type AnnonceVue } from './DetailLogement';
 import { CarteOSM } from '../annonces/CarteOSM';
 import { pointsAnnonces } from '../annonces/categoriesAnnonces';
 import { ChoixAffichage, RAYONS_KM, useAffichage } from '../annonces/ListeAnnonces';
+import { LigneTrajet } from '../annonces/LigneTrajet';
+import { useTrajet } from '../annonces/useTrajet';
 
 type Annonce = AnnonceVue & { id: string; cree?: string };
 const CLE_FILTRES = 'nkala_filtres_logement';
@@ -48,11 +50,13 @@ function CarteLogement({ a, onPress }: { a: Annonce; onPress: () => void }) {
 function CarteLogements({ liste, onOuvrir, moi, rayonKm }: { liste: Annonce[]; onOuvrir: (a: Annonce) => void; moi: { lat: number; lng: number } | null; rayonKm?: number }) {
   const [sel, setSel] = useState<string | null>(null);
   const pts = pointsAnnonces(liste as unknown as Ligne[]);
-  const choisi = liste.find(a => a.id === sel);
+  const choisi = liste.find(a => a.id === sel), pt = pts.find(p => p.id === sel);
+  const t = useTrajet(pt ? { lat: pt.lat, lng: pt.lng } : null, sel);
   return (
     <View style={{ gap: 10 }}>
-      <CarteOSM mots="annonces" points={pts} moi={moi} rayonKm={rayonKm ?? null} choisi={sel} onChoix={setSel} hauteur={420} />
+      <CarteOSM mots="annonces" points={pts} moi={t.trajet?.de ?? moi} rayonKm={rayonKm ?? null} trajet={t.trajet} choisi={sel} onChoix={setSel} hauteur={420} />
       <T v="petit">{pts.length} logement{pts.length > 1 ? 's' : ''} sur la carte. Les emplacements masqués apparaissent en zone approximative.</T>
+      {pt && <LigneTrajet t={t} />}
       {choisi && <CarteLogement a={choisi} onPress={() => onOuvrir(choisi)} />}
     </View>
   );

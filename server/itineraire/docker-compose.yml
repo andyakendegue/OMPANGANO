@@ -1,0 +1,21 @@
+# Calcul des chemins par les routes (OSRM, licence BSD, données OpenStreetMap du Gabon). Installé dans /opt/itineraire.
+# Aucun port ouvert vers l'extérieur : seule l'API de Nkala l'appelle, par le réseau interne (ITINERAIRE_URL=http://itineraire:5000).
+# Première installation et mise à jour mensuelle des routes : ./preparer.sh
+name: itineraire
+services:
+  itineraire:
+    image: ghcr.io/project-osrm/osrm-backend:v26.11.0-debian@sha256:e1929ae2818226284d7ef007329098a30851c11528ab3712bc9c8d68da78278b
+    container_name: itineraire
+    restart: unless-stopped
+    command: ["osrm-routed", "--algorithm", "mld", "--threads", "2", "--verbosity", "WARNING", "/data/actuel/routes.osrm"]
+    volumes:
+      - ./data:/data:ro
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: ${ITINERAIRE_MEMOIRE:-700m}
+    cpus: 1.5
+    logging: { driver: json-file, options: { max-size: "5m", max-file: "2" } }
+    networks: [api]
+networks:
+  api: { name: ompangano_default, external: true }

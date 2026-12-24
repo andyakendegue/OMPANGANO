@@ -200,14 +200,17 @@ test('annonces : recherche plein texte et carte allégée', async () => {
   assert.ok(annonceRepond((await call('GET', `/pub/annonces/${moto}`)).body, 'motos essence'), 'même réponse côté alertes');
 });
 
-test('itinéraire : service absent, puis chemin par les rues', async () => {
-  const t = await user('i1'), c = { de: { lat: 0.41, lng: 9.46 }, vers: { lat: 0.42, lng: 9.47 } };
-  assert.equal((await call('POST', '/v1/itineraire', undefined, c)).status, 401); assert.equal((await call('POST', '/v1/itineraire', t, { de: c.de })).status, 400);
-  assert.equal((await call('POST', '/v1/itineraire', t, c)).status, 503);
-  let vu = ''; const s = createServer((q, r) => { vu = q.url!; r.end(JSON.stringify({ routes: [{ distance: 1500.4, duration: 300, geometry: { coordinates: [[9.46, 0.41], [9.47, 0.42]] } }] })); });
+test('itinéraire : service absent, puis chemin par les routes, aussi pour un invité', async () => {
+  const t = undefined, c = { de: { lat: 0.41, lng: 9.46 }, vers: { lat: 0.42, lng: 9.47 } };
+  assert.deepEqual((await call('GET', '/pub/itineraire')).body, { ouvert: false, tuiles: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png' });
+  assert.equal((await call('POST', '/pub/itineraire', t, { de: c.de })).status, 400);
+  assert.equal((await call('POST', '/pub/itineraire', t, c)).status, 503);
+  let vu = '', ecart = 12; const s = createServer((q, r) => { vu = q.url!; r.end(JSON.stringify({ waypoints: [{ distance: ecart }, { distance: 3 }], routes: [{ distance: 1500.4, duration: 300, geometry: { coordinates: [[9.46, 0.41], [9.47, 0.42]] } }] })); });
   await new Promise<void>(r => s.listen(0, '127.0.0.1', r));
   process.env.ITINERAIRE_URL = `http://127.0.0.1:${(s.address() as any).port}`;
-  const r = await call('POST', '/v1/itineraire', t, c); s.close();
+  const r = await call('POST', '/pub/itineraire', t, c); ecart = 90_000; const loin = await call('POST', '/pub/itineraire', t, c); s.close(); s.closeAllConnections();
+  assert.equal((await call('POST', '/v1/itineraire', undefined, c)).status, 401, 'ancienne adresse : compte demandé');
+  assert.equal(loin.status, 404, 'position hors du Gabon'); assert.equal((await call('POST', '/pub/itineraire', t, c)).status, 502, 'service arrêté');
   assert.deepEqual(r.body, { metres: 1500, secondes: 300, trajet: [[0.41, 9.46], [0.42, 9.47]] }); assert.match(vu, /driving\/9\.460000,0\.410000;9\.470000,0\.420000/);
 });
 
