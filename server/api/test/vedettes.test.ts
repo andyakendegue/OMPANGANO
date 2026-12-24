@@ -205,13 +205,13 @@ test('itinéraire : service absent, puis chemin par les routes, aussi pour un in
   assert.deepEqual((await call('GET', '/pub/itineraire')).body, { ouvert: false, tuiles: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png' });
   assert.equal((await call('POST', '/pub/itineraire', t, { de: c.de })).status, 400);
   assert.equal((await call('POST', '/pub/itineraire', t, c)).status, 503);
-  let vu = '', ecart = 12; const s = createServer((q, r) => { vu = q.url!; r.end(JSON.stringify({ waypoints: [{ distance: ecart }, { distance: 3 }], routes: [{ distance: 1500.4, duration: 300, geometry: { coordinates: [[9.46, 0.41], [9.47, 0.42]] } }] })); });
+  let vu = '', ecart = 12, bateau = 0; const s = createServer((q, r) => { vu = q.url!; if (vu.includes('exclude=ferry')) return void r.end(JSON.stringify({ code: 'NoRoute' })); r.end(JSON.stringify({ waypoints: [{ distance: ecart }, { distance: 3 }], routes: [{ distance: 1500.4, duration: 300, legs: [{ steps: [{ mode: 'driving', distance: 1400 }, { mode: 'ferry', distance: bateau }] }], geometry: { coordinates: [[9.46, 0.41], [9.47, 0.42]] } }] })); });
   await new Promise<void>(r => s.listen(0, '127.0.0.1', r));
   process.env.ITINERAIRE_URL = `http://127.0.0.1:${(s.address() as any).port}`;
-  const r = await call('POST', '/pub/itineraire', t, c); ecart = 90_000; const loin = await call('POST', '/pub/itineraire', t, c); s.close(); s.closeAllConnections();
+  const r = await call('POST', '/pub/itineraire', t, c), url = vu; bateau = 800; const bac = await call('POST', '/pub/itineraire', t, c); bateau = 147_000; const mer = await call('POST', '/pub/itineraire', t, c); bateau = 0; ecart = 90_000; const loin = await call('POST', '/pub/itineraire', t, c); s.close(); s.closeAllConnections();
   assert.equal((await call('POST', '/v1/itineraire', undefined, c)).status, 401, 'ancienne adresse : compte demandé');
   assert.equal(loin.status, 404, 'position hors du Gabon'); assert.equal((await call('POST', '/pub/itineraire', t, c)).status, 502, 'service arrêté');
-  assert.deepEqual(r.body, { metres: 1500, secondes: 300, trajet: [[0.41, 9.46], [0.42, 9.47]] }); assert.match(vu, /driving\/9\.460000,0\.410000;9\.470000,0\.420000/);
+  assert.deepEqual(r.body, { metres: 1500, secondes: 300, trajet: [[0.41, 9.46], [0.42, 9.47]] }); assert.equal(bac.status, 200, 'bac sur un fleuve'); assert.equal(mer.status, 404, 'longue traversée en bateau'); assert.match(url, /driving\/9\.460000,0\.410000;9\.470000,0\.420000/);
 });
 
 test('compte supprimé : export, puis mises en avant annulées et anonymes', async () => {

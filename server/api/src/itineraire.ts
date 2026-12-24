@@ -8,6 +8,9 @@ import { tropDeRequetes } from './visites.ts';
 
 /** Au-delà, la route la plus proche n'est pas celle de la personne : hors du Gabon, en mer ou en pleine forêt. */
 const LOIN_DE_LA_ROUTE_M = 2000;
+/** Un bac pour passer un fleuve fait partie de la route ; une traversée plus longue (Libreville – Port-Gentil) est un voyage en bateau, pas un chemin en voiture. */
+const BAC_MAX_M = 3000;
+const enBateau = (t: any): number => (t?.legs ?? []).flatMap((l: any) => l.steps ?? []).reduce((n: number, e: any) => n + (e.mode === 'ferry' ? Number(e.distance) || 0 : 0), 0);
 const TUILES_OSM = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
 const point = (p: any) => p && Number.isFinite(p.lat) && Number.isFinite(p.lng) && Math.abs(p.lat) <= 90 && Math.abs(p.lng) <= 180 ? `${p.lng.toFixed(6)},${p.lat.toFixed(6)}` : null;
 export function registerItineraire({ app, fail, env }: Ctx) {
@@ -21,8 +24,9 @@ export function registerItineraire({ app, fail, env }: Ctx) {
     if (!a || !b) return fail(400, 'Départ et arrivée attendus.');
     const base = env.ITINERAIRE_URL?.replace(/\/+$/, '');
     if (!base) return fail(503, 'Le tracé par les routes n\'est pas encore ouvert.');
+    const calculer = async (plus = ''): Promise<any> => (await fetch(`${base}/route/v1/driving/${a};${b}?overview=full&geometries=geojson&steps=true${plus}`, { signal: AbortSignal.timeout(6000) })).json();
     let r: any;
-    try { r = await (await fetch(`${base}/route/v1/driving/${a};${b}?overview=full&geometries=geojson`, { signal: AbortSignal.timeout(6000) })).json(); }
+    try { r = await calculer(); if (enBateau(r?.routes?.[0]) > BAC_MAX_M) r = await calculer('&exclude=ferry'); }
     catch { return fail(502, 'Chemin indisponible pour le moment.'); }
     const t = r?.routes?.[0];
     if (!Array.isArray(t?.geometry?.coordinates) || t.geometry.coordinates.length < 2 || (r.waypoints ?? []).some((w: any) => Number(w?.distance) > LOIN_DE_LA_ROUTE_M)) return fail(404, 'Aucune route connue entre ces deux endroits.');
