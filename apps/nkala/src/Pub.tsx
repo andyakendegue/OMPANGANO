@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { demanderOuvertureAnnonce } from './logement/alertesProximite';
 import { useEffect, useRef, useState } from 'react';
-import { Linking, Pressable, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import NetInfo from '@react-native-community/netinfo';
 import { melangerPubs, demanderFilPub, demanderPub, fonctionActive, modulesSansPub, type PubFil, profilAgeDepuis, signalerPub, zoneAffichable, ZONES, type CreationPub, type ZonePub } from '@nkala/noyau';
 import { Modal } from 'react-native';
@@ -9,6 +9,7 @@ import { useAuth } from './AuthProvider';
 import { useDroits, useFormules } from './Droits';
 import { useContenu } from './useContenu';
 import { Visuel } from './kit';
+import { ouvrirLien } from './lien';
 import { useTheme } from './Prefs';
 import { polices } from './theme';
 
@@ -68,7 +69,7 @@ export function EmplacementPub({ zone }: { zone: ZonePub }) {
   const { hauteur } = ZONES[zone];
   return (
     <Pressable accessibilityRole={creation.lien ? 'link' : 'image'} accessibilityLabel={`Publicité : ${creation.texte_alt}`}
-      onPress={() => { if (creation.annonceId) { signalerPub('clic', creation.id, zone).catch(() => {}); demanderOuvertureAnnonce(creation.annonceId); try { router.navigate('/(tabs)/village'); } catch { /* déjà sur le Village */ } } else if (creation.lien) { signalerPub('clic', creation.id, zone).catch(() => {}); Linking.openURL(creation.lien).catch(() => {}); } }}
+      onPress={() => { if (creation.annonceId) { signalerPub('clic', creation.id, zone).catch(() => {}); demanderOuvertureAnnonce(creation.annonceId); try { router.navigate('/(tabs)/village'); } catch { /* déjà sur le Village */ } } else if (creation.lien) { signalerPub('clic', creation.id, zone).catch(() => {}); ouvrirLien(creation.lien); } }}
       style={{ height: hauteur ?? 50, borderRadius: 14, overflow: 'hidden', borderWidth: 1, borderColor: c.bord, backgroundColor: c.carte, flexDirection: 'row', alignItems: 'center' }}>
       <Visuel uri={creation.image} largeur={(hauteur ?? 50) * 2} hauteur={hauteur ?? 50} rayon={0} icone="etiquette" />
       <View style={{ flex: 1, paddingHorizontal: 12 }}>
@@ -110,7 +111,7 @@ export function PubDansListe({ pub }: { pub: PubFil }) {
   useEffect(() => { if (!compte.current) { compte.current = true; signalerPub('affichage', pub.id, pub.zone).catch(() => {}); } }, [pub.id, pub.zone]);
   const ouvrir = () => {
     if (pub.annonceId) { signalerPub('clic', pub.id, pub.zone).catch(() => {}); demanderOuvertureAnnonce(pub.annonceId); try { router.navigate('/(tabs)/village'); } catch { /* déjà sur le Village */ } return; }
-    if (pub.lien) { signalerPub('clic', pub.id, pub.zone).catch(() => {}); Linking.openURL(pub.lien).catch(() => {}); } };
+    if (pub.lien) { signalerPub('clic', pub.id, pub.zone).catch(() => {}); ouvrirLien(pub.lien); } };
   return (
     <View accessibilityLabel={`Publicité : ${pub.texte_alt}`} style={{ borderRadius: 20, overflow: 'hidden', borderWidth: 1, borderColor: c.bordAmbre, backgroundColor: c.carte }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 14, paddingTop: 12 }}>
@@ -159,7 +160,7 @@ export function PubEntreEcrans({ zone = 'interstitiel_jeux', toujours }: { zone?
     <Modal visible transparent animationType="fade" onRequestClose={() => { if (reste <= 0) setCreation(null); }}>
       <View style={{ flex: 1, backgroundColor: 'rgba(8,4,2,0.92)', alignItems: 'center', justifyContent: 'center', padding: 24, gap: 16 }}>
         <Text style={{ fontFamily: polices.corpsGras, fontSize: 12, color: '#A8826D' }}>Publicité{creation.annonceur ? ` · ${creation.annonceur}` : ''} · {zone === 'video_igolani' ? 'elle finance les vidéos gratuites' : 'elle finance les jeux gratuits'}</Text>
-        <Pressable accessibilityRole={creation.lien ? 'link' : 'image'} accessibilityLabel={`Publicité : ${creation.texte_alt}`} onPress={() => { if (creation.lien) { signalerPub('clic', creation.id, zone).catch(() => {}); Linking.openURL(creation.lien).catch(() => {}); } }}
+        <Pressable accessibilityRole={creation.lien ? 'link' : 'image'} accessibilityLabel={`Publicité : ${creation.texte_alt}`} onPress={() => { if (creation.lien) { signalerPub('clic', creation.id, zone).catch(() => {}); ouvrirLien(creation.lien); } }}
           style={{ width: '100%', maxWidth: 420, borderRadius: 20, overflow: 'hidden', backgroundColor: c.carte }}>
           <Visuel uri={creation.image} largeur="100%" hauteur={320} rayon={0} icone="etiquette" />
           <View style={{ padding: 14 }}><Text style={{ fontFamily: polices.corpsMoyen, fontSize: 15, color: c.fort }}>{creation.titre || creation.texte_alt}</Text></View>
@@ -200,7 +201,7 @@ export function PubObligatoire({ zone = 'interstitiel_apprendre', onFin, onQuitt
     <Modal visible transparent animationType="fade" onRequestClose={onQuitter}>
       <View style={{ flex: 1, backgroundColor: 'rgba(8,4,2,0.94)', alignItems: 'center', justifyContent: 'center', padding: 24, gap: 16 }}>
         <Text style={{ fontFamily: polices.corpsGras, fontSize: 12, color: '#A8826D', textAlign: 'center' }}>Publicité{creation.annonceur ? ` · ${creation.annonceur}` : ''} · elle finance les cours gratuits</Text>
-        <Pressable accessibilityRole={creation.lien ? 'link' : 'image'} accessibilityLabel={`Publicité : ${creation.texte_alt}`} onPress={() => { if (creation.lien) { signalerPub('clic', creation.id, zone).catch(() => {}); Linking.openURL(creation.lien).catch(() => {}); } }}
+        <Pressable accessibilityRole={creation.lien ? 'link' : 'image'} accessibilityLabel={`Publicité : ${creation.texte_alt}`} onPress={() => { if (creation.lien) { signalerPub('clic', creation.id, zone).catch(() => {}); ouvrirLien(creation.lien); } }}
           style={{ width: '100%', maxWidth: 420, borderRadius: 20, overflow: 'hidden', backgroundColor: c.carte }}>
           <Visuel uri={creation.image} largeur="100%" hauteur={320} rayon={0} icone="etiquette" />
           <View style={{ padding: 14 }}><Text style={{ fontFamily: polices.corpsMoyen, fontSize: 15, color: c.fort }}>{creation.titre || creation.texte_alt}</Text></View>

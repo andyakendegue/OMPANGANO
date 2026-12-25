@@ -5,7 +5,7 @@ import { autourDeMoi, azimut, ecartAngle, ETAGES_MAX, rayonUtile } from '../../.
 import { SCRIPT_SPHERE } from '../../../apps/nkala/src/logement/sphere360.ts';
 import { htmlExplorateur, SCRIPT_RA } from '../../../apps/nkala/src/explorateur/pageExplorateur.ts';
 
-const S = new Function(`${SCRIPT_SPHERE};${SCRIPT_RA}; return {poseCapteur,tournerPose,rotation,placerRA,Nord,lacetCamera,tour};`)();
+const S = new Function(`${SCRIPT_SPHERE};${SCRIPT_RA}; return {placerSol,versNord,flechesSol,poseCapteur,tournerPose,rotation,placerRA,Nord,lacetCamera,tour};`)();
 const moi = { lat: -0.7193, lng: 8.7815 }; // Port-Gentil
 const a = (est: number, nord: number) => ({ lat: moi.lat + nord / 111_195, lng: moi.lng + est / (111_195 * Math.cos(moi.lat * Math.PI / 180)) });
 const proche = (x: number, y: number, t: number, m?: string) => assert.ok(Math.abs(x - y) <= t, `${m ?? ''} ${x} / ${y}`);
@@ -34,6 +34,14 @@ test('explorateur : le nord vient de la boussole, malgré un repère de départ 
   const p = S.tournerPose(tourne, S.poseCapteur(-90, 90, 0, 0));
   proche(S.placerRA(p, n.ecart, 90, 0, 400, 800, 600).x, 200, 600 * Math.tan(3 * Math.PI / 180), 'à 3° près');
   const e = n.ecart; n.mesurer(12, S.poseCapteur(0, 178, 0, 0), true); assert.equal(n.ecart, e, 'téléphone vers le plafond : mesure ignorée');
+});
+test('explorateur en espace marchand : chemin au sol et déplacement ramené au nord', () => {
+  const versEst = S.poseCapteur(-90, 90, 0, 0), p = S.placerSol(versEst, 0, 5, 0, 400, 800, 600);
+  proche(p.x, 200, 1e-6); proche(p.y, 400 + 600 * 1.45 / 5, 1e-6); assert.ok(S.placerSol(versEst, 0, 10, 0, 400, 800, 600).y < p.y, 'plus loin, plus haut'); assert.equal(S.placerSol(versEst, 0, -5, 0, 400, 800, 600), null);
+  // Capteurs partis tournés de 63° : un pas droit devant quand on regarde l'est va vers l'est
+  const n = new S.Nord(), q = S.tournerPose(S.rotation(0, 0, 1.1), versEst); n.mesurer(90, q, true); const v = S.versNord(q[6], q[7], n.ecart); proche(v.e, 1, 1e-6); proche(v.n, 0, 1e-6);
+  const f = S.flechesSol([[0, 0], [0, 5], [5, 5]], 0, 0); assert.equal(f.length, 8); proche(f[0][0][1], 1.3, 1e-6); assert.ok(f[7][0][0] > 4 && Math.abs(f[7][0][1] - 5) < 1e-6);
+  proche(S.flechesSol([[0, 0], [0, 5]], 0, 2)[0][0][1], -0.7, 1e-6);
 });
 test('explorateur : la page est un script valide, sans adresse extérieure', () => {
   for (const natif of [true, false]) {

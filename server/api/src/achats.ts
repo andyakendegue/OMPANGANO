@@ -49,7 +49,12 @@ export async function accorderProduit(q: Queryable, uid: string, produitId: stri
     const n = Math.max(1, Math.min(50, Math.floor(Number(d.quantite) || 1)));
     for (let i = 0; i < n; i++) await q.query(`INSERT INTO annonces_credits (user_id, source, reference) VALUES ($1,$2,$3)`, [uid, source, `${reference}#${i}`]);
   } else if (d.type === 'abonnement') await q.query(`INSERT INTO droits (user_id, produit_id, type, fin, source, reference) VALUES ($1,$2,'abonnement', clock_timestamp() + ($3 || ' days')::interval, $4, $5)`, [uid, produitId, String(jours || 31), source, reference]);
-  else for (const contenu of (Array.isArray(d.donne_acces) && d.donne_acces.length ? d.donne_acces : [produitId]) as string[]) await q.query(`INSERT INTO droits (user_id, produit_id, type, contenu_id, source, reference) VALUES ($1,$2,'achat',$3,$4,$5)`, [uid, produitId, contenu, source, reference]);
+  else if (d.type === 'boutique') {
+    // Abonnement d'une boutique : renouvelé en avance, il commence à la fin de celui en cours (même offre) ; aucun jour n'est perdu.
+    await q.query(`INSERT INTO droits (user_id, produit_id, type, debut, fin, source, reference)
+      SELECT $1, $2, 'boutique', d.debut, d.debut + ($3 || ' days')::interval, $4, $5 FROM (SELECT GREATEST(clock_timestamp(), max(fin)) AS debut FROM droits WHERE user_id = $1 AND produit_id = $2 AND type = 'boutique' AND statut = 'actif') d`,
+      [uid, produitId, String(jours || 31), source, reference]);
+  } else for (const contenu of (Array.isArray(d.donne_acces) && d.donne_acces.length ? d.donne_acces : [produitId]) as string[]) await q.query(`INSERT INTO droits (user_id, produit_id, type, contenu_id, source, reference) VALUES ($1,$2,'achat',$3,$4,$5)`, [uid, produitId, contenu, source, reference]);
   return { type: d.type };
 }
 
@@ -96,10 +101,12 @@ export function registerAchats({ app, db, fail, acteur, env, notify }: Ctx) {
     return { crees };
   });
   /** Offres visibles sans compte. */
-  app.get('/pub/produits', async (_req, reply) => {
+  // L'abonnement des boutiques se demande à part (?type=boutique) : les versions déjà installées le montreraient parmi les achats de tous
+  app.get('/pub/produits', async (req, reply) => {
+    const boutique = (req.query as { type?: string }).type === 'boutique';
     const r = await db.query<any>(`SELECT id, data FROM contenus WHERE collection = 'produits' AND publie AND deleted_at IS NULL ORDER BY id`);
     const visibles: any[] = [];
-    for (const x of r) if (!(await produitVendUneVideo(db, x.data))) visibles.push({ ...x.data, id: x.id });
+    for (const x of r) if ((x.data.type === 'boutique') === boutique && !(await produitVendUneVideo(db, x.data))) visibles.push({ ...x.data, id: x.id });
     reply.header('Cache-Control', 'public, max-age=60');
     return { mode: env.ACHATS_FOURNISSEUR === 'simulation' ? 'simulation' : 'magasins', magasins: { apple: appleConfigure(env), google: googleConfigure(env) }, produits: visibles };
   });

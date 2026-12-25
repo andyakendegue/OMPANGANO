@@ -10,6 +10,7 @@ import { moduleRnPresent } from '../natif';
 import { T } from '../kit';
 import { basBouton, BoutonPosition } from './BoutonPosition';
 import { htmlCarte, type ConfigCarte } from './leafletHtml';
+import { usePositionCarte } from './usePositionCarte';
 
 /** OpenStreetMap demande que l'application se nomme (règle d'usage des fonds de carte). */
 const NOM_APP = `Nkala/${Constants.expoConfig?.version ?? '0'} (+https://essaka.engineering/nkala)`;
@@ -22,17 +23,20 @@ function webView(): typeof WebViewT | null {
   return WebViewCharge;
 }
 
-export interface CarteProps extends ConfigCarte { hauteur?: number; onChoix?: (id: string) => void; /** Fond de carte touché (mode plein). */ onVide?: () => void; onPlace?: (p: { lat: number; lng: number }) => void; /** Aperçu : la carte ne bouge pas au doigt, la toucher l'agrandit. */ onAgrandir?: () => void }
+export interface CarteProps extends ConfigCarte { hauteur?: number; onChoix?: (id: string) => void; /** Fond de carte touché (mode plein). */ onVide?: () => void; onPlace?: (p: { lat: number; lng: number }) => void; /** Position de la personne, dès qu'elle est connue. */ onMoi?: (p: { lat: number; lng: number }) => void; /** Aperçu : la carte ne bouge pas au doigt, la toucher l'agrandit. */ onAgrandir?: () => void }
 
-export function CarteOSM({ hauteur = 380, onChoix, onPlace, onVide, onAgrandir, ...cfg }: CarteProps) {
+export function CarteOSM({ hauteur = 380, onChoix, onPlace, onVide, onAgrandir, onMoi, ...props }: CarteProps) {
+  const ma = usePositionCarte(onMoi), cfg = { ...props, moi: props.moi ?? ma };
   const WebView = webView();
   const vue = useRef<WebViewT>(null);
   // La page est créée une fois ; les changements passent par nkalaCarte.maj (pas de rechargement des fonds de carte).
   const html = useMemo(() => htmlCarte(cfg, true), []); // eslint-disable-line react-hooks/exhaustive-deps
   const cle = JSON.stringify(cfg);
-  // Choisir un repère ne recadre pas la carte : seulement quand les points ou le filtre de distance changent
-  const cadrage = JSON.stringify([cfg.points.map(p => p.id).sort(), cfg.moi, cfg.rayonKm]), dernier = useRef(cadrage);
-  useEffect(() => { vue.current?.injectJavaScript(`window.nkalaCarte&&window.nkalaCarte.maj(${JSON.stringify({ ...cfg, recadrer: dernier.current !== cadrage }).replace(/</g, '\\u003c')});true;`); dernier.current = cadrage; }, [cle]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Choisir un repère ne recadre pas la carte : seulement quand les points, le filtre de distance ou (sans geste de la personne) sa position changent
+  const cadrage = JSON.stringify([cfg.points.map(p => p.id).sort(), cfg.rayonKm]), dernier = useRef(cadrage);
+  const ou = cfg.moi ? `${cfg.moi.lat.toFixed(3)},${cfg.moi.lng.toFixed(3)}` : '', dernierOu = useRef(ou);
+  const recadrer = () => { const r = dernier.current !== cadrage ? 'points' as const : dernierOu.current !== ou ? 'moi' as const : false; dernier.current = cadrage; dernierOu.current = ou; return r; };
+  useEffect(() => { vue.current?.injectJavaScript(`window.nkalaCarte&&window.nkalaCarte.maj(${JSON.stringify({ ...cfg, recadrer: recadrer() }).replace(/</g, '\\u003c')});true;`); }, [cle]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!WebView) return <View style={{ height: hauteur, alignItems: 'center', justifyContent: 'center' }}><T v="petit">Carte disponible dans la dernière version de l'application.</T></View>;
   return (
     <View style={cfg.plein ? { flex: 1 } : { height: hauteur, borderRadius: 20, overflow: 'hidden' }}>

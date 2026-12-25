@@ -141,7 +141,7 @@ export function ListeAnnonces({ categorie, onOuvrir, onPublier, onMesAnnonces }:
   const largeurGrille = (Math.min(width, 640) - 32 - 12) / 2;
   const points = pointsAnnonces((liste ?? []) as unknown as Ligne[]);
   const sel = liste?.find(a => a.id === choisi), ptSel = points.find(p => p.id === choisi);
-  const t = useTrajet(ptSel ? { lat: ptSel.lat, lng: ptSel.lng } : null, choisi);
+  const t = useTrajet();
   return (
     <>
       <View style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}>
@@ -169,7 +169,7 @@ export function ListeAnnonces({ categorie, onOuvrir, onPublier, onMesAnnonces }:
         affichage === 'carte' ? <View style={{ gap: 10 }}>
           <CarteOSM mots="annonces" points={points} moi={t.trajet?.de ?? moi} rayonKm={(f.rayon_km as number) ?? null} trajet={t.trajet} choisi={choisi} onChoix={setChoisi} hauteur={420} />
           <T v="petit">{points.length} annonce{points.length > 1 ? 's' : ''} sur la carte. Rayon : touchez une distance ci-dessus.</T>
-          {ptSel && <LigneTrajet t={t} />}
+          {ptSel && <LigneTrajet t={t} vers={{ cle: ptSel.id, titre: ptSel.titre, lat: ptSel.lat, lng: ptSel.lng }} />}
           {sel && <CarteListe a={sel} onPress={() => onOuvrir(sel)} />}
         </View> :
         affichage === 'grille' ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>{liste.map(a => <CarteGrille key={a.id} a={a} largeur={largeurGrille} onPress={() => onOuvrir(a)} />)}</View> :

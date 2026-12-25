@@ -1,6 +1,6 @@
 /**
  * Commerces non vérifiés (décision de Capp, 23 déc. 2026) : un lieu ajouté par un habitant peut paraître sans patente ni place payée,
- * avec la mention « Non vérifié », une mise en garde et un signalement des fraudes. « Vérifié » = l'équipe a vu la patente ou la place payée.
+ * avec la mention « Non vérifié », une mise en garde et un signalement des fraudes. « Vérifié » = un justificatif scanné est au dossier (24 déc. 2026).
  */
 import { useState } from 'react';
 import { View } from 'react-native';
@@ -26,7 +26,7 @@ export function MiseEnGarde({ l }: { l: Ligne }) {
     <Carte plat accent={c.erreur}><View accessibilityRole="alert" style={{ padding: 14, gap: 6 }}>
       <View style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}><Ic nom="alerte" taille={20} couleur={c.erreur} /><T v="carte" style={{ flex: 1 }}>Commerce non vérifié</T></View>
       <T v="corps">Pour éviter les arnaques, préférez un commerce vérifié. Ne payez jamais d'avance et ne donnez aucun code ni mot de passe.</T>
-      <T v="petit">Cette fiche vient d'un habitant : Nkala n'a pas contrôlé ce commerce et décline toute responsabilité en cas de fraude.</T>
+      <T v="petit">L'équipe de Nkala n'a aucun justificatif (patente, reçu de place de marché) pour ce commerce. Nkala décline toute responsabilité en cas de fraude.</T>
     </View></Carte>
   );
 }

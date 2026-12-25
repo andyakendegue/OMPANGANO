@@ -1,6 +1,8 @@
 // Contrat Registre : administration, certification, révocation, ancrage, refus.
-const { expect } = require('chai');
-const { ethers } = require('hardhat');
+import { expect } from 'chai';
+import { network } from 'hardhat';
+
+const { ethers } = await network.create();
 
 const empreinte = texte => ethers.sha256(ethers.toUtf8Bytes(texte));
 

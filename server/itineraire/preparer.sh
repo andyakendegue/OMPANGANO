@@ -18,8 +18,8 @@ ATTENDU=$(curl -fsSL --retry 3 --max-time 60 "$SOURCE.md5" | cut -d' ' -f1)
 [ "$(md5sum "$DOSSIER/zone.telechargement" | cut -d' ' -f1)" = "$ATTENDU" ] || { echo "fichier incomplet ou modifié : arrêt"; exit 1; }
 mv "$DOSSIER/zone.telechargement" "$DOSSIER/routes.osm.pbf"
 
-osrm() { docker run --rm --network none --memory "${MEMOIRE:-1500m}" --cpus 1.5 -v "$PWD/$DOSSIER:/data" "$IMAGE" "$@" > "$DOSSIER/preparation.log" 2>&1 || { tail -20 "$DOSSIER/preparation.log"; exit 1; }; }
-osrm osrm-extract -p /opt/car.lua --threads 2 /data/routes.osm.pbf
+osrm() { docker run --rm --network none --memory "${MEMOIRE:-1500m}" --cpus 1.5 -v "$PWD/$DOSSIER:/data" -v "$PWD/nkala.lua:/opt/nkala.lua:ro" "$IMAGE" "$@" > "$DOSSIER/preparation.log" 2>&1 || { tail -20 "$DOSSIER/preparation.log"; exit 1; }; }
+osrm osrm-extract -p /opt/nkala.lua --threads 2 /data/routes.osm.pbf
 osrm osrm-partition --threads 2 /data/routes.osrm
 osrm osrm-customize --threads 2 /data/routes.osrm
 rm -f "$DOSSIER/routes.osm.pbf"

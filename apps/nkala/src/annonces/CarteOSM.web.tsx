@@ -3,16 +3,20 @@ import { createElement, useEffect, useMemo, useRef } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { basBouton, BoutonPosition } from './BoutonPosition';
 import { htmlCarte, type ConfigCarte } from './leafletHtml';
+import { usePositionCarte } from './usePositionCarte';
 
-export interface CarteProps extends ConfigCarte { hauteur?: number; onChoix?: (id: string) => void; /** Fond de carte touché (mode plein). */ onVide?: () => void; onPlace?: (p: { lat: number; lng: number }) => void; /** Aperçu : la carte ne bouge pas au doigt, la toucher l'agrandit. */ onAgrandir?: () => void }
+export interface CarteProps extends ConfigCarte { hauteur?: number; onChoix?: (id: string) => void; /** Fond de carte touché (mode plein). */ onVide?: () => void; onPlace?: (p: { lat: number; lng: number }) => void; /** Position de la personne, dès qu'elle est connue. */ onMoi?: (p: { lat: number; lng: number }) => void; /** Aperçu : la carte ne bouge pas au doigt, la toucher l'agrandit. */ onAgrandir?: () => void }
 
-export function CarteOSM({ hauteur = 380, onChoix, onPlace, onVide, onAgrandir, ...cfg }: CarteProps) {
+export function CarteOSM({ hauteur = 380, onChoix, onPlace, onVide, onAgrandir, onMoi, ...props }: CarteProps) {
+  const ma = usePositionCarte(onMoi), cfg = { ...props, moi: props.moi ?? ma };
   const cadre = useRef<HTMLIFrameElement | null>(null);
   const html = useMemo(() => htmlCarte(cfg), []); // eslint-disable-line react-hooks/exhaustive-deps
   const cle = JSON.stringify(cfg);
-  // Choisir un repère ne recadre pas la carte : seulement quand les points ou le filtre de distance changent
-  const cadrage = JSON.stringify([cfg.points.map(p => p.id).sort(), cfg.moi, cfg.rayonKm]), dernier = useRef(cadrage);
-  useEffect(() => { cadre.current?.contentWindow?.postMessage(JSON.stringify({ source: 'nkala-app', t: 'maj', cfg: { ...cfg, recadrer: dernier.current !== cadrage } }), '*'); dernier.current = cadrage; }, [cle]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Choisir un repère ne recadre pas la carte : seulement quand les points, le filtre de distance ou (sans geste de la personne) sa position changent
+  const cadrage = JSON.stringify([cfg.points.map(p => p.id).sort(), cfg.rayonKm]), dernier = useRef(cadrage);
+  const ou = cfg.moi ? `${cfg.moi.lat.toFixed(3)},${cfg.moi.lng.toFixed(3)}` : '', dernierOu = useRef(ou);
+  const recadrer = () => { const r = dernier.current !== cadrage ? 'points' as const : dernierOu.current !== ou ? 'moi' as const : false; dernier.current = cadrage; dernierOu.current = ou; return r; };
+  useEffect(() => { cadre.current?.contentWindow?.postMessage(JSON.stringify({ source: 'nkala-app', t: 'maj', cfg: { ...cfg, recadrer: recadrer() } }), '*'); }, [cle]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     const ecoute = (ev: MessageEvent) => {
       if (ev.source !== cadre.current?.contentWindow) return;

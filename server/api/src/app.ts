@@ -55,6 +55,9 @@ import { aConvertir, assurerCopie, cheminCopie, cheminsValides, convertirEtRatta
 import { registerMobileMoney } from './mobilemoney.ts';
 import { registerReversements } from './reversements.ts';
 import { registerUsage } from './usage.ts';
+import { registerEspaces } from './espaces.ts';
+import { registerBoutiques } from './boutiques.ts';
+import { registerJustificatifs } from './justificatifs.ts';
 import { registerNkorouna } from './nkorouna.ts';
 import { registerExemples } from './exemples.ts';
 import { registerComptes } from './comptes.ts';
@@ -1300,6 +1303,9 @@ export async function buildApp(deps: Deps): Promise<FastifyInstance> {
   registerMobileMoney(nk);
   registerReversements(nk);
   registerUsage(nk);
+  registerEspaces(nk);
+  registerBoutiques(nk, storage);
+  registerJustificatifs(nk, storage);
   registerNkorouna(nk);
   registerExemples(nk);
   registerComptes(nk);

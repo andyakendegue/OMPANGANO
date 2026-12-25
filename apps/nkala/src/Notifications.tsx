@@ -18,6 +18,18 @@ if (Platform.OS !== 'web') Notifications.setNotificationHandler({ handleNotifica
 
 async function permis() { try { return (await Notifications.getPermissionsAsync()).granted; } catch { return false; } }
 
+async function enregistrerJeton() {
+  const projectId = Constants.expoConfig?.extra?.eas?.projectId ?? (Constants as { easConfig?: { projectId?: string } }).easConfig?.projectId;
+  if (projectId) await enregistrerJetonPush((await Notifications.getExpoPushTokenAsync({ projectId })).data, Platform.OS); // sans projet EAS, pas de jeton (les rappels locaux fonctionnent quand même)
+}
+/** Demande l'autorisation au moment où la personne choisit d'être prévenue. Faux si elle refuse. */
+export async function autoriserNotifications(): Promise<boolean> {
+  if (Platform.OS === 'web') return true;
+  try { if (!(await permis()) && !(await Notifications.requestPermissionsAsync()).granted) return false; } catch { return false; }
+  await enregistrerJeton().catch(() => {});
+  return true;
+}
+
 export async function programmerRappel(heure: string | null) {
   if (Platform.OS === 'web') return;
   try { await Notifications.cancelScheduledNotificationAsync(ID_RAPPEL); } catch { /* aucun */ }
@@ -48,10 +60,7 @@ export function Notifications_() {
     (async () => {
       try {
         if (!(await permis())) return;
-        const projectId = Constants.expoConfig?.extra?.eas?.projectId ?? (Constants as { easConfig?: { projectId?: string } }).easConfig?.projectId;
-        if (!projectId) return; // sans projet EAS, pas de jeton (les rappels locaux fonctionnent quand même)
-        const j = await Notifications.getExpoPushTokenAsync({ projectId });
-        await enregistrerJetonPush(j.data, Platform.OS);
+        await enregistrerJeton();
       } catch { /* simulateur ou réseau : sans importance */ }
     })();
   }, [profil?.id, prefs.autorisationsVues, prefs.mode]);

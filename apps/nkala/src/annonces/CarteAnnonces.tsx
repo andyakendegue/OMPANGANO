@@ -1,6 +1,6 @@
 /** Carte des annonces en plein écran, comme celle de l'annuaire : recherche plein texte, filtres, icône par catégorie, fiche et chemin. */
-import { useEffect, useMemo, useState } from 'react';
-import { Linking, Platform, View } from 'react-native';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { View } from 'react-native';
 import { categorieAnnonce, chargerAnnoncesFiltrees, distanceM, formaterDistance, type Ligne } from '@nkala/noyau';
 import { useCacherAssistant } from '../Assistant';
 import { Bouton, BoutonIcone, Champ, Puce, T, Visuel } from '../kit';
@@ -10,11 +10,12 @@ import { PropositionAlerte } from './PropositionAlerte';
 import { basBouton, BoutonExplorer } from './BoutonPosition';
 import { CarteOSM } from './CarteOSM';
 import { couleurAnnonce, iconeAnnonce, imageAnnonce, pointDe, pointsAnnonces, prixDe, quartierAnnonce, titreCategorieAnnonce } from './categoriesAnnonces';
+import { BarreTrajet, basTrajet, BoutonItineraire, TexteTrajet } from './LigneTrajet';
 import { useTrajet } from './useTrajet';
 
 const RAYONS = [1, 3, 5, 10];
-export function CarteAnnonces({ cat, q: q0 = '', cats, P, retour, onOuvrir, onExplorer }: {
-  cat?: string; q?: string; cats: Ligne[]; P: { pos: { latitude: number; longitude: number } | null; localiser: () => void }; retour: () => void; onOuvrir: (id: string) => void; onExplorer: () => void;
+export function CarteAnnonces({ cat, q: q0 = '', vers, cats, P, retour, onOuvrir, onExplorer }: {
+  cat?: string; q?: string; /** Annonce dont le chemin se trace à l'ouverture (« Itinéraire » dans l'explorateur). */ vers?: string; cats: Ligne[]; P: { pos: { latitude: number; longitude: number } | null; localiser: () => void; noter: (p: { lat: number; lng: number }) => void }; retour: () => void; onOuvrir: (id: string) => void; onExplorer: () => void;
 }) {
   const { c } = useTheme();
   useCacherAssistant();
@@ -39,17 +40,21 @@ export function CarteAnnonces({ cat, q: q0 = '', cats, P, retour, onOuvrir, onEx
   const vues = (liste ?? []).filter(a => { const p = pointDe(a); return !!p && (!rayon || !moi || distanceM(moi, p) <= rayon * 1000); });
   const points = useMemo(() => pointsAnnonces(vues, cats), [JSON.stringify(vues.map(a => a.id)), cats]); // eslint-disable-line react-hooks/exhaustive-deps
   const a = vues.find(x => x.id === choisi), pt = a ? pointDe(a) : null;
-  const { trajet, tracer, cherche, refus, effacer } = useTrajet(pt, a?.id);
+  const t = useTrajet('annonces'), cible = (x?: Ligne) => { const p = x && pointDe(x); return p ? { cle: x!.id as string, titre: String(x!.titre), lat: p.lat, lng: p.lng } : null; };
+  const lance = useRef(false);
+  useEffect(() => { const v = cible((liste ?? []).find(x => x.id === vers)); if (v && !lance.current) { lance.current = true; if (t.trajet?.cle !== v.cle) t.tracer(v.cle, v.titre, v); } }, [vers, liste]); // eslint-disable-line react-hooks/exhaustive-deps
+  const bas = a ? couvert : filtre ? 0 : basTrajet(t);
   const actifs = !!(k0 || sc || prixMax || rayon);
   const fermer = () => { setChoisi(null); setFiltre(false); setCouvert(0); };
-  const itineraire = () => { if (pt) Linking.openURL(Platform.OS === 'ios' ? `http://maps.apple.com/?daddr=${pt.lat},${pt.lng}` : `https://www.google.com/maps/dir/?api=1&destination=${pt.lat},${pt.lng}`).catch(() => {}); };
   return (
     <View style={{ flex: 1, backgroundColor: c.fond, overflow: 'hidden' }}>
-      <CarteOSM plein mots="annonces" points={points} choisi={a ? choisi : null} couvertBas={a ? couvert : 0} moi={trajet?.de ?? moi} rayonKm={moi && rayon ? rayon : null} trajet={trajet}
+      <CarteOSM plein mots="annonces" points={points} choisi={a ? choisi : t.trajet?.cle ?? null} fiche={!!a} moi={moi} couvertBas={bas} onMoi={P.noter} rayonKm={moi && rayon ? rayon : null} trajet={t.trajet}
         onChoix={id => { setFiltre(false); setChoisi(id); }} onVide={fermer} />
-      <BarreCarte q={q} onQ={t => { setQ(t); setChoisi(null); }} placeholder="Voiture, studio, emploi…" retour={retour} filtre={filtre} actif={actifs} onFiltre={() => { setChoisi(null); setFiltre(!filtre); }} />
-      {!filtre && <BoutonExplorer bas={basBouton({ plein: true, couvertBas: a ? couvert : 0, points })} onPress={onExplorer} />}
+      <BarreCarte q={q} onQ={t => { setQ(t); setChoisi(null); }} placeholder="Voiture, studio, emploi…" retour={() => { t.effacer(); retour(); }} filtre={filtre} actif={actifs} onFiltre={() => { setChoisi(null); setFiltre(!filtre); }} />
+      {!filtre && <BoutonExplorer bas={basBouton({ plein: true, couvertBas: bas, points })} onPress={onExplorer} />}
       {liste && !points.length && !filtre && <RienSurLaCarte texte={err ? 'Annonces indisponibles : vérifiez votre connexion.' : 'Aucune annonce ne correspond ici.'} />}
+
+      {!a && !filtre && <BarreTrajet t={t} onOuvrir={id => { setQ(''); setK0(undefined); setSc(undefined); setPrixMax(''); setRayon(undefined); setChoisi(id); }} />}
 
       {filtre && <Panneau key="filtre" onFermer={fermer}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><T v="carte" style={{ flex: 1 }}>{`${points.length} annonce${points.length > 1 ? 's' : ''} sur la carte`}</T>{actifs && <Puce label="Tout voir" onPress={() => { setK0(undefined); setSc(undefined); setPrixMax(''); setRayon(undefined); }} />}<BoutonIcone nom="fermer" label="Masquer le filtre" rond taille={40} onPress={fermer} /></View>
@@ -57,7 +62,7 @@ export function CarteAnnonces({ cat, q: q0 = '', cats, P, retour, onOuvrir, onEx
         {!!categorieAnnonce(k0) && <><T v="libelle">{titreCategorieAnnonce(k0, cats)}</T><View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{categorieAnnonce(k0)!.sousCategories.map(s => <Puce key={s.id} label={s.label} actif={sc === s.id} onPress={() => setSc(sc === s.id ? undefined : s.id)} />)}</View></>}
         <T v="libelle">Distance</T>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-          <Puce label={moi ? 'Près de moi ✓' : 'Près de moi'} icone="itineraire" actif={!!moi} onPress={P.localiser} />
+          {!moi && <Puce label="Près de moi" icone="itineraire" onPress={P.localiser} />}
           {moi && RAYONS.map(r => <Puce key={r} label={`${r} km`} actif={rayon === r} onPress={() => setRayon(rayon === r ? undefined : r)} />)}
         </View>
         <T v="libelle">Prix au plus (FCFA)</T>
@@ -76,11 +81,10 @@ export function CarteAnnonces({ cat, q: q0 = '', cats, P, retour, onOuvrir, onEx
           <BoutonIcone nom="fermer" label="Fermer" rond taille={40} onPress={fermer} />
         </View>
         {(a.logement ?? a.fiche)?.masquee && <T v="petit">Emplacement approximatif, à 300 m près.</T>}
-        {trajet && <T v="petit" fort>{trajet.texte}</T>}{refus && <T v="petit">Position indisponible : autorisez la localisation.</T>}
-        <Bouton label={trajet ? 'Effacer le chemin' : 'Tracer le chemin'} petit variante="fantome" icone="itineraire" charge={cherche} onPress={trajet ? effacer : tracer} />
+        <TexteTrajet t={t} cle={a.id} />
         <View style={{ flexDirection: 'row', gap: 10 }}>
           <Bouton label="Voir l'annonce" petit onPress={() => onOuvrir(a.id)} style={{ flex: 1 }} />
-          <Bouton label="Itinéraire" petit variante="ambre" icone="itineraire" onPress={itineraire} style={{ flex: 1 }} />
+          <BoutonItineraire t={t} vers={cible(a)} flex />
         </View>
       </Panneau>}
     </View>

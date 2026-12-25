@@ -3,9 +3,9 @@ import { createElement, useEffect, useRef } from 'react';
 import { useTheme } from '../Prefs';
 import { htmlExplorateur, type ConfigRA } from './pageExplorateur';
 
-export interface VueRAProps { config: ConfigRA; onChoix: (id: string) => void; onVide: () => void; onErreur: (m: string) => void }
+export interface VueRAProps { config: ConfigRA; onChoix: (id: string) => void; onVide: () => void; onErreur: (m: string) => void; onDeplacement?: (e: number, n: number, cap: number) => void }
 
-export function VueRA({ config, onChoix, onVide, onErreur }: VueRAProps) {
+export function VueRA({ config, onChoix, onVide, onErreur, onDeplacement }: VueRAProps) {
   const { c } = useTheme();
   const cadre = useRef<HTMLIFrameElement | null>(null);
   const html = useRef(htmlExplorateur({ accent: c.accent, surAccent: c.surAccent, natif: false })).current;
@@ -19,12 +19,12 @@ export function VueRA({ config, onChoix, onVide, onErreur }: VueRAProps) {
       try {
         const m = typeof ev.data === 'string' ? JSON.parse(ev.data) : ev.data;
         if (m?.source !== 'nkala-ra') return;
-        if (m.t === 'pret') envoyerConfig(); else if (m.t === 'choix') onChoix(m.id); else if (m.t === 'vide') onVide(); else if (m.t === 'erreur') onErreur(m.message || 'Caméra indisponible.');
+        if (m.t === 'pret') envoyerConfig(); else if (m.t === 'choix') onChoix(m.id); else if (m.t === 'vide') onVide(); else if (m.t === 'depl') onDeplacement?.(m.e, m.n, m.cap); else if (m.t === 'erreur') onErreur(m.message || 'Caméra indisponible.');
       } catch { /* étranger */ }
     };
     window.addEventListener('message', ecoute);
     return () => window.removeEventListener('message', ecoute);
-  }, [onChoix, onVide, onErreur]);
+  }, [onChoix, onVide, onErreur, onDeplacement]);
   return createElement('iframe', { ref: cadre, srcDoc: html, title: 'Explorateur', allow: 'camera; gyroscope; accelerometer; magnetometer', sandbox: 'allow-scripts allow-same-origin',
     style: { border: 0, width: '100%', height: '100%', flex: 1, backgroundColor: '#170D08', display: 'block' } });
 }

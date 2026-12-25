@@ -15,9 +15,9 @@ function webView(): typeof WebViewT | null {
   }
   return WebViewCharge;
 }
-export interface VueRAProps { config: ConfigRA; onChoix: (id: string) => void; onVide: () => void; onErreur: (m: string) => void }
+export interface VueRAProps { config: ConfigRA; onChoix: (id: string) => void; onVide: () => void; onErreur: (m: string) => void; /** Espace marchand : mètres parcourus depuis l'ouverture (est, nord) et direction du regard. */ onDeplacement?: (e: number, n: number, cap: number) => void }
 
-export function VueRA({ config, onChoix, onVide, onErreur }: VueRAProps) {
+export function VueRA({ config, onChoix, onVide, onErreur, onDeplacement }: VueRAProps) {
   const WebView = webView();
   const { c } = useTheme();
   // Une version plus ancienne du module ne donne pas le nord : la page prend alors la caméra et les capteurs elle-même
@@ -33,7 +33,7 @@ export function VueRA({ config, onChoix, onVide, onErreur }: VueRAProps) {
   useEffect(() => { if (!WebView) onErreur(new MiseAJourNecessaire().message); }, [WebView]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (!natif) return;
-    const abos = [natif.addListener('onPose', e => appeler('natifPose', { p: e.p })), natif.addListener('onImage', e => appeler('natifImage', e)), natif.addListener('onNord', e => appeler('natifNord', e)), natif.addListener('onErreur', e => onErreur(e.message))];
+    const abos = [natif.addListener('onPose', e => appeler('natifPose', { p: e.p, o: e.o, q: e.q })), natif.addListener('onImage', e => appeler('natifImage', e)), natif.addListener('onNord', e => appeler('natifNord', e)), natif.addListener('onErreur', e => onErreur(e.message))];
     return () => { abos.forEach(a => a.remove()); try { natif.boussole?.(false); } catch { /* module arrêté */ } natif.arreter().catch(() => {}); };
   }, [natif]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!WebView) return null;
@@ -49,7 +49,7 @@ export function VueRA({ config, onChoix, onVide, onErreur }: VueRAProps) {
               if (m.action === 'image') natif.imageAffichee();
               else if (m.action === 'demarrer') { natif.apercu?.(960); demarrerEspace(natif).then(() => natif.boussole?.(true)).catch((x: Error) => onErreur(x.message)); }
             } else if (m.t === 'pret') { pret.current = true; envoyerConfig(); }
-            else if (m.t === 'choix') onChoix(m.id); else if (m.t === 'vide') onVide(); else if (m.t === 'erreur') onErreur(m.message || 'Caméra indisponible.');
+            else if (m.t === 'choix') onChoix(m.id); else if (m.t === 'vide') onVide(); else if (m.t === 'depl') onDeplacement?.(m.e, m.n, m.cap); else if (m.t === 'erreur') onErreur(m.message || 'Caméra indisponible.');
           } catch { /* message étranger */ }
         }}
         onContentProcessDidTerminate={() => onErreur('Le téléphone manque de mémoire. Fermez d\'autres applications, puis recommencez.')}

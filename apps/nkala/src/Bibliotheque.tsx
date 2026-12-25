@@ -4,9 +4,10 @@
  * Les livres viennent des collections « bibliotheque » et « livre_chapitres » (import de /opt/bibliotheque ou fichiers CSV/JSON).
  */
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Linking, Modal, Pressable, Text, View } from 'react-native';
+import { Modal, Pressable, Text, View } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { demanderKakIgonjo, regleSansFormule, ficheLivre, fonctionActive, listerLivres, quizLecture, rayonsBibliotheque, texteChapitre, type ChapitreListe, type ChapitreTexte, type Ligne, type LivreListe, type NiveauAcces, type QuestionLecture, type QuestionnaireItem } from '@nkala/noyau';
+import { ouvrirLien } from './lien';
 import { useAuth } from './AuthProvider';
 import { catalogue } from './catalogue';
 import { KakIgonjoFeuille } from './KakIgonjoCours';
@@ -113,7 +114,7 @@ function progressionLivre(l: Livre, chap: Chap[], donnees: Record<string, { bonn
 // ------------------------------------------------------------------ étagère
 type Pile = ReturnType<typeof usePile<E>>;
 const PARTIE: Record<E['t'], PartieUsage> = { etagere: 'apprendre.bibliotheque', livre: 'apprendre.bibliotheque', lire: 'apprendre.livre', mots: 'apprendre.dictionnaire', dico: 'apprendre.dictionnaire' };
-const ouvrirLivre = (l: Livre, pile: Pile) => { if (!Number(l.nb_chapitres) && l.url) Linking.openURL(String(l.url)).catch(() => {}); else pile.pousser({ t: 'livre', id: l.id }); };
+const ouvrirLivre = (l: Livre, pile: Pile) => { if (!Number(l.nb_chapitres) && l.url) ouvrirLien(String(l.url)); else pile.pousser({ t: 'livre', id: l.id }); };
 
 function Rayon({ nom, livres, pile, lectures, onTout }: { nom: string; livres: Livre[]; pile: Pile; lectures: Record<string, { bonnes: number; sur: number }> | undefined; onTout?: () => void }) {
   const { c } = useTheme();
@@ -212,7 +213,7 @@ function Etagere({ opp, pile, r, retour, entete }: { opp: Ligne[]; pile: Pile; r
             {liste.livres.length < liste.total && <Bouton label="Afficher plus" variante="fantome" charge={charge} onPress={plus} />}
           </>)
         : ordonnes.slice(0, 6).map(x => <Rayon key={x.rayon} nom={x.rayon} livres={etageres[x.rayon] ?? []} pile={pile} lectures={lectures} onTout={() => setRayon(x.rayon)} />)}
-      {opp.length > 0 && <><SectionTitre titre="Opportunités pour la jeunesse" />{opp.map(o => <Carte key={o.id} plat onPress={() => o.lien && Linking.openURL(o.lien as string).catch(() => {})} label={o.titre}><View style={{ padding: 14, gap: 4 }}><T v="carte">{o.titre}</T><T v="petit">{[o.organisme, o.date_limite].filter(Boolean).join(' · ')}</T></View></Carte>)}</>}
+      {opp.length > 0 && <><SectionTitre titre="Opportunités pour la jeunesse" />{opp.map(o => <Carte key={o.id} plat onPress={() => o.lien && ouvrirLien(o.lien as string)} label={o.titre}><View style={{ padding: 14, gap: 4 }}><T v="carte">{o.titre}</T><T v="petit">{[o.organisme, o.date_limite].filter(Boolean).join(' · ')}</T></View></Carte>)}</>}
     </Ecran>
   );
 }

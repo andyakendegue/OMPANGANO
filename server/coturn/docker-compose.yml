@@ -2,7 +2,7 @@
 # Secret partagé avec l'API (TURN_SECRET) : l'API fabrique des identifiants temporaires (1 h) pour chaque appel.
 services:
   coturn:
-    image: coturn/coturn:4.6.2
+    image: coturn/coturn:4.19.2@sha256:ccdbc51e6f072130b0fc9eebda21f8d026d0a25581746c52557e887818011a3f   # 4.6.2 : failles élevées, ouvert sur Internet
     restart: unless-stopped
     network_mode: host
     env_file: .env
@@ -19,11 +19,12 @@ services:
       - --fingerprint
       - --no-cli
       - --no-multicast-peers
-      - --no-tlsv1
-      - --no-tlsv1_1
       - --total-quota=100
       - --user-quota=12
       - --denied-peer-ip=10.0.0.0-10.255.255.255
       - --denied-peer-ip=172.16.0.0-172.31.255.255
       - --denied-peer-ip=192.168.0.0-192.168.255.255
       - --denied-peer-ip=127.0.0.0-127.255.255.255
+      - --denied-peer-ip=0.0.0.0-0.255.255.255
+      - --denied-peer-ip=100.64.0.0-100.127.255.255
+      - --denied-peer-ip=169.254.0.0-169.254.255.255

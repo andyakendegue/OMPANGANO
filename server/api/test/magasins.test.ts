@@ -104,7 +104,7 @@ before(async () => {
   await call('PUT', '/v1/admin/offre', ADMIN, { mode: 'production', confirmation: 'production' });
   await call('POST', '/v1/admin/formules/initialiser', ADMIN);
   const abo = (id: string, prix: number) => ({ id: `abo-${id}-mois`, titre: id, type: 'abonnement', prix_fcfa: prix, periode: 'mois', plan_id: id, apple_id: `nkala.${id}.mois`, google_id: `nkala_${id}:mensuel`, publie: 'oui' });
-  const r = await call('POST', '/v1/admin/contenus/produits/import', ADMIN, { lignes: [abo('oma', 7000), abo('inina', 12000), { id: 'annonce-supplementaire', titre: 'Annonce', type: 'credit_annonce', prix_fcfa: 500, quantite: 2, apple_id: 'nkala.annonce', google_id: 'nkala_annonce', publie: 'oui' }, { id: 'sans-magasin', titre: 'Web', type: 'abonnement', prix_fcfa: 100, periode: 'mois', publie: 'oui' }], mode: 'ajouter' });
+  const r = await call('POST', '/v1/admin/contenus/produits/import', ADMIN, { lignes: [abo('oma', 7000), abo('inina', 12000), { id: 'annonce-supplementaire', titre: 'Annonce', type: 'credit_annonce', prix_fcfa: 500, quantite: 2, apple_id: 'nkala.annonce', google_id: 'nkala_annonce', publie: 'oui' }, { id: 'boutique-mois', titre: 'Boutique', type: 'boutique', prix_fcfa: 1000, periode: 'mois', boutiques: 1, alertes_mois: 2, apple_id: 'nkala.boutique.mois', google_id: 'nkala_boutique:mensuel', publie: 'oui' }, { id: 'sans-magasin', titre: 'Web', type: 'abonnement', prix_fcfa: 100, periode: 'mois', publie: 'oui' }], mode: 'ajouter' });
   assert.equal(r.status, 200, JSON.stringify(r.body));
 });
 after(async () => { await app.close(); await db.close(); faux.close(); for (const k of ENV) delete process.env[k]; });
@@ -244,4 +244,18 @@ test('relecture horaire, fusion de comptes, suppression puis restauration', asyn
   assert.equal((await db.query<any>(`SELECT user_id FROM abonnements_magasin WHERE id = 'apple:7001'`))[0].user_id, 'anonyme');
   await messageApple('DID_RENEW', recu); assert.equal((await db.query(`SELECT 1 FROM droits WHERE user_id = 'anonyme'`)).length, 0);
   const n = await user('g3'); assert.equal((await envoyer(n, 'apple', recu)).status, 200); assert.deepEqual(actifs(await droits(n)), ['abo-oma-mois'], 'restauré sur le nouveau compte');
+});
+
+test('boutique : son abonnement s\'ajoute à la formule au lieu de la remplacer', async () => {
+  const t = await user('bt1'), j = (await preparer(t, 'apple', 'abo-oma-mois')).body.jeton;
+  await envoyer(t, 'apple', abonnerApple('9101', 'nkala.oma.mois', { jeton: j }));
+  const p = await preparer(t, 'apple', 'boutique-mois'); assert.equal(p.status, 200, JSON.stringify(p.body)); assert.equal(p.body.remplace, null);
+  const r = await envoyer(t, 'apple', abonnerApple('9102', 'nkala.boutique.mois', { jeton: j })); assert.equal(r.status, 200, JSON.stringify(r.body)); assert.equal(r.body.type, 'boutique');
+  const actifs = (await db.query<any>(`SELECT type FROM droits WHERE user_id = 'bt1' AND statut = 'actif' AND fin > clock_timestamp() ORDER BY 1`)).map(x => x.type);
+  assert.deepEqual(actifs, ['abonnement', 'boutique']);
+  assert.equal((await call('GET', '/v1/achats/abonnement?type=boutique', t)).body.abonnement.produit_id, 'boutique-mois'); assert.equal((await call('GET', '/v1/achats/abonnement', t)).body.abonnement.produit_id, 'abo-oma-mois');
+  assert.equal((await preparer(t, 'apple', 'boutique-mois')).status, 409, 'déjà en cours');
+  const ids = async (q: string) => (await call('GET', `/pub/produits${q}`)).body.produits.map((p: any) => p.id); assert.ok(!(await ids('')).includes('boutique-mois'), 'pas montré aux versions déjà installées'); assert.deepEqual(await ids('?type=boutique'), ['boutique-mois']);
+  const seul = await user('bt2'), k = (await preparer(seul, 'apple', 'boutique-mois')).body.jeton; await envoyer(seul, 'apple', abonnerApple('9103', 'nkala.boutique.mois', { jeton: k }));
+  assert.equal((await preparer(seul, 'apple', 'abo-oma-mois')).body.remplace, null);
 });

@@ -1,6 +1,6 @@
 /** Nkala (Village) : annuaire et carte, pharmacies de garde, annonces, actualités, Commune+, signalements, magazine, taxi, services. Tout vient des fichiers importés ou des contenus des habitants (modérés). */
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Linking, Platform, Pressable, View } from 'react-native';
 import * as Location from 'expo-location';
 import {
@@ -35,20 +35,31 @@ import { MettreEnAvant } from './annonces/MettreEnAvant';
 import { avecIcones, titreCategorieAnnonce } from './annonces/categoriesAnnonces';
 import { CarteVillage, pointsCarte } from './CarteVillage';
 import { CarteExplorateur, Explorateur } from './explorateur/Explorateur';
+import { DossierJustificatifs } from './Justificatifs';
 import { MiseEnGarde, PastilleVerifie, SignalerFraude, nonVerifie } from './NonVerifie';
+import { PageEspace } from './espaces/EspaceMarchand';
+import { GuideEspace } from './espaces/GuideEspace';
+import { EditeurPlan } from './espaces/EditeurPlan';
+import { SectionBoutique } from './boutiques/SectionBoutique';
+import { GererBoutique } from './boutiques/GererBoutique';
+import { MesBoutiques } from './boutiques/MesBoutiques';
+import { CarteNouvelle } from './boutiques/Nouvelles';
+import { LigneProduit } from './boutiques/Produits';
+import { ecouterOuvertureLieu, prendreLieuEnAttente, useNouvelles } from './boutiques/donnees';
+import { useEspace } from './espaces/useEspace';
 import { useTempsOnglet } from './Mesure';
 import { usePartie } from './Usage';
 import { ecouterOuvertureAnnonce, prendreAnnonceEnAttente } from './logement/alertesProximite';
-import type { PartieUsage } from '@nkala/noyau';
+import { chercherProduitsPartout, GENRES_NOUVELLE, type GenreNouvelle, type NouvelleBoutique, type PartieUsage, type ProduitCommerce } from '@nkala/noyau';
 
 type Section = 'chercher' | 'annonces' | 'actus' | 'commune' | 'magazine' | 'services';
 type E =
-  | { t: 'racine' } | { t: 'resultats'; q: string; cat?: string; type?: string } | { t: 'carte'; cat?: string; site?: string } | { t: 'lieu'; id: string } | { t: 'garde' } | { t: 'explorer'; id: string } | { t: 'explorateur'; genre: 'lieux' | 'annonces' } | { t: 'ajouterLieu'; corriger?: Ligne; type?: string; cat?: string; site?: Ligne }
-  | { t: 'annonce'; a: Ligne } | { t: 'annoncesCat'; cat: string } | { t: 'annoncesTrouvees'; q: string } | { t: 'carteAnnonces'; cat?: string; q?: string } | { t: 'mettreEnAvant'; a: Ligne } | { t: 'publier' } | { t: 'publierLogement' } | { t: 'alertes' } | { t: 'publierAnnonce'; categorie: string } | { t: 'mesAnnonces' } | { t: 'modifierAnnonce'; b: BrouillonLogement } | { t: 'actu'; id: string } | { t: 'article'; id: string } | { t: 'signaler' } | { t: 'taxi' } | { t: 'idee' };
+  | { t: 'racine' } | { t: 'resultats'; q: string; cat?: string; type?: string } | { t: 'carte'; cat?: string; site?: string; vers?: string } | { t: 'lieu'; id: string } | { t: 'gerer'; id: string } | { t: 'boutiques' } | { t: 'nouvelles' } | { t: 'garde' } | { t: 'explorer'; id: string } | { t: 'guide'; id: string; vers?: string; camera?: boolean } | { t: 'plan'; id: string } | { t: 'explorateur'; genre: 'lieux' | 'annonces' } | { t: 'ajouterLieu'; corriger?: Ligne; type?: string; cat?: string; site?: Ligne }
+  | { t: 'annonce'; a: Ligne } | { t: 'annoncesCat'; cat: string } | { t: 'annoncesTrouvees'; q: string } | { t: 'carteAnnonces'; cat?: string; q?: string; vers?: string } | { t: 'mettreEnAvant'; a: Ligne } | { t: 'publier' } | { t: 'publierLogement' } | { t: 'alertes' } | { t: 'publierAnnonce'; categorie: string } | { t: 'mesAnnonces' } | { t: 'modifierAnnonce'; b: BrouillonLogement } | { t: 'actu'; id: string } | { t: 'article'; id: string } | { t: 'signaler' } | { t: 'taxi' } | { t: 'idee' };
 type Pile = ReturnType<typeof usePile<E>>;
 const PARTIE_SECTION: Record<Section, PartieUsage> = { chercher: 'village.annuaire', annonces: 'village.annonces', actus: 'village.actualites', commune: 'village.commune', magazine: 'village.magazine', services: 'village.services' };
 const PARTIE: Record<Exclude<E['t'], 'racine'>, PartieUsage> = {
-  resultats: 'village.annuaire', explorer: 'village.annuaire', carte: 'village.carte', explorateur: 'village.explorateur', lieu: 'village.lieu', garde: 'village.garde', ajouterLieu: 'contribuer.lieu',
+  resultats: 'village.annuaire', explorer: 'village.espace', guide: 'village.guide', plan: 'contribuer.plan', carte: 'village.carte', explorateur: 'village.explorateur', lieu: 'village.lieu', gerer: 'village.boutique', boutiques: 'village.boutique', nouvelles: 'village.nouvelles', garde: 'village.garde', ajouterLieu: 'contribuer.lieu',
   annonce: 'village.annonce', annoncesCat: 'village.annonces', annoncesTrouvees: 'village.annonces', carteAnnonces: 'village.carte_annonces', mettreEnAvant: 'village.publier', publier: 'village.publier',
   publierLogement: 'village.publier', publierAnnonce: 'village.publier', modifierAnnonce: 'village.publier', mesAnnonces: 'village.publier', alertes: 'village.alertes',
   actu: 'village.actualites', article: 'village.magazine', signaler: 'village.commune', taxi: 'village.services', idee: 'village.commune',
@@ -67,7 +78,8 @@ function usePosition() {
       const l = await Location.getCurrentPositionAsync({}); setPos({ latitude: l.coords.latitude, longitude: l.coords.longitude });
     } catch { /* position indisponible */ }
   };
-  return { pos, localiser, demande };
+  const noter = useCallback((p: { lat: number; lng: number }) => setPos({ latitude: p.lat, longitude: p.lng }), []);
+  return { pos, localiser, demande, noter };
 }
 
 export function Village() {
@@ -75,7 +87,8 @@ export function Village() {
   useTempsOnglet('nkala');
   const [section, setSection] = useState<Section>('chercher');
   usePartie(pile.ecran.t === 'racine' ? PARTIE_SECTION[section] : PARTIE[pile.ecran.t]);
-  const { res, demo, chargement } = useContenus(['categories_lieux', 'types_commerces', 'lieux', 'gardes', 'actualites', 'magazine', 'services', 'categories_annonces', 'sondages']);
+  const N = useNouvelles();
+  const { res, demo, chargement, relire } = useContenus(['categories_lieux', 'types_commerces', 'lieux', 'gardes', 'actualites', 'magazine', 'services', 'categories_annonces', 'sondages']);
   const P = usePosition();
   const toast = useToast();
   // Notification « Vous êtes à proximité » touchée : ouvrir l'annonce de logement
@@ -84,30 +97,44 @@ export function Village() {
     ouvrir();
     return ecouterOuvertureAnnonce(ouvrir);
   }, [pile.pousser]);
+  // Alerte d'une boutique touchée : ouvrir sa fiche
+  useEffect(() => {
+    const ouvrir = () => { const id = prendreLieuEnAttente(); if (id) pile.pousser({ t: 'lieu', id }); };
+    ouvrir();
+    return ecouterOuvertureLieu(ouvrir);
+  }, [pile.pousser]);
+  // Retour à l'accueil du Village : les annonces des boutiques ont pu changer
+  useEffect(() => { if (pile.ecran.t === 'racine') N.recharger(); }, [pile.ecran.t, N.recharger]);
   const { cats, types, lieux } = useMemo(() => {
     const cats = familles(res.categories_lieux ?? [], !!demo.types_commerces), types = res.types_commerces ?? [];
     const parId = new Map(types.map(t => [t.id, t])), noms = new Map(cats.map(k => [k.id, k.titre]));
-    const lieux = (res.lieux ?? []).map(l => { const m = enListe(l.types).map(id => parId.get(id)).filter(Boolean) as Ligne[]; return { ...l, metiers: m.map(t => t.titre).join(' · '), cherche: texteLieu(l, m, noms.get(l.categorie_id)) } as Ligne; });
+    const lieux = (res.lieux ?? []).map(l => { const m = enListe(l.types).map(id => parId.get(id)).filter(Boolean) as Ligne[]; return { ...l, categories: [...new Set([l.categorie_id, ...m.map(t => t.categorie_id)])], metiers: m.map(t => t.titre).join(' · '), cherche: texteLieu(l, m, noms.get(l.categorie_id)) } as Ligne; });
     return { cats, types, lieux };
   }, [res, demo]);
   if (chargement) return <Ecran><Chargement /></Ecran>;
   const deGarde = gardesEnCours(res.gardes ?? [], res.lieux ?? [], jourLocal());
   const D = { cats, types, lieux, deGarde, gardes: res.gardes ?? [], actus: res.actualites ?? [], mag: res.magazine ?? [], services: res.services ?? [], catAnn: avecIcones(res.categories_annonces ?? []), sondages: res.sondages ?? [] };
   const e = pile.ecran;
-  const ctx = { D, pile, P, setSection };
+  // Une annonce dont le lieu n'est pas dans l'annuaire chargé ne s'ouvrirait pas
+  const nouvelles = N.nouvelles.filter(n => D.lieux.some(l => l.id === n.lieu_id));
+  const relireLieux = () => { relire(['lieux', 'types_commerces']).catch(() => {}); };
+  const ctx = { D, pile, P, setSection, nouvelles };
   const ouvrirAnnonce = (id: string) => { chargerAnnonce(id).then(a => pile.pousser({ t: 'annonce', a: a as Ligne })).catch(err => toast((err as Error).message, 'erreur')); };
   switch (e.t) {
     case 'resultats': return <Resultats q={e.q} cat={e.cat} type={e.type} {...ctx} />;
-    case 'explorer': return <Explorer id={e.id} {...ctx} />;
-    case 'carte': return <CarteVillage cat={e.cat} site={D.lieux.find(l => l.id === e.site)} D={D} cats={avecGarde(D.cats)} P={P} retour={pile.retour} onExplorer={() => pile.pousser({ t: 'explorateur', genre: 'lieux' })} onFiche={id => pile.pousser({ t: 'lieu', id })} />;
-    case 'explorateur': return <Explorateur genre={e.genre} D={D} retour={pile.retour} onCarte={() => pile.pousser({ t: e.genre === 'annonces' ? 'carteAnnonces' : 'carte' })} onLieu={id => pile.pousser({ t: 'lieu', id })} onAnnonce={ouvrirAnnonce} />;
-    case 'lieu': return <Fiche id={e.id} {...ctx} />;
+    case 'explorer': case 'guide': case 'plan': return <Explorer {...e} {...ctx} />;
+    case 'carte': return <CarteVillage cat={e.cat} vers={e.vers} site={D.lieux.find(l => l.id === e.site)} D={D} cats={avecGarde(D.cats)} P={P} retour={pile.retour} onExplorer={() => pile.pousser({ t: 'explorateur', genre: 'lieux' })} onFiche={id => pile.pousser({ t: 'lieu', id })} />;
+    case 'explorateur': return <Explorateur genre={e.genre} D={D} retour={pile.retour} onCarte={() => pile.pousser({ t: e.genre === 'annonces' ? 'carteAnnonces' : 'carte' })} onItineraire={id => pile.pousser({ t: e.genre === 'annonces' ? 'carteAnnonces' : 'carte', vers: id })} onLieu={id => pile.pousser({ t: 'lieu', id })} onAnnonce={ouvrirAnnonce} />;
+    case 'lieu': return <Fiche id={e.id} {...ctx} relire={relireLieux} />;
+    case 'gerer': { const l = D.lieux.find(x => x.id === e.id); return l ? <GererBoutique l={l} retour={pile.retour} relire={relireLieux} /> : <Ecran><Entete titre="Lieu introuvable" retour={pile.retour} /></Ecran>; }
+    case 'boutiques': return <MesBoutiques lieux={D.lieux} retour={pile.retour} onGerer={id => pile.pousser({ t: 'gerer', id })} onLieu={id => pile.pousser({ t: 'lieu', id })} />;
+    case 'nouvelles': return <Nouvelles {...ctx} />;
     case 'garde': return <Garde {...ctx} />;
-    case 'ajouterLieu': return <ProposerLieu retour={pile.retour} corriger={e.corriger} type={e.type} cat={e.cat} site={e.site} />;
+    case 'ajouterLieu': return <ProposerLieu retour={pile.retour} corriger={e.corriger} type={e.type} cat={e.cat} site={e.site} onPublie={id => { relire(['lieux', 'types_commerces']).catch(() => {}).finally(() => (e.corriger ? pile.retour() : pile.remplacer({ t: 'lieu', id }))); }} />;
     case 'annonce': return <DetailAnnonce a={e.a} pile={pile} />;
     case 'annoncesCat': return <AnnoncesCategorie cat={e.cat} {...ctx} />;
     case 'annoncesTrouvees': return <ResultatsAnnonces q={e.q} cats={D.catAnn} retour={pile.retour} onOuvrir={ouvrirAnnonce} onCarte={(q, cat) => pile.pousser({ t: 'carteAnnonces', q, cat })} />;
-    case 'carteAnnonces': return <CarteAnnonces cat={e.cat} q={e.q} cats={D.catAnn} P={P} retour={pile.retour} onExplorer={() => pile.pousser({ t: 'explorateur', genre: 'annonces' })} onOuvrir={ouvrirAnnonce} />;
+    case 'carteAnnonces': return <CarteAnnonces cat={e.cat} vers={e.vers} q={e.q} cats={D.catAnn} P={P} retour={pile.retour} onExplorer={() => pile.pousser({ t: 'explorateur', genre: 'annonces' })} onOuvrir={ouvrirAnnonce} />;
     case 'mettreEnAvant': return <MettreEnAvant a={e.a} retour={pile.retour} />;
     case 'publier': return <Publier D={D} pile={pile} />;
     case 'publierLogement': return <PublierLogement retour={pile.retour} />;
@@ -142,12 +169,12 @@ type Gardes = Map<string, { debut: string; fin: string }>;
 const GARDE = 'garde';
 const jusquAu = (fin: string) => new Date(`${fin}T12:00:00`).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' });
 const avecGarde = (cats: Ligne[]) => cats.flatMap(k => (k.id === 'pharmacie' ? [k, { ...k, id: GARDE, titre: 'Pharmacies de garde', icone: 'nk-garde' } as Ligne] : [k]));
-type Ctx = { D: { cats: Ligne[]; types: Ligne[]; deGarde: Gardes; lieux: Ligne[]; gardes: Ligne[]; actus: Ligne[]; mag: Ligne[]; services: Ligne[]; catAnn: Ligne[]; sondages: Ligne[] }; pile: Pile; P: ReturnType<typeof usePosition>; setSection: (s: Section) => void };
+type Ctx = { D: { cats: Ligne[]; types: Ligne[]; deGarde: Gardes; lieux: Ligne[]; gardes: Ligne[]; actus: Ligne[]; mag: Ligne[]; services: Ligne[]; catAnn: Ligne[]; sondages: Ligne[] }; pile: Pile; P: ReturnType<typeof usePosition>; setSection: (s: Section) => void; nouvelles: NouvelleBoutique[] };
 
 const OuvertPastille = ({ h }: { h?: string }) => { const { c } = useTheme(); const o = estOuvert(h); return o === null ? null : <Pastille label={o ? 'Ouvert' : 'Fermé'} couleur={o ? c.succes : c.erreur} fond={c.carte} />; };
 
 // ------------------------------------------------------------------ chercher (71, 72)
-function Chercher({ D, pile }: Ctx) {
+function Chercher({ D, pile, nouvelles }: Ctx) {
   const { c } = useTheme();
   const { profil } = useAuth();
   const [q, setQ] = useState('');
@@ -166,16 +193,19 @@ function Chercher({ D, pile }: Ctx) {
       {sugg.length > 0 && <Carte plat>{sugg.map(l => <Pressable key={l.id} accessibilityRole="button" onPress={() => pile.pousser({ t: 'lieu', id: l.id })} style={{ padding: 12, flexDirection: 'row', gap: 10, alignItems: 'center' }}><Ic nom="chercher" taille={18} couleur={c.discret} /><T v="corps" fort>{l.nom}</T></Pressable>)}</Carte>}
       {!q && recents.length > 0 && <Rangee>{recents.map(r => <Puce key={r} label={r} icone="horloge" onPress={() => lancer(r)} />)}</Rangee>}
       <CarteExplorateur genre="lieux" onPress={() => pile.pousser({ t: 'explorateur', genre: 'lieux' })} />
+      {nouvelles.length > 0 && <><SectionTitre titre="En ce moment dans les boutiques" action="Tout voir" onAction={() => pile.pousser({ t: 'nouvelles' })} />
+        <Rangee>{nouvelles.slice(0, 10).map(n => <CarteNouvelle key={n.id} n={n} commerce={D.lieux.find(l => l.id === n.lieu_id)?.nom} largeur={250} onPress={() => pile.pousser({ t: 'lieu', id: n.lieu_id })} />)}</Rangee></>}
       {D.deGarde.size > 0 && <Carte accent="#0D9488" onPress={() => pile.pousser({ t: 'garde' })} label="Pharmacies de garde"><View style={{ padding: 16, flexDirection: 'row', gap: 12, alignItems: 'center' }}><Ic nom="croix" taille={28} couleur="#0D9488" /><View style={{ flex: 1 }}><T v="carte">Pharmacies de garde</T><T v="petit">{D.deGarde.size} ouverte{D.deGarde.size > 1 ? 's' : ''} jour et nuit en ce moment</T></View><Ic nom="suivant" taille={18} couleur={c.discret} /></View></Carte>}
       {vedettes.length > 0 && <><SectionTitre titre="À la une" />
         <CarrouselVedettes onOuvrir={id => pile.pousser({ t: 'lieu', id })} diapos={vedettes.map(l => { const k = D.cats.find(x => x.id === l.categorie_id); return { id: l.id, titre: l.nom, sous: [l.metiers || k?.titre, l.quartier, l.ville].filter(Boolean).join(' · '), image: imageLieu(l.photo), couleur: k?.couleur ?? '#C85A32', icone: k?.icone || 'batiment' }; })} /></>}
       <Carte accent="#2563EB" onPress={() => pile.pousser({ t: 'carte' })} label="Voir la carte"><View style={{ padding: 16, flexDirection: 'row', gap: 12, alignItems: 'center' }}><Ic nom="carte" taille={28} couleur="#2563EB" /><View style={{ flex: 1 }}><T v="carte">Voir la carte</T><T v="petit">Commerces, marchés et services autour de vous</T></View><Ic nom="suivant" taille={18} couleur={c.discret} /></View></Carte>
+      {!!profil && <Carte plat onPress={() => pile.pousser({ t: 'boutiques' })} label="Mes boutiques"><View style={{ padding: 16, flexDirection: 'row', gap: 12, alignItems: 'center' }}><Ic nom="storefront" taille={26} couleur={c.accent} /><View style={{ flex: 1 }}><T v="carte">Mes boutiques</T><T v="petit">Tenir votre boutique, entrer un code, voir celles que vous suivez</T></View><Ic nom="suivant" taille={18} couleur={c.discret} /></View></Carte>}
       <SectionTitre titre="Catégories" />
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
         {avecGarde(D.cats).map(k => <Pressable key={k.id} accessibilityRole="button" accessibilityLabel={k.titre} onPress={() => (k.id === GARDE ? pile.pousser({ t: 'garde' }) : lancer('', k.id))} style={{ width: '48%', minHeight: 96, borderRadius: 18, padding: 14, justifyContent: 'space-between', backgroundColor: (k.couleur ?? c.accent) + '33', borderWidth: 1, borderColor: (k.couleur ?? c.accent) + '88' }}>
           <View style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: k.couleur ?? c.accent, alignItems: 'center', justifyContent: 'center' }}><Ic nom={k.icone || 'etiquette'} taille={24} couleur={encreSur(k.couleur ?? c.accent)} /></View><T v="carte">{k.titre}</T></Pressable>)}
       </View>
-      {peutAjouterLieu(profil) && <Carte plat onPress={() => pile.pousser({ t: 'ajouterLieu' })} label="Ajouter un commerce ou un lieu"><View style={{ padding: 16, flexDirection: 'row', gap: 12, alignItems: 'center' }}><Ic nom="storefront" taille={26} couleur={c.accent} /><View style={{ flex: 1 }}><T v="carte">Ajouter un commerce ou un lieu</T><T v="petit">Gaz, vulcanisateur, vendeur de café… Il apparaîtra après relecture.</T></View><Ic nom="suivant" taille={18} couleur={c.discret} /></View></Carte>}
+      {peutAjouterLieu(profil) && <Carte plat onPress={() => pile.pousser({ t: 'ajouterLieu' })} label="Ajouter un commerce ou un lieu"><View style={{ padding: 16, flexDirection: 'row', gap: 12, alignItems: 'center' }}><Ic nom="storefront" taille={26} couleur={c.accent} /><View style={{ flex: 1 }}><T v="carte">Ajouter un commerce ou un lieu</T><T v="petit">Gaz, vulcanisateur, vendeur de café… En ligne dès l'envoi.</T></View><Ic nom="suivant" taille={18} couleur={c.discret} /></View></Carte>}
       <EmplacementPub zone="annonce_en_tete" />
     </>
   );
@@ -207,63 +237,60 @@ function Resultats({ q, cat, type, D, pile, P }: Ctx & { q: string; cat?: string
   const [mot, setMot] = useState(q);
   const [metier, setMetier] = useState<string | undefined>(type);
   const typeChoisi = D.types.find(t => t.id === metier);
+  const [produits, setProduits] = useState<ProduitCommerce[]>([]);
+  useEffect(() => { let actif = true; setProduits([]); if (mot.trim().length >= 2) chercherProduitsPartout(mot).then(r => { if (actif) setProduits(r); }).catch(() => {}); return () => { actif = false; }; }, [mot]);
+  const vendus = produits.flatMap(p => { const l = D.lieux.find(x => x.id === p.lieu_id); return l ? [{ p, l }] : []; }).slice(0, 8);
   // Métiers de la catégorie : ceux qui ont déjà des adresses d'abord
   const remplis = new Set(D.lieux.flatMap(l => enListe(l.types)));
   const metiers = c0 ? D.types.filter(t => t.categorie_id === c0).sort((a, b) => Number(remplis.has(b.id)) - Number(remplis.has(a.id))) : [];
   // Un métier choisi passe avant la catégorie : le gaz vendu par une boutique compte aussi
-  let liste = D.lieux.filter(l => (metier ? enListe(l.types).includes(metier) : (!c0 || (c0 === GARDE ? D.deGarde.has(l.id) : l.categorie_id === c0))) && (!mot || contientMots(l.cherche, mot)));
+  let liste = D.lieux.filter(l => (metier ? enListe(l.types).includes(metier) : (!c0 || (c0 === GARDE ? D.deGarde.has(l.id) : (l.categories as string[]).includes(c0)))) && (!mot || contientMots(l.cherche, mot)));
   if (ouvert) liste = liste.filter(l => D.deGarde.has(l.id) || estOuvert(l.horaires) !== false);
   if (P.pos) liste = [...liste].sort((a, b) => distanceKm(P.pos!, { latitude: num(a.latitude), longitude: num(a.longitude) }) - distanceKm(P.pos!, { latitude: num(b.latitude), longitude: num(b.longitude) }));
   return (
     <Ecran bas={90}>
-      <Entete titre={mot || typeChoisi?.titre || avecGarde(D.cats).find(k => k.id === c0)?.titre || 'Tous les lieux'} sous={`${liste.length} résultat${liste.length > 1 ? 's' : ''}`} retour={pile.retour} />
+      <Entete titre={mot || typeChoisi?.titre || avecGarde(D.cats).find(k => k.id === c0)?.titre || 'Tous les lieux'} sous={`${liste.length + vendus.length} résultat${liste.length + vendus.length > 1 ? 's' : ''}`} retour={pile.retour} />
       <Rangee><Puce label="Ouvert maintenant" actif={ouvert} onPress={() => setOuvert(!ouvert)} /><Puce label={P.pos ? 'Près de moi ✓' : 'Près de moi'} icone="itineraire" actif={!!P.pos} onPress={P.localiser} /></Rangee>
       <Rangee>{avecGarde(D.cats).map(k => <Puce key={k.id} label={k.titre} actif={c0 === k.id} onPress={() => { setC0(c0 === k.id ? undefined : k.id); setMetier(undefined); setMot(''); }} />)}</Rangee>
       {metiers.length > 0 && <Rangee>{metiers.map(t => <Puce key={t.id} label={t.titre} actif={metier === t.id} onPress={() => { setMetier(metier === t.id ? undefined : t.id); setMot(''); }} />)}</Rangee>}
-      {liste.length === 0 && c0 === GARDE ? <EtatVide icone="croix" titre="Pas de garde publiée" texte="Le planning n'est pas encore à jour." action="Voir les pharmacies" onAction={() => { setC0('pharmacie'); setOuvert(false); }} /> :
+      {vendus.length > 0 && <><SectionTitre titre="Produits" />{vendus.map(({ p, l }) => <LigneProduit key={p.id} p={p} sous={[l.nom, l.quartier].filter(Boolean).join(' · ')} onPress={() => pile.pousser({ t: 'lieu', id: l.id })} />)}{liste.length > 0 && <SectionTitre titre="Commerces et lieux" />}</>}
+      {liste.length === 0 && vendus.length > 0 ? null : liste.length === 0 && c0 === GARDE ? <EtatVide icone="croix" titre="Pas de garde publiée" texte="Le planning n'est pas encore à jour." action="Voir les pharmacies" onAction={() => { setC0('pharmacie'); setOuvert(false); }} /> :
         liste.length === 0 ? <EtatVide icone="chercher" titre={typeChoisi ? `Pas encore d'adresse : ${typeChoisi.titre}` : 'Aucun résultat'} texte={!ajout ? 'Essayez un autre mot ou une autre catégorie.' : typeChoisi ? 'Vous en connaissez un ? Ajoutez-le pour aider les autres.' : 'Essayez un autre mot, ou ajoutez ce lieu pour aider les autres.'} {...(ajout ? { action: 'Ajouter un lieu', onAction: () => pile.pousser({ t: 'ajouterLieu', type: metier, cat: c0 === GARDE ? 'pharmacie' : c0 }) } : {})} /> :
         <FilAvecPubs items={liste} zone="carte_partenaire" cle={l => l.id} rendu={l => <CarteLieu l={l} garde={D.deGarde.get(l.id)} cat={D.cats.find(k => k.id === l.categorie_id)} pos={P.pos} onPress={() => pile.pousser({ t: 'lieu', id: l.id })} />} />}
     </Ecran>
   );
 }
 
-/** Intérieur d'un marché, d'une galerie ou d'un centre commercial. Le guide (plan, allées, trajet jusqu'à l'étal) viendra ici : LANCEMENT, VIL2. */
-function Explorer({ id, ...ctx }: Ctx & { id: string }) {
+/** Intérieur d'un marché, d'une galerie ou d'un centre commercial : page, guide ou relevé du plan (dossier espaces/). */
+function Explorer({ id, t, vers, camera, ...ctx }: Ctx & { id: string; t: 'explorer' | 'guide' | 'plan'; vers?: string; camera?: boolean }) {
   const ajout = peutAjouterLieu(useAuth().profil);
-  const { D, pile, P } = ctx;
+  const { D, pile } = ctx;
   const { c } = useTheme();
-  const [q, setQ] = useState('');
-  const [metier, setMetier] = useState<string | undefined>();
+  const { espace, chargement, horsLigne } = useEspace(id);
   const site = D.lieux.find(l => l.id === id);
+  const commerces = useMemo(() => D.lieux.filter(l => l.site_id === id), [D.lieux, id]);
   if (!site) return <Ecran><Entete titre="Lieu introuvable" retour={pile.retour} /></Ecran>;
-  const dedans = D.lieux.filter(l => l.site_id === id);
-  const presents = new Set(dedans.flatMap(l => enListe(l.types)));
-  const liste = dedans.filter(l => (!metier || enListe(l.types).includes(metier)) && (!q.trim() || contientMots(l.cherche, q)));
-  return (
-    <Ecran bas={90}>
-      <Entete titre={site.nom} sous={`${dedans.length} commerce${dedans.length > 1 ? 's' : ''} répertorié${dedans.length > 1 ? 's' : ''}`} retour={pile.retour} />
-      {dedans.length > 0 && <Champ valeur={q} onChange={setQ} placeholder="Que cherchez-vous ici ?" icone="chercher" />}
-      {presents.size > 0 && <Rangee>{D.types.filter(t => presents.has(t.id)).map(t => <Puce key={t.id} label={t.titre} actif={metier === t.id} onPress={() => setMetier(metier === t.id ? undefined : t.id)} />)}</Rangee>}
-      <View>
-        <CarteOSM hauteur={220} points={pointsCarte([site, ...liste], D.cats)} onAgrandir={() => pile.pousser({ t: 'carte', site: id })} />
-        <View pointerEvents="none" style={{ position: 'absolute', right: 10, top: 10 }}><Pastille label="Agrandir" couleur={c.fort} fond={c.fond2} /></View>
-      </View>
-      {liste.map(l => <CarteLieu key={l.id} l={l} cat={D.cats.find(k => k.id === l.categorie_id)} pos={P.pos} onPress={() => pile.pousser({ t: 'lieu', id: l.id })} />)}
-      {dedans.length === 0 && <EtatVide icone="storefront" titre="Aucun commerce répertorié" texte={ajout ? 'Ajoutez le premier commerce de ce lieu.' : 'Les commerces de ce lieu arriveront bientôt.'} />}
-      {ajout && <Bouton label="Ajouter un commerce ici" icone="ajouter" onPress={() => pile.pousser({ t: 'ajouterLieu', site })} />}
-      <Carte plat accent={c.accent}><View style={{ padding: 14, gap: 4 }}><T v="carte">Guide du marché : bientôt</T><T v="petit">Plan des allées et trajet jusqu'à l'étal ou à la boutique.</T></View></Carte>
-    </Ecran>
-  );
+  const onLieu = (l: string) => pile.pousser({ t: 'lieu', id: l });
+  if (t === 'plan') return ajout ? <EditeurPlan site={site} commerces={commerces} cats={D.cats} retour={pile.retour} /> : <Ecran><Entete titre="Plan du lieu" retour={pile.retour} /><EtatVide icone="verrou" titre="Réservé aux contributeurs" texte="Les plans sont relevés par les contributeurs choisis par l'équipe." /></Ecran>;
+  if (t === 'guide') return espace?.plan ? <GuideEspace plan={espace.plan} site={site} commerces={commerces} cats={D.cats} vers={vers} camera={camera} retour={pile.retour} onLieu={onLieu} />
+    : <Ecran><Entete titre={site.nom} retour={pile.retour} />{chargement ? <Chargement /> : <EtatVide icone="carte" titre="Plan indisponible" texte="Le plan de ce lieu n'est pas en ligne." />}</Ecran>;
+  return <PageEspace site={site} nouvelles={ctx.nouvelles.filter(n => commerces.some(l => l.id === n.lieu_id))} commerces={commerces} cats={D.cats} types={D.types} espace={espace} horsLigne={horsLigne} ajout={ajout} retour={pile.retour} onLieu={onLieu}
+    onGuide={o => pile.pousser({ t: 'guide', id, ...o })} onAjouter={() => pile.pousser({ t: 'ajouterLieu', site })} onReleve={() => pile.pousser({ t: 'plan', id })}
+    carte={<View>
+      <CarteOSM hauteur={220} points={pointsCarte([site, ...commerces], D.cats)} onAgrandir={() => pile.pousser({ t: 'carte', site: id })} />
+      <View pointerEvents="none" style={{ position: 'absolute', right: 10, top: 10 }}><Pastille label="Agrandir" couleur={c.fort} fond={c.fond2} /></View>
+    </View>} />;
 }
 
-function Fiche({ id, D, pile, P }: Ctx & { id: string }) {
+function Fiche({ id, D, pile, P, relire }: Ctx & { id: string; relire: () => void }) {
   const ajout = peutAjouterLieu(useAuth().profil);
   const l = D.lieux.find(x => x.id === id);
   const { c } = useTheme();
+  const { espace } = useEspace(l?.site_id as string | undefined);
   if (!l) return <Ecran><Entete titre="Lieu introuvable" retour={pile.retour} /></Ecran>;
   const cat = D.cats.find(k => k.id === l.categorie_id), garde = D.deGarde.get(l.id);
   const km = P.pos && num(l.latitude) ? distanceKm(P.pos, { latitude: num(l.latitude), longitude: num(l.longitude) }) : null;
-  const itineraire = () => Linking.openURL(Platform.OS === 'ios' ? `http://maps.apple.com/?daddr=${l.latitude},${l.longitude}` : `https://www.google.com/maps/dir/?api=1&destination=${l.latitude},${l.longitude}`).catch(() => {});
+  const site = l.site_id ? D.lieux.find(x => x.id === l.site_id) : undefined, place = site ? espace?.plan?.emplacements.find(e => e.lieu_id === l.id) : undefined;
   return (
     <Ecran bas={40}>
       <Entete titre={l.nom} sous={cat?.titre} retour={pile.retour} />
@@ -276,15 +303,32 @@ function Fiche({ id, D, pile, P }: Ctx & { id: string }) {
         {!!l.adresse && <View style={{ flexDirection: 'row', gap: 10 }}><Ic nom="village" taille={18} couleur={c.accent} /><T v="corps" style={{ flex: 1 }}>{[l.adresse, l.quartier, l.ville].filter(Boolean).join(', ')}</T></View>}
         {!!l.horaires && <View style={{ flexDirection: 'row', gap: 10 }}><Ic nom="horloge" taille={18} couleur={c.accent} /><T v="corps" style={{ flex: 1 }}>{garde ? `Jour et nuit pendant la garde. Ensuite : ${l.horaires}` : l.horaires}</T></View>}
       </View></Carte>
+      {place && <Bouton label={`Me guider dans « ${site?.nom} »`} variante="ambre" icone="walk" onPress={() => pile.pousser({ t: 'guide', id: site!.id, vers: place.id })} />}
+      <SectionBoutique l={l} secours={(espace?.produits ?? []).filter(p => p.lieu_id === l.id)} onGerer={() => pile.pousser({ t: 'gerer', id: l.id })} />
       {!!num(l.latitude) && <EmplacementCarte point={{ lat: num(l.latitude), lng: num(l.longitude) }} titre={l.nom} icone={garde ? GARDE : l.categorie_id} couleur={cat?.couleur ?? '#C85A32'} />}
       <View style={{ flexDirection: 'row', gap: 12 }}>
         <Bouton label="Appeler" icone="telephone" desactive={!l.telephone} onPress={() => Linking.openURL(`tel:${l.telephone}`).catch(() => {})} style={{ flex: 1 }} />
-        <Bouton label="Itinéraire" icone="itineraire" variante="ambre" desactive={!num(l.latitude)} onPress={itineraire} style={{ flex: 1 }} />
       </View>
       {!!l.whatsapp && <Bouton label="WhatsApp" variante="fantome" icone="envoyer" onPress={() => Linking.openURL(`https://wa.me/${String(l.whatsapp).replace(/\D/g, '')}`).catch(() => {})} />}
-      {l.categorie_id === 'marches' && <Bouton label="Explorer" icone="storefront" onPress={() => pile.pousser({ t: 'explorer', id: l.id })} />}
+      {l.categorie_id === 'marches' && <Bouton label="Entrer : commerces, plan et guide" icone="storefront" onPress={() => pile.pousser({ t: 'explorer', id: l.id })} />}
       {ajout && <Bouton label="Corriger cette fiche" variante="fantome" petit icone="create-outline" onPress={() => pile.pousser({ t: 'ajouterLieu', corriger: l })} />}
+      {ajout && l.exemple !== true && <DossierJustificatifs l={l} relire={relire} />}
       <SignalerFraude l={l} />
+    </Ecran>
+  );
+}
+
+/** Tout ce que les boutiques annoncent : promotions, soldes, déballages, événements. */
+function Nouvelles({ D, pile, nouvelles }: Ctx) {
+  const [genre, setGenre] = useState<GenreNouvelle | undefined>();
+  const presents = (Object.keys(GENRES_NOUVELLE) as GenreNouvelle[]).filter(g => nouvelles.some(n => n.genre === g));
+  const liste = nouvelles.filter(n => !genre || n.genre === genre);
+  return (
+    <Ecran bas={90}>
+      <Entete titre="Dans les boutiques" sous="Promotions, déballages, événements" retour={pile.retour} />
+      {presents.length > 1 && <Rangee espace={8}>{presents.map(g => <Puce key={g} label={GENRES_NOUVELLE[g][0]} icone={GENRES_NOUVELLE[g][1]} actif={genre === g} onPress={() => setGenre(genre === g ? undefined : g)} />)}</Rangee>}
+      {!liste.length && <EtatVide icone="etiquette" titre="Rien d'annoncé" texte="Les promotions et les événements des boutiques s'afficheront ici." />}
+      {liste.map(n => { const l = D.lieux.find(x => x.id === n.lieu_id); return <CarteNouvelle key={n.id} n={n} commerce={[l?.nom, l?.quartier, l?.ville].filter(Boolean).join(' · ')} onPress={() => pile.pousser({ t: 'lieu', id: n.lieu_id })} />; })}
     </Ecran>
   );
 }

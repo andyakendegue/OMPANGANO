@@ -14,6 +14,8 @@ import { ForfaitsAdmin } from '../../src/AdminForfaits';
 import { AtelierAudioAdmin } from '../../src/AdminAudio';
 import { CinematiquesAdmin } from '../../src/AdminCinematiques';
 import { VedettesAdmin } from '../../src/AdminVedettes';
+import { EspacesAdmin } from '../../src/AdminEspaces';
+import { BoutiquesAdmin } from '../../src/AdminBoutiques';
 import { UsageAdmin } from '../../src/AdminUsage';
 import { NkorounaAdmin, PaiementsAdmin, ContenusAdmin, InterrupteursAdmin, JournalAdmin, ModerationHabitants, SupervisionAdmin } from '../../src/AdminNkala';
 
@@ -33,6 +35,8 @@ export default function Administration() {
       { id: 'cinematiques', label: 'Cinématiques', contenu: <CinematiquesAdmin /> },
       { id: 'regie', label: 'Régie pub', contenu: <RegieAdmin /> },
       { id: 'vedettes', label: 'À la une', contenu: <VedettesAdmin /> },
+      { id: 'boutiques', label: 'Boutiques', contenu: <BoutiquesAdmin /> },
+      { id: 'espaces', label: 'Plans des marchés', contenu: <EspacesAdmin /> },
       { id: 'push', label: 'Notifications', contenu: <PushAdmin /> },
       { id: 'interrupteurs', label: 'Interrupteurs', contenu: <InterrupteursAdmin /> },
       { id: 'habitants', label: 'Annonces et signalements', contenu: <ModerationHabitants /> },

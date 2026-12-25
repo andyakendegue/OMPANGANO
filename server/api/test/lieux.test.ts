@@ -69,41 +69,30 @@ test('pharmacies : la garde se choisit parmi elles, pendant sa période seulemen
   assert.equal(titreCategorieLieu({ id: 'pharmacie', titre: 'Pharmacie de garde' }), 'Pharmacies'); assert.equal(titreCategorieLieu({ id: 'sante', titre: 'Santé' }), 'Santé');
 });
 
-test('API lieux : proposer, relire, publier, corriger, refuser', async () => {
+test('API lieux : la fiche d\'un contributeur paraît aussitôt, puis se corrige', async () => {
   const t = await contributeur('li1');
   assert.equal((await call('POST', '/v1/utilisateur/lieux_proposes', undefined, lieu('li1'))).status, 401);
   assert.equal((await call('POST', '/v1/utilisateur/lieux_proposes', t, lieu('li1', { categorie_id: 'inconnue' }))).status, 400);
-  const p = await call('POST', '/v1/utilisateur/lieux_proposes', t, lieu('li1'));
-  assert.equal(p.status, 201, JSON.stringify(p.body));
-  assert.equal((await call('POST', '/v1/utilisateur/lieux_proposes', t, lieu('li1', { quartier: 'Centre' }))).body.id, p.body.id, 'renvoi : pas de doublon');
   const publics = async () => (await call('GET', '/pub/contenus/lieux')).body.lignes as any[];
-  assert.equal((await publics()).length, 0, 'rien avant la relecture');
+  assert.equal((await publics()).length, 0);
+  const p = await call('POST', '/v1/utilisateur/lieux_proposes', t, lieu('li1', { quartier: 'Centre' }));
+  assert.equal(p.status, 201, JSON.stringify(p.body)); assert.deepEqual([p.body.statut, p.body.lieu_id], ['publie', p.body.id]);
+  assert.equal((await call('POST', '/v1/utilisateur/lieux_proposes', t, lieu('li1'))).body.id, p.body.id, 'renvoi : pas de doublon');
   assert.equal((await call('GET', '/pub/contenus/lieux_proposes')).status, 404);
   assert.equal((await call('POST', `/v1/admin/moderation/lieux_proposes/${p.body.id}`, t, { decision: 'publier' })).status, 403);
-  const file = (await call('GET', '/v1/admin/moderation?collection=lieux_proposes', ADMIN)).body;
-  assert.equal(file.length, 1); assert.match(file[0].lieu.photoUrl, /^https/);
-  const pub = await call('POST', `/v1/admin/moderation/lieux_proposes/${p.body.id}`, ADMIN, { decision: 'publier' });
-  assert.equal(pub.status, 200, JSON.stringify(pub.body));
-  const [l] = await publics();
-  assert.equal(l.nom, 'Épicerie du Port'); assert.equal(l.quartier, 'Centre'); assert.equal(l.verifie, false);
+  assert.equal((await call('GET', '/v1/admin/moderation?collection=lieux_proposes', ADMIN)).body.length, 0, 'rien à relire');
+  const [l, ...reste] = await publics();
+  assert.equal(reste.length, 0); assert.equal(l.nom, 'Épicerie du Port'); assert.equal(l.quartier, 'Centre'); assert.equal(l.verifie, false);
   assert.ok(!JSON.stringify(l).includes('li1'), 'le contributeur n\'apparaît pas');
   const ph = await app.inject({ method: 'GET', url: l.photo });
   assert.equal(ph.statusCode, 302); assert.match(String(ph.headers.location), /images\/lieux\//);
-  assert.equal((await call('POST', `/v1/admin/moderation/lieux_proposes/${p.body.id}`, ADMIN, { decision: 'refuser' })).status, 409);
-  // Correction par un autre habitant : les champs remplis changent, le reste demeure
+  // Correction par un autre contributeur : les champs remplis changent, le reste demeure
   const t2 = await contributeur('li2');
   const { photo: _p, telephone: _t, ...sansPhoto } = lieu('li2', { brouillonId: 'lieu_correction', lieu_id: l.id, horaires: '24h/24' });
   const co = await call('POST', '/v1/utilisateur/lieux_proposes', t2, sansPhoto);
-  assert.equal(co.status, 201, JSON.stringify(co.body));
-  assert.equal((await call('POST', `/v1/admin/moderation/lieux_proposes/${co.body.id}`, ADMIN, { decision: 'publier' })).status, 200);
+  assert.equal(co.status, 201, JSON.stringify(co.body)); assert.equal(co.body.lieu_id, l.id);
   const apres = await publics();
   assert.equal(apres.length, 1); assert.equal(apres[0].horaires, '24h/24'); assert.equal(apres[0].telephone, '+24106123456'); assert.equal(apres[0].photo, l.photo);
-  // Refus avec motif, visible de l'auteur
-  const r = await call('POST', '/v1/utilisateur/lieux_proposes', t2, lieu('li2', { brouillonId: 'lieu_refuse', photo: undefined }));
-  await call('POST', `/v1/admin/moderation/lieux_proposes/${r.body.id}`, ADMIN, { decision: 'refuser', motif: 'Doublon' });
-  const mes = (await call('GET', '/v1/utilisateur/lieux_proposes', t2)).body;
-  assert.equal(mes.find((x: any) => x.id === r.body.id).motif_refus, 'Doublon');
-  assert.equal((await publics()).length, 1);
 });
 
 test('API contributeurs : nommés par un administrateur seulement, retirés aussitôt', async () => {
@@ -159,25 +148,22 @@ test('API métiers : choisir, proposer un nouveau métier, le retrouver dans la 
   const poster = (o: unknown) => call('POST', '/v1/utilisateur/lieux_proposes', t, o);
   assert.equal((await poster(base('metier_inconnu', { types: ['nexiste-pas'] }))).status, 400);
   assert.equal((await poster(base('metier_site', { site_id: 'co1' }))).status, 400, 'une boutique n\'est pas un marché');
-  const p = await poster(base('metier_neuf', { categorie_id: 'energie', types: ['depot-de-gaz', 'point-mobile-money'], types_libres: ['vendeur de glaçons pilés', 'Vulcanisateurs'], site_id: 'mar1' }));
+  const avant = ((await call('GET', '/pub/contenus/types_commerces')).body.lignes as any[]).length;
+  const p = await poster(base('metier_neuf', { categorie_id: 'energie', types: ['depot-de-gaz', 'point-mobile-money'], types_libres: ['vendeur de glaçons pilés', 'Vulcanisateurs'], libres_categories: { 'vendeur de glaçons pilés': 'commerces', pirate: 'x' }, site_id: 'mar1' }));
   assert.equal(p.status, 201, JSON.stringify(p.body));
   const types = async () => (await call('GET', '/pub/contenus/types_commerces')).body.lignes as any[];
-  const avant = (await types()).length;
-  assert.equal((await call('POST', `/v1/admin/moderation/lieux_proposes/${p.body.id}`, ADMIN, { decision: 'publier' })).status, 200);
   const apres = await types();
   assert.equal(apres.length, avant + 1, 'le vulcanisateur existait déjà');
-  assert.deepEqual([apres.find(x => x.id === 'vendeur-de-glacons-piles').titre, apres.find(x => x.id === 'vendeur-de-glacons-piles').categorie_id], ['Vendeur de glaçons pilés', 'energie']);
+  assert.deepEqual([apres.find(x => x.id === 'vendeur-de-glacons-piles').titre, apres.find(x => x.id === 'vendeur-de-glacons-piles').categorie_id], ['Vendeur de glaçons pilés', 'commerces']);
   const l = ((await call('GET', '/pub/contenus/lieux')).body.lignes as any[]).find(x => x.id === p.body.id);
   assert.deepEqual(l.types, ['depot-de-gaz', 'point-mobile-money', 'vendeur-de-glacons-piles', 'vulcanisateur']); assert.equal(l.site_id, 'mar1'); assert.equal(l.types_libres, undefined);
 });
 
-test('API fraude : non vérifié par défaut, vérifié sur décision, signalement privé qui retire la fiche', async () => {
+test('API fraude : non vérifié par défaut, la case seule ne suffit plus, signalement privé qui retire la fiche', async () => {
   const t = await contributeur('fr1'), autre = await user('fr2'), lire = async (id: string) => ((await call('GET', '/pub/contenus/lieux')).body.lignes as any[]).find(x => x.id === id);
-  const poster = async (n: string) => (await call('POST', '/v1/utilisateur/lieux_proposes', t, lieu('fr1', { brouillonId: n, nom: n, photo: undefined, categorie_id: 'energie', verifie: true }))).body.id as string;
-  const a = await poster('fraude_un'), b = await poster('fraude_deux');
-  await call('POST', `/v1/admin/moderation/lieux_proposes/${a}`, ADMIN, { decision: 'publier' });
-  await call('POST', `/v1/admin/moderation/lieux_proposes/${b}`, ADMIN, { decision: 'publier', verifie: true });
-  assert.deepEqual([(await lire(a)).verifie, (await lire(b)).verifie], [false, true], 'un habitant ne peut pas se dire vérifié');
+  const poster = async (n: string, verifie?: unknown) => (await call('POST', '/v1/utilisateur/lieux_proposes', t, lieu('fr1', { brouillonId: n, nom: n, photo: undefined, categorie_id: 'energie', verifie }))).body.id as string;
+  const a = await poster('fraude_un'), b = await poster('fraude_deux', true);
+  assert.deepEqual([(await lire(a)).verifie, (await lire(b)).verifie], [false, false], 'sans justificatif scanné, jamais « Vérifié »');
   const s = await call('POST', '/v1/utilisateur/signalements', autre, { titre: 'Fraude signalée', description: 'Faux commerce', categorie: 'fraude', lieu_id: a });
   assert.equal(s.status, 201);
   assert.equal((await call('GET', '/pub/contenus/signalements')).status, 404, 'jamais public');

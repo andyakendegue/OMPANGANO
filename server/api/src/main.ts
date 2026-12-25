@@ -5,7 +5,9 @@ import { createPgDb, runMigrations } from './db.ts';
 import { journaliserErreur } from './erreurs.ts';
 import { createS3Storage } from './storage.ts';
 import { purgerDonnees } from './donnees.ts';
+import { retirerPerimes } from './justificatifs.ts';
 import { relireAbonnements } from './abonnementsMagasin.ts';
+import { avertirReprises, envoyerAlertesBoutiques } from './boutiques.ts';
 import { ancrerEtPublier } from './nkorouna.ts';
 
 const cfg = loadConfig();
@@ -32,7 +34,7 @@ process.on('uncaughtException', async (err: any) => {
 });
 
 // Durées de conservation (donnees.ts, DUREES) : purge au démarrage puis toutes les 24 h
-const purger = () => purgerDonnees(db).then(d => console.log('Purge des données :', JSON.stringify(d))).catch(e => console.error('purge échouée', e));
+const purger = () => retirerPerimes(db).then(n => { if (n) { console.log('Justificatifs périmés, fiches :', n); } return purgerDonnees(db); }).then(d => console.log('Purge des données :', JSON.stringify(d))).catch(e => console.error('purge échouée', e));
 setTimeout(purger, 60_000);
 const minuteurPurge = setInterval(purger, 24 * 3600_000);
 
@@ -46,7 +48,12 @@ const relireMagasins = () => relireAbonnements(db, process.env).then(r => { if (
 setTimeout(relireMagasins, 2 * 60_000);
 const minuteurMagasins = setInterval(relireMagasins, 3600_000);
 
-const stop = async () => { clearInterval(minuteurMagasins); clearInterval(minuteurPurge); clearInterval(minuteurAncrage); await app.close(); await db.close(); process.exit(0); };
+// Alertes des boutiques aux personnes qui les suivent (de 7 h à 20 h) ; toutes les 2 minutes : le temps de corriger ou de retirer une annonce
+const alerter = () => envoyerAlertesBoutiques(db, process.env).then(r => { if (r.alertes) console.log('Alertes des boutiques :', JSON.stringify(r)); }).catch(e => console.error('alertes des boutiques échouées', e))
+  .then(() => avertirReprises(db, process.env)).catch(e => console.error('reprises à valider : alerte échouée', e));
+const minuteurAlertes = setInterval(alerter, 120_000);
+
+const stop = async () => { clearInterval(minuteurAlertes); clearInterval(minuteurMagasins); clearInterval(minuteurPurge); clearInterval(minuteurAncrage); await app.close(); await db.close(); process.exit(0); };
 process.on('SIGTERM', stop);
 process.on('SIGINT', stop);
 

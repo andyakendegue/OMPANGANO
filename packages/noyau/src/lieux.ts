@@ -15,6 +15,8 @@ export interface PropositionLieu {
   types?: string[];
   /** Métiers absents de la liste, écrits par la personne : créés à la publication. */
   types_libres?: string[];
+  /** Catégorie de chacun de ces métiers ; sans elle, celle du lieu. */
+  libres_categories?: Record<string, string>;
   /** Marché, galerie ou centre commercial où se trouve ce commerce. */
   site_id?: string;
   description?: string; adresse?: string; quartier?: string; ville?: string;
@@ -48,7 +50,12 @@ export function validerPropositionLieu(x: unknown, uid: string): { ok: true; lie
   }
   if (Array.isArray(o.tags)) { const t = [...new Set(o.tags.map(v => texte(v, 40).replace(/\|/g, ' ')).filter(Boolean))].slice(0, 12); if (t.length) lieu.tags = t; }
   if (Array.isArray(o.types)) { const t = [...new Set(o.types.filter((v): v is string => typeof v === 'string' && RE_ID.test(v)))].slice(0, 8); if (t.length) lieu.types = t; }
-  if (Array.isArray(o.types_libres)) { const t = [...new Set(o.types_libres.map(v => texte(v, 60).replace(/[|<>]/g, ' ').replace(/\s+/g, ' ')).filter(v => idType(v).length >= 3))].slice(0, 3); if (t.length) lieu.types_libres = t; }
+  if (Array.isArray(o.types_libres)) { const t = [...new Set(o.types_libres.map(v => texte(v, 60).replace(/[|<>]/g, ' ').replace(/\s+/g, ' ')).filter(v => idType(v).length >= 3))].slice(0, 3); if (t.length) {
+    lieu.types_libres = t;
+    const k = o.libres_categories && typeof o.libres_categories === 'object' && !Array.isArray(o.libres_categories) ? Object.entries(o.libres_categories as Record<string, unknown>) : [];
+    const cats = t.flatMap(n => { const c = k.find(([m]) => idType(m) === idType(n))?.[1]; return typeof c === 'string' && RE_ID.test(c) ? [[n, c]] : []; });
+    if (cats.length) lieu.libres_categories = Object.fromEntries(cats);
+  } }
   if (o.site_id !== undefined) { if (typeof o.site_id === 'string' && RE_ID.test(o.site_id)) lieu.site_id = o.site_id; else e.push('Marché inconnu.'); }
   if (o.lieu_id !== undefined) { if (typeof o.lieu_id === 'string' && RE_ID.test(o.lieu_id)) lieu.lieu_id = o.lieu_id; else e.push('Lieu à corriger inconnu.'); }
   if (o.photo !== undefined) {

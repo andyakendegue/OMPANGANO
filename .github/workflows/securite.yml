@@ -31,13 +31,13 @@ jobs:
       - name: "Serveur : tests"
         working-directory: server
         run: npm test
-      - name: "Serveur : failles high/critical (bloquant)"
+      - name: "Serveur : failles modérées et plus (bloquant)"
         working-directory: server
-        run: npm audit --omit=dev --audit-level=high
+        run: npm audit --omit=dev --audit-level=moderate
       - name: "App : types"
         working-directory: apps/nkala
         run: npm ci --ignore-scripts && npx tsc --noEmit
-      - name: "App et site : failles (signalées)"
-        run: |
-          (cd apps/nkala && npm audit --omit=dev --audit-level=high) || echo "::warning::App : failles high/critical à traiter avant le prochain build"
-          (npm audit --omit=dev --audit-level=high) || echo "::warning::Site : failles high/critical à traiter"
+      - name: "App, site et chaîne : failles modérées et plus (bloquant)"
+        run: for d in apps/nkala . chaine; do echo "== $d"; (cd "$d" && npm audit --omit=dev --audit-level=moderate) || ko=1; done; exit ${ko:-0}
+      - name: "Services Python : failles connues (bloquant)"
+        run: python3 scripts/failles_python.py

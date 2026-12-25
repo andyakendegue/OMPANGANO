@@ -7,7 +7,7 @@
       "nkala.essaka.engineering",
       "com.googleusercontent.apps.743429299872-ajkolfjbqa3okofhnlou2l1f2k1oi1ue"
     ],
-    "version": "0.6.1",
+    "version": "0.6.2",
     "orientation": "default",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
@@ -17,7 +17,8 @@
       "supportsTablet": true,
       "appleTeamId": "6F6D2P9F3P",
       "infoPlist": {
-        "ITSAppUsesNonExemptEncryption": false
+        "ITSAppUsesNonExemptEncryption": false,
+        "NSMotionUsageDescription": "Nkala utilise le baromètre du téléphone pour savoir à quel étage d'un marché ou d'un centre commercial vous êtes arrivé. Rien n'est enregistré."
       },
       "privacyPolicyUrl": "https://essaka.engineering/nkala/confidentialite/",
       "googleServicesFile": "./GoogleService-Info.plist"

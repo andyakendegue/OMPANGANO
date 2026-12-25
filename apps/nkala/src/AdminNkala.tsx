@@ -251,7 +251,7 @@ export function ModerationHabitants() {
   useEffect(() => { charger(); }, [charger]);
   const [ouvert, setOuvert] = useState<string | null>(null);
   const [motif, setMotif] = useState('');
-  const decider = async (x: Record<string, any>, d: 'publier' | 'refuser', plus?: { verifie?: boolean; retirer?: boolean }) => { try { await adminDecider(x.collection, x.id, d, d === 'refuser' && motif.trim() ? motif.trim() : undefined, plus); setMotif(''); charger(); } catch (e) { toast((e as Error).message, 'erreur'); } };
+  const decider = async (x: Record<string, any>, d: 'publier' | 'refuser', plus?: { retirer?: boolean }) => { try { await adminDecider(x.collection, x.id, d, d === 'refuser' && motif.trim() ? motif.trim() : undefined, plus); setMotif(''); charger(); } catch (e) { toast((e as Error).message, 'erreur'); } };
   return (
     <Sombre>
       <T v="petit">Annonces, lieux, signalements, idées et avis envoyés par les habitants : rien n'est visible avant ta décision.</T>
@@ -281,7 +281,7 @@ export function ModerationHabitants() {
           {x.lieu && <>
             <Pastille label={x.lieu.lieu_id ? `Correction de : ${x.lieu.actuel?.nom ?? 'fiche retirée'}` : 'Nouveau lieu'} couleur={c.accent} />
             {/* Règle de Capp (23 déc. 2026, NKALA_VILLAGE_CONNECTE_PLAN.md) */}
-            {!x.lieu.lieu_id && <T v="petit" couleur={c.accent}>« Vérifié » seulement si tu as vu la patente ou la place payée. Sinon : « Non vérifié », avec une mise en garde sur la fiche.</T>}
+            {!x.lieu.lieu_id && <T v="petit" couleur={c.accent}>La fiche porte « Non vérifié » tant qu'aucun justificatif n'est scanné (sur la fiche du lieu, dans le Village).</T>}
             {!!x.lieu.photoUrl && <Visuel uri={x.lieu.photoUrl} hauteur={160} largeur="100%" />}
             {(['categorie_id', 'types', 'types_libres', 'site_id', 'nom', 'description', 'adresse', 'quartier', 'ville', 'telephone', 'whatsapp', 'horaires', 'tags', 'latitude', 'longitude'] as const).filter(k => x.lieu[k] !== undefined && (!x.lieu.actuel || String(x.lieu[k]) !== String(x.lieu.actuel[k] ?? ''))).map(k => <T key={k} v="petit">{k === 'types_libres' ? 'nouveau métier (créé à la publication)' : k} : {String(x.lieu[k])}{x.lieu.actuel?.[k] ? ` (avant : ${String(x.lieu.actuel[k])})` : ''}</T>)}
             <Bouton label={ouvert === x.id ? 'Fermer le motif' : 'Écrire un motif de refus'} petit variante="fantome" onPress={() => setOuvert(ouvert === x.id ? null : x.id)} />
@@ -290,8 +290,8 @@ export function ModerationHabitants() {
           {x.collection === 'signalements' && x.lieu_id && <T v="petit" couleur={c.accent}>Fiche signalée : {x.lieu_id}. « Retirer la fiche » l'enlève de l'annuaire (elle se republie dans la console).</T>}
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>{x.collection === 'signalements' && x.lieu_id
             ? <Bouton label="Retirer la fiche" petit large={false} onPress={() => decider(x, 'publier', { retirer: true })} />
-            : <Bouton label={x.lieu && !x.lieu.lieu_id ? 'Publier non vérifié' : 'Publier'} petit large={false} onPress={() => decider(x, 'publier')} />}
-          {x.lieu && x.lieu.actuel?.verifie !== true && <Bouton label="Publier vérifié" petit large={false} variante="ambre" onPress={() => decider(x, 'publier', { verifie: true })} />}<Bouton label={x.collection === 'signalements' && x.lieu_id ? 'Garder la fiche' : 'Refuser'} petit large={false} variante="fantome" onPress={() => decider(x, 'refuser')} /></View>
+            : <Bouton label="Publier" petit large={false} onPress={() => decider(x, 'publier')} />}
+          <Bouton label={x.collection === 'signalements' && x.lieu_id ? 'Garder la fiche' : 'Refuser'} petit large={false} variante="fantome" onPress={() => decider(x, 'refuser')} /></View>
         </View></Carte>))}
     </Sombre>
   );

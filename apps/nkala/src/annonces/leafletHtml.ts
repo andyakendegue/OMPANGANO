@@ -22,6 +22,8 @@ export interface ConfigCarte {
   placer?: { lat: number; lng: number } | null;
   /** Carte plein écran : ni bulle ni boutons de zoom au doigt ; toucher le fond envoie { t: 'vide' }. */
   plein?: boolean;
+  /** La fiche du repère choisi est ouverte (sinon il n'est mis en avant que parce qu'un chemin y mène). */
+  fiche?: boolean;
   /** Hauteur couverte en bas par une fiche (px) : le repère choisi reste visible au-dessus. */
   couvertBas?: number;
   /** Chemin tracé le long des routes ; `de` et `vers` : le bout à pied entre la route et chaque point est en pointillés. */
@@ -44,9 +46,16 @@ export function htmlCarte(cfg: ConfigCarte, natif = false): string {
 </head><body><div id="c"></div><script>${LEAFLET_JS}</script><script>(function(){
 function envoyer(m){try{var s=JSON.stringify(m);if(window.ReactNativeWebView){window.ReactNativeWebView.postMessage(s);}else if(window.parent!==window){m.source='nkala-carte';window.parent.postMessage(JSON.stringify(m),'*');}}catch(e){}}
 var carte=L.map('c',{zoomControl:${!cfg.plein},attributionControl:true}).setView([0.4162,9.4673],12);
-L.tileLayer(${echapper(tuiles)},{maxZoom:19,attribution:'© contributeurs OpenStreetMap'}).addTo(carte);
+carte.attributionControl.setPrefix('Leaflet');L.tileLayer(${echapper(tuiles)},{maxZoom:19,attribution:'© contributeurs OpenStreetMap'}).addTo(carte);
 if(${!!cfg.plein}&&!L.Browser.mobile)L.control.zoom({position:'bottomleft'}).addTo(carte);
-var calque=L.layerGroup().addTo(carte),premier=true,ici=null;
+var calque=L.layerGroup().addTo(carte),premier=true,ici=null,bouge=false,fiche=null;
+['pointerdown','touchstart','wheel'].forEach(function(e){carte.getContainer().addEventListener(e,function(){bouge=true;},{passive:true,capture:true});});
+/* La personne au centre, et le repère demandé (sinon le plus proche) visible : le zoom s'ajuste. */
+function cadrerSurMoi(cfg){var moi=L.latLng(cfg.moi),pts=(cfg.points||[]),v=pts.filter(function(p){return p.id===cfg.choisi;});if(!v.length)v=pts;
+  var pres=null,d=1/0;v.forEach(function(p){var x=moi.distanceTo([p.lat,p.lng]);if(x<d){d=x;pres=p;}});
+  var z=cfg.plein?15:16;if(pres){var t=carte.getSize(),hx=Math.max(40,t.x/2-40),haut=cfg.plein?140:55,hy=Math.max(40,t.y/2-haut);
+    for(;z>2;z--){var a=carte.project(moi,z),b=carte.project([pres.lat,pres.lng],z);if(Math.abs(a.x-b.x)<=hx&&Math.abs(a.y-b.y)<=hy)break;}}
+  carte.setView(moi,z);}
 function esc(t){return String(t||'').replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
 var repere=null;
 function placer(p){if(!repere){repere=L.marker(p,{draggable:true,icon:L.divIcon({className:'',iconSize:[34,44],iconAnchor:[17,42],html:'<svg width="34" height="44" viewBox="0 0 34 44"><path d="M17 43C17 43 32 26 32 16A15 15 0 1 0 2 16C2 26 17 43 17 43Z" fill="#C85A32" stroke="#170D08" stroke-width="2"/><circle cx="17" cy="16" r="6" fill="#FDFAF7"/></svg>'})}).addTo(carte);
@@ -86,13 +95,16 @@ function tracer(cfg){var t=cfg.trajet;if(!t||!t.points||t.points.length<2){chemi
 function centrer(p){if(!ici)ici=L.circleMarker(p,{radius:8,color:'#fff',weight:3,fillColor:'#2563EB',fillOpacity:1,interactive:false}).addTo(carte);else ici.setLatLng(p);
   var z=Math.max(carte.getZoom(),16),bas=(dernier&&dernier.couvertBas)||0;premier=false;carte.setView(carte.unproject(carte.project(p,z).add([0,bas/2]),z),z);if(dernier)maj(Object.assign({},dernier,{recadrer:false}));}
 function maj(cfg){
-  if(cfg.placer!==undefined){majRepere(cfg);return;}
+  if(cfg.placer!==undefined){majRepere(cfg);if(cfg.moi){calque.clearLayers();L.circleMarker(cfg.moi,{radius:7,color:'#fff',weight:2,fillColor:'#2563EB',fillOpacity:1,interactive:false}).addTo(calque);if(!cfg.placer&&!bouge)carte.setView(cfg.moi,16);}return;}
+  if(cfg.recadrer==='moi'&&bouge)cfg.recadrer=false;
   if(cfg.trajet&&(cfg.trajet.points||[]).length<2)cfg.trajet=null;
   dernier=cfg;calque.clearLayers();var trace=tracer(cfg);var b=(cfg.points||[]).map(function(p){return[p.lat,p.lng];});poserPoints();
-  var sel=(cfg.points||[]).filter(function(p){return p.id===cfg.choisi;})[0];if(sel&&cfg.plein&&!cfg.recadrer&&!premier&&!cfg.trajet)montrer([sel.lat,sel.lng],cfg.couvertBas);
+  var sel=(cfg.points||[]).filter(function(p){return p.id===cfg.choisi;})[0];if(sel&&cfg.plein&&!cfg.recadrer&&!premier&&(cfg.trajet?cfg.fiche&&cfg.couvertBas&&fiche!==sel.id:true))montrer([sel.lat,sel.lng],cfg.couvertBas);
+  if(!cfg.fiche)fiche=null;else if(cfg.couvertBas)fiche=cfg.choisi;
   if(cfg.moi){if(!ici)L.circleMarker([cfg.moi.lat,cfg.moi.lng],{radius:7,color:'#fff',weight:2,fillColor:'#2563EB',fillOpacity:1}).addTo(calque);b.push([cfg.moi.lat,cfg.moi.lng]);
     if(cfg.rayonKm){var cer=L.circle([cfg.moi.lat,cfg.moi.lng],{radius:cfg.rayonKm*1000,color:'#2563EB',weight:2,fillOpacity:0.06}).addTo(calque);if(premier||cfg.recadrer){carte.fitBounds(cer.getBounds(),{padding:[20,20]});premier=false;return;}}}
   if(trace){premier=false;return;}
+  if(cfg.moi&&(premier||cfg.recadrer)&&!cfg.trajet){cadrerSurMoi(cfg);premier=false;return;}
   if(b.length&&(premier||cfg.recadrer)&&!cfg.trajet){if(b.length===1)carte.setView(b[0],14);else carte.fitBounds(b,cfg.plein?{paddingTopLeft:[40,130],paddingBottomRight:[40,60],maxZoom:17}:{padding:[30,30],maxZoom:15});premier=false;}
 }
 carte.on('moveend',function(){var c=carte.getCenter();envoyer({t:'centre',lat:c.lat,lng:c.lng});});

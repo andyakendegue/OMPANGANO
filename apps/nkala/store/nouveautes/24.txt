@@ -1,0 +1,20 @@
+<fr-FR>
+Nouveautés de cette version :
+• Itinéraire sur les vraies routes, sans quitter Nkala.
+• Toutes les cartes se centrent sur ta position.
+• Explorateur en réalité augmentée : les lieux autour de toi, à travers la caméra.
+• Annonces : carte, recherche, filtres et alertes.
+• Boutiques : produits, prix, promotions, et une alerte quand tu suis une boutique.
+• « Vérifié » : seulement les commerces dont le justificatif a été fourni.
+• Sécurité renforcée.
+</fr-FR>
+<en-US>
+What's new in this version:
+• Directions along real roads, without leaving Nkala.
+• Every map can centre on your position.
+• Augmented reality explorer: see places around you through the camera.
+• Listings: map, search, filters and alerts.
+• Shops: products, prices, promotions, and an alert when you follow a shop.
+• "Verified": only shops that have provided a supporting document.
+• Stronger security.
+</en-US>

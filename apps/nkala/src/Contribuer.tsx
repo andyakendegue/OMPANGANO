@@ -45,7 +45,7 @@ export function Contribuer({ retour }: { retour: () => void }) {
   if (e.t === 'ezango') return <Historique titre="Ikamba" pile={pile}><Ezango onContribuer={id => { demanderFiche(id); pile.remplacer({ t: 'collecte' }); }} /></Historique>;
   if (e.t === 'mes') return <Historique titre="Mes enregistrements" pile={pile}><ProfilContributeur /></Historique>;
   if (e.t === 'chant') return <ProposerChant retour={pile.retour} />;
-  if (e.t === 'lieu') return <ProposerLieu retour={pile.retour} />;
+  if (e.t === 'lieu') return <ProposerLieu retour={pile.retour} onPublie={pile.retour} />;
   if (e.t === 'classement') return <Podium pile={pile} />;
   if (e.t === 'rangs') return <Rangs pile={pile} />;
   if (e.t === 'defis') return <Defis pile={pile} />;

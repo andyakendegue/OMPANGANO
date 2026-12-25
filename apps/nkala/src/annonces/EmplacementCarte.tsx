@@ -6,12 +6,12 @@ import { LigneTrajet } from './LigneTrajet';
 import { useTrajet } from './useTrajet';
 
 export function EmplacementCarte({ point, titre, icone, couleur, approx, sansTrajet }: { point: { lat: number; lng: number } | null | undefined; titre: string; /** Identifiant du dessin Nkala. */ icone: string; couleur: string; approx?: boolean; sansTrajet?: boolean }) {
-  const t = useTrajet(point ?? null, point ? `${point.lat},${point.lng}` : null);
+  const t = useTrajet();
   if (!point) return null;
   return (
     <View style={{ gap: 8 }}>
-      <CarteOSM hauteur={230} points={[{ id: 'ici', ...point, titre, approx, couleur, icone: { ...(ICONES_NKALA[icone] ?? ICONES_NKALA.autres), encre: encreSur(couleur) } }]} choisi="ici" moi={t.trajet?.de ?? null} trajet={t.trajet} />
-      {!sansTrajet && <LigneTrajet t={t} />}
+      <CarteOSM hauteur={230} points={[{ id: 'ici', ...point, titre, approx, couleur, icone: { ...(ICONES_NKALA[icone] ?? ICONES_NKALA.autres), encre: encreSur(couleur) } }]} choisi="ici" moi={t.trajet?.de} trajet={t.trajet} />
+      {!sansTrajet && <LigneTrajet t={t} vers={{ cle: 'ici', titre, ...point }} />}
     </View>
   );
 }

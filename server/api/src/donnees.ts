@@ -12,6 +12,7 @@
  *  - visites, erreurs, statistiques de pub et d'IA : détachées du compte (identifiant remplacé ou retiré) ;
  *  - gardé pour obligation légale (comptabilité OHADA, 10 ans) : paiements et reçus d'achat ; registre Nkorouna (immuable, compte gelé) ;
  *  - gardé comme preuve (journaux d'audit, 5 ans) : journal_admin, item_audit ;
+ *  - gardé comme preuve : justificatifs scannés des commerces, avec le nom de l'agent qui les a ajoutés (jusqu'à 5 ans après leur retrait) ;
  *  - une empreinte SHA-256 de l'identifiant (comptes_supprimes) refuse les jetons émis avant la suppression.
  */
 import { convertirEtRattacher, effacerSon } from './sons.ts';
@@ -42,6 +43,9 @@ export const DUREES = {
   vedettesNonPayees: 30,  // réservations sans suite
   origineAConfirmer: 365, // ethnie, clans, village de l'ancienne inscription, mis de côté et restés sans réponse (migration 027)
   abonnementsMagasin: 395, // abonnements Apple ou Google terminés (13 mois) ; la preuve comptable est dans achats_recus
+  nouvellesBoutiques: 395, // promotions, déballages et événements terminés (13 mois)
+  demandesBoutiques: 180, // demandes pour tenir une boutique, après la réponse (13 mois sans réponse)
+  justificatifs: 1825,    // justificatifs scannés : tant que le lieu est dans l'annuaire, puis 5 ans après leur retrait ou celui du lieu (litiges)
   messagesMagasin: 90,    // messages d'Apple et de Google déjà traités (aucune donnée personnelle)
   ecrans: 30,             // écrans en cours de lecture (formules par écrans) : donnée technique, 30 jours
   essaisAudio: 90,        // essais de l'Atelier audio (administrateurs) : paramètres et sons produits, 90 jours (purge dans atelierAudio.ts, qui efface aussi les fichiers)
@@ -59,6 +63,8 @@ const EXPORT: [string, string][] = [
   ['achats_recus', 'user_id'], ['certificats', 'user_id'], ['ia_chats', 'user_id'], ['ia_usage', 'user_id'], ['user_mails', 'user_id'],
   ['visit_sessions', 'user_id'], ['pub_evenements', 'user_id'], ['professeurs', 'user_id'], ['contributeurs', 'user_id'], ['cours_planifies', 'hote_id'],
   ['nkr_comptes', 'user_id'], ['medias_annonces_envois', 'user_id'], ['audio_essais', 'par'], ['accords', 'user_id'], ['vedettes', 'user_id'], ['abonnements_magasin', 'user_id'],
+  ['plans_espaces', 'modifie_par'], ['produits_commerce', 'par'],
+  ['boutiques', 'commercant'], ['boutiques_demandes', 'user_id'], ['boutiques_suivis', 'user_id'], ['boutiques_nouvelles', 'par'], ['justificatifs', 'envoye_par'],
 ];
 
 export async function exporterDonnees(q: Queryable, uid: string, storage: MediaStorage): Promise<Record<string, unknown>> {
@@ -112,6 +118,7 @@ export async function supprimerCompte(q: Queryable, uid: string, o: OptionsSuppr
     ['progression', 'user_id'], ['scores', 'user_id'], ['votes', 'user_id'], ['droits', 'user_id'], ['certificats', 'user_id'], ['lecture_ecrans', 'user_id'], ['cartes_essais', 'user_id'],
     ['ia_chats', 'user_id'], ['push_jetons', 'user_id'], ['user_mails', 'user_id'], ['professeurs', 'user_id'], ['contributeurs', 'user_id'],
     ['medias_annonces_envois', 'user_id'], ['cours_planifies', 'hote_id'], ['accords', 'user_id'], ['jetons_achat', 'user_id'],
+    ['boutiques_demandes', 'user_id'], ['boutiques_suivis', 'user_id'],
   ];
   for (const [table, col] of effacer) if (t.has(table)) await run(table, `DELETE FROM ${table} WHERE ${col} = $1`);
   for (const table of ['visit_sessions', 'app_errors']) if (t.has(table)) await run(table, `UPDATE ${table} SET user_id = NULL WHERE user_id = $1`);
@@ -123,6 +130,8 @@ export async function supprimerCompte(q: Queryable, uid: string, o: OptionsSuppr
     await q.query(`UPDATE vedettes SET cree_par = '${ANONYME}' WHERE cree_par = $1`, [uid]);
     await run('vedettes', `UPDATE vedettes SET user_id = NULL, statut = 'annulee' WHERE user_id = $1`);
   }
+  // Plans des marchés, prix et boutiques : ils décrivent un lieu, ils restent, sans l'auteur ni le commerçant (l'équipe reprend la boutique)
+  for (const [table, col] of [['plans_espaces', 'modifie_par'], ['produits_commerce', 'par'], ['boutiques', 'ouverte_par'], ['boutiques', 'commercant'], ['boutiques_nouvelles', 'par']]) if (t.has(table)) await run(`${table}_${col}`, `UPDATE ${table} SET ${col} = NULL WHERE ${col} = $1`);
   if (t.has('nkr_comptes')) await run('nkorouna_gele', `UPDATE nkr_comptes SET gele = true WHERE user_id = $1`);
   await run('admin', `UPDATE admins SET deleted_at = clock_timestamp() WHERE id = $1 AND deleted_at IS NULL`);
   await run('profil', `DELETE FROM users WHERE id = $1`);
@@ -156,6 +165,15 @@ export async function purgerDonnees(db: Db): Promise<Record<string, number>> {
   await run('vedettes', 'vedettes', `DELETE FROM vedettes WHERE fin < ($J)::date`, DUREES.vedettes);
   await run('achats_recus', 'achats_recus', `DELETE FROM achats_recus WHERE at < $J`, DUREES.paiements);
   await run('abonnements_magasin', 'abonnements_magasin', `DELETE FROM abonnements_magasin WHERE statut IN ('expire', 'rembourse', 'remplace') AND fin < $J`, DUREES.abonnementsMagasin);
+  if (t.has('boutiques_nouvelles')) await db.query(`INSERT INTO medias_annonces_a_effacer (chemin, annonce_id, raison) SELECT photo, lieu_id, 'supprime' FROM boutiques_nouvelles WHERE photo IS NOT NULL AND fin < (clock_timestamp() - make_interval(days => ${DUREES.nouvellesBoutiques}))::date ON CONFLICT (chemin) DO NOTHING`);
+  await run('nouvelles_boutiques', 'boutiques_nouvelles', `DELETE FROM boutiques_nouvelles WHERE fin < ($J)::date`, DUREES.nouvellesBoutiques);
+  await run('demandes_boutiques', 'boutiques_demandes', `DELETE FROM boutiques_demandes WHERE decide_le < $J`, DUREES.demandesBoutiques);
+  await run('demandes_boutiques_sans_suite', 'boutiques_demandes', `DELETE FROM boutiques_demandes WHERE decide_le IS NULL AND created_at < $J`, DUREES.nouvellesBoutiques);
+  if (t.has('justificatifs')) {
+    const finis = `id IN (SELECT j.id FROM justificatifs j LEFT JOIN contenus k ON k.collection = 'lieux' AND k.id = j.lieu_id WHERE LEAST(j.retire_le, k.deleted_at) < clock_timestamp() - make_interval(days => ${DUREES.justificatifs}))`;
+    await db.query(`INSERT INTO medias_annonces_a_effacer (chemin, annonce_id, raison) SELECT chemin, lieu_id, 'supprime' FROM justificatifs WHERE ${finis} ON CONFLICT (chemin) DO NOTHING`);
+    d.justificatifs = (await db.query(`DELETE FROM justificatifs WHERE ${finis} RETURNING 1`)).length;
+  }
   await run('messages_magasin', 'notifications_magasin', `DELETE FROM notifications_magasin WHERE at < $J`, DUREES.messagesMagasin);
   await run('origine_a_confirmer', 'users', `UPDATE users SET origine_a_confirmer = NULL, origine_mise_de_cote_le = NULL WHERE origine_mise_de_cote_le < $J`, DUREES.origineAConfirmer);
   await run('ecrans', 'lecture_ecrans', `DELETE FROM lecture_ecrans WHERE dernier < $J`, DUREES.ecrans);

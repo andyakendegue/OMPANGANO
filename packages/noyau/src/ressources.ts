@@ -23,7 +23,7 @@ export async function chargerContenu<T extends Ligne = Ligne>(collection: string
   if (!force && m && Date.now() - m.t < DUREE_MEMOIRE_MS) return m.r;
   let r: Ressource<T>;
   try {
-    const rep = await avecCache(`contenu:${collection}`, () => api<{ lignes: T[] }>('GET', `/pub/contenus/${encodeURIComponent(collection)}`));
+    const rep = await avecCache(`contenu:${collection}`, () => api<{ lignes: T[] }>('GET', `/pub/contenus/${encodeURIComponent(collection)}${force ? `?t=${Date.now()}` : ''}`));
     // Le serveur répond : sa liste fait foi, même vide (les exemples se suppriment depuis la console). La démonstration intégrée ne sert que hors ligne sans copie locale.
     r = { lignes: trier(rep.lignes), source: 'serveur', demo: false };
   } catch (e) {

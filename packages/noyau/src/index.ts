@@ -65,3 +65,6 @@ export * from './vedettes';
 export * from './proximite';
 export * from './rechercheAnnonces';
 export * from './usage';
+export * from './espaces';
+export * from './boutiques';
+export * from './justificatifs';

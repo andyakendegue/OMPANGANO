@@ -1,0 +1,87 @@
+/** Marchandise d'un commerce : produits, photos, prix, promotions. La date du prix est toujours montrée ; l'équipe ou le commerçant la tient à jour. */
+import { useState } from 'react';
+import { Pressable, View } from 'react-native';
+import { enPromo, jourGabon, plusJours, prixDuJour, periodeDite, releverProduit, retirerProduit, type ProduitCommerce } from '@nkala/noyau';
+import { imageLieu } from '../imageLieu';
+import { Bouton, Carte, Champ, EtatVide, Pastille, Puce, SectionTitre, T, useConfirmer, useToast, Visuel } from '../kit';
+import { useTheme } from '../Prefs';
+import { ChampPhoto, usePhoto } from './ChampPhoto';
+import { ChoixJour } from './ChoixJour';
+
+const francs = (n: number) => `${n.toLocaleString('fr-FR').replace(/\u202f/g, ' ')} F`;
+export function releveLe(p: ProduitCommerce): string {
+  const j = Math.floor((Date.now() - Date.parse(p.confirme_le)) / 86_400_000), qui = p.par_commerce ? 'Prix du commerçant' : 'Prix relevé';
+  return `${qui} ${j <= 0 ? 'aujourd\'hui' : j === 1 ? 'hier' : j < 30 ? `il y a ${j} jours` : `le ${new Date(p.confirme_le).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}`}`;
+}
+/** Prix du jour, avec l'ancien prix barré pendant une promotion. */
+export function Prix({ p }: { p: ProduitCommerce }) {
+  const { c } = useTheme();
+  if (!p.disponible) return <Pastille label="Épuisé" />;
+  const n = prixDuJour(p), promo = enPromo(p);
+  return <View style={{ alignItems: 'flex-end' }}>
+    {promo && <T v="petit" couleur={c.discret} style={{ textDecorationLine: 'line-through' }}>{francs(p.prix!)}</T>}
+    <T v="carte" couleur={promo ? c.succes : c.accent}>{n === null ? 'Prix à demander' : francs(n)}</T>
+  </View>;
+}
+export function LigneProduit({ p, sous, onPress }: { p: ProduitCommerce; /** Remplace la date du prix (nom du commerce dans une recherche). */ sous?: string; onPress?: () => void }) {
+  const { c } = useTheme();
+  return <Carte plat onPress={onPress} label={onPress ? `Ouvrir ${p.nom}` : undefined}><View style={{ padding: 12, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+    {!!p.photo && <Visuel uri={imageLieu(p.photo)} largeur={64} hauteur={64} rayon={12} icone="etiquette" />}
+    <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
+      <T v="corps" fort>{p.nom}</T>{!!sous && <T v="petit" couleur={c.accent}>{sous}</T>}{!!p.description && <T v="petit" numberOfLines={3}>{p.description}</T>}
+      {enPromo(p) && <T v="petit" couleur={c.succes}>Promotion : {periodeDite({ debut: jourGabon(), fin: p.promo_fin! }, jourGabon()).toLowerCase()}</T>}<T v="petit">{releveLe(p)}</T>
+    </View>
+    <Prix p={p} />
+  </View></Carte>;
+}
+
+export function ListeProduits({ lieu, produits, modifiable, recharger }: { lieu: string; produits: ProduitCommerce[]; modifiable: boolean; recharger: () => Promise<void> }) {
+  const [f, setF] = useState<ProduitCommerce | 'neuf' | null>(null);
+  const [q, setQ] = useState('');
+  if (!produits.length && !modifiable) return null;
+  const vus = q.trim() ? produits.filter(p => p.nom.toLowerCase().includes(q.trim().toLowerCase())) : [...produits].sort((a, b) => Number(enPromo(b)) - Number(enPromo(a)));
+  return <>
+    <SectionTitre titre="Produits et prix" />
+    {modifiable && f !== 'neuf' && <Bouton label="Ajouter un produit" petit icone="ajouter" onPress={() => setF('neuf')} />}
+    {f === 'neuf' && <FormProduit lieu={lieu} fermer={() => setF(null)} recharger={recharger} />}
+    {produits.length > 12 && <Champ valeur={q} onChange={setQ} placeholder="Chercher un produit" icone="chercher" />}
+    {vus.map(p => (f !== 'neuf' && f?.id === p.id ? <FormProduit key={p.id} lieu={lieu} p={p} fermer={() => setF(null)} recharger={recharger} /> : <LigneProduit key={p.id} p={p} onPress={modifiable ? () => setF(p) : undefined} />))}
+    {modifiable && !produits.length && f !== 'neuf' && <EtatVide icone="etiquette" titre="Aucun produit" texte="Ajoutez ce que l'on trouve ici, avec les prix." />}
+  </>;
+}
+
+function FormProduit({ lieu, p, fermer, recharger }: { lieu: string; p?: ProduitCommerce; fermer: () => void; recharger: () => Promise<void> }) {
+  const { c } = useTheme();
+  const toast = useToast();
+  const [dialogue, confirmer] = useConfirmer();
+  const auj = jourGabon(), promo = !!p && enPromo(p);
+  const [f, setF] = useState({ nom: p?.nom ?? '', prix: p?.prix ? String(p.prix) : '', disponible: p?.disponible ?? true, description: p?.description ?? '', promo, prixPromo: promo ? String(p!.prix_promo) : '', fin: promo ? p!.promo_fin! : plusJours(auj, 6) });
+  const photo = usePhoto(p?.photo);
+  const [occupe, setOccupe] = useState(false);
+  const chiffres = (t: string) => t.replace(/\D/g, '');
+  const faire = async (x: () => Promise<unknown>, ok: string) => { setOccupe(true); try { await x(); await recharger(); toast(ok, 'succes'); fermer(); } catch (e) { toast((e as Error).message, 'erreur'); setOccupe(false); } };
+  const enregistrer = () => faire(async () => releverProduit(lieu, {
+    ...(p ? { id: p.id } : {}), nom: f.nom, prix: f.prix ? Number(f.prix) : null, disponible: f.disponible, description: f.description, prix_promo: f.promo && f.prixPromo ? Number(f.prixPromo) : null, promo_fin: f.promo && f.prixPromo ? f.fin : null, ...(await photo.envoyer()),
+  }), p ? 'Produit mis à jour.' : 'Produit ajouté.');
+  return <Carte plat accent={c.accent}><View style={{ padding: 14, gap: 10 }}>
+    <T v="libelle">Produit</T>
+    <Champ label="Produit" valeur={f.nom} onChange={nom => setF({ ...f, nom })} placeholder="Mouchoirs en papier" maxLength={80} auto="sentences" />
+    <T v="libelle">Prix en francs CFA</T>
+    <Champ label="Prix en francs CFA" valeur={f.prix} onChange={t => setF({ ...f, prix: chiffres(t) })} placeholder="Vide si le prix se demande" clavier="number-pad" maxLength={9} />
+    <Champ label="Description" valeur={f.description} onChange={description => setF({ ...f, description })} placeholder="Taille, couleur, quantité… (facultatif)" auto="sentences" lignes={2} maxLength={300} />
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+      <Puce label={f.disponible ? 'Disponible' : 'Épuisé'} icone={f.disponible ? 'ok' : 'fermer'} actif={f.disponible} onPress={() => setF({ ...f, disponible: !f.disponible })} />
+      <Puce label="En promotion" icone="etiquette" actif={f.promo} onPress={() => setF({ ...f, promo: !f.promo })} />
+    </View>
+    {f.promo && <>
+      <T v="libelle">Prix en promotion</T>
+      <Champ label="Prix en promotion" valeur={f.prixPromo} onChange={t => setF({ ...f, prixPromo: chiffres(t) })} placeholder="Plus bas que le prix normal" clavier="number-pad" maxLength={9} />
+      <ChoixJour titre="Dernier jour de la promotion" jour={f.fin} min={auj} max={plusJours(auj, 90)} depuis={auj} ecarts={[['Aujourd\'hui', 0], ['3 jours', 2], ['1 semaine', 6], ['1 mois', 29]]} onChange={fin => setF({ ...f, fin })} />
+    </>}
+    <T v="libelle">Photo</T>
+    <ChampPhoto p={photo} />
+    <View style={{ flexDirection: 'row', gap: 10 }}><Bouton label="Enregistrer" petit charge={occupe} desactive={f.nom.trim().length < 2} onPress={enregistrer} style={{ flex: 1 }} /><Bouton label="Annuler" petit variante="fantome" desactive={occupe} onPress={fermer} style={{ flex: 1 }} /></View>
+    {p && <Bouton label="Retirer ce produit" petit variante="fantome" icone="supprimer" desactive={occupe} onPress={() => confirmer({ titre: 'Retirer ce produit ?', texte: 'Il disparaîtra de la fiche. Pour une rupture de stock, choisissez plutôt « Épuisé ».', action: 'Retirer', onOk: () => { faire(() => retirerProduit(lieu, p.id), 'Produit retiré.'); } })} />}
+    {dialogue}
+  </View></Carte>;
+}

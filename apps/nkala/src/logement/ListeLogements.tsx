@@ -51,12 +51,12 @@ function CarteLogements({ liste, onOuvrir, moi, rayonKm }: { liste: Annonce[]; o
   const [sel, setSel] = useState<string | null>(null);
   const pts = pointsAnnonces(liste as unknown as Ligne[]);
   const choisi = liste.find(a => a.id === sel), pt = pts.find(p => p.id === sel);
-  const t = useTrajet(pt ? { lat: pt.lat, lng: pt.lng } : null, sel);
+  const t = useTrajet();
   return (
     <View style={{ gap: 10 }}>
       <CarteOSM mots="annonces" points={pts} moi={t.trajet?.de ?? moi} rayonKm={rayonKm ?? null} trajet={t.trajet} choisi={sel} onChoix={setSel} hauteur={420} />
       <T v="petit">{pts.length} logement{pts.length > 1 ? 's' : ''} sur la carte. Les emplacements masqués apparaissent en zone approximative.</T>
-      {pt && <LigneTrajet t={t} />}
+      {pt && <LigneTrajet t={t} vers={{ cle: pt.id, titre: pt.titre, lat: pt.lat, lng: pt.lng }} />}
       {choisi && <CarteLogement a={choisi} onPress={() => onOuvrir(choisi)} />}
     </View>
   );

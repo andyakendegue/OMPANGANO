@@ -1,6 +1,6 @@
 /** Page détail d'une annonce de logement (et aperçu identique avant l'envoi), « Mes alertes ». */
 import { useEffect, useMemo, useState } from 'react';
-import { Image, Linking, Modal, Platform, Pressable, ScrollView, Share, View, useWindowDimensions } from 'react-native';
+import { Image, Linking, Modal, Pressable, ScrollView, Share, View, useWindowDimensions } from 'react-native';
 import { useVideoPlayer, VideoView } from 'expo-video';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
@@ -200,7 +200,6 @@ export function ActionsLogement({ a, onSignale }: { a: AnnonceVue & { id: string
   const tel = (a.telephone ?? '').replace(/[^\d+]/g, '');
   const wa = (L.whatsapp || a.telephone || '').replace(/\D/g, '');
   const waNum = wa.length === 8 || wa.length === 9 ? `241${wa.replace(/^0/, '')}` : wa;
-  const itineraire = () => pt && Linking.openURL(Platform.OS === 'ios' ? `http://maps.apple.com/?daddr=${pt.lat},${pt.lng}` : `https://www.google.com/maps/dir/?api=1&destination=${pt.lat},${pt.lng}`).catch(() => {});
   const activer = async () => {
     if (!pt) return;
     const r = await ajouterAlerte({ annonceId: a.id, titre: a.titre ?? 'Logement', prixLabel: prixAnnonce(a), quartier: L.quartier, lat: pt.lat, lng: pt.lng, rayonM: rayon }, !!L.masquee);
@@ -217,7 +216,6 @@ export function ActionsLogement({ a, onSignale }: { a: AnnonceVue & { id: string
         <Bouton label="WhatsApp" icone="logo-whatsapp" variante="ambre" desactive={wa.length < 8} onPress={() => Linking.openURL(`https://wa.me/${waNum}?text=${encodeURIComponent(`Bonjour, je vous contacte au sujet de votre annonce Nkala : ${a.titre ?? ''}`)}`).catch(() => {})} style={{ flex: 1 }} />
       </View>
       <View style={{ flexDirection: 'row', gap: 12 }}>
-        <Bouton label={L.masquee ? 'Itinéraire (zone)' : 'Itinéraire'} icone="itineraire" variante="fantome" desactive={!pt} onPress={itineraire} style={{ flex: 1 }} />
         <Bouton label="Partager" icone="partage" variante="fantome" onPress={() => Share.share({ message: `${a.titre} — ${prixAnnonce(a)}${L.quartier ? `\n${L.quartier}${a.ville ? `, ${a.ville}` : ''}` : ''}\nÀ voir dans l'application Nkala (Village > Annonces > Logement).` }).catch(() => {})} style={{ flex: 1 }} />
       </View>
       <Bouton label="Signaler cette annonce" variante="fantome" petit onPress={async () => { try { await publierContenu('signalements', { titre: `Annonce ${a.id}`, description: `Annonce signalée : ${a.titre}`, categorie: 'annonce' }); toast('Signalement envoyé, merci.', 'succes'); } catch (e) { toast((e as Error).message, 'erreur'); } onSignale?.(); }} />

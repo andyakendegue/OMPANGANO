@@ -10,10 +10,11 @@ import { LinearGradient } from 'expo-linear-gradient';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { usePathname, useRouter } from 'expo-router';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Animated, Easing, Keyboard, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions, type TextStyle } from 'react-native';
+import { Animated, Easing, Keyboard, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions, type TextStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Defs, Ellipse, Path, Pattern, Rect } from 'react-native-svg';
 import { ApiError, ECRANS_IA, chargerContenu, creerChat, envoyerAuChat, fonctionActive, lireChat, listerChats, moduleActif, reveillerKakIgonjo, supprimerChat, validerAction, type ActionIa, type EtatLocalChat, type FicheChat, type ModuleId, type NiveauContexte, type RefusChat } from '@nkala/noyau';
+import { ouvrirLien } from './lien';
 import { useAuth } from './AuthProvider';
 import { Barre, Ic, T } from './kit';
 import { useLecteur } from './Lecteur';
@@ -120,7 +121,7 @@ function TexteBulle({ texte, couleur }: { texte: string; couleur: string }) {
     const debut = m.index ?? 0;
     if (debut > dernier) sortie.push(...italiques(texte.slice(dernier, debut), `t${k}`));
     const url = m[2] ?? m[3], libelle = m[1] ?? url.replace(/^https?:\/\/(www\.)?/, '');
-    sortie.push(<Text key={`l${k}`} accessibilityRole="link" onPress={() => { Linking.openURL(url).catch(() => {}); }} style={{ color: c.accent, textDecorationLine: 'underline' }}>{libelle}</Text>);
+    sortie.push(<Text key={`l${k}`} accessibilityRole="link" onPress={() => { ouvrirLien(url); }} style={{ color: c.accent, textDecorationLine: 'underline' }}>{libelle}</Text>);
     dernier = debut + m[0].length; k++;
   }
   if (dernier < texte.length) sortie.push(...italiques(texte.slice(dernier), `t${k}`));

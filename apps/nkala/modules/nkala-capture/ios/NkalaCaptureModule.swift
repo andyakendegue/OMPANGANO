@@ -12,9 +12,11 @@ public class NkalaCaptureModule: Module {
 
   private lazy var boussole = Boussole { [weak self] a, q in self?.sendEvent("onNord", ["a": a, "q": q]) }
 
+  private lazy var marche = Marche { [weak self] nom, corps in self?.sendEvent(nom, corps) }
+
   public func definition() -> ModuleDefinition {
     Name("NkalaCapture")
-    Events("onPose", "onImage", "onErreur", "onNord")
+    Events("onPose", "onImage", "onErreur", "onNord", "onMarche", "onAltitude")
 
     Function("etat") { () -> [String: Bool] in
       ["suivi": ARWorldTrackingConfiguration.isSupported, "lidar": SuiviEspace.lidar]
@@ -35,8 +37,15 @@ public class NkalaCaptureModule: Module {
     Function("apercu") { (long: Int) in self.suivi.reglerApercu(long) }
     /// Direction de la caméra par rapport au nord, dix fois par seconde (« onNord » : a en degrés, q = 0 à 3).
     Function("boussole") { (actif: Bool) in self.boussole.regler(actif) }
+    /// Guide des espaces marchands : direction de marche et accélération verticale (« onMarche »), écran gardé allumé.
+    Function("marche") { (actif: Bool) in
+      self.marche.regler(actif)
+      DispatchQueue.main.async { UIApplication.shared.isIdleTimerDisabled = actif }
+    }
+    /// Baromètre, pendant un changement d'étage seulement (« onAltitude » : mètres depuis le départ). Faux : pas de baromètre.
+    Function("altitude") { (actif: Bool) -> Bool in self.marche.reglerAltitude(actif) }
     AsyncFunction("photo") { (promise: Promise) in self.suivi.photo(promise) }
-    OnDestroy { self.boussole.regler(false); let s = self.suivi; DispatchQueue.main.async { s.arreter() } }
+    OnDestroy { self.boussole.regler(false); self.marche.regler(false); _ = self.marche.reglerAltitude(false); DispatchQueue.main.async { UIApplication.shared.isIdleTimerDisabled = false }; let s = self.suivi; DispatchQueue.main.async { s.arreter() } }
   }
 }
 
@@ -68,6 +77,45 @@ final class Boussole {
       let a = atan2(r.m32, -r.m31) * 180 / .pi
       self.envoyer(a < 0 ? a + 360 : a, max(0, Int(d.magneticField.accuracy.rawValue) + 1))
     }
+  }
+}
+
+/// Marche en intérieur, sans caméra : 50 mesures par seconde, envoyées par paquets de 10. Rien n'est enregistré ; les pas sont
+/// comptés par la page (packages/noyau/src/espaces.ts, CompteurPas).
+final class Marche {
+  private let envoyer: (String, [String: Any]) -> Void
+  private let mouvement = CMMotionManager()
+  private let altimetre = CMAltimeter()
+  private let file = OperationQueue()
+  private var paquet: [Double] = []
+  init(envoyer: @escaping (String, [String: Any]) -> Void) { self.envoyer = envoyer; file.maxConcurrentOperationCount = 1 }
+
+  func regler(_ actif: Bool) {
+    mouvement.stopDeviceMotionUpdates()
+    file.addOperation { self.paquet = [] }
+    guard actif, mouvement.isDeviceMotionAvailable, CMMotionManager.availableAttitudeReferenceFrames().contains(.xMagneticNorthZVertical) else { return }
+    mouvement.deviceMotionUpdateInterval = 0.02
+    mouvement.startDeviceMotionUpdates(using: .xMagneticNorthZVertical, to: file) { [weak self] d, _ in
+      guard let self, let d else { return }
+      let g = d.gravity, a = d.userAcceleration
+      self.paquet.append(-(a.x * g.x + a.y * g.y + a.z * g.z) * 9.81)
+      guard self.paquet.count >= 10 else { return }
+      // Direction de marche : haut du téléphone et dos du téléphone réunis, juste à plat comme debout
+      let r = d.attitude.rotationMatrix
+      let cap = atan2(r.m32 - r.m22, r.m21 - r.m31) * 180 / .pi
+      self.envoyer("onMarche", ["a": cap < 0 ? cap + 360 : cap, "q": max(0, Int(d.magneticField.accuracy.rawValue) + 1), "v": self.paquet])
+      self.paquet = []
+    }
+  }
+
+  func reglerAltitude(_ actif: Bool) -> Bool {
+    altimetre.stopRelativeAltitudeUpdates()
+    // iOS ferme l'application si l'explication manque dans Info.plist
+    guard actif, CMAltimeter.isRelativeAltitudeAvailable(), Bundle.main.object(forInfoDictionaryKey: "NSMotionUsageDescription") != nil else { return false }
+    altimetre.startRelativeAltitudeUpdates(to: file) { [weak self] d, _ in
+      if let d { self?.envoyer("onAltitude", ["h": d.relativeAltitude.doubleValue]) }
+    }
+    return true
   }
 }
 

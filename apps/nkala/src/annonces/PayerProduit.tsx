@@ -10,7 +10,7 @@ import { useTheme } from '../Prefs';
 import { BoutonMagasin, useOffreMagasin } from '../OffreMagasin';
 import { ACHAT_MOBILE_BIENTOT, PAIEMENT_LOCAL } from '../paiementLocal';
 
-export function PayerProduit({ produit, prix, prixNkr, succes, attente, onPaye }: { produit: string; prix: number; prixNkr?: number | null; /** Message une fois payé. */ succes: string; /** Phrase affichée pendant la vérification. */ attente: string; onPaye: () => void }) {
+export function PayerProduit({ produit, famille, prix, prixNkr, succes, attente, onPaye }: { produit: string; /** Abonnement d'une boutique. */ famille?: 'boutique'; prix: number; prixNkr?: number | null; /** Message une fois payé. */ succes: string; /** Phrase affichée pendant la vérification. */ attente: string; onPaye: () => void }) {
   const { c } = useTheme();
   const toast = useToast();
   const [modes, setModes] = useState<{ mode: string; operateurs: { id: string; nom: string }[] } | null>(null);
@@ -19,7 +19,7 @@ export function PayerProduit({ produit, prix, prixNkr, succes, attente, onPaye }
   const [pay, setPay] = useState<Paiement | null>(null);
   const [trans, setTrans] = useState('');
   const [occupe, setOccupe] = useState(false);
-  const magasin = useOffreMagasin(produit);
+  const magasin = useOffreMagasin(produit, famille);
   const fini = useRef(false), cle = useRef(cleNkr());
   const finir = () => { if (fini.current) return; fini.current = true; toast(succes, 'succes'); onPaye(); };
   useEffect(() => { fini.current = false; cle.current = cleNkr(); setPay(null); if (PAIEMENT_LOCAL) chargerModesPaiement().then(m => { setModes(m); setOp(m.operateurs[0]?.id ?? ''); }).catch(() => setModes({ mode: 'aucun', operateurs: [] })); }, [produit]);

@@ -7,7 +7,7 @@
 import { useEffect } from 'react';
 import { AppState, Platform } from 'react-native';
 import type { Purchase } from 'expo-iap';
-import { envoyerAchat, preparerAchat, type Magasin, type Produit } from '@nkala/noyau';
+import { envoyerAchat, estAbonnement, preparerAchat, type Magasin, type Produit } from '@nkala/noyau';
 import { useAuth } from './AuthProvider';
 import { oublierDroits } from './Droits';
 import { MiseAJourNecessaire, moduleNatifPresent } from './natif';
@@ -60,7 +60,7 @@ export async function offresMagasin(produits: Produit[]): Promise<Map<string, Of
   if (!relies.length || !achatsPossibles()) return r;
   const m = await connecter();
   const lire = async (type: 'subs' | 'in-app') => {
-    const skus = relies.filter(x => (x.p.type === 'abonnement') === (type === 'subs')).map(x => x.id);
+    const skus = relies.filter(x => estAbonnement(x.p.type) === (type === 'subs')).map(x => x.id);
     return skus.length ? ((await m.fetchProducts({ skus: [...new Set(skus)], type })) ?? []) : [];
   };
   const trouves = (await Promise.all([lire('subs'), lire('in-app')])).flat();
@@ -83,7 +83,7 @@ export async function acheterMagasin(p: Produit): Promise<'fait' | 'attente' | '
   const prep = await preparerAchat(MAGASIN!, p.id);
   const offre = (await offresMagasin([p])).get(p.id);
   if (!offre) throw new Error(`Cette offre n'est pas disponible dans ${NOM_MAGASIN} pour le moment.`);
-  const sku = prep.identifiant, abonnement = prep.type === 'abonnement';
+  const sku = prep.identifiant, abonnement = estAbonnement(prep.type);
   let ancien: Purchase | undefined;
   if (abonnement && prep.remplace && MAGASIN === 'google') ancien = (await m.getAvailablePurchases()).find(x => x.productId === prep.remplace);
   return new Promise((resoudre, rejeter) => {

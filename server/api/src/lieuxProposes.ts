@@ -19,8 +19,9 @@ export async function preparerLieu(q: Queryable, storage: MediaStorage | undefin
   const v = validerPropositionLieu(brut, uid);
   if (!v.ok) return v;
   const l = v.lieu;
-  const cat = await q.query(`SELECT 1 FROM contenus WHERE collection = 'categories_lieux' AND id = $1 AND publie AND deleted_at IS NULL`, [l.categorie_id]);
-  if (!cat.length) return { ok: false, erreurs: ['Catégorie inconnue : choisissez-en une dans la liste.'] };
+  const voulues = [...new Set([l.categorie_id, ...Object.values(l.libres_categories ?? {})])];
+  const cat = await q.query(`SELECT 1 FROM contenus WHERE collection = 'categories_lieux' AND id = ANY($1) AND publie AND deleted_at IS NULL`, [voulues]);
+  if (cat.length !== voulues.length) return { ok: false, erreurs: ['Catégorie inconnue : choisissez-en une dans la liste.'] };
   if (l.types) {
     const r = await q.query<any>(`SELECT id FROM contenus WHERE collection = 'types_commerces' AND id = ANY($1) AND publie AND deleted_at IS NULL`, [l.types]);
     if (r.length !== l.types.length) return { ok: false, erreurs: ['Un métier choisi n\'est plus dans la liste : choisissez-le de nouveau.'] };
@@ -52,19 +53,19 @@ async function creerTypes(q: Queryable, l: PropositionLieu): Promise<string[]> {
     const id = idType(nom), titre = nom.charAt(0).toUpperCase() + nom.slice(1);
     await q.query(`INSERT INTO contenus (collection, id, data, publie, statut) VALUES ('types_commerces',$1,$2,true,'publie')
       ON CONFLICT (collection, id) DO UPDATE SET data = EXCLUDED.data, publie = true, statut = 'publie', deleted_at = NULL, updated_at = clock_timestamp()`,
-      [id, JSON.stringify({ id, categorie_id: l.categorie_id, titre, synonymes: [], ordre: null, publie: true })]);
+      [id, JSON.stringify({ id, categorie_id: l.libres_categories?.[nom] ?? l.categorie_id, titre, synonymes: [], ordre: null, publie: true })]);
     connus.push({ id, titre }); ids.push(id);
   }
   return [...new Set(ids)];
 }
 
-/** Écrit la fiche officielle (création ou correction), dans la transaction de la décision du modérateur. `verifie` : il a vu la patente ou la place payée. */
-export async function publierLieu(q: Queryable, l: PropositionLieu, lieuId: string, photo: { chemin: string; url: string } | null, verifie = false): Promise<string | null> {
+/** Écrit la fiche officielle (création ou correction), dans la transaction de la décision du modérateur. « Vérifié » est calculé par la base d'après les justificatifs (migration 034). */
+export async function publierLieu(q: Queryable, l: PropositionLieu, lieuId: string, photo: { chemin: string; url: string } | null): Promise<string | null> {
   const ancien = await officiel(q, lieuId);
   if (l.lieu_id && !ancien) return 'Ce lieu n\'existe plus dans l\'annuaire.';
-  const { brouillonId: _b, lieu_id: _l, photo: _p, types: _t, types_libres: _n, ...champs } = l;
+  const { brouillonId: _b, lieu_id: _l, photo: _p, types: _t, types_libres: _n, libres_categories: _k, ...champs } = l;
   const types = await creerTypes(q, l);
-  const ligne = { ...(ancien?.data ?? { verifie: false }), ...champs, ...(types.length ? { types } : {}), ...(photo ? { photo: photo.url } : {}), ...(verifie ? { verifie: true } : {}), publie: true, id: lieuId };
+  const ligne = { ...(ancien?.data ?? { verifie: false }), ...champs, ...(types.length ? { types } : {}), ...(photo ? { photo: photo.url } : {}), publie: true, id: lieuId };
   const r = validerLignes(schemaDe('lieux')!, [ligne]);
   if (r.erreurs.length) return r.erreurs.map(e => `${e.champ ?? ''} : ${e.message}`).join(' ; ');
   const privee = photo ? { photo: photo.chemin } : (ancien?.data_privee ?? null);

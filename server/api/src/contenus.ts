@@ -251,14 +251,24 @@ export function registerContenus({ app, db, fail, acteur, notify, env }: Ctx, st
       if (deja && deja.statut !== 'en_attente') return reply.status(200).send({ id: deja.id, statut: deja.statut });
       if (!deja) {
         const n = await db.query<any>(`SELECT count(*)::int AS n FROM contenus WHERE collection = $1 AND owner_id = $2 AND created_at > clock_timestamp() - interval '1 day'`, [collection, a.auth.uid]);
-        if (n[0].n >= 20) return fail(429, 'Vingt lieux par jour au plus : merci, revenez demain.');
+        if (n[0].n >= 200) return fail(429, 'Deux cents lieux par jour au plus : merci, revenez demain.');
       }
       const id = deja?.id ?? `lieu_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`;
       const auteur = (await db.query<any>(`SELECT data->>'displayName' AS n FROM users WHERE id = $1`, [a.auth.uid]))[0]?.n || 'Anonyme';
       await db.query(`INSERT INTO contenus (collection, id, data, publie, statut, owner_id) VALUES ($1,$2,$3,false,'en_attente',$4)
         ON CONFLICT (collection, id) DO UPDATE SET data = EXCLUDED.data, updated_at = clock_timestamp()`, [collection, id, JSON.stringify({ titre: r.lieu.nom, lieu: r.lieu, auteur }), a.auth.uid]);
+      // Les contributeurs sont les agents de Nkala : leur fiche paraît aussitôt (décision de Capp, 24 déc. 2026)
+      const lieuId = String(r.lieu.lieu_id ?? id), photo = await copierPhotoLieu(storage, r.lieu, lieuId);
+      if (r.lieu.photo && !photo) return fail(502, 'La photo n\'a pas pu être copiée : réessayez.');
+      await db.tx(async q => {
+        if (!(await q.query(`UPDATE contenus SET statut = 'publie', updated_at = clock_timestamp() WHERE collection = $1 AND id = $2 AND statut = 'en_attente' RETURNING 1`, [collection, id])).length) return;
+        const err = await publierLieu(q, r.lieu, lieuId, photo);
+        if (err) return fail(400, err);
+        if (r.lieu.photo) await marquerAEffacer(q, id, [r.lieu.photo], 'remplace');
+        await journaliser(q, a.auth.uid, 'lieu_publie', `lieux/${lieuId}`, { correction: !!r.lieu.lieu_id });
+      });
       notify('contenus');
-      return reply.status(201).send({ id, statut: 'en_attente' });
+      return reply.status(201).send({ id, statut: 'publie', lieu_id: lieuId });
     }
     const data: Record<string, unknown> = {};
     for (const [k, v] of Object.entries(corps).slice(0, cfg.max)) {
@@ -441,7 +451,7 @@ export function registerContenus({ app, db, fail, acteur, notify, env }: Ctx, st
     const a = await staff(req);
     const { collection, id } = req.params as { collection: string; id: string };
     collectionUtilisateur(collection);
-    const b = (req.body || {}) as { decision?: string; motif?: string; verifie?: boolean; retirer?: boolean };
+    const b = (req.body || {}) as { decision?: string; motif?: string; retirer?: boolean };
     if (!['publier', 'refuser'].includes(b.decision || '')) return fail(400, 'Décision attendue : publier ou refuser.');
     const publie = b.decision === 'publier';
     const propose = collection === COLLECTION_LIEUX ? (await db.query<any>(`SELECT data, statut FROM contenus WHERE collection = $1 AND id = $2 AND owner_id IS NOT NULL AND deleted_at IS NULL`, [collection, id]))[0] : null;
@@ -452,7 +462,7 @@ export function registerContenus({ app, db, fail, acteur, notify, env }: Ctx, st
     if (publie && lieu?.photo && !photo) return fail(502, 'La photo n\'a pas pu être copiée : réessayez.');
     const maj = await db.tx(async q => {
       if (lieu) {
-        if (publie) { const err = await publierLieu(q, lieu, lieuId, photo, b.verifie === true); if (err) return fail(400, err); }
+        if (publie) { const err = await publierLieu(q, lieu, lieuId, photo); if (err) return fail(400, err); }
         if (lieu.photo) await marquerAEffacer(q, id, [lieu.photo], publie ? 'remplace' : 'refuse');
       }
       const r = await q.query<any>(`UPDATE contenus SET publie = $3 AND $1 <> 'lieux_proposes', statut = $4, data = data || $5::jsonb, updated_at = clock_timestamp() WHERE collection = $1 AND id = $2 AND owner_id IS NOT NULL RETURNING data, owner_id, lat, lng, (SELECT count(*) FROM journal_admin WHERE action = 'moderation_publie' AND cible = $1 || '/' || $2) AS deja`,

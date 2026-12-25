@@ -22,6 +22,12 @@ export async function fusionnerComptes(q: Queryable, de: string, vers: string): 
   await q.query(`UPDATE users SET xp = xp + $2, contributions_count = contributions_count + $3, recordings_count = recordings_count + $4, validations_count = validations_count + $5 WHERE id = $1`, [vers, src.xp, src.contributions_count, src.recordings_count, src.validations_count]);
   for (const t of ['scores', 'ia_usage', 'droits', 'paiements', 'push_jetons', 'achats_recus', 'contributions', 'medias_annonces_envois', 'vedettes', 'abonnements_magasin', 'jetons_achat']) await q.query(`UPDATE ${t} SET user_id = $2 WHERE user_id = $1`, [de, vers]);
   await q.query(`UPDATE pub_evenements SET user_id = $2 WHERE user_id = $1`, [de, vers]);
+  await q.query(`UPDATE boutiques SET commercant = $2 WHERE commercant = $1`, [de, vers]);
+  for (const col of ['envoye_par', 'controle_par', 'retire_par']) await q.query(`UPDATE justificatifs SET ${col} = $2 WHERE ${col} = $1`, [de, vers]);
+  for (const t of ['boutiques_suivis', 'boutiques_demandes']) {
+    await q.query(`UPDATE ${t} SET user_id = $2 WHERE user_id = $1 AND lieu_id NOT IN (SELECT lieu_id FROM ${t} WHERE user_id = $2)`, [de, vers]);
+    await q.query(`DELETE FROM ${t} WHERE user_id = $1`, [de]);
+  }
   await q.query(`UPDATE votes SET user_id = $2 WHERE user_id = $1 AND sondage_id NOT IN (SELECT sondage_id FROM votes WHERE user_id = $2)`, [de, vers]);
   await q.query(`DELETE FROM votes WHERE user_id = $1`, [de]);
   await q.query(`UPDATE contenus SET owner_id = $2 WHERE owner_id = $1`, [de, vers]);

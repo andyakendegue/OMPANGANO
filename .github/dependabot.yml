@@ -16,6 +16,39 @@ updates:
   - package-ecosystem: docker
     directory: /server/api
     schedule: { interval: monthly }
+  - package-ecosystem: npm
+    directory: /chaine
+    schedule: { interval: weekly }
+  - package-ecosystem: pip
+    directory: /server/proxies/runpod-openai-proxy/proxy
+    schedule: { interval: weekly }
+  - package-ecosystem: pip
+    directory: /server/proxies/runpod-embedding-proxy
+    schedule: { interval: weekly }
+  - package-ecosystem: pip
+    directory: /server/tts
+    schedule: { interval: weekly }
+  - package-ecosystem: docker-compose
+    directory: /server/coturn
+    schedule: { interval: weekly }
+  - package-ecosystem: docker-compose
+    directory: /server/vector
+    schedule: { interval: monthly }
+  - package-ecosystem: docker-compose
+    directory: /server/proxies/llm-relay
+    schedule: { interval: monthly }
+  - package-ecosystem: docker-compose
+    directory: /server/proxies/azuracast-proxy
+    schedule: { interval: monthly }
+  - package-ecosystem: docker-compose
+    directory: /server
+    schedule: { interval: monthly }
+  - package-ecosystem: docker
+    directory: /server/audio-ia
+    schedule: { interval: monthly }
+  - package-ecosystem: docker
+    directory: /server/tts
+    schedule: { interval: monthly }
   - package-ecosystem: github-actions
     directory: /
     schedule: { interval: monthly }

@@ -8,6 +8,7 @@ import { randomUUID } from 'node:crypto';
 import type { Db, Queryable } from './db.ts';
 import { journaliser, parametre, str, type Ctx } from './ctx.ts';
 import { accorderProduit } from './achats.ts';
+import { estAbonnement } from '../../../packages/noyau/src/boutiques.ts';
 import { ANONYME } from './donnees.ts';
 import { MagasinErreur, type AchatUnique, type EtatAbonnement, type Magasin } from './magasins.ts';
 import { achatApple, appleConfigure, etatApple, lireJws, lireTransaction } from './magasinApple.ts';
@@ -54,12 +55,13 @@ export async function appliquerAbonnement(q: Queryable, s: EtatAbonnement, deman
   const uid = await proprietaire(q, ancien?.user_id, s.jeton, demandeur);
   if (!uid) return null; // Achat jamais présenté à Nkala et sans jeton connu : il sera rattaché quand l'app l'enverra.
   const p = await produitDuMagasin(q, s.magasin, s.produitMagasin);
-  if (!p || p.data.type !== 'abonnement') {
+  if (!p || !estAbonnement(p.data.type)) {
     console.error(`magasin ${s.magasin} : aucun abonnement Nkala pour « ${s.produitMagasin} » (console, colonne ${s.magasin}_id)`);
     throw new MagasinErreur(409, 'Cet abonnement n\'est pas encore relié à une formule de Nkala. Ton achat est gardé : réessaie plus tard.');
   }
-  if (s.statut === 'attente') return { type: 'abonnement', produitId: p.id, fin: null, statut: 'attente', deja: false };
-  if (ancien && ancien.user_id === uid && new Date(ancien.verifie_le) > lu) return { type: 'abonnement', produitId: ancien.produit_id, fin: ancien.fin, statut: ancien.statut, deja: true };
+  const type: string = p.data.type;
+  if (s.statut === 'attente') return { type, produitId: p.id, fin: null, statut: 'attente', deja: false };
+  if (ancien && ancien.user_id === uid && new Date(ancien.verifie_le) > lu) return { type, produitId: ancien.produit_id, fin: ancien.fin, statut: ancien.statut, deja: true };
   await q.query(`INSERT INTO abonnements_magasin (id, user_id, magasin, produit_id, reference, environnement, statut, fin, renouvellement, verifie_le) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)
     ON CONFLICT (id) DO UPDATE SET user_id = $2, produit_id = $4, statut = $7, fin = $8, renouvellement = $9, verifie_le = $10`,
   [s.id, uid, s.magasin, p.id, s.reference, s.environnement, s.statut, s.fin, s.renouvellement, lu]);
@@ -69,7 +71,7 @@ export async function appliquerAbonnement(q: Queryable, s: EtatAbonnement, deman
   if (uid !== ANONYME) {
     if (ouvert) {
       const maj = await q.query(`UPDATE droits SET user_id = $3, produit_id = $4, fin = $5, statut = 'actif' WHERE source = $1 AND reference = $2 RETURNING 1`, [s.magasin, s.id, uid, p.id, s.fin]);
-      if (!maj.length) await q.query(`INSERT INTO droits (user_id, produit_id, type, fin, source, reference) VALUES ($1,$2,'abonnement',$3,$4,$5)`, [uid, p.id, s.fin, s.magasin, s.id]);
+      if (!maj.length) await q.query(`INSERT INTO droits (user_id, produit_id, type, fin, source, reference) VALUES ($1,$2,$6,$3,$4,$5)`, [uid, p.id, s.fin, s.magasin, s.id, type]);
     } else await q.query(`UPDATE droits SET fin = LEAST(fin, COALESCE($3::timestamptz, clock_timestamp()), clock_timestamp()), statut = CASE WHEN $4 THEN 'rembourse' ELSE statut END WHERE source = $1 AND reference = $2`, [s.magasin, s.id, s.fin, s.statut === 'rembourse']);
   }
   if (ouvert && s.remplace) {
@@ -78,7 +80,7 @@ export async function appliquerAbonnement(q: Queryable, s: EtatAbonnement, deman
     if (r.length) await q.query(`UPDATE droits SET statut = 'annule', fin = LEAST(fin, clock_timestamp()) WHERE source = $1 AND reference = $2`, [s.magasin, s.remplace]);
   }
   if (!ancien || ancien.statut !== s.statut || ancien.produit_id !== p.id || ancien.user_id !== uid) await journaliser(q, uid, 'abonnement_magasin', p.id, { magasin: s.magasin, statut: s.statut, avant: ancien?.statut ?? null, environnement: s.environnement });
-  return { type: 'abonnement', produitId: p.id, fin: s.fin, statut: s.statut, deja: !!ancien && ancien.user_id === uid };
+  return { type, produitId: p.id, fin: s.fin, statut: s.statut, deja: !!ancien && ancien.user_id === uid };
 }
 
 /** Achat à l'unité (annonce supplémentaire, pack…) : accordé une seule fois. */
@@ -89,7 +91,7 @@ export async function appliquerAchat(q: Queryable, x: AchatUnique, demandeur: st
   const uid = await proprietaire(q, connu?.user_id, x.jeton, demandeur);
   if (!uid) return null;
   const p = await produitDuMagasin(q, x.magasin, x.produitMagasin);
-  if (!p || p.data.type === 'abonnement') throw new MagasinErreur(409, 'Cet achat n\'est pas encore relié à un produit de Nkala. Il est gardé : réessaie plus tard.');
+  if (!p || estAbonnement(p.data.type)) throw new MagasinErreur(409, 'Cet achat n\'est pas encore relié à un produit de Nkala. Il est gardé : réessaie plus tard.');
   if (x.enAttente) return { type: p.data.type, produitId: p.id, fin: null, statut: 'attente', deja: false };
   if (connu) return { type: p.data.type, produitId: connu.produit_id, fin: null, statut: 'actif', deja: true };
   const n = Math.max(1, Math.min(50, Math.floor(x.quantite)));
@@ -104,20 +106,22 @@ export async function rembourserAchat(q: Queryable, transaction: string): Promis
   const r = (await rembourserRecette(q, transaction))[0];
   if (!r) return;
   const de = [transaction, `${transaction}/%`];
-  await q.query(`UPDATE droits SET statut = 'rembourse', fin = clock_timestamp() WHERE source = $1 AND (reference = $2 OR reference LIKE $3) AND type <> 'abonnement'`, [r.magasin, ...de]);
+  await q.query(`UPDATE droits SET statut = 'rembourse', fin = clock_timestamp() WHERE source = $1 AND (reference = $2 OR reference LIKE $3) AND type NOT IN ('abonnement', 'boutique')`, [r.magasin, ...de]);
   const credits = await q.query(`DELETE FROM annonces_credits WHERE source = $1 AND (reference LIKE $2 || '#%' OR reference LIKE $3) AND utilise_par IS NULL RETURNING 1`, [r.magasin, ...de]);
   await journaliser(q, r.user_id, 'achat_rembourse', r.produit_id, { magasin: r.magasin, credits_retires: credits.length });
 }
 
 // ------------------------------------------------------------------ un seul abonnement à la fois
 const jour = (d: Date | string) => new Date(d).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Africa/Libreville' });
-const enCours = async (q: Queryable, uid: string): Promise<any | null> => (await q.query<any>(
-  `SELECT produit_id, fin, source, reference FROM droits WHERE user_id = $1 AND type = 'abonnement' AND statut = 'actif' AND source <> 'admin' AND fin > clock_timestamp() ORDER BY fin DESC LIMIT 1`, [uid]))[0] ?? null;
+const enCours = async (q: Queryable, uid: string, type: string): Promise<any | null> => (await q.query<any>(
+  `SELECT produit_id, fin, source, reference FROM droits WHERE user_id = $1 AND type = $2 AND statut = 'actif' AND source <> 'admin' AND fin > clock_timestamp() ORDER BY fin DESC LIMIT 1`, [uid, type]))[0] ?? null;
 
+/** Formule de Nkala et abonnement d'une boutique sont deux familles : on peut avoir les deux. */
+const DE_CE_TYPE = `COALESCE((SELECT p.data->>'type' FROM contenus p WHERE p.collection = 'produits' AND p.id = m.produit_id), 'abonnement') = $2`;
 /** Avant de vendre un abonnement ailleurs que dans un magasin : phrase de refus si un magasin en facture déjà un. */
 export async function refusAbonnementMagasin(q: Queryable, uid: string, produit: { type?: string }): Promise<string | null> {
-  if (produit?.type !== 'abonnement') return null;
-  const a = (await q.query<any>(`SELECT magasin, fin FROM abonnements_magasin WHERE user_id = $1 AND ((statut IN ('actif','grace') AND fin > clock_timestamp()) OR statut = 'suspendu') ORDER BY fin DESC LIMIT 1`, [uid]))[0];
+  if (!estAbonnement(produit?.type)) return null;
+  const a = (await q.query<any>(`SELECT m.magasin, m.fin FROM abonnements_magasin m WHERE m.user_id = $1 AND ${DE_CE_TYPE} AND ((m.statut IN ('actif','grace') AND m.fin > clock_timestamp()) OR m.statut = 'suspendu') ORDER BY m.fin DESC LIMIT 1`, [uid, produit.type]))[0];
   return a ? 'Tu as déjà un abonnement pris dans l\'application. Pour en changer, gère-le depuis les abonnements de ton téléphone.' : null;
 }
 
@@ -157,8 +161,8 @@ export function registerAbonnementsMagasin({ app, db, fail, acteur, env }: Ctx) 
     const identifiant = idSeul(p?.[`${magasin}_id`]);
     if (!identifiant) return fail(404, 'Ce produit ne s\'achète pas encore dans l\'application.');
     let remplace: string | null = null;
-    if (p.type === 'abonnement') {
-      const c = await enCours(db, a.auth.uid);
+    if (estAbonnement(p.type)) {
+      const c = await enCours(db, a.auth.uid, p.type);
       if (c?.produit_id === produitId) return fail(409, `Tu as déjà cette formule, jusqu'au ${jour(c.fin)}.`);
       if (c && c.source !== magasin) return fail(409, estMagasin(c.source) ? `Tu as déjà un abonnement pris sur un autre téléphone, jusqu'au ${jour(c.fin)}. Il se gère depuis les abonnements de ce téléphone.` : `Tu as déjà un abonnement, jusqu'au ${jour(c.fin)}. Tu pourras en prendre un autre à ce moment-là.`);
       if (c) remplace = idSeul((await db.query<any>(`SELECT data->>$2 AS x FROM contenus WHERE collection = 'produits' AND id = $1`, [c.produit_id, `${magasin}_id`]))[0]?.x) || null;
@@ -170,7 +174,8 @@ export function registerAbonnementsMagasin({ app, db, fail, acteur, env }: Ctx) 
 
   app.get('/v1/achats/abonnement', async (req) => {
     const a = await acteur(req);
-    const r = await db.query<any>(`SELECT magasin, produit_id, statut, fin, renouvellement, environnement FROM abonnements_magasin WHERE user_id = $1 AND ((statut IN ('actif','grace') AND fin > clock_timestamp()) OR statut = 'suspendu') ORDER BY fin DESC LIMIT 1`, [a.auth.uid]);
+    const type = (req.query as { type?: string }).type === 'boutique' ? 'boutique' : 'abonnement';
+    const r = await db.query<any>(`SELECT m.magasin, m.produit_id, m.statut, m.fin, m.renouvellement, m.environnement FROM abonnements_magasin m WHERE m.user_id = $1 AND ${DE_CE_TYPE} AND ((m.statut IN ('actif','grace') AND m.fin > clock_timestamp()) OR m.statut = 'suspendu') ORDER BY m.fin DESC LIMIT 1`, [a.auth.uid, type]);
     return { abonnement: r[0] ?? null };
   });
 
@@ -191,7 +196,7 @@ export function registerAbonnementsMagasin({ app, db, fail, acteur, env }: Ctx) 
         if (!str(produitMagasin) || !produitMagasin || recu.length > 2000) return fail(400, 'Produit du magasin attendu.');
         const p = await produitDuMagasin(db, 'google', produitMagasin);
         if (!p) return fail(409, 'Cet achat n\'est pas encore relié à un produit de Nkala. Il est gardé : réessaie plus tard.');
-        if (p.data.type === 'abonnement') {
+        if (estAbonnement(p.data.type)) {
           const s = await etatGoogle(env, recu);
           r = await db.tx(q => appliquerAbonnement(q, s, uid, lu));
           if (s.aAccuser && r && r.statut !== 'attente') await accuserAbonnement(env, s);

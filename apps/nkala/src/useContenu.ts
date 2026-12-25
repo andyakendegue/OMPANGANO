@@ -20,10 +20,12 @@ export function useContenus(collections: string[]) {
   const [demo, setDemo] = useState<Record<string, boolean>>({});
   const [chargement, setChargement] = useState(true);
   const cle = collections.join(',');
+  /** Relit une partie des collections sur le serveur (après une modification). */
+  const relire = useCallback(async (quoi: string[]) => { const r = await Promise.all(quoi.map(c => chargerContenu(c, true).then(x => [c, x.lignes] as const))); setRes(x => ({ ...x, ...Object.fromEntries(r) })); }, []);
   useEffect(() => {
     let annule = false;
     Promise.all(collections.map(c => chargerContenu(c).then(r => [c, r.lignes, r.demo] as const))).then(r => { if (!annule) { setRes(Object.fromEntries(r.map(x => [x[0], x[1]]))); setDemo(Object.fromEntries(r.map(x => [x[0], x[2]]))); setChargement(false); } });
     return () => { annule = true; };
   }, [cle]); // eslint-disable-line react-hooks/exhaustive-deps
-  return { res, demo, chargement };
+  return { res, demo, chargement, relire };
 }

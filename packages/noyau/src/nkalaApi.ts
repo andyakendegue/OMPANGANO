@@ -125,7 +125,7 @@ export const verifierCertificat = (numero: string) => api<{ valide: boolean; num
 
 // ------------------------------------------------------------------ contenus d'utilisateurs, annonces, sondages
 export type CollectionUtilisateur = 'annonces' | 'signalements' | 'idees' | 'taxi_demandes' | 'avis' | 'lieux_proposes';
-export const publierContenu = (collection: CollectionUtilisateur, data: Record<string, unknown>) => api<{ id: string; statut: string }>('POST', `/v1/utilisateur/${collection}`, data);
+export const publierContenu = (collection: CollectionUtilisateur, data: Record<string, unknown>) => api<{ id: string; statut: string; /** Lieu publié ou corrigé. */ lieu_id?: string }>('POST', `/v1/utilisateur/${collection}`, data);
 export const mesContenus = (collection: CollectionUtilisateur) => api<Record<string, any>[]>('GET', `/v1/utilisateur/${collection}`);
 export const supprimerContenu = (collection: CollectionUtilisateur, id: string) => api('DELETE', `/v1/utilisateur/${collection}/${id}`);
 export const chargerAnnonces = (categorie?: string, ville?: string) => api<Record<string, any>[]>('GET', `/pub/annonces?${new URLSearchParams({ ...(categorie ? { categorie } : {}), ...(ville ? { ville } : {}) })}`);
@@ -218,7 +218,7 @@ export const adminEcrireParametre = (cle: string, valeur: unknown) => api('PUT',
 export const adminSupervision = () => api<Record<string, any>>('GET', '/v1/admin/supervision');
 export const adminSeries = (jours = 14) => api<Record<string, any>>('GET', `/v1/admin/supervision/series?jours=${jours}`);
 export const adminModeration = (collection?: string) => api<Record<string, any>[]>('GET', `/v1/admin/moderation${collection ? `?collection=${collection}` : ''}`);
-export const adminDecider = (collection: string, id: string, decision: 'publier' | 'refuser', motif?: string, plus?: { verifie?: boolean; retirer?: boolean }) => api('POST', `/v1/admin/moderation/${collection}/${id}`, { decision, motif, ...plus });
+export const adminDecider = (collection: string, id: string, decision: 'publier' | 'refuser', motif?: string, plus?: { retirer?: boolean }) => api('POST', `/v1/admin/moderation/${collection}/${id}`, { decision, motif, ...plus });
 export const adminJournal = () => api<{ id: number; par: string; action: string; cible: string | null; at: string }[]>('GET', '/v1/admin/journal');
 export const adminDroits = (userId?: string) => api<Record<string, any>[]>('GET', `/v1/admin/droits${userId ? `?userId=${encodeURIComponent(userId)}` : ''}`);
 export const adminAccorderDroit = (b: { userId: string; type: string; jours?: number; contenuId?: string; produitId?: string }) => api('POST', '/v1/admin/droits', b);
@@ -250,14 +250,15 @@ export const jouerDuel = (id: string, score: number) => api<Duel>('POST', `/v1/d
 
 // ------------------------------------------------------------------ publicités dans les listes, boutique, notifications
 export const demanderFilPub = (zone: string, n = 3) => api<{ pubs: import('./fil').PubFil[] }>('GET', `/v1/pub/fil?zone=${zone}&n=${n}`);
-export interface Produit { id: string; titre: string; type: 'abonnement' | 'achat' | 'consommable' | 'nkorouna' | 'credit_annonce'; /** Identifiants des magasins (« produit:plan de base » chez Google). */ apple_id?: string; google_id?: string; prix_fcfa?: number; periode?: string; donne_acces?: string[]; nkorouna?: number; prix_nkr?: number; plan_id?: string }
-export const chargerProduits = () => api<{ mode: 'simulation' | 'magasins'; magasins?: Record<Magasin, boolean>; produits: Produit[] }>('GET', '/pub/produits');
+export interface Produit { id: string; titre: string; type: 'abonnement' | 'boutique' | 'achat' | 'consommable' | 'nkorouna' | 'credit_annonce'; /** Type « boutique » : boutiques tenues et alertes par mois. */ boutiques?: number; alertes_mois?: number; /** Identifiants des magasins (« produit:plan de base » chez Google). */ apple_id?: string; google_id?: string; prix_fcfa?: number; periode?: string; donne_acces?: string[]; nkorouna?: number; prix_nkr?: number; plan_id?: string }
+/** Abonnements des boutiques seulement avec `type` ; le reste (formules, Nkorouna, annonces) sans lui. */
+export const chargerProduits = (type?: 'boutique') => api<{ mode: 'simulation' | 'magasins'; magasins?: Record<Magasin, boolean>; produits: Produit[] }>('GET', `/pub/produits${type ? `?type=${type}` : ''}`);
 /** Achats intégrés (abonnementsMagasin.ts) : le serveur relit chaque achat chez Apple ou Google avant d'ouvrir quoi que ce soit. */
 export type Magasin = 'apple' | 'google';
 export interface AbonnementMagasin { magasin: Magasin; produit_id: string; statut: 'actif' | 'grace' | 'suspendu'; fin: string; renouvellement: boolean }
 export const preparerAchat = (magasin: Magasin, produitId: string) => api<{ jeton: string; identifiant: string; type: string; consommable: boolean; remplace: string | null }>('POST', '/v1/achats/preparer', { magasin, produitId });
 export const envoyerAchat = (magasin: Magasin, recu: string, produitMagasin: string) => api<{ ok: true; type: string; produitId: string; fin: string | null; statut: string; deja: boolean }>('POST', '/v1/achats/magasin', { magasin, recu, produitMagasin });
-export const lireAbonnementMagasin = () => api<{ abonnement: AbonnementMagasin | null }>('GET', '/v1/achats/abonnement');
+export const lireAbonnementMagasin = (type: import('./boutiques').TypeAbonnement = 'abonnement') => api<{ abonnement: AbonnementMagasin | null }>('GET', `/v1/achats/abonnement?type=${type}`);
 export const envoyerRecu = (magasin: string, produitId: string, recu: string) => api<{ ok: boolean; produitId: string; type: string }>('POST', '/v1/achats/recu', { magasin, produitId, recu });
 export const enregistrerJetonPush = (jeton: string, plateforme: string) => api('POST', '/v1/push/jeton', { jeton, plateforme });
 // administration : IA, RAG, RunPod, régie, notifications
@@ -449,3 +450,42 @@ export const calculerItineraire = (de: { lat: number; lng: number }, vers: { lat
 // ------------------------------------------------------------------ parties utilisées (totaux sans identité, 24 déc. 2026)
 export const envoyerUsage = (b: { plateforme: import('./usage').PlateformeUsage; equipe: boolean; lignes: import('./usage').LigneUsage[] }) => api<void>('POST', '/pub/usage', b);
 export const adminUsage = (o: { jours: number; plateforme?: string; equipe?: boolean }) => api<import('./usage').TableauUsage>('GET', `/v1/admin/usage?jours=${o.jours}${o.plateforme ? `&plateforme=${o.plateforme}` : ''}${o.equipe ? '&equipe=1' : ''}`);
+
+// ------------------------------------------------------------------ espaces marchands : plans et prix (24 déc. 2026)
+export const chargerEspace = (site: string) => api<import('./espaces').EspaceMarchand>('GET', `/pub/espaces/${encodeURIComponent(site)}`);
+export const chargerPlanATravailler = (site: string) => api<import('./espaces').PlanATravailler>('GET', `/v1/espaces/${encodeURIComponent(site)}/plan`);
+export const enregistrerPlan = (site: string, b: { plan: import('./espaces').PlanEspace; revision: number; envoyer?: boolean }) => api<{ revision: number; statut: import('./espaces').StatutPlan }>('PUT', `/v1/espaces/${encodeURIComponent(site)}/plan`, b);
+/** `id` : produit modifié ; `photo` : chemin d'une photo envoyée, null pour la retirer, absent pour ne rien changer. */
+export const releverProduit = (lieu: string, b: Partial<import('./espaces').SaisieProduit> & { nom: string; id?: string; photo?: string | null; brouillonId?: string }) => api<import('./espaces').ProduitCommerce>('PUT', `/v1/commerces/${encodeURIComponent(lieu)}/produits`, b);
+export const retirerProduit = (lieu: string, id: string) => api<void>('DELETE', `/v1/commerces/${encodeURIComponent(lieu)}/produits/${encodeURIComponent(id)}`);
+// ------------------------------------------------------------------ boutiques des commerçants (24 déc. 2026)
+export const chargerBoutique = (lieu: string) => api<import('./boutiques').BoutiquePublique>('GET', `/pub/boutiques/${encodeURIComponent(lieu)}`);
+/** Boutiques ouvertes et ce qu'elles annoncent en ce moment. */
+export const chargerBoutiques = () => api<{ boutiques: string[]; nouvelles: import('./boutiques').NouvelleBoutique[] }>('GET', '/pub/boutiques');
+export const chercherProduitsPartout = (q: string) => api<import('./espaces').ProduitCommerce[]>('GET', `/pub/produits-commerces?q=${encodeURIComponent(q)}`);
+export const mesBoutiques = () => api<import('./boutiques').MesBoutiques>('GET', '/v1/boutiques');
+export const maBoutique = (lieu: string) => api<import('./boutiques').MaBoutique>('GET', `/v1/boutiques/${encodeURIComponent(lieu)}`);
+export const ouvrirBoutique = (lieu: string) => api<{ ok: true }>('POST', `/v1/boutiques/${encodeURIComponent(lieu)}/ouvrir`, {});
+export const fermerBoutiqueLieu = (lieu: string) => api<{ ok: true }>('POST', `/v1/boutiques/${encodeURIComponent(lieu)}/fermer`, {});
+export const creerCodeBoutique = (lieu: string) => api<{ code: string; expire: string }>('POST', `/v1/boutiques/${encodeURIComponent(lieu)}/code`, {});
+export const rejoindreBoutique = (code: string) => api<{ lieu_id: string; nom: string }>('POST', '/v1/boutiques/rejoindre', { code });
+export const demanderBoutique = (lieu: string, message: string) => api<{ ok: true }>('POST', `/v1/boutiques/${encodeURIComponent(lieu)}/demande`, { message });
+export const quitterBoutique = (lieu: string) => api<{ ok: true }>('POST', `/v1/boutiques/${encodeURIComponent(lieu)}/quitter`, {});
+export const demandesBoutiques = () => api<import('./boutiques').DemandeBoutique[]>('GET', '/v1/boutiques/demandes');
+export const deciderDemandeBoutique = (id: string, b: { accepter: boolean; motif?: string; arreter?: boolean }) => api<{ ok: true }>('POST', `/v1/boutiques/demandes/${encodeURIComponent(id)}`, b);
+export const suivreBoutique = (lieu: string, suivre: boolean) => api<{ suivie: boolean }>('PUT', `/v1/boutiques/${encodeURIComponent(lieu)}/suivre`, { suivre });
+export const modifierFicheBoutique = (lieu: string, b: { description: string; telephone: string; whatsapp: string; horaires: string; photo?: string; brouillonId?: string }) => api<{ ok: true }>('PUT', `/v1/boutiques/${encodeURIComponent(lieu)}/fiche`, b);
+export const publierNouvelle = (lieu: string, b: Pick<import('./boutiques').NouvelleBoutique, 'genre' | 'titre' | 'texte' | 'debut' | 'fin'> & { id?: string; alerter?: boolean; photo?: string | null; brouillonId?: string }) => api<import('./boutiques').NouvelleBoutique>('PUT', `/v1/boutiques/${encodeURIComponent(lieu)}/nouvelles`, b);
+export const retirerNouvelle = (lieu: string, id: string) => api<void>('DELETE', `/v1/boutiques/${encodeURIComponent(lieu)}/nouvelles/${encodeURIComponent(id)}`);
+export const adminBoutiques = () => api<import('./boutiques').BoutiqueAdmin[]>('GET', '/v1/admin/boutiques');
+export const adminAccorderBoutique = (lieu: string, b: { produitId: string; mois: number; motif: 'liquide' | 'offert'; montant?: number }) => api<{ fin: string }>('POST', `/v1/admin/boutiques/${encodeURIComponent(lieu)}/abonnement`, b);
+// ------------------------------------------------------------------ justificatifs scannés (24 déc. 2026)
+export const justificatifsLieu = (lieu: string) => api<import('./justificatifs').Justificatif[]>('GET', `/v1/lieux/${encodeURIComponent(lieu)}/justificatifs`);
+export const ajouterJustificatifs = (lieu: string, b: { genre: import('./justificatifs').GenreJustificatif; fin: string | null; photos: string[]; brouillonId: string }) => api<{ ok: true }>('POST', `/v1/lieux/${encodeURIComponent(lieu)}/justificatifs`, b);
+export const adminJustificatifs = (lieu?: string) => api<import('./justificatifs').JustificatifAdmin[]>('GET', `/v1/admin/justificatifs${lieu ? `?lieu=${encodeURIComponent(lieu)}` : ''}`);
+export const adminVoirJustificatif = (id: string) => api<{ url: string; intact: boolean }>('POST', `/v1/admin/justificatifs/${encodeURIComponent(id)}/voir`, {});
+export const adminDeciderJustificatif = (id: string, b: { action: 'controler' | 'retirer'; motif?: string }) => api<{ ok: true }>('POST', `/v1/admin/justificatifs/${encodeURIComponent(id)}`, b);
+
+export interface PlanAdmin { site_id: string; nom: string; ville: string | null; statut: import('./espaces').StatutPlan; revision: number; version: number; en_ligne: boolean; modifie_le: string; publie_le: string | null }
+export const adminEspaces = () => api<PlanAdmin[]>('GET', '/v1/admin/espaces');
+export const adminDeciderPlan = (site: string, b: { action: 'publier' | 'refuser' | 'retirer'; revision?: number; motif?: string }) => api<{ ok: true }>('POST', `/v1/admin/espaces/${encodeURIComponent(site)}/decision`, b);

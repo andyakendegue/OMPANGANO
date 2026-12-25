@@ -49,8 +49,8 @@ function useSuivi(essai: number): Suivi {
 
 export type Genre = 'lieux' | 'annonces';
 const TITRES: Record<Genre, string> = { lieux: 'Commerces et services', annonces: 'Annonces' };
-export function Explorateur({ genre: g, D, retour, onCarte, onLieu, onAnnonce }: {
-  genre: Genre; D: { cats: Ligne[]; lieux: Ligne[]; catAnn: Ligne[]; deGarde: Map<string, { fin: string }> }; retour: () => void; onCarte: () => void; onLieu: (id: string) => void; onAnnonce: (id: string) => void;
+export function Explorateur({ genre: g, D, retour, onCarte, onItineraire, onLieu, onAnnonce }: {
+  genre: Genre; D: { cats: Ligne[]; lieux: Ligne[]; catAnn: Ligne[]; deGarde: Map<string, { fin: string }> }; retour: () => void; onCarte: () => void; /** Ouvre la carte de Nkala, chemin tracé. */ onItineraire: (id: string) => void; onLieu: (id: string) => void; onAnnonce: (id: string) => void;
 }) {
   const { c } = useTheme();
   const ins = useSafeAreaInsets();
@@ -90,7 +90,6 @@ export function Explorateur({ genre: g, D, retour, onCarte, onLieu, onAnnonce }:
   );
   if (!pos) return <Ecran><Entete titre="Explorer autour de moi" retour={retour} /><Chargement lignes={1} /><T v="petit" style={{ textAlign: 'center' }}>Recherche de votre position…</T></Ecran>;
 
-  const itineraire = () => { if (v) Linking.openURL(Platform.OS === 'ios' ? `http://maps.apple.com/?daddr=${v.point.lat},${v.point.lng}` : `https://www.google.com/maps/dir/?api=1&destination=${v.point.lat},${v.point.lng}`).catch(() => {}); };
   const garde = !!l && estLieu && D.deGarde.has(l.id), ouvert = l && estLieu ? (garde ? true : estOuvert(l.horaires)) : null;
   return (
     <View style={{ flex: 1, backgroundColor: '#170D08', overflow: 'hidden' }}>
@@ -122,7 +121,7 @@ export function Explorateur({ genre: g, D, retour, onCarte, onLieu, onAnnonce }:
         {v.point.approx && <T v="petit">Emplacement approximatif, à 300 m près.</T>}
         <View style={{ flexDirection: 'row', gap: 10 }}>
           <Bouton label={estLieu ? 'Voir la fiche' : 'Voir l\'annonce'} petit onPress={() => (estLieu ? onLieu : onAnnonce)(l.id)} style={{ flex: 1 }} />
-          <Bouton label="Itinéraire" petit variante="ambre" icone="itineraire" onPress={itineraire} style={{ flex: 1 }} />
+          <Bouton label="Itinéraire" petit variante="ambre" icone="itineraire" onPress={() => onItineraire(l.id)} style={{ flex: 1 }} />
         </View>
       </Panneau>}
     </View>

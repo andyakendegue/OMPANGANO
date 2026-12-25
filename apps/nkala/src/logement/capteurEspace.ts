@@ -18,13 +18,18 @@ export interface CapteurEspace {
   /** Explorateur (0.5.0) : grand côté de l'aperçu, et direction de la caméra par rapport au nord (« onNord »). */
   apercu?(long: number): void;
   boussole?(actif: boolean): void;
-  addListener(nom: 'onPose' | 'onImage' | 'onErreur' | 'onNord', f: (e: any) => void): { remove(): void };
+  /** Guide des espaces marchands (0.6.2) : marche sans caméra (« onMarche »), baromètre pendant un changement d'étage (« onAltitude »). */
+  marche?(actif: boolean): void;
+  altitude?(actif: boolean): boolean;
+  addListener(nom: 'onPose' | 'onImage' | 'onErreur' | 'onNord' | 'onMarche' | 'onAltitude', f: (e: any) => void): { remove(): void };
 }
 /** Le suivi a échoué sur ce téléphone : on ne le propose plus avant la réouverture de l'app. */
 let coupe = false;
 
 function charger(): CapteurEspace | null {
-  if (Platform.OS === 'web' || coupe) return null;
+  return Platform.OS === 'web' || coupe ? null : chargerModule();
+}
+function chargerModule(): CapteurEspace | null {
   try {
     // eslint-disable-next-line @typescript-eslint/no-require-imports
     return require('expo-modules-core').requireOptionalNativeModule('NkalaCapture') as CapteurEspace | null;
@@ -32,6 +37,11 @@ function charger(): CapteurEspace | null {
 }
 export function capteurEspace(): { module: CapteurEspace; lidar: boolean } | null {
   try { const module = charger(), e = module?.etat(); return module && e?.suivi ? { module, lidar: e.lidar } : null; } catch { return null; }
+}
+/** Module qui sait suivre la marche, même sur un téléphone sans ARKit ni ARCore. */
+export function capteurMarche(): Required<Pick<CapteurEspace, 'marche' | 'altitude' | 'addListener'>> | null {
+  const m = Platform.OS === 'web' ? null : chargerModule();
+  return m && typeof m.marche === 'function' && typeof m.altitude === 'function' ? m as Required<CapteurEspace> : null;
 }
 /** État du suivi, en attendant au plus 3 s la réponse de Google (Android, premier appel). */
 export async function etatEspace(): Promise<'actif' | 'installer' | 'absent'> {
