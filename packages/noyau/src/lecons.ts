@@ -280,25 +280,51 @@ const codeVariante = (d?: string | null) => {
   if (c.includes('enenga')) return 'enenga';
   return c;
 };
+/** Variétés connues ; toute autre étiquette (« omyènè »…) compte comme commune. */
+const VARIETES_CONNUES = ['orungu', 'nkomi', 'mpongwe', 'galwa', 'enenga', 'adyumba'];
 /**
- * Garde, pour chaque position (colonne « ordre ») d'une leçon, l'exercice de la variante choisie ; à défaut celui sans dialecte (commun),
- * puis celui en orungu, puis le premier. Un auteur peut ainsi donner plusieurs variantes d'un même exercice à la même position.
+ * Variétés les plus proches, dans l'ordre, quand une leçon n'a rien dans la variété de l'apprenant (Capp, 26 déc. 2026) :
+ * orungu et nkomi → mpongwè puis galwa ; enenga → galwa ; adyumba → mpongwè ; galwa ↔ mpongwè.
+ */
+export const VARIETES_PROCHES: Record<string, string[]> = {
+  orungu: ['nkomi', 'mpongwe', 'galwa', 'adyumba', 'enenga'],
+  nkomi: ['orungu', 'mpongwe', 'galwa', 'adyumba', 'enenga'],
+  mpongwe: ['adyumba', 'galwa', 'orungu', 'nkomi', 'enenga'],
+  galwa: ['enenga', 'mpongwe', 'orungu', 'nkomi', 'adyumba'],
+  enenga: ['galwa', 'mpongwe', 'orungu', 'nkomi', 'adyumba'],
+  adyumba: ['mpongwe', 'galwa', 'orungu', 'nkomi', 'enenga'],
+};
+/** En dessous de ce nombre d'exercices dans sa variété, une leçon est complétée par la variété la plus proche. */
+export const MIN_EXERCICES_VARIETE = 6;
+/** Variété d'un exercice : '' pour un exercice commun. */
+const varieteExercice = (d?: string | null) => { const c = codeVariante(d); return VARIETES_CONNUES.includes(c) ? c : ''; };
+/**
+ * Chacun voit d'abord sa variété (Capp, 26 déc. 2026). À chaque position (colonne « ordre ») d'une leçon, on garde l'exercice
+ * de la variété de l'apprenant, sinon le commun, sinon celui de la variété la plus proche. Puis, dans chaque leçon, on ne garde
+ * des autres variétés que la plus proche présente : une leçon ne se vide jamais, et ces exercices restent étiquetés à l'écran.
  */
 export function filtrerVariante<T extends Pick<Exercice, 'lecon_id' | 'ordre' | 'dialecte'>>(exercices: T[], variante: string = VARIANTE_DEFAUT): T[] {
-  const v = codeVariante(variante) || VARIANTE_DEFAUT;
+  const v = varieteExercice(variante) || VARIANTE_DEFAUT;
+  const proches = VARIETES_PROCHES[v] ?? [];
+  const rang = (e: T) => { const d = varieteExercice(e.dialecte); return d === v ? 0 : !d ? 1 : 2 + (proches.indexOf(d) + 1 || proches.length + 1); };
   const groupes = new Map<string, T[]>();
-  const sansOrdre: T[] = [];
+  const choisis: T[] = [];
   for (const e of exercices) {
-    if (e.ordre === null || e.ordre === undefined || Number.isNaN(Number(e.ordre))) { sansOrdre.push(e); continue; }
+    if (e.ordre === null || e.ordre === undefined || Number.isNaN(Number(e.ordre))) { choisis.push(e); continue; }
     const k = `${e.lecon_id}#${Number(e.ordre)}`;
     groupes.set(k, [...(groupes.get(k) ?? []), e]);
   }
-  const choisis: T[] = [];
-  for (const g of groupes.values()) {
-    if (g.length === 1) { choisis.push(g[0]); continue; }
-    choisis.push(g.find(e => codeVariante(e.dialecte) === v) ?? g.find(e => !codeVariante(e.dialecte)) ?? g.find(e => codeVariante(e.dialecte) === VARIANTE_DEFAUT) ?? g[0]);
+  for (const g of groupes.values()) choisis.push(g.reduce((m, e) => (rang(e) < rang(m) ? e : m)));
+  // Autres variétés : seulement la plus proche présente dans la leçon, et seulement si la leçon a trop peu d'exercices
+  // dans la variété de l'apprenant (tant que ses versions ne sont pas toutes validées).
+  const meilleure = new Map<string, number>(), siens = new Map<string, number>();
+  for (const e of choisis) {
+    const r = rang(e);
+    if (r === 0) siens.set(e.lecon_id, (siens.get(e.lecon_id) ?? 0) + 1);
+    if (r >= 2) meilleure.set(e.lecon_id, Math.min(meilleure.get(e.lecon_id) ?? Infinity, r));
   }
-  const garde = new Set<T>([...choisis, ...sansOrdre]);
+  const completer = (l: string) => (siens.get(l) ?? 0) < MIN_EXERCICES_VARIETE;
+  const garde = new Set<T>(choisis.filter(e => rang(e) < 2 || (completer(e.lecon_id) && rang(e) === meilleure.get(e.lecon_id))));
   return exercices.filter(e => garde.has(e));
 }
 

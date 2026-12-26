@@ -90,7 +90,9 @@ export const libelleDialecte = (d?: string | null) => { const k = (d ?? '').toLo
  */
 function Provenance({ ex }: { ex: Exercice }) {
   const { c } = useTheme();
-  if (!ex.dialecte || ex.type === 'jouer') return null;
+  const { prefs } = usePrefs();
+  // L'étiquette ne sert que pour une autre variété que celle de l'apprenant.
+  if (!ex.dialecte || ex.type === 'jouer' || libelleDialecte(ex.dialecte) === libelleDialecte(prefs.variante || 'orungu')) return null;
   return <T v="petit" style={{ color: c.discret, textAlign: 'center' }}>{libelleDialecte(ex.dialecte)}</T>;
 }
 /** Conseil culturel en bulle. */

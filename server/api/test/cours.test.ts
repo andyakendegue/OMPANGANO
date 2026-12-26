@@ -42,6 +42,28 @@ test('variante : celle de l\'apprenant, sinon commune, sinon orungu', () => {
   assert.deepEqual(filtrerVariante(l).map(e => e.id), ['a-or', 'b', 'c-or']);
   assert.deepEqual(filtrerVariante(l, 'nkomi').map(e => e.id), ['a-or', 'b', 'c-co']);
 });
+test('variante : chacun voit d\'abord la sienne ; sinon une seule variété proche, et la leçon ne se vide jamais (26 déc. 2026)', () => {
+  // Leçon comme emeno-l11 aujourd'hui : un écran commun, puis 6 exercices mpongwè et 3 galwa à des positions différentes.
+  const mp = [2, 4, 6, 8, 10, 12].map(o => ex({ id: `mp${o}`, ordre: o, dialecte: 'mpongwe' }));
+  const ga = [3, 5, 7].map(o => ex({ id: `ga${o}`, ordre: o, dialecte: 'galwa' }));
+  const l: Exercice[] = [ex({ id: 'intro', ordre: 1, type: 'cours' }), ...mp, ...ga, ex({ id: 'om', ordre: 20, dialecte: 'omyènè' })];
+  const ids = (v: string, liste = l) => filtrerVariante(liste, v).map(e => e.id).sort();
+  const avec = (...x: Exercice[]) => ['intro', 'om', ...x.map(e => e.id)].sort();
+  assert.deepEqual(ids('mpongwe'), avec(...mp), 'le mpongwè sans le galwa ; « omyènè » compte comme commun');
+  assert.deepEqual(ids('galwa'), avec(...ga, ...mp), 'trop peu de galwa (3) : complété par le mpongwè, le plus proche');
+  assert.deepEqual(ids('orungu'), avec(...mp), 'rien en orungu : le mpongwè, le plus proche, et pas le galwa');
+  assert.deepEqual(ids('nkomi'), ids('orungu'));
+  assert.deepEqual(ids('enenga'), avec(...ga), 'enenga : le galwa, le plus proche');
+  assert.deepEqual(ids('adyumba'), avec(...mp));
+  // Une version orungu validée se range à la même position que l'exercice d'origine.
+  const or = [2, 4, 6].map(o => ex({ id: `or${o}`, ordre: o, dialecte: 'orungu' }));
+  assert.deepEqual(ids('orungu', [...l, ...or]), avec(...or, mp[3], mp[4], mp[5]), 'versions en cours : orungu là où elles existent, le mpongwè ailleurs');
+  assert.deepEqual(ids('mpongwe', [...l, ...or]), avec(...mp));
+  const toutes = [...l, ...[2, 4, 6, 8, 10, 12, 3].map(o => ex({ id: `or${o}`, ordre: o, dialecte: 'orungu' }))];
+  assert.deepEqual(ids('orungu', toutes), avec(...[2, 4, 6, 8, 10, 12, 3].map(o => ex({ id: `or${o}` }))), 'assez d\'orungu : plus d\'autre variété');
+  // Une leçon sans exercice commun ni de sa variété garde quand même ses exercices.
+  assert.equal(filtrerVariante([ex({ id: 'g', ordre: 1, dialecte: 'galwa' })], 'orungu').length, 1);
+});
 test('carnet de mots et dialogue', () => {
   const m = motsDesExercices([ex({ mot_myene: 'Mbolo', mot_francais: 'Bonjour' }), ex({ mot_myene: 'mbolo', mot_francais: 'Bonjour' }), ex({ mot_myene: 'A ___ B', mot_francais: 'trou' }), ex({ type: 'proverbe', mot_myene: 'P', mot_francais: 'p' })]);
   assert.deepEqual(m.map(x => x.mot), ['Mbolo']);
