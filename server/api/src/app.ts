@@ -694,6 +694,8 @@ export async function buildApp(deps: Deps): Promise<FastifyInstance> {
       if (body.completedChallenges !== undefined) set('completed_challenges', JSON.stringify(body.completedChallenges || []));
       const rest = cleanData(body, [...PROTECTED_USER_FIELDS, 'email', 'createdAt', 'sessionsRevoqueesAvant', ...CHAMPS_ACCORDS]);
       if (Object.keys(rest).length) set('data', JSON.stringify({ ...cur.data, ...rest }));
+      // Date de naissance changée par un administrateur (seul chemin pour un mineur) : gardée au journal.
+      if ('birthDate' in rest && rest.birthDate !== cur.data?.birthDate) await journaliserAdmin(q, a.auth.uid, 'date_naissance_modifiee', id, { avant: cur.data?.birthDate ?? null, apres: rest.birthDate });
       if (sets.length) await q.query(`UPDATE users SET ${sets.join(', ')} WHERE id = $1`, vals);
       if (body.role !== undefined) {
         if (body.role === 'admin') {
@@ -1056,6 +1058,8 @@ export async function buildApp(deps: Deps): Promise<FastifyInstance> {
       return { rejet: 'ancien', message: "Cette version est plus ancienne que celle du serveur : écriture ignorée. Rechargez les données avant de modifier." };
     }
     const data = cleanData(body);
+    // Clans et villages : « Ôrungu » (ancienne écriture) les cachait à l'inscription, qui cherche « Orungu » (migration 035).
+    if (OPEN_CREATE.includes(table) && data.tribe === 'Ôrungu') data.tribe = 'Orungu';
     if (table === 'items') {
       await q.query(
         `INSERT INTO items (id, source_ref, dialect, category, status, data) VALUES ($1,$2,$3,$4,$5,$6)

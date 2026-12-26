@@ -74,6 +74,8 @@ function messageAndroid(e: any): string | null {
   if (code === 'PLAY_SERVICES_NOT_AVAILABLE') return 'Les services Google Play sont absents ou à mettre à jour sur ce téléphone.';
   if (code === '10' || code === 'DEVELOPER_ERROR') return 'La connexion Google n\'est pas encore autorisée pour cette version de Nkala. Réessaie un peu plus tard.';
   if (code === '7' || code === 'NETWORK_ERROR') return 'Pas de connexion Internet. Vérifie ta connexion et réessaie.';
+  // Sans code : message déjà écrit pour la personne (Firebase, lecture du profil).
+  if (!code && e?.message) return String(e.message);
   return 'Connexion Google impossible. Réessaie.';
 }
 
@@ -127,7 +129,7 @@ function GoogleWeb({ surErreur }: Props) {
   return (
     <>
       <Pressable style={[s.bouton, !!etape && { opacity: 0.6 }]} disabled={!!etape}
-        onPress={async () => { setEtape('google'); surErreur(null); try { await googleWeb(); setEtape('profil'); } catch (e) { setEtape(null); surErreur((e as Error).message); } }}>
+        onPress={async () => { setEtape('google'); surErreur(null); try { setEtape((await googleWeb()) ? 'profil' : null); } catch (e) { setEtape(null); surErreur((e as Error).message); } }}>
         <Text style={s.texte}>Continuer avec Google</Text>
       </Pressable>
       <Attente etape={etape} />

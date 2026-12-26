@@ -84,11 +84,11 @@ export function Onenji() {
     case 'certificats': return <MesCertificats retour={pile.retour} ouvrir={id => { const p = D.parcours.find(x => x.id === id); if (p) pile.pousser({ t: 'certificat', parcours: p }); }} />;
     case 'test': return <AvantCours retour={pile.retour}><TestFlux D={D} pile={pile} /></AvantCours>;
     case 'resultatTest': return <ResultatTest D={D} pile={pile} />;
-    case 'revision': return <Revision D={D} pile={pile} />;
+    case 'revision': return <AvantCours retour={pile.retour}><Revision D={D} pile={pile} /></AvantCours>;
     case 'controle': {
       const unite = D.unites.find(u => u.id === e.unite.id)!;
       const ids = D.lecons.filter(l => l.unite_id === unite.id).map(l => l.id);
-      return <ControleFlux unite={unite} exercices={D.exercices.filter(x => ids.includes(x.lecon_id))} pile={pile} parcoursId={e.parcoursId} />;
+      return <AvantCours retour={pile.retour}><ControleFlux unite={unite} exercices={D.exercices.filter(x => ids.includes(x.lecon_id))} pile={pile} parcoursId={e.parcoursId} /></AvantCours>;
     }
     case 'finUnite': {
       // Carte « unité suivante » (maquettes du 10 nov.) : elle ouvre directement sa première leçon.

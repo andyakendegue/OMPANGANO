@@ -9,7 +9,7 @@ import { createPgliteDb, runMigrations, type Db } from '../src/db.ts';
 import { fusionnerComptes } from '../src/comptes.ts';
 import { exporterDonnees, purgerDonnees, supprimerCompte } from '../src/donnees.ts';
 import type { MediaStorage } from '../src/storage.ts';
-import { validerOrigine, VERSION_ACCORDS, type FormOrigine } from '../../../packages/noyau/src/accords.ts';
+import { ethnieMyene, nomSaisi, validerOrigine, VERSION_ACCORDS, type FormOrigine } from '../../../packages/noyau/src/accords.ts';
 
 let db: Db, app: FastifyInstance;
 const verify: TokenVerifier = async token => userFromClaims(JSON.parse(Buffer.from(token, 'base64url').toString()));
@@ -143,4 +143,60 @@ test('migration 027 : ancienne origine mise de côté, proposée à la personne 
   assert.ok(!JSON.stringify((await call('GET', '/v1/users', ADMIN)).body).includes('origine_a_confirmer'));
   assert.equal((await call('DELETE', '/v1/me/origine', tok('ancien'))).status, 200);
   assert.equal((await brut('ancien')).origine_a_confirmer, null);
+});
+
+test('clan du père inconnu : « Je ne sais pas » suffit pour les clans et le village', async () => {
+  const t = await inscrit('npere');
+  const r = await call('POST', '/v1/me/origine', t, { ...origine, ethnie: 'Orungu', clanPaternel: 'Je ne sais pas', clanMaternel: 'Je ne sais pas', village: 'Je ne sais pas', variete: 'orungu' });
+  assert.equal(r.status, 200, JSON.stringify(r.body)); assert.equal(r.body.paternalClan, 'Je ne sais pas'); assert.ok(r.body.accordOrigine);
+});
+
+test('clans orungu : visibles malgré l\'ancienne écriture (migration 035, puis à chaque écriture)', async () => {
+  const sql = readFileSync(new URL('../../migrations/035_orungu.sql', import.meta.url), 'utf8');
+  await db.query(`INSERT INTO clans (id, data) VALUES ('clo','{"name":"Abulya","tribe":"Ôrungu"}'), ('clg','{"name":"Avondo","tribe":"Galoa"}')`);
+  await db.query(`INSERT INTO villages (id, data) VALUES ('vio','{"name":"V","tribe":"Ôrungu","clan":"Abulya"}')`);
+  await call('GET', '/v1/me', tok('orv')); await db.query(`UPDATE users SET origine_a_confirmer = '{"tribe":"Ôrungu","paternalClan":"Abulya"}' WHERE id = 'orv'`);
+  for (let i = 0; i < 2; i++) for (const o of sql.replace(/--.*$/gm, '').split(/;\s*$/m).map(x => x.trim()).filter(Boolean)) await db.query(o);
+  const c = await db.query<any>(`SELECT id, data FROM clans WHERE id IN ('clo','clg') ORDER BY id`);
+  assert.deepEqual(c.map(x => x.data), [{ name: 'Avondo', tribe: 'Galoa' }, { name: 'Abulya', tribe: 'Orungu' }]);
+  assert.equal((await db.query<any>(`SELECT data FROM villages WHERE id = 'vio'`))[0].data.tribe, 'Orungu');
+  assert.deepEqual((await brut('orv')).origine_a_confirmer, { tribe: 'Orungu', paternalClan: 'Abulya' });
+  const r = await call('PUT', '/v1/clans/clan_neuf', await inscrit('neuf'), { id: 'clan_neuf', name: 'Neuf', tribe: 'Ôrungu' });
+  assert.ok(r.status < 300, JSON.stringify(r.body)); assert.equal(r.body.tribe, 'Orungu');
+});
+
+test('nom écrit à la main : réponse inconnue, nom déjà connu, nom nouveau', () => {
+  assert.equal(ethnieMyene('Ôrungu'), 'Orungu'); assert.equal(ethnieMyene('Autre pays'), undefined);
+  assert.deepEqual(nomSaisi(' je ne  sais pas ', ['A']), { nom: 'Je ne sais pas', nouveau: false });
+  assert.deepEqual(nomSaisi('aguekaza', ['Aguékaza']), { nom: 'Aguékaza', nouveau: false });
+  assert.deepEqual(nomSaisi('Neuf', ['Aguékaza']), { nom: 'Neuf', nouveau: true });
+  assert.deepEqual(nomSaisi('  ', ['A']), { nom: '', nouveau: false });
+});
+
+test('date de naissance d\'un mineur inscrit : seulement par un administrateur, gardée au journal', async () => {
+  const t = tok('mdate'); const enfant = { ...adulte, dateNaissance: '2015-01-01', signature: 'Marie', accordCompte: true, parent: { nom: 'Marie', lien: 'mère', contact: '+241' } };
+  assert.equal((await call('POST', '/v1/me/inscription', t, enfant)).status, 200);
+  const r = await call('POST', '/v1/me/inscription', t, { ...enfant, dateNaissance: '1990-01-01' });
+  assert.equal(r.status, 403); assert.match(r.body.error, /le parent contacte/);
+  assert.equal((await call('POST', '/v1/me/inscription', t, enfant)).status, 200, 'mêmes accords redonnés : accepté');
+  // Compte d'avant les accords : PATCH ignoré aussi
+  await call('GET', '/v1/me', tok('mvieux')); await db.query(`UPDATE users SET data = data || '{"registrationCompleted":true,"birthDate":"2014-02-02"}' WHERE id = 'mvieux'`);
+  assert.equal((await call('PATCH', '/v1/me', tok('mvieux'), { birthDate: '1980-01-01' })).body.birthDate, '2014-02-02');
+  assert.equal((await call('PATCH', '/v1/users/mdate', ADMIN, { birthDate: '2007-01-01' })).status, 200);
+  assert.equal((await brut('mdate')).data.birthDate, '2007-01-01');
+  assert.equal((await db.query(`SELECT 1 FROM journal_admin WHERE action = 'date_naissance_modifiee' AND cible = 'mdate'`)).length, 1);
+});
+
+test('migration 036 : noms de clans corrigés, doublons retirés, réponses suivies', async () => {
+  const sql = readFileSync(new URL('../../migrations/036_noms_clans.sql', import.meta.url), 'utf8');
+  await db.query(`INSERT INTO clans (id, data, created_at) VALUES ('n1','{"name":"Aguekaza","tribe":"Mpongwè"}', now() - interval '3 days'), ('n2','{"name":"Aguékaza","tribe":"Mpongwè"}', now() - interval '2 days'),
+    ('n3','{"name":"𝐴𝑘𝑒𝑘𝑎𝑧𝑎/ 𝑎𝑘𝑒𝑘𝑜𝑤𝑎","tribe":"Mpongwè"}', now() - interval '1 day'), ('n4','{"name":"Avanji","tribe":"Orungu"}', now() - interval '5 days'), ('n5','{"name":"Clan avangi","tribe":"Orungu"}', now()), ('n6','{"name":"Avange","tribe":"Orungu"}', now())`);
+  await db.query(`INSERT INTO villages (id, data) VALUES ('nv','{"name":"X","clan":"Aguékaza","tribe":"Mpongwè"}')`);
+  await call('GET', '/v1/me', tok('nclan')); await db.query(`UPDATE users SET data = data || '{"paternalClan":"Avange"}', origine_a_confirmer = '{"maternalClan":"Aguekaza"}' WHERE id = 'nclan'`);
+  for (let i = 0; i < 2; i++) await db.tx(async q => { for (const o of sql.replace(/--.*$/gm, '').split(/;\s*$/m).map(x => x.trim()).filter(Boolean)) await q.query(o); });
+  const vivants = (await db.query<any>(`SELECT data->>'name' AS n FROM clans WHERE deleted_at IS NULL AND id IN ('n1','n2','n3','n4','n5','n6','clan_agenkowa') ORDER BY 1`)).map(r => r.n);
+  assert.deepEqual(vivants, ['Agekaza', 'Agenkowa', 'Avangue', 'Avanji']);
+  assert.equal((await db.query<any>(`SELECT id FROM clans WHERE deleted_at IS NULL AND data->>'name' = 'Agekaza'`))[0].id, 'n1', 'la plus ancienne reste');
+  assert.equal((await db.query<any>(`SELECT data FROM villages WHERE id = 'nv'`))[0].data.clan, 'Agekaza');
+  const u = await brut('nclan'); assert.equal(u.data.paternalClan, 'Avangue'); assert.equal(u.origine_a_confirmer.maternalClan, 'Agekaza');
 });

@@ -6,7 +6,7 @@ import { useTheme } from './Prefs';
 export function CaseAccord({ texte, coche, onChange, obligatoire }: { texte: string; coche: boolean; onChange: (v: boolean) => void; obligatoire?: boolean }) {
   const { c } = useTheme();
   return (
-    <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: coche }} accessibilityLabel={texte} onPress={() => onChange(!coche)}
+    <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: coche }} aria-checked={coche} accessibilityLabel={texte} onPress={() => onChange(!coche)}
       style={{ flexDirection: 'row', gap: 12, alignItems: 'flex-start', paddingVertical: 8, minHeight: 44 }}>
       <View style={{ width: 24, height: 24, borderRadius: 6, borderWidth: 2, borderColor: coche ? c.accent : c.discret, backgroundColor: coche ? c.accent : 'transparent', alignItems: 'center', justifyContent: 'center' }}>
         {coche && <T v="petit" couleur={c.surAccent} style={{ fontWeight: '900', lineHeight: 20 }}>✓</T>}

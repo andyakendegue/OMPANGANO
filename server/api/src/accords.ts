@@ -18,6 +18,8 @@ const CHAMPS_SIGNES = ['birthDate', 'legalGuardianName', 'electronicSignature', 
 const CHAMP_ACCORD: Record<string, TypeAccord> = { dataUsageAccepted: 'ia', consentVoiceUsage: 'voix', consentImageUsage: 'image' };
 /** PATCH d'un compte qui a donné ses accords : un retrait (false) est suivi, un accord (true) est ignoré, il se signe. */
 export async function filtrerPatchAccords(q: Queryable, uid: string, data: Record<string, unknown>, corps: Record<string, unknown>): Promise<Record<string, unknown>> {
+  // Date d'un mineur : seul un administrateur la change (Capp, 26 déc. 2026), aussi pour les comptes d'avant les accords.
+  if (dateFigee(data) && 'birthDate' in corps) { const { birthDate: _, ...r } = corps; corps = r; }
   if (!data?.accordsVersion) return corps;
   const garde = { ...corps };
   for (const k of CHAMPS_SIGNES) delete garde[k];
@@ -27,6 +29,9 @@ export async function filtrerPatchAccords(q: Queryable, uid: string, data: Recor
 /** Origine de l'auteur recopiée par les anciennes versions de l'app dans chaque contribution : jamais enregistrée. */
 export const ORIGINE_CONTRIBUTION = ['userTribe', 'userPaternalClan', 'userMaternalClan'];
 
+/** Compte déjà inscrit d'un mineur (ou d'âge inconnu) : sa date de naissance ne change que par un administrateur, à la demande du parent. */
+export const dateFigee = (d?: Record<string, any> | null) => !!d?.registrationCompleted && !!d?.birthDate && estMineur(d.birthDate);
+export const MESSAGE_DATE_MINEUR = "Avant 18 ans, la date de naissance ne se change pas ici : le parent contacte l'équipe Nkala, qui la corrige.";
 export const MESSAGE_ACCORD_PARENT = "Avant 18 ans, l'accord d'un parent est nécessaire. Mets Nkala à jour, puis complète l'inscription avec lui.";
 async function donner(q: Queryable, uid: string, type: TypeAccord, version: string, mineur: boolean, signataire: string, qualite: string | null) {
   await retirer(q, uid, type);
@@ -60,6 +65,7 @@ export function registerAccords({ app, db, fail, ensureUser, notify }: Ctx, majS
     const signataire = f.signature.trim();
     const row = await db.tx(async q => {
       const u = await compte(q, req), uid = req.auth!.uid;
+      if (dateFigee(u.data) && f.dateNaissance !== String(u.data.birthDate).slice(0, 10)) fail(403, MESSAGE_DATE_MINEUR);
       await q.query(`UPDATE users SET data = data || $2::jsonb WHERE id = $1`, [uid, JSON.stringify(profilDepuisInscription(f))]);
       await donner(q, uid, 'conditions', VERSION_ACCORDS, mineur, signataire, qualite);
       await donner(q, uid, 'ia', VERSION_ACCORDS, mineur, signataire, qualite);

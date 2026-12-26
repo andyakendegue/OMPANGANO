@@ -77,8 +77,17 @@ export const REPONSES_ETHNIE: [string, string][] = [
 ];
 /** Champs du profil qui disent l'origine : écrits par la seule route de l'accord. */
 export const CHAMPS_ORIGINE = ['tribe', 'paternalClan', 'maternalClan', 'villageOfOrigin', 'accordOrigine'] as const;
-/** Ethnie myènè connue, sinon undefined (réponse absente, autre communauté, autre pays, ne sait pas). */
-export const ethnieMyene = (t?: string | null): TribeName | undefined => MYENE_TRIBES.find(x => x === t);
+/** Ethnie myènè connue, sinon undefined (réponse absente, autre communauté, autre pays, ne sait pas). « Ôrungu » : ancienne écriture. */
+export const ethnieMyene = (t?: string | null): TribeName | undefined => (t === 'Ôrungu' ? 'Orungu' : MYENE_TRIBES.find(x => x === t));
+
+const cleNom = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[’‘]/g, "'").replace(/\s+/g, ' ').trim().toLowerCase();
+/** Clan ou village écrit à la main : « je ne sais pas » reste cette réponse, un nom déjà dans la liste reprend celui de la liste, sinon il est nouveau. */
+export function nomSaisi(texte: string, liste: string[]): { nom: string; nouveau: boolean } {
+  const nom = texte.replace(/\s+/g, ' ').trim(), cle = cleNom(nom);
+  if (['je ne sais pas', 'non precise', 'inconnu'].includes(cle)) return { nom: INCONNU, nouveau: false };
+  const connu = liste.find(x => cleNom(x) === cle);
+  return connu ? { nom: connu, nouveau: false } : { nom, nouveau: !!nom };
+}
 /** Variétés proposées aux cours. */
 export const VARIETES_COURS = ['orungu', 'mpongwe', 'galwa', 'nkomi', 'enenga', 'adyumba'];
 /** Variété des cours d'une ethnie (les cours écrivent « galwa », les fiches « galoa »). */

@@ -32,11 +32,16 @@ export interface FormInscription {
 
 const dateValide = (d: string) => /^\d{4}-\d{2}-\d{2}$/.test(d) && !Number.isNaN(Date.parse(d)) && new Date(d).toISOString().slice(0, 10) === d;
 
+/** Date de naissance absente, incomplète, future ou impossible (null = valide). */
+export const erreurNaissance = (d: string, maintenant = Date.now()): string | null =>
+  (!dateValide(d) || Date.parse(d) > maintenant || Date.parse(d) < Date.parse('1900-01-01') ? 'Écris la date de naissance complète : jour, mois et année (JJ/MM/AAAA).' : null);
+
 /** Premier message d'erreur (null = valide). Même règle dans l'app et sur le serveur. */
 export function validerInscription(f: FormInscription, maintenant = Date.now()): string | null {
   if (!f.nomComplet.trim()) return 'Le nom complet est obligatoire.';
   if (!f.contact.trim()) return 'Un contact (téléphone, WhatsApp ou e-mail) est obligatoire.';
-  if (!dateValide(f.dateNaissance) || Date.parse(f.dateNaissance) > maintenant || Date.parse(f.dateNaissance) < Date.parse('1900-01-01')) return 'Indique la date de naissance au format AAAA-MM-JJ.';
+  const naissance = erreurNaissance(f.dateNaissance, maintenant);
+  if (naissance) return naissance;
   if ([f.nomComplet, f.contact, f.signature, f.parent?.nom ?? '', f.parent?.lien ?? '', f.parent?.contact ?? ''].some(x => x.length > 200)) return 'Réponse trop longue (200 caractères au plus).';
   if (estMineur(f.dateNaissance, maintenant)) {
     if (!f.parent?.nom.trim() || !f.parent.lien.trim() || !f.parent.contact.trim()) return "Avant 18 ans, un parent ou représentant légal donne son nom, son lien avec l'enfant et son contact.";

@@ -1,17 +1,19 @@
 /**
  * Avant le premier cours : ethnie, clans, village et accord écrit (décision de Capp, 23 déc. 2026).
- * Sans cet accord, les cours ne s'ouvrent pas ; le reste de Nkala reste ouvert. Un invité ne donne que la variété à apprendre.
+ * Une fenêtre par question (Etapes.tsx, 26 déc. 2026). Sans cet accord, les cours ne s'ouvrent pas ; le reste de Nkala reste ouvert. Un invité ne donne que la variété à apprendre.
  */
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { View } from 'react-native';
 import {
   ACCORD_ORIGINE_INTRO, ACCORD_ORIGINE_LIMITES, ACCORD_ORIGINE_USAGES, accordParentRequis, ajouterClan, ajouterVillage, enregistrerOrigine, estMineur, ethnieMyene, JE_NE_SAIS_PAS, lireCollection,
-  MYENE_TRIBES, origineAConfirmer, origineRepondue, REPONSES_ETHNIE, retirerOrigine, TEXTES_ACCORDS, validerOrigine, varieteDeLEthnie, VARIETES_COURS,
+  MYENE_TRIBES, nomSaisi, origineAConfirmer, origineRepondue, REPONSES_ETHNIE, retirerOrigine, TEXTES_ACCORDS, validerOrigine, varieteDeLEthnie, VARIETES_COURS,
   type ClanRegistry, type FormOrigine, type VillageRegistry,
 } from '@nkala/noyau';
+import { useCacherAssistant } from './Assistant';
 import { useAuth } from './AuthProvider';
 import { CaseAccord, ChampTitre, Puces } from './CaseAccord';
-import { Bouton, Carte, Chargement, Ecran, Entete, Puce, T, useToast } from './kit';
+import { DECORS, EnSavoirPlus, Essentiel, Etapes, LienTexte, Reponses, type Etape } from './Etapes';
+import { Bouton, Chargement, Ecran, Entete, Puce, T, useToast } from './kit';
 import { libelleDialecte } from './OnenjiLecon';
 import { usePrefs } from './Prefs';
 
@@ -19,31 +21,34 @@ const NP = JE_NE_SAIS_PAS;
 
 export function AvantCours({ retour, children }: { retour: () => void; children: React.ReactNode }) {
   const { profil } = useAuth();
-  const { prefs } = usePrefs();
-  if (profil ? origineRepondue(profil) : prefs.varianteChoisie) return <>{children}</>;
-  return profil ? <Questions retour={retour} /> : <VarieteInvite retour={retour} />;
+  const { prefs, regler } = usePrefs();
+  const repondu = !!profil && origineRepondue(profil);
+  // Nouveau téléphone : la variété n'est gardée que sur l'appareil. Elle vient de l'ethnie donnée, sinon elle est redemandée.
+  const connue = repondu ? ethnieMyene(profil.tribe) : undefined;
+  const aReprendre = connue && !prefs.varianteChoisie ? varieteDeLEthnie(connue) : null;
+  useEffect(() => { if (aReprendre) regler({ variante: aReprendre, varianteChoisie: true }); }, [aReprendre, regler]);
+  if (aReprendre) return <Ecran><Chargement /></Ecran>;
+  if (profil && !repondu) return <Questions retour={retour} />;
+  return prefs.varianteChoisie ? <>{children}</> : <VarieteInvite retour={retour} />;
 }
 
 const Varietes = ({ valeur, onChange }: { valeur: string; onChange: (v: string) => void }) => (
-  <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{VARIETES_COURS.map(v => <Puce key={v} label={libelleDialecte(v)} actif={valeur === v} onPress={() => onChange(v)} />)}</View>
+  <Reponses valeurs={VARIETES_COURS.map(v => [v, libelleDialecte(v)] as [string, string])} actif={valeur} onChoix={onChange} couleur={DECORS.lagune[1]} />
 );
 
 function VarieteInvite({ retour }: { retour: () => void }) {
+  useCacherAssistant();
   const { regler } = usePrefs();
   const [v, setV] = useState('');
-  return (
-    <Ecran bas={40}>
-      <Entete titre="Avant ton premier cours" retour={retour} recherche={false} />
-      <T v="corps">Le myènè a plusieurs variétés. Laquelle veux-tu apprendre ?</T>
-      <Varietes valeur={v} onChange={setV} />
-      <T v="petit">Ce choix reste sur ce téléphone. Tu peux le changer dans « Ma variante ».</T>
-      <Bouton label="Continuer" variante="ambre" desactive={!v} onPress={() => regler({ variante: v, varianteChoisie: true })} />
-    </Ecran>
-  );
+  return <Etapes onQuitter={retour} onFin={() => regler({ variante: v, varianteChoisie: true })} etapes={[{
+    cle: 'variete', images: ['pirogue'], couleurs: DECORS.lagune, titre: 'Quel myènè veux-tu apprendre ?', texte: 'Il a plusieurs variétés. Tu pourras changer dans « Ma variante ».',
+    contenu: <Varietes valeur={v} onChange={setV} />, verifier: () => (v ? null : 'Choisis une variété.'), bouton: 'C\'est parti',
+  }]} />;
 }
 
 function Questions({ retour }: { retour: () => void }) {
-  const { profil, recharger } = useAuth();
+  useCacherAssistant();
+  const { profil, appliquerProfil } = useAuth();
   const { regler } = usePrefs();
   const toast = useToast();
   const mineur = estMineur(profil?.birthDate);
@@ -51,6 +56,7 @@ function Questions({ retour }: { retour: () => void }) {
   const [ancien, setAncien] = useState(false);
   const [clans, setClans] = useState<ClanRegistry[]>([]);
   const [villages, setVillages] = useState<VillageRegistry[]>([]);
+  const [listes, setListes] = useState<'charge' | 'pret' | 'erreur'>('charge');
   const [ethnie, setEthnie] = useState('');
   const [pere, setPere] = useState({ ethnie: '', clan: '', nouveau: false });
   const [mere, setMere] = useState({ ethnie: '', clan: '', nouveau: false });
@@ -63,15 +69,20 @@ function Questions({ retour }: { retour: () => void }) {
   const myene = ethnieMyene(ethnie);
 
   const choisirEthnie = (v: string) => {
+    if (v === ethnie) return; // toucher de nouveau la même réponse n'efface pas les clans et le village
     setEthnie(v);
     const m = ethnieMyene(v);
     setVariete(m ? varieteDeLEthnie(m) : '');
     setPere({ ethnie: m ?? '', clan: '', nouveau: false }); setMere({ ethnie: m ?? '', clan: '', nouveau: false }); setVillage({ nom: '', nouveau: false });
   };
 
+  const chargerListes = useCallback(() => {
+    setListes('charge');
+    Promise.all([lireCollection<ClanRegistry>('clans'), lireCollection<VillageRegistry>('villages')])
+      .then(([c, v]) => { setClans(c); setVillages(v); setListes('pret'); }).catch(() => setListes('erreur'));
+  }, []);
   useEffect(() => {
-    lireCollection<ClanRegistry>('clans').then(setClans).catch(() => {});
-    lireCollection<VillageRegistry>('villages').then(setVillages).catch(() => {});
+    chargerListes();
     // Réponses de l'ancienne inscription : proposées, jamais reprises sans l'accord.
     origineAConfirmer().then(({ origine: o }) => {
       if (!o) return;
@@ -79,12 +90,12 @@ function Questions({ retour }: { retour: () => void }) {
       const m = ethnieMyene(o.tribe);
       if (!m) return;
       setEthnie(m); setVariete(varieteDeLEthnie(m));
-      setPere({ ethnie: m, clan: o.paternalClan ?? '', nouveau: false }); setMere({ ethnie: m, clan: o.maternalClan ?? '', nouveau: false }); setVillage({ nom: o.villageOfOrigin ?? '', nouveau: false });
+      setPere({ ethnie: m, clan: ancienne(o.paternalClan), nouveau: false }); setMere({ ethnie: m, clan: ancienne(o.maternalClan), nouveau: false }); setVillage({ nom: ancienne(o.villageOfOrigin), nouveau: false });
     }).catch(() => {}).finally(() => setPret(true));
-  }, []);
+  }, [chargerListes]);
 
   const villagesProposes = useMemo(() => {
-    const l = villages.filter(v => v.tribe === myene);
+    const l = villages.filter(v => ethnieMyene(v.tribe) === myene);
     const duClan = l.filter(v => v.clan === pere.clan);
     return (duClan.length ? duClan : l).slice(0, 60).map(v => v.name);
   }, [villages, myene, pere.clan]);
@@ -95,90 +106,112 @@ function Questions({ retour }: { retour: () => void }) {
   );
 
   const valider = async () => {
-    const f: FormOrigine = { ethnie, clanPaternel: myene ? pere.clan : '', clanMaternel: myene ? mere.clan : '', village: myene ? village.nom : '', variete, accord, signature };
+    // Un nom écrit à la main qui existe déjà reprend celui de la liste ; « je ne sais pas » écrit reste cette réponse.
+    const clanDe = (p: typeof pere) => (p.nouveau ? nomSaisi(p.clan, nomsClans(clans, p.ethnie)) : { nom: p.clan, nouveau: false });
+    const cp = clanDe(pere), cm = clanDe(mere), vi = village.nouveau ? nomSaisi(village.nom, villages.filter(v => ethnieMyene(v.tribe) === myene).map(v => v.name)) : village;
+    const f: FormOrigine = { ethnie, clanPaternel: myene ? cp.nom : '', clanMaternel: myene ? cm.nom : '', village: myene ? vi.nom : '', variete, accord, signature };
     const e = validerOrigine(f);
     setErreur(e);
     if (e) return;
     setOccupe('envoi');
     try {
-      await enregistrerOrigine(f);
+      const enregistre = await enregistrerOrigine(f);
       // Clan ou village absent des listes : ajouté au registre, sans lien avec la personne.
       if (myene) {
-        const nouveaux = [pere, mere].filter((p, i, t) => p.nouveau && t.findIndex(q => q.nouveau && q.clan.trim().toLowerCase() === p.clan.trim().toLowerCase()) === i);
-        await Promise.all([...nouveaux.map(p => ajouterClan(p.clan, ethnieMyene(p.ethnie) ?? myene)), ...(village.nouveau ? [ajouterVillage(village.nom, pere.clan === NP ? 'Non rattaché' : pere.clan, myene)] : [])]).catch(() => {});
+        const nouveaux = [{ ...cp, ethnie: pere.ethnie }, { ...cm, ethnie: mere.ethnie }].filter((p, i, t) => p.nouveau && t.findIndex(q => q.nouveau && q.nom.toLowerCase() === p.nom.toLowerCase()) === i);
+        Promise.all([...nouveaux.map(p => ajouterClan(p.nom, ethnieMyene(p.ethnie) ?? myene)), ...(vi.nouveau ? [ajouterVillage(vi.nom, cp.nom === NP ? 'Non rattaché' : cp.nom, myene)] : [])]).catch(() => {});
       }
       regler({ variante: variete, varianteChoisie: true });
-      await recharger();
+      appliquerProfil(enregistre);
     } catch (err) { setErreur((err as Error).message || 'Enregistrement impossible. Vérifie ta connexion.'); }
     finally { setOccupe(''); }
   };
   const refuser = async () => {
     setOccupe('refus');
-    try { await retirerOrigine(); await recharger(); toast('Tes anciennes réponses sont effacées.'); retour(); }
+    try { appliquerProfil(await retirerOrigine()); toast('Tes anciennes réponses sont effacées.'); retour(); }
     catch (err) { setErreur((err as Error).message); } finally { setOccupe(''); }
   };
 
-  return (
-    <Ecran bas={48}>
-      <Entete titre="Avant ton premier cours" retour={retour} recherche={false} />
-      {mineur && <T v="corps" fort>Cette page est à remplir par le parent.</T>}
-      <T v="corps">{ACCORD_ORIGINE_INTRO}</T>
-      <Carte plat><View style={{ padding: 16, gap: 10 }}>
-        <T v="sousTitre">À quoi servent ces réponses</T><Puces lignes={ACCORD_ORIGINE_USAGES} />
-        <T v="sousTitre">Ce que nous ne faisons pas</T><Puces lignes={ACCORD_ORIGINE_LIMITES} />
-      </View></Carte>
-      {ancien && <T v="corps">Voici tes réponses d'avant. Elles ne sont plus utilisées : vérifie-les, puis donne ton accord, ou efface-les en bas de la page.</T>}
-
-      <T v="sousTitre">{mineur ? 'Son ethnie' : 'Ton ethnie'}</T>
-      <Choix valeurs={REPONSES_ETHNIE} actif={ethnie} onChoix={choisirEthnie} />
-
-      {myene && <>
-        <Clan titre="Clan paternel" parent="Ethnie du père" clans={clans} v={pere} set={setPere} />
-        <Clan titre="Clan maternel" parent="Ethnie de la mère" clans={clans} v={mere} set={setMere} />
-        <T v="sousTitre">Village d'origine</T>
-        <Liste valeurs={villagesProposes} valeur={village.nom} nouveau={village.nouveau} ajout="Un autre village" onChange={(nom, nouveau) => setVillage({ nom, nouveau })} />
-      </>}
-      {!!ethnie && !myene && <><T v="sousTitre">Quelle variété veux-tu apprendre ?</T><Varietes valeur={variete} onChange={setVariete} /></>}
-
-      <Carte plat><View style={{ padding: 16, gap: 10 }}>
+  const D = DECORS;
+  const secours = listes === 'erreur' && <View style={{ gap: 8, alignItems: 'center' }}><T v="corps" style={{ textAlign: 'center' }}>La liste ne se charge pas. Réessaie, ou écris le nom.</T><Bouton petit large={false} label="Réessayer" variante="fantome" onPress={chargerListes} /></View>;
+  const etapes: Etape[] = [
+    {
+      cle: 'intro', images: ['pirogue'], couleurs: D.lagune, titre: mineur ? 'Son myènè' : 'Ton myènè à toi',
+      texte: ancien ? 'Voici tes réponses d\'avant. Elles ne sont plus utilisées : vérifie-les, puis donne ton accord.' : 'Chaque famille a sa façon de parler. Quelques questions, et tes cours prennent la bonne variété.',
+      contenu: <View style={{ gap: 16 }}>
+        {mineur && <T v="corps" fort style={{ textAlign: 'center' }}>Cette page est à remplir par le parent.</T>}
+        <Essentiel couleur={D.lagune[0]} lignes={[['langue', 'Choisir la variété de tes cours'], ['stats', 'Compter, en totaux seulement, ceux qui apprennent la langue'], ['bouclier', 'Jamais transmis à l\'État, ni vendu'], ['info', 'Tu ne sais pas ? « Je ne sais pas » est une bonne réponse']]} />
+        <EnSavoirPlus label="À quoi servent ces réponses ?" titre="À quoi servent ces réponses ?"><Explications /></EnSavoirPlus>
+      </View>,
+      bouton: 'C\'est parti',
+    },
+    {
+      cle: 'ethnie', images: ['ancien', 'enfant'], couleurs: D.soleil, titre: mineur ? 'Quelle est son ethnie ?' : 'Quelle est ton ethnie ?',
+      contenu: <Reponses valeurs={REPONSES_ETHNIE} actif={ethnie} onChoix={choisirEthnie} couleur={D.soleil[1]} />,
+      verifier: () => (ethnie ? null : 'Choisis une réponse, ou « Je ne sais pas ».'),
+    },
+    ...(myene ? [
+      { cle: 'pere', images: ['pere'], couleurs: D.foret, titre: mineur ? 'Le clan de son père' : 'Le clan de ton père', contenu: <View style={{ gap: 16 }}>{secours}<Clan parent="Ethnie du père" clans={clans} pret={listes === 'pret'} v={pere} set={setPere} couleur={D.foret[1]} /></View>, verifier: () => (pere.clan.trim() ? null : MANQUE_CLAN) },
+      { cle: 'mere', images: ['mere'], couleurs: D.fleur, titre: mineur ? 'Le clan de sa mère' : 'Le clan de ta mère', contenu: <View style={{ gap: 16 }}>{secours}<Clan parent="Ethnie de la mère" clans={clans} pret={listes === 'pret'} v={mere} set={setMere} couleur={D.fleur[1]} /></View>, verifier: () => (mere.clan.trim() ? null : MANQUE_CLAN) },
+      { cle: 'village', images: ['village'], couleurs: D.terre, titre: mineur ? 'Son village d\'origine' : 'Ton village d\'origine', contenu: <View style={{ gap: 16 }}>{secours}<Liste valeurs={villagesProposes} valeur={village.nom} nouveau={village.nouveau} ajout="Un autre village" onChange={(nom, nouveau) => setVillage({ nom, nouveau })} couleur={D.terre[1]} /></View>, verifier: () => (village.nom.trim() ? null : 'Choisis un village, « Je ne sais pas », ou écris son nom.') },
+    ] as Etape[] : ethnie ? [
+      { cle: 'variete', images: ['perroquet'], couleurs: D.foret, titre: 'Quel myènè veux-tu apprendre ?', texte: 'Il a plusieurs variétés. Tu pourras changer dans « Ma variante ».', contenu: <Varietes valeur={variete} onChange={setVariete} />, verifier: () => (variete ? null : 'Choisis une variété.') },
+    ] as Etape[] : []),
+    {
+      cle: 'accord', images: ['accord'], couleurs: D.nuit, titre: mineur ? 'L\'accord du parent' : 'Ton accord',
+      contenu: <View style={{ gap: 14 }}>
+        <Essentiel couleur={D.nuit[0]} lignes={[['bouclier', 'Jamais transmises à l\'État, même en totaux'], ['verrou', 'Ni vendues, ni montrées aux autres'], ['reglages', 'Tu peux tout effacer dans Moi, puis Compte et données']]} />
+        <EnSavoirPlus label="Tout relire" titre="À quoi servent ces réponses ?"><Explications /></EnSavoirPlus>
         <CaseAccord texte={TEXTES_ACCORDS.origine[mineur ? 'parent' : 'adulte']} coche={accord} onChange={setAccord} obligatoire />
-        <ChampTitre label={mineur ? 'Signature : le parent écrit son nom' : 'Signature : écris ton nom'} valeur={signature} onChange={setSignature} auto="words" maxLength={120} />
-        <T v="petit">Sans cet accord, les cours ne s'ouvrent pas. Le reste de Nkala reste ouvert.</T>
-      </View></Carte>
-      {!!erreur && <View accessibilityLiveRegion="polite"><T v="corps" couleur="#E5484D">{erreur}</T></View>}
-      <Bouton label="J'accepte et je commence" variante="ambre" charge={occupe === 'envoi'} onPress={valider} />
-      {ancien ? <Bouton label="Refuser et effacer mes anciennes réponses" variante="fantome" charge={occupe === 'refus'} onPress={refuser} /> : <Bouton label="Plus tard" variante="fantome" onPress={retour} />}
-    </Ecran>
-  );
+      </View>,
+      verifier: () => (accord ? null : 'Coche l\'accord pour ouvrir les cours. Le reste de Nkala reste ouvert sans lui.'),
+    },
+    {
+      cle: 'signature', images: ['crayon'], couleurs: D.soleil, titre: 'Signe, et on commence !', texte: mineur ? 'Le parent écrit son nom.' : 'Écris ton nom pour confirmer ton accord.',
+      contenu: <ChampTitre label={mineur ? 'Signature : le parent écrit son nom' : 'Signature : écris ton nom'} valeur={signature} onChange={setSignature} auto="words" maxLength={120} />,
+      verifier: () => (signature.trim().length >= 2 ? null : 'Écris le nom pour signer.'),
+      bouton: 'J\'accepte et je commence',
+    },
+  ];
+  return <Etapes etapes={etapes} onFin={valider} onQuitter={retour} charge={occupe === 'envoi'} erreur={erreur}
+    pied={ancien ? <LienTexte label="Refuser et effacer mes anciennes réponses" charge={occupe === 'refus'} onPress={refuser} /> : <LienTexte label="Plus tard" onPress={retour} />} />;
 }
 
-const Choix = ({ valeurs, actif, onChoix }: { valeurs: [string, string][]; actif: string; onChoix: (v: string) => void }) => (
-  <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{valeurs.map(([v, l]) => <Puce key={v} label={l} actif={actif === v} onPress={() => onChoix(v)} />)}</View>
-);
+const MANQUE_CLAN = 'Choisis un clan, « Je ne sais pas », ou écris son nom.';
+const Explications = () => <>
+  <T v="corps">{ACCORD_ORIGINE_INTRO}</T><Puces lignes={ACCORD_ORIGINE_USAGES} />
+  <T v="sousTitre">Ce que nous ne faisons pas</T><Puces lignes={ACCORD_ORIGINE_LIMITES} />
+</>;
+const ancienne = (v?: string) => (v?.trim() ? nomSaisi(v, []).nom : '');
+const nomsClans = (clans: ClanRegistry[], ethnie: string) => { const e = ethnieMyene(ethnie); return e ? clans.filter(c => ethnieMyene(c.tribe) === e).map(c => c.name) : []; };
 
 /** Une réponse de la liste, « Je ne sais pas », ou un nom écrit. */
-function Liste({ valeurs, valeur, nouveau, ajout, onChange }: { valeurs: string[]; valeur: string; nouveau: boolean; ajout: string; onChange: (v: string, nouveau: boolean) => void }) {
+function Liste({ valeurs, valeur, nouveau, ajout, onChange, couleur }: { valeurs: string[]; valeur: string; nouveau: boolean; ajout: string; onChange: (v: string, nouveau: boolean) => void; couleur: string }) {
   const tous = [...new Set([...valeurs, ...(valeur && !nouveau && valeur !== NP ? [valeur] : [])])];
   return (
-    <View style={{ gap: 10 }}>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-        {tous.map(v => <Puce key={v} label={v} actif={!nouveau && valeur === v} onPress={() => onChange(v, false)} />)}
-        <Puce label="Je ne sais pas" actif={!nouveau && valeur === NP} onPress={() => onChange(NP, false)} />
-        <Puce label={ajout} actif={nouveau} onPress={() => onChange('', true)} />
-      </View>
+    <View style={{ gap: 12 }}>
+      <Reponses valeurs={[...tous.map(v => [v, v] as [string, string]), [NP, 'Je ne sais pas'], [AUTRE, ajout]]} actif={nouveau ? AUTRE : valeur} onChoix={v => (v === AUTRE ? !nouveau && onChange('', true) : onChange(v, false))} couleur={couleur} />
       {nouveau && <ChampTitre label="Écris son nom" valeur={valeur} onChange={t => onChange(t, true)} maxLength={120} />}
     </View>
   );
 }
+const AUTRE = '__autre';
 
-function Clan({ titre, parent, clans, v, set }: { titre: string; parent: string; clans: ClanRegistry[]; v: { ethnie: string; clan: string; nouveau: boolean }; set: (v: { ethnie: string; clan: string; nouveau: boolean }) => void }) {
+type ReponseClan = { ethnie: string; clan: string; nouveau: boolean };
+function Clan({ parent, clans, pret, v, set, couleur }: { parent: string; clans: ClanRegistry[]; pret: boolean; v: ReponseClan; set: (v: ReponseClan) => void; couleur: string }) {
   const autre = !ethnieMyene(v.ethnie);
+  const noms = nomsClans(clans, v.ethnie);
   return (
-    <View style={{ gap: 10 }}>
-      <T v="sousTitre">{titre}</T>
-      <T v="petit">{parent}</T>
-      <Choix valeurs={[...MYENE_TRIBES.map(t => [t, t] as [string, string]), [NP, 'Autre']]} actif={v.ethnie} onChoix={e => set({ ethnie: e, clan: ethnieMyene(e) ? '' : NP, nouveau: false })} />
-      {!autre && <><T v="petit">Clan</T><Liste valeurs={clans.filter(c => c.tribe === v.ethnie).map(c => c.name)} valeur={v.clan} nouveau={v.nouveau} ajout="Un autre clan" onChange={(clan, nouveau) => set({ ...v, clan, nouveau })} /></>}
+    <View style={{ gap: 14 }}>
+      <T v="petit" fort style={{ textAlign: 'center' }}>{parent}</T>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8 }}>
+        {[...MYENE_TRIBES.map(t => [t, t]), [NP, 'Autre']].map(([e, l]) => <Puce key={e} label={l} actif={v.ethnie === e} onPress={() => { if (e !== v.ethnie) set({ ethnie: e, clan: ethnieMyene(e) ? '' : NP, nouveau: false }); }} />)}
+      </View>
+      {autre ? <T v="corps" style={{ textAlign: 'center' }}>Pas de clan à choisir ici. Tu peux continuer.</T> : <>
+        <T v="petit" fort style={{ textAlign: 'center' }}>Clan</T>
+        {pret && !noms.length && <T v="corps" style={{ textAlign: 'center' }}>Aucun clan {v.ethnie} dans la liste pour l'instant. Choisis « Je ne sais pas », ou écris son nom.</T>}
+        <Liste valeurs={noms} valeur={v.clan} nouveau={v.nouveau} ajout="Un autre clan" onChange={(clan, nouveau) => set({ ...v, clan, nouveau })} couleur={couleur} />
+      </>}
     </View>
   );
 }
