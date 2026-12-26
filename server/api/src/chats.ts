@@ -126,7 +126,7 @@ export function registerChats(ctx: Ctx) {
     // Enfant par l'âge ou par le mode choisi sur le téléphone : pas de changement de mode proposé.
     const modeEnfant = !!etat && typeof etat === 'object' && (etat as any).prefs?.mode === 'enfant';
     const cadre = { enfant: age === 'enfant' || modeEnfant, modules };
-    const { systeme, contexte: sources, cfg, outils, skillsActifs } = await construireSysteme(db, ctx.embed, {
+    const { systeme, contexte: sources, cfg, outils, skillsActifs, cacheJusque } = await construireSysteme(db, ctx.embed, {
       message: texte, enfant: age === 'enfant', prenom: moi?.nom, enMyene: enMyene === true,
       fiche: await ficheUtilisateur(db, a.auth.uid, etat), actions: consigneActions(cadre), delaiRagMs: asynchrone ? 120_000 : 8000,
       utilisateurId: a.auth.uid, isAdmin: a.isAdmin,
@@ -161,7 +161,7 @@ export function registerChats(ctx: Ctx) {
     let rep;
     // Recherche web (moteur hébergé, sans frais) : jamais pour un enfant ; le modèle la demande seul s'il lui manque une information.
     const recherche = cfg.rechercheWeb && rechercheDisponible(env) && !cadre.enfant;
-    try { rep = await repondreAvecRecherche(ctx.ia, { systeme, messages: msgs, modele: cfg.modele || env.IA_MODELE || 'claude-haiku-5-5', temperature: cfg.temperature, maxTokens: cfg.maxTokens, outils, executerOutil }, recherche, env); }
+    try { rep = await repondreAvecRecherche(ctx.ia, { systeme, messages: msgs, modele: cfg.modele || env.IA_MODELE || 'claude-haiku-5-5', temperature: cfg.temperature, maxTokens: cfg.maxTokens, cacheJusque, outils, executerOutil }, recherche, env); }
     catch { return fail(502, 'Kak\'Igonjo ne répond pas pour le moment. Réessaie dans un instant.'); }
 
     // Mesures du fournisseur : c'est elles qui font foi pour le coût et pour les frais.

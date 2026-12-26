@@ -69,10 +69,10 @@ export async function verifierAccesTraducteur({ db, fail }: Pick<Ctx, 'db' | 'fa
 /** Traduit `source` (déjà en graphie DONDO pour le myènè) ; l'usage est compté au nom de `uid`. Réutilisé par la reconnaissance vocale. */
 export async function traduire({ db, fail, env, ia, embed }: Pick<Ctx, 'db' | 'fail' | 'env' | 'ia' | 'embed'>, uid: string, source: string, sens: Sens) {
   ia.reveiller?.();
-  const { systeme, cfg } = await construireSysteme(db, embed, { message: source, enfant: false, delaiRagMs: 120_000 });
+  const { systeme, cfg, cacheJusque } = await construireSysteme(db, embed, { message: source, enfant: false, delaiRagMs: 120_000 });
   let rep;
   noterEtape('modèle');
-  try { rep = await ia.repondre({ systeme: systeme + consigneTraduction(sens), messages: [{ role: 'user', content: source }], modele: cfg.modele || env.IA_MODELE || '', temperature: 0.2, maxTokens: Math.max(cfg.maxTokens, 900) }); }
+  try { rep = await ia.repondre({ systeme: systeme + consigneTraduction(sens), messages: [{ role: 'user', content: source }], modele: cfg.modele || env.IA_MODELE || '', temperature: 0.2, maxTokens: Math.max(cfg.maxTokens, 900), cacheJusque }); }
   catch { return fail(502, 'Le traducteur ne répond pas pour le moment. Réessaie dans un instant.'); }
   await db.query(`INSERT INTO ia_usage (user_id, conversation_id, modele, jetons_entree, jetons_sortie, jetons_cache, simule, jetons_socle) VALUES ($1,'traduction',$2,$3,$4,$5,$6,$7)`,
     [uid, rep.modele, rep.usage.entree, rep.usage.sortie, rep.usage.cache ?? 0, rep.simule, Math.max(0, rep.usage.entree - jetonsConversation([{ content: source }]))]);

@@ -30,7 +30,7 @@ import { registerServices } from './services.ts';
 import { registerBibliotheque } from './bibliotheque.ts';
 import { registerTravauxIa } from './travauxIa.ts';
 import { registerChats } from './chats.ts';
-import { fournisseurEmbeddingParDefaut, fournisseurIaParDefaut, registerIaAdmin, type FournisseurEmbedding, type FournisseurIa } from './ia.ts';
+import { fournisseurBascule, fournisseurEmbeddingParDefaut, fournisseurIaParDefaut, registerIaAdmin, type FournisseurEmbedding, type FournisseurIa } from './ia.ts';
 import { registerSynthese } from './synthese.ts';
 import { registerTraduction } from './traduction.ts';
 import { registerVoixMyene } from './voixMyene.ts';
@@ -1275,7 +1275,7 @@ export async function buildApp(deps: Deps): Promise<FastifyInstance> {
   const nk = {
     app, db, fail,
     acteur: async (req: FastifyRequest) => { const a = await actorOf(req); return { auth: a.auth, isAdmin: a.isAdmin, isStaff: a.isStaff, role: a.role, status: a.status }; },
-    ensureUser, notify, env: process.env, sms: deps.sms ?? fournisseurParDefaut(), ia: deps.ia ?? fournisseurIaParDefaut(), embed: deps.embed ?? fournisseurEmbeddingParDefaut(), secret, cles: deriverCles(secret)
+    ensureUser, notify, env: process.env, sms: deps.sms ?? fournisseurParDefaut(), ia: deps.ia ?? fournisseurBascule(db), embed: deps.embed ?? fournisseurEmbeddingParDefaut(), secret, cles: deriverCles(secret)
   };
   registerAccords(nk, majSons);
   registerContenus(nk, storage);

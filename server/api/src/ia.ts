@@ -25,6 +25,8 @@ import type { Skill, ContexteSkill } from './skills/index.ts';
 import { erreurConnexion, posterJson, type ReponseHttp } from './appelHttp.ts';
 import { journalIa, noterAppel } from './diagnosticIa.ts';
 import { differable, noterEtape, signalTravail } from './travauxIa.ts';
+import { EFFORT_CLAUDE_DEFAUT, EFFORTS_CLAUDE, fournisseurClaude, MODELE_CLAUDE_DEFAUT, MODELES_CLAUDE, type EffortClaude, type ModeleClaude } from './claude.ts';
+import { reglesCompletes } from './reglesCompletes.ts';
 
 const vecteurs = vecteursParDefaut();
 
@@ -33,8 +35,10 @@ const vecteurs = vecteursParDefaut();
  * grammaireMyene : ajoute la compétence myènè (promptMyene.ts) ; lexiqueMax : nombre d'entrées du lexique de référence placées
  * dans le prompt (0 = coupé) ; ragMyeneK : morceaux pris d'abord dans les documents myènè (leçons, grammaires, dictionnaires), en plus de topK.
  */
-export interface ConfigIa { modele: string; temperature: number; maxTokens: number; ragActif: boolean; topK: number; seuil: number; chunkTaille: number; chunkChevauchement: number; grammaireMyene: boolean; lexiqueMax: number; ragMyeneK: number; ragReglesK: number; ragPhrasesK: number; budgetSysteme: number; rechercheWeb: boolean }
-export const CONFIG_IA_DEFAUT: ConfigIa = { modele: '', temperature: 0.3, maxTokens: 700, ragActif: true, topK: 6, seuil: 0.2, chunkTaille: 900, chunkChevauchement: 120, grammaireMyene: true, lexiqueMax: 30, ragMyeneK: 4, ragReglesK: 2, ragPhrasesK: 2, budgetSysteme: 19000, rechercheWeb: true };
+/** Modèle de Kak'Igonjo, choisi dans la console : Qwen3.8 (RunPod, réglé par le .env) ou l'API Claude (clé ANTHROPIC_API_KEY). */
+export type FournisseurChoisi = 'qwen' | 'claude';
+export interface ConfigIa { fournisseur: FournisseurChoisi; modeleClaude: ModeleClaude; effortClaude: EffortClaude; lexiqueMaxClaude: number; budgetSystemeClaude: number; modele: string; temperature: number; maxTokens: number; ragActif: boolean; topK: number; seuil: number; chunkTaille: number; chunkChevauchement: number; grammaireMyene: boolean; lexiqueMax: number; ragMyeneK: number; ragReglesK: number; ragPhrasesK: number; budgetSysteme: number; rechercheWeb: boolean }
+export const CONFIG_IA_DEFAUT: ConfigIa = { fournisseur: 'qwen', modeleClaude: MODELE_CLAUDE_DEFAUT, effortClaude: EFFORT_CLAUDE_DEFAUT, lexiqueMaxClaude: 120, budgetSystemeClaude: 250_000, modele: '', temperature: 0.3, maxTokens: 700, ragActif: true, topK: 6, seuil: 0.2, chunkTaille: 900, chunkChevauchement: 120, grammaireMyene: true, lexiqueMax: 30, ragMyeneK: 4, ragReglesK: 2, ragPhrasesK: 2, budgetSysteme: 19000, rechercheWeb: true };
 /**
  * budgetSysteme : taille maximale du prompt système, en caractères. Le modèle du serveur accepte 8 192 jetons en tout (prompt, historique
  * et réponse) ; au-delà, il refuse la question. Les extraits de contexte les moins prioritaires, puis des entrées du lexique, sont retirés.
@@ -101,6 +105,8 @@ export interface DemandeIa {
   /** Outils exposés à Qwen (format OpenAI). Le serveur exécute executerOutil quand Qwen en appelle un. */
   outils?: OutilDefinition[];
   executerOutil?: (nom: string, args: unknown) => Promise<unknown>;
+  /** Longueur du début du prompt système qui ne change pas d'une question à l'autre (mis en cache par Claude ; ignoré par Qwen). */
+  cacheJusque?: number;
 }
 export interface ReponseIaFournisseur { texte: string; usage: UsageJetons; modele: string; simule: boolean }
 export interface EtatReveil { derniereActiviteIlYaS: number | null; reveilEnCours: boolean; dernierReveil: { at: number; ms: number; ok: boolean; erreur?: string } | null; delaiAppelS: number }
@@ -242,16 +248,7 @@ export function fournisseurIaParDefaut(env = process.env): FournisseurIa {
   if (!f) f = env.ANTHROPIC_API_KEY ? 'anthropic' : env.RUNPOD_API_KEY && (env.RUNPOD_LLM_ENDPOINT || env.RUNPOD_LLM_URL) ? 'runpod' : env.IA_BASE_URL ? 'openai' : 'simulation';
   if (f === 'runpod') return compatibleOpenAi('runpod', urlRunpodOpenAi(env, env.RUNPOD_LLM_ENDPOINT, env.RUNPOD_LLM_URL), env.RUNPOD_API_KEY || '', env.IA_MODELE || '', env);
   if (f === 'openai') return compatibleOpenAi('openai', (env.IA_BASE_URL || '').replace(/\/+$/, ''), env.IA_API_KEY || '', env.IA_MODELE || '', env);
-  if (f === 'anthropic') return {
-    nom: 'anthropic',
-    async repondre(o) {
-      const r = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', headers: { 'x-api-key': env.ANTHROPIC_API_KEY || '', 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
-        body: JSON.stringify({ model: o.modele || env.IA_MODELE || 'claude-haiku-5-5', max_tokens: o.maxTokens ?? 700, temperature: o.temperature ?? 0.3, system: o.systeme, messages: o.messages }) });
-      if (!r.ok) throw new Error(`anthropic ${r.status}`);
-      const j: any = await r.json();
-      return { texte: (j.content ?? []).filter((c: any) => c.type === 'text').map((c: any) => c.text).join('\n'), usage: { entree: j.usage?.input_tokens ?? 0, sortie: j.usage?.output_tokens ?? 0, cache: j.usage?.cache_read_input_tokens ?? 0 }, modele: j.model ?? o.modele, simule: false };
-    },
-  };
+  if (f === 'anthropic' || f === 'claude') return fournisseurClaude(env);
   return {
     nom: 'simulation',
     async repondre({ systeme, messages }) {
@@ -268,6 +265,28 @@ export function fournisseurIaParDefaut(env = process.env): FournisseurIa {
     },
   };
 }
+
+/**
+ * Interrupteur de la console (26 déc. 2026) : à chaque question, Qwen3.8 (fournisseur du .env) ou l'API Claude, selon `ia_config.fournisseur`.
+ * Sans clé ANTHROPIC_API_KEY, Claude n'est pas proposé et Qwen répond.
+ */
+export function fournisseurBascule(q: Queryable, env = process.env, qwen = fournisseurIaParDefaut(env), claude = env.ANTHROPIC_API_KEY ? fournisseurClaude(env) : null): FournisseurIa & { claudeDisponible: boolean } {
+  let dernier: FournisseurChoisi = 'qwen';
+  return {
+    get nom() { return dernier === 'claude' && claude ? 'claude' : qwen.nom; },
+    claudeDisponible: !!claude,
+    reveiller: () => (dernier === 'claude' && claude ? false : qwen.reveiller?.() ?? false),
+    etat: qwen.etat ? () => qwen.etat!() : undefined,
+    async repondre(o) {
+      const cfg = await configIa(q);
+      dernier = cfg.fournisseur;
+      if (cfg.fournisseur === 'claude' && claude) return (claude as ReturnType<typeof fournisseurClaude>).repondre({ ...o, modele: cfg.modeleClaude, effort: cfg.effortClaude });
+      return qwen.repondre(o);
+    },
+  };
+}
+/** Le modèle qui répondra : Claude seulement si la console le demande et que la clé est là. */
+export const avecClaude = (cfg: ConfigIa, env = process.env) => cfg.fournisseur === 'claude' && !!env.ANTHROPIC_API_KEY;
 
 // ------------------------------------------------------------------ embeddings
 export interface FournisseurEmbedding { nom: string; modele: string; embed(textes: string[]): Promise<number[][]> }
@@ -471,10 +490,18 @@ export async function construireSysteme(q: Queryable, embed: FournisseurEmbeddin
   const cfg = await configIa(q);
   const actif = (await q.query<any>(`SELECT contenu FROM ia_prompts WHERE actif`))[0]?.contenu ?? PROMPT_DEFAUT;
   let systeme = actif.replace(/\{\{\s*lexique\s*\}\}/g, LEXIQUE());
+  // Avec Claude (fenêtre d'un million de jetons) : les règles v3 complètes, comme dans le projet DONDO, au lieu du résumé fait pour Qwen ;
+  // plus de mots du lexique et plus d'extraits du corpus à chaque question.
+  const claude = avecClaude(cfg);
+  if (claude) cfg.lexiqueMax = Math.max(cfg.lexiqueMax, cfg.lexiqueMaxClaude);
+  if (claude) cfg.budgetSysteme = Math.max(cfg.budgetSysteme, cfg.budgetSystemeClaude);
+  if (claude) { cfg.ragMyeneK *= 3; cfg.ragReglesK *= 2; cfg.ragPhrasesK *= 3; cfg.topK *= 2; }
   // Compétence myènè : à l'endroit de {{grammaire_myene}}, sinon à la fin (une version de prompt plus ancienne ne la contient pas).
-  const grammaire = cfg.grammaireMyene ? GRAMMAIRE_MYENE : '';
+  const grammaire = !cfg.grammaireMyene ? '' : claude ? (reglesCompletes() || GRAMMAIRE_MYENE) : GRAMMAIRE_MYENE;
   const RE_GRAMMAIRE = /\{\{\s*grammaire_myene\s*\}\}/g;
   systeme = RE_GRAMMAIRE.test(systeme) ? systeme.replace(RE_GRAMMAIRE, grammaire) : systeme + (grammaire ? '\n\n' + grammaire : '');
+  // Tout ce qui précède est identique d'une question à l'autre : Claude le garde en cache.
+  const cacheJusque = systeme.length;
   if (o.enfant) systeme += PROMPT_ENFANT;
   const prenom = (o.prenom || '').trim().split(/\s+/)[0]?.replace(/[^\p{L}'-]/gu, '').slice(0, 40);
   if (prenom) systeme += `\nTon interlocuteur s'appelle ${prenom}.`;
@@ -533,7 +560,7 @@ export async function construireSysteme(q: Queryable, embed: FournisseurEmbeddin
   if (o.isAdmin) { skillsActifs.push(skillAdmin); if (skillAdmin.promptFragment) systeme += '\n\n' + skillAdmin.promptFragment; }
   const outils = skillsActifs.flatMap(s => s.outils ?? []) as OutilDefinition[];
 
-  return { systeme, contexte, cfg, socle, outils, skillsActifs };
+  return { systeme, contexte, cfg, socle, outils, skillsActifs, cacheJusque };
 }
 
 /** Même texte, même vecteur : une seule demande au service d'embeddings (une demande en échec est oubliée). */
@@ -580,7 +607,7 @@ export function registerIaAdmin(ctx: Ctx) {
 
   app.get('/v1/admin/ia/etat', async (req) => {
     await admin(req);
-    return { grammaireMyene: VERSION_GRAMMAIRE, lexique: etatLexique(), fournisseur: ctx.ia.nom, baseVectorielle: vecteurs.actif ? 'qdrant' : 'postgresql', embedding: { nom: embed.nom, modele: embed.modele }, runpod: { simule: runpod.simule }, config: await configIa(db),
+    return { grammaireMyene: VERSION_GRAMMAIRE, lexique: etatLexique(), fournisseur: ctx.ia.nom, claudeDisponible: !!env.ANTHROPIC_API_KEY, modelesClaude: MODELES_CLAUDE, effortsClaude: EFFORTS_CLAUDE, reglesCompletes: reglesCompletes().length, baseVectorielle: vecteurs.actif ? 'qdrant' : 'postgresql', embedding: { nom: embed.nom, modele: embed.modele }, runpod: { simule: runpod.simule }, config: await configIa(db),
       documents: Number((await db.query<any>(`SELECT count(*) AS n FROM ia_documents`))[0].n), chunks: Number((await db.query<any>(`SELECT count(*) AS n FROM ia_chunks`))[0].n),
       // Avancement réel : un document enregistré sans morceau attend encore ses vecteurs (service d'embeddings indisponible ou passage interrompu).
       vectorises: Number((await db.query<any>(`SELECT count(*) AS n FROM ia_documents WHERE nb_chunks > 0`))[0].n), enAttente: Number((await db.query<any>(`SELECT count(*) AS n FROM ia_documents WHERE nb_chunks = 0`))[0].n) };
@@ -591,7 +618,10 @@ export function registerIaAdmin(ctx: Ctx) {
     const b = (req.body || {}) as Partial<ConfigIa>;
     const propre: Partial<ConfigIa> = {};
     if (str(b.modele)) propre.modele = b.modele.slice(0, 120);
-    for (const [k, min, max] of [['temperature', 0, 2], ['maxTokens', 16, 8000], ['topK', 1, 20], ['seuil', 0, 1], ['chunkTaille', 200, 4000], ['chunkChevauchement', 0, 1000], ['lexiqueMax', 0, 80], ['ragMyeneK', 0, 12], ['ragReglesK', 0, 8], ['ragPhrasesK', 0, 8], ['budgetSysteme', 6000, 60000]] as const)
+    if (b.fournisseur === 'qwen' || b.fournisseur === 'claude') propre.fournisseur = b.fournisseur;
+    if ((MODELES_CLAUDE as readonly string[]).includes(String(b.modeleClaude))) propre.modeleClaude = b.modeleClaude as ModeleClaude;
+    if ((EFFORTS_CLAUDE as readonly string[]).includes(String(b.effortClaude))) propre.effortClaude = b.effortClaude as EffortClaude;
+    for (const [k, min, max] of [['temperature', 0, 2], ['maxTokens', 16, 8000], ['topK', 1, 20], ['seuil', 0, 1], ['chunkTaille', 200, 4000], ['chunkChevauchement', 0, 1000], ['lexiqueMax', 0, 80], ['ragMyeneK', 0, 12], ['ragReglesK', 0, 8], ['ragPhrasesK', 0, 8], ['budgetSysteme', 6000, 60000], ['lexiqueMaxClaude', 0, 400], ['budgetSystemeClaude', 60000, 1500000]] as const)
       if (typeof b[k] === 'number' && b[k]! >= min && b[k]! <= max) (propre as any)[k] = b[k];
     if (typeof b.ragActif === 'boolean') propre.ragActif = b.ragActif;
     if (typeof b.grammaireMyene === 'boolean') propre.grammaireMyene = b.grammaireMyene;
@@ -676,11 +706,11 @@ export function registerIaAdmin(ctx: Ctx) {
     if (!str(message) || !message.trim()) return fail(400, 'Message attendu.');
     ctx.ia.reveiller?.();
     const t0 = Date.now();
-    const { systeme, contexte, cfg } = await construireSysteme(db, embed, { message, enfant: !!enfant, delaiRagMs: asynchrone ? 120_000 : 8000 });
+    const { systeme, contexte, cfg, cacheJusque } = await construireSysteme(db, embed, { message, enfant: !!enfant, delaiRagMs: asynchrone ? 120_000 : 8000 });
     const t1 = Date.now();
     noterEtape('modèle');
     try {
-      const r = await ctx.ia.repondre({ systeme, messages: [{ role: 'user', content: message }], modele: cfg.modele || env.IA_MODELE || '', temperature: cfg.temperature, maxTokens: cfg.maxTokens });
+      const r = await ctx.ia.repondre({ systeme, messages: [{ role: 'user', content: message }], modele: cfg.modele || env.IA_MODELE || '', temperature: cfg.temperature, maxTokens: cfg.maxTokens, cacheJusque });
       return { reponse: r.texte, usage: r.usage, modele: r.modele, simule: r.simule, contexte, systeme, mesures: { contexteMs: t1 - t0, modeleMs: Date.now() - t1, jetonsSysteme: estimerJetons(systeme) } };
     } catch (e) { return fail(502, (e as Error).message); }
   }, async (req, a) => { if (!a.isAdmin) fail(403, 'Réservé aux administrateurs.'); }));

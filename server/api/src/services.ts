@@ -117,14 +117,14 @@ export function registerServices(ctx: Ctx, storage?: import('./storage.ts').Medi
     const conv = str(conversationId) && /^[A-Za-z0-9_-]{6,60}$/.test(conversationId) ? conversationId : 'c_' + randomBytes(6).toString('hex');
     const msgs = [...(Array.isArray(historique) ? historique : []).filter(m => (m.role === 'user' || m.role === 'assistant') && str(m.content)).slice(-8).map(m => ({ role: m.role as 'user' | 'assistant', content: m.content.slice(0, 1500) })), { role: 'user' as const, content: message.trim() }];
     ctx.ia.reveiller?.();
-    const { systeme, cfg } = await construireSysteme(db, ctx.embed, { message: message.trim(), enfant: age === 'enfant', enMyene: enMyene === true, delaiRagMs: asynchrone ? 120_000 : 8000 });
+    const { systeme, cfg, cacheJusque } = await construireSysteme(db, ctx.embed, { message: message.trim(), enfant: age === 'enfant', enMyene: enMyene === true, delaiRagMs: asynchrone ? 120_000 : 8000 });
     // Seule la conversation compte pour les quotas (le prompt système est du matériel du service : ia.ts, jetonsConversation).
     const conversation = jetonsConversation(msgs);
     const estimation = conversation + cfg.maxTokens;
     const verdict = verifierQuota(quota, await consommation(db, a.auth.uid, conv), estimation);
     if (!verdict.ok) return fail(429, verdict.limite === 'conversation' ? 'Cette conversation est trop longue : commence-en une nouvelle.' : verdict.limite === 'jour' ? 'Tu as utilisé tous tes messages d\'aujourd\'hui. Reviens demain !' : 'Tu as atteint ton quota du mois.');
     let rep;
-    try { rep = await repondreAvecRecherche(ctx.ia, { systeme, messages: msgs, modele: cfg.modele || env.IA_MODELE || 'claude-haiku-5-5', temperature: cfg.temperature, maxTokens: cfg.maxTokens }, cfg.rechercheWeb && rechercheDisponible(env) && age !== 'enfant', env); }
+    try { rep = await repondreAvecRecherche(ctx.ia, { systeme, messages: msgs, modele: cfg.modele || env.IA_MODELE || 'claude-haiku-5-5', temperature: cfg.temperature, maxTokens: cfg.maxTokens, cacheJusque }, cfg.rechercheWeb && rechercheDisponible(env) && age !== 'enfant', env); }
     catch (e) { return fail(502, 'Kak\'Igonjo ne répond pas pour le moment. Réessaie dans un instant.'); }
     await db.query(`INSERT INTO ia_usage (user_id, conversation_id, modele, jetons_entree, jetons_sortie, jetons_cache, simule, jetons_socle) VALUES ($1,$2,$3,$4,$5,$6,$7,$8)`,
       [a.auth.uid, conv, rep.modele, rep.usage.entree, rep.usage.sortie, rep.usage.cache ?? 0, rep.simule, Math.max(0, rep.usage.entree - conversation)]);

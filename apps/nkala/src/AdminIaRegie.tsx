@@ -185,7 +185,34 @@ export function IaAdmin() {
         <Ligne a="RunPod" b={etat.runpod.simule ? 'simulation (RUNPOD_API_KEY absente)' : 'branché'} />
         <Ligne a="RAG" b={`${etat.documents} document(s), ${etat.chunks} morceaux`} />
         {etat.vectorises !== undefined && <Ligne a="Vectorisés" b={`${etat.vectorises} document(s) · ${etat.enAttente ?? 0} en attente d'embeddings`} />}
-        <T v="petit">Les fournisseurs se règlent dans le fichier .env du serveur (IA_FOURNISSEUR, RUNPOD_*, EMBEDDING_*).</T>
+        <T v="petit">Les fournisseurs se règlent dans le fichier .env du serveur (IA_FOURNISSEUR, RUNPOD_*, EMBEDDING_*, ANTHROPIC_API_KEY).</T>
+      </View></Carte>
+
+      <SectionTitre titre="Modèle de Kak'Igonjo" />
+      <Carte plat><View style={{ padding: 14, gap: 10 }}>
+        <T v="petit">Qwen3.8 répond depuis RunPod ; Claude répond depuis l'API d'Anthropic, avec les règles myènè v3 complètes. Le changement vaut dès la question suivante.</T>
+        <View style={{ flexDirection: 'row', gap: 10, flexWrap: 'wrap' }}>
+          {([['qwen', 'Qwen3.8 (RunPod)'], ['claude', 'Claude (API)']] as const).map(([v, l]) => (
+            <Bouton key={v} label={`${(etat.config.fournisseur ?? 'qwen') === v ? '● ' : ''}${l}`} petit large={false} variante={(etat.config.fournisseur ?? 'qwen') === v ? undefined : 'fantome'}
+              onPress={() => (v === 'claude' && !etat.claudeDisponible ? toast('Clé ANTHROPIC_API_KEY absente du .env du serveur.', 'erreur') : adminIaConfig({ fournisseur: v }).then(() => { toast(`${l} répond maintenant.`, 'succes'); charger(); }).catch(ko))} />
+          ))}
+        </View>
+        <Ligne a="Clé Claude" b={etat.claudeDisponible ? 'présente' : 'absente (Claude indisponible)'} />
+        <Ligne a="Règles v3 complètes" b={etat.reglesCompletes ? `${Math.round(etat.reglesCompletes / 1000)} 000 caractères` : 'introuvables (résumé utilisé)'} />
+        {(etat.config.fournisseur ?? 'qwen') === 'claude' && <>
+          <T v="petit">Modèle Claude</T>
+          <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
+            {(etat.modelesClaude ?? []).map((m: string) => (
+              <Bouton key={m} label={m.replace('claude-', '')} petit large={false} variante={etat.config.modeleClaude === m ? undefined : 'fantome'} onPress={() => adminIaConfig({ modeleClaude: m }).then(charger).catch(ko)} />
+            ))}
+          </View>
+          <T v="petit">Réflexion (plus elle est poussée, plus la réponse est soignée, lente et chère)</T>
+          <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
+            {(etat.effortsClaude ?? []).map((e: string) => (
+              <Bouton key={e} label={({ low: 'légère', medium: 'moyenne', high: 'poussée' } as Record<string, string>)[e] ?? e} petit large={false} variante={etat.config.effortClaude === e ? undefined : 'fantome'} onPress={() => adminIaConfig({ effortClaude: e }).then(charger).catch(ko)} />
+            ))}
+          </View>
+        </>}
       </View></Carte>
 
       <SectionTitre titre="Réglages" />
