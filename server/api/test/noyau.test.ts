@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { peutAcceder, abonne } from '../../../packages/noyau/src/acces.ts';
 import { zoneAffichable, profilAgeDepuis, type ContextePub } from '../../../packages/noyau/src/publicite.ts';
 import { verifierQuota, estimerJetons } from '../../../packages/noyau/src/jetons.ts';
-import { appliquerModules, moduleActif, fonctionActive } from '../../../packages/noyau/src/modules.ts';
+import { appliquerModules, moduleActif, fonctionActive, fonctionEnEssai } from '../../../packages/noyau/src/modules.ts';
 
 const T = 1_000_000;
 
@@ -54,6 +54,9 @@ test('modules : le serveur remplace les valeurs de départ ; la salle des paris 
   assert.equal(fonctionActive('salleParis'), true);
   appliquerModules({ modules: { azeva: false } });
   assert.equal(fonctionActive('salleParis'), false, 'Azeva fermé : salle des paris fermée');
+  assert.equal(fonctionActive('realiteAugmentee'), false, 'fermée tant que le serveur ne l\'ouvre pas');
+  appliquerModules({ fonctions: { realiteAugmentee: true }, essaiFonctions: ['realiteAugmentee'] }); assert.deepEqual([fonctionActive('realiteAugmentee'), fonctionEnEssai('realiteAugmentee')], [true, true]);
+  appliquerModules({ fonctions: { realiteAugmentee: true } }); assert.equal(fonctionEnEssai('realiteAugmentee'), false);
   appliquerModules(null);
 });
 

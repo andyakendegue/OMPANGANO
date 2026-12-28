@@ -46,6 +46,7 @@ export const DUREES = {
   nouvellesBoutiques: 395, // promotions, déballages et événements terminés (13 mois)
   demandesBoutiques: 180, // demandes pour tenir une boutique, après la réponse (13 mois sans réponse)
   justificatifs: 1825,    // justificatifs scannés : tant que le lieu est dans l'annuaire, puis 5 ans après leur retrait ou celui du lieu (litiges)
+  photosLieux: 30,        // photos d'un lieu retiré de l'annuaire : 30 jours, le temps de le rétablir
   messagesMagasin: 90,    // messages d'Apple et de Google déjà traités (aucune donnée personnelle)
   ecrans: 30,             // écrans en cours de lecture (formules par écrans) : donnée technique, 30 jours
   essaisAudio: 90,        // essais de l'Atelier audio (administrateurs) : paramètres et sons produits, 90 jours (purge dans atelierAudio.ts, qui efface aussi les fichiers)
@@ -173,6 +174,11 @@ export async function purgerDonnees(db: Db): Promise<Record<string, number>> {
     const finis = `id IN (SELECT j.id FROM justificatifs j LEFT JOIN contenus k ON k.collection = 'lieux' AND k.id = j.lieu_id WHERE LEAST(j.retire_le, k.deleted_at) < clock_timestamp() - make_interval(days => ${DUREES.justificatifs}))`;
     await db.query(`INSERT INTO medias_annonces_a_effacer (chemin, annonce_id, raison) SELECT chemin, lieu_id, 'supprime' FROM justificatifs WHERE ${finis} ON CONFLICT (chemin) DO NOTHING`);
     d.justificatifs = (await db.query(`DELETE FROM justificatifs WHERE ${finis} RETURNING 1`)).length;
+  }
+  if (t.has('lieux_photos')) {
+    const finies = `id IN (SELECT p.id FROM lieux_photos p LEFT JOIN contenus k ON k.collection = 'lieux' AND k.id = p.lieu_id WHERE COALESCE(k.deleted_at, CASE WHEN k.id IS NULL THEN p.created_at END) < clock_timestamp() - make_interval(days => ${DUREES.photosLieux}))`;
+    await db.query(`INSERT INTO medias_annonces_a_effacer (chemin, annonce_id, raison) SELECT unnest(ARRAY[chemin, apercu]), lieu_id, 'supprime' FROM lieux_photos WHERE ${finies} ON CONFLICT (chemin) DO NOTHING`);
+    d.lieux_photos = (await db.query(`DELETE FROM lieux_photos WHERE ${finies} RETURNING 1`)).length;
   }
   await run('messages_magasin', 'notifications_magasin', `DELETE FROM notifications_magasin WHERE at < $J`, DUREES.messagesMagasin);
   await run('origine_a_confirmer', 'users', `UPDATE users SET origine_a_confirmer = NULL, origine_mise_de_cote_le = NULL WHERE origine_mise_de_cote_le < $J`, DUREES.origineAConfirmer);

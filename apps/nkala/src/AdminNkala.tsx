@@ -202,21 +202,23 @@ export function InterrupteursAdmin() {
   );
   // Trois positions par module : ouvert à tous, réservé aux administrateurs (essai), fermé.
   type Mode = 'tous' | 'admins' | 'ferme';
-  const modeDe = (id: string): Mode => eff.modules[id] ? 'tous' : p.modules_admin?.[id] ? 'admins' : 'ferme';
-  const choisirMode = async (id: string, m: Mode) => {
+  // Une fonction en essai est réservée aux administrateurs tant qu'on n'a rien choisi ; un module, fermé.
+  type Cle = 'modules' | 'fonctions';
+  const modeDe = (cle: Cle, id: string): Mode => eff[cle][id] ? 'tous' : (p[`${cle}_admin`]?.[id] ?? cle === 'fonctions') ? 'admins' : 'ferme';
+  const choisirMode = async (cle: Cle, id: string, m: Mode) => {
     try {
       // Fermé ou réservé : `modules` passe à false explicitement, pour qu'une variable du serveur ne le rouvre pas au public.
-      await adminEcrireParametre('modules', { ...(p.modules ?? {}), ...eff.modules, [id]: m === 'tous' });
-      await adminEcrireParametre('modules_admin', { ...(p.modules_admin ?? {}), [id]: m === 'admins' });
+      await adminEcrireParametre(cle, { ...(p[cle] ?? {}), ...eff[cle], [id]: m === 'tous' });
+      await adminEcrireParametre(`${cle}_admin`, { ...(p[`${cle}_admin`] ?? {}), [id]: m === 'admins' });
       toast('Enregistré.', 'succes'); charger(); void chargerModules();
     } catch (e) { toast((e as Error).message, 'erreur'); }
   };
-  const LigneModule = ({ id, label }: { id: string; label: string }) => {
-    const m = modeDe(id);
+  const LigneModule = ({ id, label, aide, cle = 'modules' }: { id: string; label: string; aide?: string; cle?: Cle }) => {
+    const m = modeDe(cle, id);
     return (
       <View style={{ gap: 8, padding: 12, borderRadius: 14, backgroundColor: sombre.carte, borderWidth: 1, borderColor: sombre.bord }}>
-        <T v="carte">{label}</T>
-        <Rangee>{([['tous', 'Tous'], ['admins', 'Admins'], ['ferme', 'Fermé']] as const).map(([k, l]) => <Puce key={k} label={l} actif={m === k} onPress={() => { if (m !== k) void choisirMode(id, k); }} />)}</Rangee>
+        <T v="carte">{label}</T>{!!aide && <T v="petit">{aide}</T>}
+        <Rangee>{([['tous', 'Tous'], ['admins', 'Admins'], ['ferme', 'Fermé']] as const).map(([k, l]) => <Puce key={k} label={l} actif={m === k} onPress={() => { if (m !== k) void choisirMode(cle, id, k); }} />)}</Rangee>
       </View>
     );
   };
@@ -227,6 +229,8 @@ export function InterrupteursAdmin() {
       <T v="petit">« Admins » : l'onglet reste caché au public mais s'affiche, marqué ADMIN, pour les administrateurs connectés, le temps de tester.</T>
       {[['ompangano', 'Ompangano (contribuer)'], ['onenji', 'Onênji (apprendre)'], ['azeva', 'Azeva (jouer)'], ['ontci', 'Onci (écouter)'], ['nkala', 'Nkala (village)']].map(([id, l]) => <LigneModule key={id} id={id} label={l} />)}
       <SectionTitre titre="Fonctions" />
+      <LigneModule cle="fonctions" id="realiteAugmentee" label="Explorateur en réalité augmentée" aide="La caméra montre ce qu'il y a autour : annuaire, annonces et marchés." />
+      <LigneModule cle="fonctions" id="photo360Lieux" label="Photos 360° des lieux" aide="Commerces et lieux de l'annuaire. Les 360° des annonces ne changent pas." />
       {[['publicite', 'Publicité'], ['achats', 'Achats et abonnements'], ['assistantIA', "Assistant Kak'Igonjo"]].map(([id, l]) => <Ligne key={id} cle="fonctions" id={id} label={l} />)}
       <Ligne cle="fonctions" id="salleParis" label="Salle des paris" fige="Fermée : le dossier juridique de cinq pièces n'est pas réuni." />
       <SectionTitre titre="Quotas de l'assistant (jetons)" />

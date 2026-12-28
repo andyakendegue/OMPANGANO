@@ -155,3 +155,37 @@ test('données : export, fusion, purge, suppression du compte', async () => {
   const b = (await db.query<any>(`SELECT commercant, statut FROM boutiques WHERE lieu_id = 'tissus'`))[0]; assert.deepEqual([b.commercant, b.statut], [null, 'ouverte'], 'l\'équipe reprend la boutique');
   assert.equal((await db.query('SELECT 1 FROM boutiques_suivis')).length, 0); assert.equal((await db.query(`SELECT 1 FROM produits_commerce WHERE par = 'marie'`)).length, 0); assert.equal((await db.query(`SELECT 1 FROM boutiques_nouvelles WHERE par = 'marie'`)).length, 0);
 });
+
+test('photos d\'un lieu : agents et commerçant, 360° selon son interrupteur, limites, retrait et purge', async () => {
+  const photo = (n: string, o: object = {}) => ({ type: 'photo', photo: `annonces/agent/galerie_1/${n}.jpg`, apercu: `annonces/agent/galerie_1/${n}_petit.jpg`, brouillonId: 'galerie_1', ...o });
+  const P = '/v1/lieux/cafe/photos', publiques = async () => (await appel('GET', '/pub/lieux/cafe/photos')).body as { id: string; type: string; url: string; apercu: string }[];
+  assert.equal((await appel('POST', P, undefined, photo('a'))).status, 401); assert.equal((await appel('POST', P, CLIENT, photo('a'))).status, 403);
+  assert.equal((await appel('POST', P, AGENT, photo('a', { photo: 'annonces/marie/galerie_1/a.jpg' }))).status, 400, 'fichier d\'une autre personne');
+  assert.equal((await appel('POST', P, AGENT, photo('a', { type: 'video' }))).status, 400); assert.equal((await appel('POST', P, AGENT, photo('a', { apercu: undefined }))).status, 400);
+  assert.equal((await appel('POST', '/v1/lieux/rien/photos', AGENT, photo('a'))).status, 404);
+  const a = await appel('POST', P, AGENT, photo('a'));
+  assert.equal(a.status, 201, JSON.stringify(a.body)); assert.equal((await appel('POST', P, AGENT, photo('a'))).body.id, a.body.id);
+  assert.equal((await publiques()).length, 1, 'un nouvel essai ne double pas'); assert.doesNotMatch((await publiques())[0].url, /agent/);
+  // 360° : réservée aux administrateurs tant que la console n'a pas choisi
+  const pano = photo('tour', { type: 'pano360', photo: 'annonces/capp/galerie_1/tour.jpg', apercu: 'annonces/capp/galerie_1/tour_petit.jpg' });
+  assert.equal((await appel('POST', P, AGENT, photo('tour', { type: 'pano360' }))).status, 403, 'un contributeur attend l\'ouverture');
+  assert.equal((await appel('POST', P, ADMIN, pano)).status, 201);
+  const vues = async (jeton: string) => ((await appel('GET', P, jeton)).body as { type: string }[]).map(x => x.type).sort();
+  assert.deepEqual([await vues(ADMIN), await vues(AGENT), (await publiques()).length], [['pano360', 'photo'], ['photo'], 1]);
+  await appel('PUT', '/v1/admin/parametres/fonctions', ADMIN, { valeur: { photo360Lieux: true } }); assert.equal((await publiques()).length, 2, 'ouverte à tous');
+  assert.equal((await appel('POST', P, AGENT, photo('tour', { type: 'pano360' }))).status, 201);
+  await appel('PUT', '/v1/admin/parametres/fonctions', ADMIN, { valeur: { photo360Lieux: false } }); await appel('PUT', '/v1/admin/parametres/fonctions_admin', ADMIN, { valeur: { photo360Lieux: false } });
+  assert.deepEqual(await vues(ADMIN), ['photo'], 'fermée, même aux administrateurs'); assert.equal((await appel('POST', P, ADMIN, { ...pano, photo: 'annonces/capp/galerie_1/z.jpg' })).status, 403);
+  // Limite, retrait, effacement des fichiers
+  for (let n = 0; n < 9; n++) assert.equal((await appel('POST', P, AGENT, photo(`n${n}`))).status, 201);
+  assert.equal((await appel('POST', P, AGENT, photo('trop'))).status, 409);
+  assert.equal((await appel('DELETE', `${P}/${a.body.id}`, CLIENT)).status, 403); assert.equal((await appel('DELETE', `/v1/lieux/bazar/photos/${a.body.id}`, AGENT)).status, 204); assert.equal((await publiques()).length, 10, 'photo d\'un autre lieu : intacte');
+  assert.equal((await appel('DELETE', `${P}/${a.body.id}`, AGENT)).status, 204); assert.equal((await publiques()).length, 9);
+  assert.equal((await db.query(`SELECT 1 FROM medias_annonces_a_effacer WHERE chemin LIKE 'images/lieux/cafe-${a.body.id}%'`)).length, 2);
+  // Lieu retiré de l'annuaire : photos gardées 30 jours, puis effacées
+  await db.query(`UPDATE contenus SET deleted_at = clock_timestamp() - interval '10 days' WHERE collection = 'lieux' AND id = 'cafe'`); await purgerDonnees(db);
+  assert.equal((await db.query(`SELECT 1 FROM lieux_photos WHERE lieu_id = 'cafe'`)).length, 11);
+  await db.query(`UPDATE contenus SET deleted_at = clock_timestamp() - interval '31 days' WHERE collection = 'lieux' AND id = 'cafe'`); await purgerDonnees(db);
+  assert.equal((await db.query(`SELECT 1 FROM lieux_photos WHERE lieu_id = 'cafe'`)).length, 0);
+  await db.query(`UPDATE contenus SET deleted_at = NULL WHERE collection = 'lieux' AND id = 'cafe'`);
+});

@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Modal, View } from 'react-native';
 import { ethnieMyene, mesAccords, retirerAccord, retirerOrigine, REPONSES_ETHNIE, type AccordDonne, type TypeAccord } from '@nkala/noyau';
+import { BoutonAccordVoix } from './AccordVoix';
 import { useAuth } from './AuthProvider';
 import Inscription from './Inscription';
 import { Bouton, Carte, Feuille, T, useConfirmer, useToast } from './kit';
@@ -43,8 +44,9 @@ export function MesAccords() {
         return (
           <View key={type} style={{ gap: 6 }}>
             <T v="carte">{nom}</T>
-            <T v="petit">{a ? `Donné le ${new Date(a.donne_le).toLocaleDateString('fr-FR')} par ${a.signataire}${a.qualite ? ` (${a.qualite})` : ''}` : type === 'origine' ? 'Demandé avant ton premier cours' : 'Non donné'}</T>
+            <T v="petit">{a ? `Donné le ${new Date(a.donne_le).toLocaleDateString('fr-FR')} par ${a.signataire}${a.qualite ? ` (${a.qualite})` : ''}` : type === 'origine' ? 'Demandé avant ton premier cours' : type === 'voix' ? 'Demandé quand tu veux enregistrer ta voix' : 'Non donné'}</T>
             {type === 'origine' && a && <T v="petit">{[ethnie, ...(ethnieMyene(profil?.tribe) ? [profil?.paternalClan && `clan paternel : ${profil.paternalClan}`, profil?.maternalClan && `clan maternel : ${profil.maternalClan}`, profil?.villageOfOrigin && `village : ${profil.villageOfOrigin}`] : [])].filter(Boolean).join(' · ')}</T>}
+            {!a && (type === 'voix' || type === 'image') && <BoutonAccordVoix type={type} label="Donner cet accord" surAccord={charger} />}
             {a && <View style={{ flexDirection: 'row', gap: 8 }}>
               <Bouton petit large={false} label="Lire" variante="fantome" onPress={() => setLu(a)} />
               {effet && <Bouton petit large={false} label="Retirer" variante="fantome" onPress={() => retirer(type, nom, effet)} />}

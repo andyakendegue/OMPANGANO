@@ -5,7 +5,7 @@ import { AppState, Modal, Platform, Pressable, Text, View } from 'react-native';
 import type { BottomTabBarProps } from '@react-navigation/bottom-tabs';
 import { useRouter } from 'expo-router';
 import { estAdmin, estValidateur, moduleActif, moduleEnEssai, type ModuleId } from '@nkala/noyau';
-import { useModules } from './useModules';
+import { useApprendreOuJouer, useModules } from './useModules';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useAuth } from './AuthProvider';
@@ -117,19 +117,21 @@ function MiniLecteur({ onOuvrir }: { onOuvrir: () => void }) {
 export function MenuPlus() {
   const { plus, fermerPlus, ouvrirBoutique } = useGlobale();
   const { profil, deconnexion, invite } = useAuth();
+  const { prefs } = usePrefs();
   const { c } = useTheme();
   const routeur = useRouter();
   const nonLues = useNonLues();
   const { xp, rang } = useProgres();
   const aller = (chemin: string) => { fermerPlus(); setTimeout(() => routeur.push(chemin as never), 80); };
   const evt = (nom: 'guide' | 'faq' | 'alertes' | 'horsligne') => { fermerPlus(); setTimeout(() => emettre(nom), 120); };
+  const apprendre = useApprendreOuJouer();
   const items: { icone: string; label: string; sous?: string; action: () => void }[] = [
     { icone: 'couronne', label: 'Nkala Plus et achats', sous: 'Abonnement sans publicité', action: () => { fermerPlus(); setTimeout(ouvrirBoutique, 120); } },
-    { icone: 'flamme', label: 'Ma série', sous: 'Calendrier et record', action: () => aller('/serie') },
+    ...(apprendre ? [{ icone: 'flamme', label: 'Ma série', sous: 'Calendrier et record', action: () => aller('/serie') }] : []),
     { icone: 'cloche', label: 'Notifications', sous: nonLues ? `${nonLues} non lue${nonLues > 1 ? 's' : ''}` : 'Tout est lu', action: () => evt('alertes') },
-    { icone: 'chercher', label: 'Recherche', sous: 'Mots, leçons, jeux, lieux', action: () => aller('/recherche') },
+    { icone: 'chercher', label: 'Recherche', sous: apprendre ? 'Mots, leçons, jeux, lieux' : 'Mots et lieux', action: () => aller('/recherche') },
     { icone: 'reseau', label: 'Hors ligne', sous: 'Téléchargements et file d\'envoi', action: () => evt('horsligne') },
-    { icone: 'parents', label: 'Espace parents', sous: 'Temps et limites', action: () => aller('/parents') },
+    ...(apprendre || prefs.mode === 'enfant' ? [{ icone: 'parents', label: 'Espace parents', sous: 'Temps et limites', action: () => aller('/parents') }] : []),
     { icone: 'reglages', label: 'Réglages', sous: 'Affichage, sons, famille', action: () => aller('/reglages') },
     { icone: 'aide', label: 'Guide et FAQ', action: () => evt('guide') },
     ...(estValidateur(profil?.role) ? [{ icone: 'bouclier', label: 'Validation', action: () => aller('/validation') }] : []),
@@ -142,7 +144,7 @@ export function MenuPlus() {
         <Avatar nom={profil ? profil.displayName || profil.fullName : undefined} uri={profil?.photoURL || null} taille={56} actif />
         <View style={{ flex: 1, minWidth: 0 }}>
           <T v="sousTitre" numberOfLines={1}>{profil ? profil.displayName || profil.fullName || 'Mon profil' : 'Sans compte'}</T>
-          <T v="petit" numberOfLines={1}>{profil ? `${rang.rang.nom} · ${xp} XP · Voir mon profil` : 'Crée un compte pour garder ta progression'}</T>
+          <T v="petit" numberOfLines={1}>{profil ? (apprendre ? `${rang.rang.nom} · ${xp} XP · Voir mon profil` : 'Voir mon profil') : apprendre ? 'Crée un compte pour garder ta progression' : 'Crée un compte pour publier et parler à Kak\'Igonjo'}</T>
         </View>
         <Ic nom="suivant" taille={18} couleur={c.discret} />
       </Pressable>

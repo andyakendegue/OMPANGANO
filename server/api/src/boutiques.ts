@@ -24,6 +24,8 @@ import { estContributeur, MESSAGE_CONTRIBUTEUR } from './contributeurs.ts';
 import { SUPER_ADMIN_EMAIL } from './config.ts';
 import { journaliser, str, type Acteur, type Ctx } from './ctx.ts';
 import type { Queryable } from './db.ts';
+import { modulesActuels } from './contenus.ts';
+import { PHOTOS_LIEU_MAX, type PhotoLieu, type TypePhotoLieu } from '../../../packages/noyau/src/photosLieu.ts';
 import { modeTest } from './offre.ts';
 import { envoyerPush } from './push.ts';
 import type { MediaStorage } from './storage.ts';
@@ -359,6 +361,49 @@ export function registerBoutiques({ app, db, fail, acteur, env, notify }: Ctx, s
     });
     notify('contenus');
     return { ok: true };
+  });
+
+  // ---------------------------------------------------------------- photos d'un lieu, boutique ou non
+  /** Photos 360° : interrupteur de la console (tous, administrateurs, fermé). */
+  const ouvert360 = async (adminConnecte: boolean) => (await modulesActuels(db, env, adminConnecte)).fonctions.photo360Lieux === true;
+  const listerPhotos = async (i: string, avec360: boolean): Promise<PhotoLieu[]> => {
+    await lieu(i);
+    if (!storage) return [];
+    const r = await db.query<any>(`SELECT id, type, chemin, apercu FROM lieux_photos WHERE lieu_id = $1 AND (type = 'photo' OR $2) ORDER BY created_at, id`, [i, avec360]);
+    return Promise.all(r.map(async x => ({ id: x.id, type: x.type, url: await storage.presignGet(x.chemin, 2 * 3600), apercu: await storage.presignGet(x.apercu, 2 * 3600) })));
+  };
+  app.get('/pub/lieux/:id/photos', async (req, reply) => { freiner(req); const l = await listerPhotos(id(req), await ouvert360(false)); reply.header('Cache-Control', 'public, max-age=60'); return l; });
+  app.get('/v1/lieux/:id/photos', async (req) => { const a = await acteur(req); return listerPhotos(id(req), await ouvert360(a.isAdmin)); });
+  /** Ajoutée par un agent, ou par le commerçant abonné sur sa boutique. Un nouvel essai après une réponse perdue ne la double pas. */
+  app.post('/v1/lieux/:id/photos', async (req, reply) => {
+    const i = id(req), b = (req.body || {}) as Record<string, unknown>, type = b.type as TypePhotoLieu;
+    if (type !== 'photo' && type !== 'pano360') return fail(400, 'Type de photo inconnu.');
+    if (!str(b.photo) || !str(b.apercu)) return fail(400, 'Photo absente.');
+    const { a } = await gerant(req, i, true);
+    if (type === 'pano360' && !(await ouvert360(a.isAdmin))) return fail(403, 'Les photos 360° des lieux ne sont pas encore ouvertes.');
+    const pid = createHash('sha256').update(`${i}:${b.photo}`).digest('hex').slice(0, 20);
+    if ((await db.query(`SELECT 1 FROM lieux_photos WHERE id = $1`, [pid])).length) return { id: pid };
+    const compter = async (q: Queryable) => { if ((await q.query<any>(`SELECT count(*)::int AS n FROM lieux_photos WHERE lieu_id = $1 AND type = $2`, [i, type]))[0].n >= PHOTOS_LIEU_MAX[type]) fail(409, `${PHOTOS_LIEU_MAX[type]} photos${type === 'pano360' ? ' 360°' : ''} au plus : retirez-en une d'abord.`); };
+    await compter(db);
+    const chemin = await recevoirPhoto(a, b, 'lieux', `${i}-${pid}`), apercu = await recevoirPhoto(a, { photo: b.apercu, brouillonId: b.brouillonId }, 'lieux', `${i}-${pid}-petit`);
+    await db.tx(async q => {
+      await q.query(`SELECT 1 FROM contenus WHERE collection = 'lieux' AND id = $1 FOR UPDATE`, [i]);
+      await compter(q);
+      await q.query(`INSERT INTO lieux_photos (id, lieu_id, type, chemin, apercu) VALUES ($1,$2,$3,$4,$5) ON CONFLICT (id) DO NOTHING`, [pid, i, type, chemin, apercu]);
+      await effacer(q, i, b.photo, b.apercu);
+      await journaliser(q, a.auth.uid, 'lieu_photo', `lieux/${i}`, { photo: pid, type });
+    });
+    return reply.status(201).send({ id: pid });
+  });
+  app.delete('/v1/lieux/:id/photos/:photo', async (req, reply) => {
+    const i = id(req), { photo } = req.params as { photo: string }, { a } = await gerant(req, i, true);
+    await db.tx(async q => {
+      const x = (await q.query<any>(`DELETE FROM lieux_photos WHERE id = $1 AND lieu_id = $2 RETURNING chemin, apercu, type`, [photo, i]))[0];
+      if (!x) return;
+      await effacer(q, i, x.chemin, x.apercu);
+      await journaliser(q, a.auth.uid, 'lieu_photo_retiree', `lieux/${i}`, { photo, type: x.type });
+    });
+    return reply.status(204).send();
   });
 
   // ---------------------------------------------------------------- marchandise

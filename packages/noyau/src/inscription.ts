@@ -21,8 +21,9 @@ export interface FormInscription {
   conditions: boolean;
   /** Entraînement de l'IA avec les contributions écrites : obligatoire pour créer un compte. */
   ia: boolean;
-  voix: boolean;
-  image: boolean;
+  /** Voix et image : demandées au premier enregistrement (accords.ts, FormAccordVoix). Absentes : les accords déjà donnés ne changent pas. */
+  voix?: boolean;
+  image?: boolean;
   /** Nom écrit par la personne ou, pour un mineur, par son parent. */
   signature: string;
   /** Mineur : parent ou représentant légal, et son accord pour tout le compte. */
@@ -58,10 +59,10 @@ export function profilDepuisInscription(f: FormInscription, maintenant = new Dat
   const nom = f.nomComplet.trim(), le = maintenant.toISOString(), mineur = estMineur(f.dateNaissance, maintenant.getTime());
   return {
     fullName: nom, displayName: nom, contact: f.contact.trim(), birthDate: f.dateNaissance,
-    registrationCompleted: true, termsAccepted: true, dataUsageAccepted: true, consentVoiceUsage: f.voix, consentImageUsage: f.image,
+    registrationCompleted: true, termsAccepted: true, dataUsageAccepted: true, consentVoiceUsage: f.voix === true, consentImageUsage: f.image === true,
     partnerAssociation: 'Contributeur Individuel', electronicSignature: `Lu et approuvé - ${f.signature.trim()}`,
     legalGuardianName: mineur ? f.parent!.nom.trim() : '', legalGuardianLink: mineur ? f.parent!.lien.trim() : '', legalGuardianContact: mineur ? f.parent!.contact.trim() : '',
-    accordCompteParent: mineur, parentalVoiceConsent: mineur && f.voix,
+    accordCompteParent: mineur, parentalVoiceConsent: mineur && f.voix === true,
     ...(mineur && f.voix ? { parentalConsentAt: le, parentalConsentVersion: VERSION_ACCORD_PARENTAL } : {}),
     termsAcceptedAt: le, termsVersion: VERSION_CONDITIONS, accordsVersion: VERSION_ACCORDS,
   };

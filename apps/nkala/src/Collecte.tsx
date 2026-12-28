@@ -17,6 +17,7 @@ import { lancerSynchro } from './synchro';
 import { Chargement } from './Chargement';
 import { useCatalogueEnChargement } from './syncEtat';
 import { useEtatSync } from './syncEtat';
+import { BoutonAccordVoix } from './AccordVoix';
 import Inscription from './Inscription';
 import { usePrefs } from './Prefs';
 import { FaqModale } from './Faq';
@@ -24,7 +25,7 @@ import { nombreEnAttente, rejouerFile, soumettre } from './fileAttente';
 import { CelebrationDefi } from './Recompenses';
 import { couleurs, stylesDyn } from './theme';
 
-const MESSAGE_VOIX = 'Pour enregistrer ta voix : autorise l’usage de la voix dans ton profil (Modifier mon inscription). Pour un mineur, il faut aussi l’accord de son parent ou représentant légal.';
+const MESSAGE_VOIX = 'Pour enregistrer ta voix, donne d’abord ton accord. Pour un mineur, c’est son parent ou représentant légal qui le donne.';
 
 const DUREE_MAX = 60; // secondes, comme le site web
 const mmss = (n: number) => `${String(Math.floor(n / 60)).padStart(2, '0')}:${String(n % 60).padStart(2, '0')}`;
@@ -407,7 +408,7 @@ export function Collecte({ onGuide }: { onGuide?: () => void }) {
                 )}
                 {!audioUri && !enregistre && <Text style={s.discret}>Appuyez sur le micro pour prononcer l’expression avec votre accent naturel</Text>}
                 {audioUri && !enregistre && <Text style={s.ok}>Voix capturée ({mmss(duree || 3)})</Text>}
-                {!voixOk && <Text style={s.discret}>{MESSAGE_VOIX}</Text>}
+                {!voixOk && <><Text style={s.discret}>{MESSAGE_VOIX}</Text><BoutonAccordVoix label="Autoriser ma voix" surAccord={() => setErreurMicro(null)} /></>}
                 {voixOk && !enregistre && !audioUri && <Pressable style={s.record} onPress={commencer}><Text style={s.boutonTexte}>🎙️  Commencer l’enregistrement</Text></Pressable>}
                 {enregistre && <Pressable style={[s.record, { backgroundColor: '#dc2626' }]} onPress={arreter}><Text style={s.boutonTexte}>■  Terminer ({mmss(secondes)})</Text></Pressable>}
                 {audioUri && !enregistre && (

@@ -18,6 +18,7 @@ import { Bouton, Carte, Champ, Chargement, Ecran, Ic, Mascotte, Onde, Barre, T, 
 import { PUB_LECON_TOUTES_LES, PubObligatoire } from './Pub';
 import { usePrefs, useTheme } from './Prefs';
 import { useProgres } from './Progres';
+import { BoutonAccordVoix } from './AccordVoix';
 import { useAuth } from './AuthProvider';
 import { mouvement } from './theme';
 import { consentementDonne, construireContribution, voixAutorisee, type QuestionnaireItem } from '@nkala/noyau';
@@ -176,6 +177,7 @@ function Dire({ modele, onFini, ex }: { modele?: string | null; onFini: () => vo
       {etat === 'fait' && <>
         <Pressable onPress={() => { lecteur.seekTo(0); lecteur.play(); }} accessibilityRole="button" style={{ flexDirection: 'row', gap: 8, alignItems: 'center', padding: 10 }}><Ic nom="lecture" taille={20} couleur={c.accent} /><T v="corps" couleur={c.accent}>Réécouter ma voix</T></Pressable>
         {!!profil && voixPeutPartir(profil) && <T v="petit" style={{ textAlign: 'center' }}>{envoye === 'non' ? 'En continuant, ta voix part chez un correcteur, qui te dira si c\'est juste.' : envoye === 'envoye' ? 'Ta voix est chez un correcteur.' : 'Ta voix partira chez un correcteur dès que le réseau revient.'}</T>}
+        {!!profil && !voixPeutPartir(profil) && <><T v="petit" style={{ textAlign: 'center' }}>Ta voix reste sur ce téléphone. Un correcteur peut l'écouter si tu donnes ton accord.</T><BoutonAccordVoix label="Faire corriger ma voix" /></>}
         <Bouton label="Continuer" onPress={() => { void envoyerAuModerateur(); onFini(); }} />
         <Pressable onPress={() => setEtat('attente')} accessibilityRole="button"><T v="petit" style={{ textDecorationLine: 'underline' }}>Recommencer</T></Pressable>
       </>}

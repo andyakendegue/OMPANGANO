@@ -20,7 +20,8 @@ const depuisIso = (t?: string) => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(t 
 /**
  * Inscription, et nouveaux accords d'un compte existant (textes : packages/noyau/src/accords.ts), une fenêtre par question (Etapes.tsx).
  * Le texte de chaque case reste entier ; les explications longues s'ouvrent dans une feuille.
- * Aucune question sur l'ethnie, les clans ou le village : elles viennent au premier cours (PremierCours.tsx).
+ * Seulement ce qu'il faut pour le village, les annonces et l'assistant. Le reste vient plus tard (demande de Capp, 26 déc. 2026) :
+ * ethnie, clans, village et rappel au premier cours (PremierCours.tsx) ; voix et image au premier enregistrement (AccordVoix.tsx).
  */
 export default function Inscription({ modifier, onTermine }: { modifier?: boolean; onTermine?: () => void } = {}) {
   const { profil, appliquerProfil, deconnexion } = useAuth();
@@ -35,8 +36,6 @@ export default function Inscription({ modifier, onTermine }: { modifier?: boolea
   const [compte, setCompte] = useState(false);
   const [conditions, setConditions] = useState(false);
   const [ia, setIa] = useState(false);
-  const [voix, setVoix] = useState(false);
-  const [image, setImage] = useState(false);
   const [signature, setSignature] = useState('');
   const [lire, setLire] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
@@ -50,7 +49,7 @@ export default function Inscription({ modifier, onTermine }: { modifier?: boolea
 
   const valider = async () => {
     const f: FormInscription = {
-      nomComplet: nom, contact, dateNaissance: iso, conditions, ia, voix, image, signature,
+      nomComplet: nom, contact, dateNaissance: iso, conditions, ia, signature,
       ...(mineur ? { parent: { nom: parentNom, lien: parentLien, contact: parentContact }, accordCompte: compte } : {}),
     };
     const e = validerInscription(f);
@@ -109,21 +108,13 @@ export default function Inscription({ modifier, onTermine }: { modifier?: boolea
       verifier: () => (conditions ? null : 'Coche la case pour continuer.'),
     },
     {
-      cle: 'ia', images: ['idee', 'ordinateur'], couleurs: O.nuit, titre: 'Apprendre le myènè aux machines',
+      cle: 'ia', images: ['idee', 'ordinateur'], couleurs: O.nuit, titre: 'Une IA qui parle myènè', texte: 'Kak\'Igonjo, le vieux sage, apprend la langue avec nous tous.',
       contenu: <View style={{ gap: 14 }}>
-        <Essentiel couleur={O.nuit[0]} lignes={[['crayon', mineur ? 'Seuls les textes qu\'il propose sont utilisés.' : 'Seuls les textes que tu proposes sont utilisés.'], ['bouclier', 'Rien n\'est vendu. Voix et image : seulement avec un autre accord.'], ['reglages', 'Tu peux changer d\'avis dans Moi, puis Compte et données.']]} />
+        <Essentiel couleur={O.nuit[0]} lignes={[['crayon', mineur ? 'Seuls les textes qu\'il propose sont utilisés.' : 'Seuls les textes que tu proposes sont utilisés.'], ['bouclier', 'Rien n\'est vendu. La voix se demande à part, si tu veux un jour enregistrer.'], ['reglages', 'Tu peux changer d\'avis dans Moi, puis Compte et données.']]} />
         <EnSavoirPlus label="Tout savoir" titre={ACCORD_IA_TITRE}>{ACCORD_IA_EXPLICATIONS.map(l => <T key={l} v="corps">{l}</T>)}</EnSavoirPlus>
         <CaseAccord texte={TEXTES_ACCORDS.ia[cle]} coche={ia} onChange={setIa} obligatoire />
       </View>,
       verifier: () => (ia ? null : 'Cet accord est nécessaire pour créer un compte. Sans lui, Nkala reste utilisable comme invité.'),
-    },
-    {
-      cle: 'voix', images: ['voix'], couleurs: O.fleur, titre: mineur ? 'Sa voix et son image' : 'Ta voix et ton image',
-      texte: existant ? 'Facultatif. Une case laissée vide met fin à l\'accord donné avant.' : 'Facultatif : tu peux continuer sans rien cocher.',
-      contenu: <View style={{ gap: 6 }}>
-        <CaseAccord texte={TEXTES_ACCORDS.voix[cle]} coche={voix} onChange={setVoix} />
-        <CaseAccord texte={TEXTES_ACCORDS.image[cle]} coche={image} onChange={setImage} />
-      </View>,
     },
     {
       cle: 'signature', images: ['crayon'], couleurs: O.soleil, titre: 'Dernière étape : signe !', texte: mineur ? 'Le parent écrit son nom.' : 'Écris ton nom pour confirmer tes accords.',

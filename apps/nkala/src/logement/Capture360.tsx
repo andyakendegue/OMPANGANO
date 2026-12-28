@@ -22,7 +22,7 @@ const CONSIGNES: [string, string][] = [
   ['arrow-up-outline', 'Faites d\'abord le tour des murs, puis le plafond, puis le sol.'],
 ];
 
-export function Capture360({ visible, onClose, onTermine }: { visible: boolean; onClose: () => void; onTermine: (img: ImageChoisie) => void }) {
+export function Capture360({ visible, onClose, onTermine, lieu }: { /** Lieu de l'annuaire : la « Visite certifiée » ne concerne que les annonces. */ lieu?: boolean; visible: boolean; onClose: () => void; onTermine: (img: ImageChoisie) => void }) {
   const { c } = useTheme();
   const ins = useSafeAreaInsets();
   const [etape, setEtape] = useState<Etape>('intro');
@@ -95,7 +95,7 @@ export function Capture360({ visible, onClose, onTermine }: { visible: boolean; 
           <Carte plat><View style={{ padding: 14, gap: 12 }}>
             {CONSIGNES.map(([icone, texte]) => <View key={icone} style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}><Ic nom={icone} taille={24} couleur={c.accent} /><T v="corps" style={{ flex: 1 }}>{texte}</T></View>)}
           </View></Carte>
-          <T v="petit">Environ 35 photos, 2 à 3 minutes. Évitez qu'une personne bouge dans la pièce. Les photos prises ici comptent pour « Visite certifiée ».</T>
+          <T v="petit">Environ 35 photos, 2 à 3 minutes. {lieu ? 'Attendez qu\'il n\'y ait personne de reconnaissable autour de vous.' : 'Évitez qu\'une personne bouge dans la pièce. Les photos prises ici comptent pour « Visite certifiée ».'}</T>
           {espace === 'installer' && <Carte plat accent={c.accent}><View style={{ padding: 14, gap: 10 }}>
             <T v="carte">De meilleurs raccords sur ce téléphone</T>
             <T v="petit">Votre téléphone peut suivre sa position dans la pièce. Il lui manque un composant gratuit de Google : « Services Google Play pour la RA ». Sans lui, la capture marche aussi.</T>

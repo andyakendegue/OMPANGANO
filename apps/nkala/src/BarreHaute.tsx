@@ -43,16 +43,10 @@ export function BarreHaute({ mode = 'complet' }: { mode?: 'complet' | 'barre' | 
   useEffect(() => NetInfo.addEventListener(e => setEnLigne(e.isConnected !== false)), []);
   useEffect(() => {
     if (mode === 'barre') return;
-    const a = ecouter('guide', () => setGuide(true)), b = ecouter('faq', () => setFaq(true));
+    const a = ecouter('guide', () => { setGuide(true); AsyncStorage.getItem(CLE_GUIDE_VU).then(v => setApresInscription(!v)).catch(() => {}); }), b = ecouter('faq', () => setFaq(true));
     const c = ecouter('alertes', () => setAlertes(true)), d = ecouter('horsligne', () => setHorsLigne(true));
     return () => { a(); b(); c(); d(); };
   }, [mode]);
-  // Premier lancement après l'inscription : le guide s'ouvre une fois.
-  useEffect(() => {
-    if (mode === 'barre' || !profil) return;
-    AsyncStorage.getItem(CLE_GUIDE_VU).then(v => { if (!v) { setApresInscription(true); setGuide(true); } }).catch(() => {});
-  }, [mode, profil?.id]);
-
   const aller = (cible: 'contribuer' | 'ezango' | 'classement' | 'profil') => routeur.push(cible === 'profil' ? '/(tabs)/profil' : '/(tabs)');
 
   const barre = (

@@ -479,6 +479,11 @@ export const publierNouvelle = (lieu: string, b: Pick<import('./boutiques').Nouv
 export const retirerNouvelle = (lieu: string, id: string) => api<void>('DELETE', `/v1/boutiques/${encodeURIComponent(lieu)}/nouvelles/${encodeURIComponent(id)}`);
 export const adminBoutiques = () => api<import('./boutiques').BoutiqueAdmin[]>('GET', '/v1/admin/boutiques');
 export const adminAccorderBoutique = (lieu: string, b: { produitId: string; mois: number; motif: 'liquide' | 'offert'; montant?: number }) => api<{ fin: string }>('POST', `/v1/admin/boutiques/${encodeURIComponent(lieu)}/abonnement`, b);
+// ------------------------------------------------------------------ photos des lieux (26 déc. 2026)
+/** `connecte` : passe par le compte, pour les photos 360° en essai chez les administrateurs. */
+export const photosLieu = (lieu: string, connecte = false) => api<import('./photosLieu').PhotoLieu[]>('GET', `/${connecte ? 'v1' : 'pub'}/lieux/${encodeURIComponent(lieu)}/photos`);
+export const ajouterPhotoLieu = (lieu: string, b: { type: import('./photosLieu').TypePhotoLieu; photo: string; apercu: string; brouillonId: string }) => api<{ id: string }>('POST', `/v1/lieux/${encodeURIComponent(lieu)}/photos`, b);
+export const retirerPhotoLieu = (lieu: string, id: string) => api<void>('DELETE', `/v1/lieux/${encodeURIComponent(lieu)}/photos/${encodeURIComponent(id)}`);
 // ------------------------------------------------------------------ justificatifs scannés (24 déc. 2026)
 export const justificatifsLieu = (lieu: string) => api<import('./justificatifs').Justificatif[]>('GET', `/v1/lieux/${encodeURIComponent(lieu)}/justificatifs`);
 export const ajouterJustificatifs = (lieu: string, b: { genre: import('./justificatifs').GenreJustificatif; fin: string | null; photos: string[]; brouillonId: string }) => api<{ ok: true }>('POST', `/v1/lieux/${encodeURIComponent(lieu)}/justificatifs`, b);

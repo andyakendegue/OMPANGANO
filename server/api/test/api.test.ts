@@ -739,7 +739,9 @@ test('GET /v1/modules : sans variable, le serveur ne dit rien ; la salle des par
     delete process.env.MODULES_ACTIFS; delete process.env.FONCTIONS_ACTIVES;
     const vide = await call('GET', '/v1/modules', SUPER);
     assert.equal(vide.status, 200);
-    assert.deepEqual(vide.body, { modules: {}, fonctions: {} });
+    // L'administrateur reçoit en plus les fonctions en essai (26 déc. 2026) ; le public, rien.
+    assert.deepEqual(vide.body, { modules: {}, fonctions: { realiteAugmentee: true, photo360Lieux: true }, essaiFonctions: ['realiteAugmentee', 'photo360Lieux'] });
+    assert.deepEqual((await call('GET', '/pub/modules')).body, { modules: {}, fonctions: {} });
     process.env.MODULES_ACTIFS = 'onenji,azeva';
     process.env.FONCTIONS_ACTIVES = 'publicite,salleParis';
     const r = await call('GET', '/v1/modules', SUPER);

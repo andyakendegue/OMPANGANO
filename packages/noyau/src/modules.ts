@@ -2,6 +2,7 @@
 // Les valeurs ci-dessous sont les valeurs de départ ; le serveur (GET /v1/modules) les remplace
 // sans republier l'application (voir chargerModules).
 import { api, obtenirJeton } from './api';
+import { FONCTIONS_ESSAI, type FonctionEssai } from './fonctionsEssai';
 
 export type ModuleId = 'ompangano' | 'onenji' | 'azeva' | 'ontci' | 'nkala' | 'traducteur';
 
@@ -20,6 +21,8 @@ export const FONCTIONS_DEFAUT = {
   achats: false,           // achats intégrés et abonnements (Verrou)
   assistantIA: false,      // assistant IA d'Onênji (passerelle à jetons)
   salleParis: false,       // salle des paris d'Azeva : reste false tant que le dossier juridique n'est pas réuni
+  realiteAugmentee: false, // caméra et repères autour de soi : annuaire, annonces, marchés
+  photo360Lieux: false,    // photos 360° des lieux de l'annuaire (celles des annonces ne dépendent pas d'elle)
 } as const;
 export type FonctionId = keyof typeof FONCTIONS_DEFAUT;
 const fonctions: Record<FonctionId, boolean> = { ...FONCTIONS_DEFAUT };
@@ -32,10 +35,19 @@ export interface ReponseModules {
   fonctions?: Partial<Record<FonctionId, boolean>>;
   /** Modules ouverts seulement parce que la personne connectée est administratrice (mode essai). */
   essai?: ModuleId[];
+  /** Même chose pour les fonctions. */
+  essaiFonctions?: FonctionEssai[];
 }
-let essai = new Set<ModuleId>();
+let essai = new Set<ModuleId>(), essaiFonctions = new Set<FonctionId>();
+export const fonctionEnEssai = (id: FonctionId): boolean => essaiFonctions.has(id);
 /** Vrai si le module n'est visible que pour les administrateurs (essai avant ouverture au public). */
 export const moduleEnEssai = (id: ModuleId): boolean => essai.has(id);
+
+/** Interrupteurs à garder sur l'appareil, sans ceux ouverts pour un essai d'administrateur. */
+export const interrupteursPublics = (): ReponseModules => ({
+  modules: Object.fromEntries((Object.keys(MODULES) as ModuleId[]).map(id => [id, MODULES[id].actif && !essai.has(id)])),
+  fonctions: Object.fromEntries((Object.keys(fonctions) as FonctionId[]).map(id => [id, fonctions[id] && !essaiFonctions.has(id)])),
+});
 
 // Abonnés prévenus à chaque changement d'interrupteur (barre d'onglets, assistant…), sans attendre un redémarrage.
 const abonnes = new Set<() => void>();
@@ -48,7 +60,8 @@ export const versionDesModules = (): number => versionModules;
 /** Applique une réponse du serveur ; les clés inconnues sont ignorées (un ancien client reste valide). */
 export function appliquerModules(r: ReponseModules | null | undefined): void {
   if (!r) return;
-  const avant = JSON.stringify([MODULES, fonctions, [...essai]]);
+  const avant = JSON.stringify([MODULES, fonctions, [...essai], [...essaiFonctions]]);
+  essaiFonctions = new Set((r.essaiFonctions ?? []).filter(id => FONCTIONS_ESSAI.includes(id)));
   essai = new Set((r.essai ?? []).filter(id => id in MODULES));
   for (const id of Object.keys(MODULES) as ModuleId[]) {
     const v = r.modules?.[id];
@@ -60,7 +73,7 @@ export function appliquerModules(r: ReponseModules | null | undefined): void {
   }
   // La salle des paris ne s'ouvre jamais sans que le module Azeva le soit.
   if (!MODULES.azeva.actif) fonctions.salleParis = false;
-  if (JSON.stringify([MODULES, fonctions, [...essai]]) !== avant) { versionModules++; abonnes.forEach(f => f()); }
+  if (JSON.stringify([MODULES, fonctions, [...essai], [...essaiFonctions]]) !== avant) { versionModules++; abonnes.forEach(f => f()); }
 }
 
 /** Interroge le serveur ; en cas d'échec (hors-ligne), les valeurs de départ ou les dernières reçues restent. */

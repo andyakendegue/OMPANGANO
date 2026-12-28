@@ -15,7 +15,8 @@ import { CaseAccord, ChampTitre, Puces } from './CaseAccord';
 import { DECORS, EnSavoirPlus, Essentiel, Etapes, LienTexte, Reponses, type Etape } from './Etapes';
 import { Bouton, Chargement, Ecran, Entete, Puce, T, useToast } from './kit';
 import { libelleDialecte } from './OnenjiLecon';
-import { usePrefs } from './Prefs';
+import { autoriserNotifications } from './Notifications';
+import { usePrefs, type Prefs } from './Prefs';
 
 const NP = JE_NE_SAIS_PAS;
 
@@ -36,20 +37,32 @@ const Varietes = ({ valeur, onChange }: { valeur: string; onChange: (v: string) 
   <Reponses valeurs={VARIETES_COURS.map(v => [v, libelleDialecte(v)] as [string, string])} actif={valeur} onChoix={onChange} couleur={DECORS.lagune[1]} />
 );
 
+/** Le rappel ne sert qu'aux cours : il se choisit ici, plus au démarrage de l'app (demande de Capp, 26 déc. 2026). */
+const etapeRappel = (valeur: string | null, onChange: (v: string | null) => void, bouton?: string): Etape => ({
+  cle: 'rappel', images: ['calendrier'], couleurs: DECORS.fleur, titre: 'Un petit rappel chaque jour ?', texte: 'Un seul message par jour, à l\'heure choisie. Tu pourras changer dans les réglages.', bouton,
+  contenu: <Reponses valeurs={[['18:00', '18 h'], ['19:00', '19 h'], ['20:00', '20 h'], ['', 'Non merci']]} actif={valeur ?? ''} onChoix={v => onChange(v || null)} couleur={DECORS.fleur[1]} />,
+});
+async function choisirRappel(regler: (p: Partial<Prefs>) => void, rappel: string | null, suite: Partial<Prefs>) {
+  regler({ ...suite, ...(rappel ? {} : { rappel: null }) });
+  // Le rappel se programme quand la préférence change : l'autorisation du téléphone passe donc avant.
+  if (rappel && await autoriserNotifications()) regler({ rappel });
+}
+
 function VarieteInvite({ retour }: { retour: () => void }) {
   useCacherAssistant();
-  const { regler } = usePrefs();
+  const { prefs, regler } = usePrefs();
   const [v, setV] = useState('');
-  return <Etapes onQuitter={retour} onFin={() => regler({ variante: v, varianteChoisie: true })} etapes={[{
+  const [rappel, setRappel] = useState<string | null>(prefs.rappel);
+  return <Etapes onQuitter={retour} onFin={() => choisirRappel(regler, rappel, { variante: v, varianteChoisie: true })} etapes={[{
     cle: 'variete', images: ['pirogue'], couleurs: DECORS.lagune, titre: 'Quel myènè veux-tu apprendre ?', texte: 'Il a plusieurs variétés. Tu pourras changer dans « Ma variante ».',
-    contenu: <Varietes valeur={v} onChange={setV} />, verifier: () => (v ? null : 'Choisis une variété.'), bouton: 'C\'est parti',
-  }]} />;
+    contenu: <Varietes valeur={v} onChange={setV} />, verifier: () => (v ? null : 'Choisis une variété.'),
+  }, ...(prefs.mode === 'enfant' ? [] : [etapeRappel(rappel, setRappel, 'C\'est parti')])]} />;
 }
 
 function Questions({ retour }: { retour: () => void }) {
   useCacherAssistant();
   const { profil, appliquerProfil } = useAuth();
-  const { regler } = usePrefs();
+  const { prefs, regler } = usePrefs();
   const toast = useToast();
   const mineur = estMineur(profil?.birthDate);
   const [pret, setPret] = useState(false);
@@ -64,6 +77,7 @@ function Questions({ retour }: { retour: () => void }) {
   const [variete, setVariete] = useState('');
   const [accord, setAccord] = useState(false);
   const [signature, setSignature] = useState('');
+  const [rappel, setRappel] = useState<string | null>(prefs.rappel);
   const [erreur, setErreur] = useState<string | null>(null);
   const [occupe, setOccupe] = useState<'' | 'envoi' | 'refus'>('');
   const myene = ethnieMyene(ethnie);
@@ -121,7 +135,7 @@ function Questions({ retour }: { retour: () => void }) {
         const nouveaux = [{ ...cp, ethnie: pere.ethnie }, { ...cm, ethnie: mere.ethnie }].filter((p, i, t) => p.nouveau && t.findIndex(q => q.nouveau && q.nom.toLowerCase() === p.nom.toLowerCase()) === i);
         Promise.all([...nouveaux.map(p => ajouterClan(p.nom, ethnieMyene(p.ethnie) ?? myene)), ...(vi.nouveau ? [ajouterVillage(vi.nom, cp.nom === NP ? 'Non rattaché' : cp.nom, myene)] : [])]).catch(() => {});
       }
-      regler({ variante: variete, varianteChoisie: true });
+      choisirRappel(regler, rappel, { variante: variete, varianteChoisie: true });
       appliquerProfil(enregistre);
     } catch (err) { setErreur((err as Error).message || 'Enregistrement impossible. Vérifie ta connexion.'); }
     finally { setOccupe(''); }
@@ -157,6 +171,7 @@ function Questions({ retour }: { retour: () => void }) {
     ] as Etape[] : ethnie ? [
       { cle: 'variete', images: ['perroquet'], couleurs: D.foret, titre: 'Quel myènè veux-tu apprendre ?', texte: 'Il a plusieurs variétés. Tu pourras changer dans « Ma variante ».', contenu: <Varietes valeur={variete} onChange={setVariete} />, verifier: () => (variete ? null : 'Choisis une variété.') },
     ] as Etape[] : []),
+    ...(prefs.mode === 'enfant' ? [] : [etapeRappel(rappel, setRappel)]),
     {
       cle: 'accord', images: ['accord'], couleurs: D.nuit, titre: mineur ? 'L\'accord du parent' : 'Ton accord',
       contenu: <View style={{ gap: 14 }}>

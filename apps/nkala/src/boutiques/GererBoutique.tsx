@@ -4,6 +4,7 @@ import { View } from 'react-native';
 import { creerCodeBoutique, demanderBoutique, fermerBoutiqueLieu, modifierFicheBoutique, ouvrirBoutique, quitterBoutique, type Ligne } from '@nkala/noyau';
 import { useAuth } from '../AuthProvider';
 import { Bouton, Carte, Champ, Chargement, Ecran, Entete, EtatVide, Puce, Rangee, SectionTitre, T, useConfirmer, useToast } from '../kit';
+import { PhotosLieu } from '../PhotosLieu';
 import { useTheme } from '../Prefs';
 import { AbonnementBoutique } from './AbonnementBoutique';
 import { ChampPhoto, usePhoto } from './ChampPhoto';
@@ -83,9 +84,10 @@ function Fiche({ l, fait }: { l: Ligne; fait: () => void }) {
     <Champ label="WhatsApp" valeur={f.whatsapp} onChange={whatsapp => setF({ ...f, whatsapp })} placeholder="+241 07 …" clavier="phone-pad" />
     <T v="libelle">Horaires</T>
     <Champ label="Horaires" valeur={f.horaires} onChange={horaires => setF({ ...f, horaires })} placeholder="lun-sam 08:00-18:00" maxLength={120} />
-    <SectionTitre titre="Photo de la boutique" />
+    <SectionTitre titre="Photo principale" />
     <ChampPhoto p={photo} sansRetrait />
     <Bouton label="Enregistrer la fiche" charge={occupe} onPress={enregistrer} />
+    <PhotosLieu lieu={l.id} modifiable />
     <T v="petit">Le nom et l'emplacement se changent avec un contributeur. La mention « Vérifié » demande un justificatif scanné.</T>
   </>;
 }

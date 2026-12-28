@@ -1,31 +1,37 @@
 import { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, View } from 'react-native';
-import { MYENE } from '@nkala/noyau';
-import { Bouton, Carte, Ecran, Ic, Mascotte, Onde, T } from '../src/kit';
+import { fonctionActive, moduleActif, MYENE } from '@nkala/noyau';
+import { DECORS, Etapes, Reponses, type Etape } from '../src/Etapes';
+import { Ecran, Onde, T } from '../src/kit';
 import { Logo } from '../src/Fond';
-import { usePrefs, useTheme, type ModeUsage } from '../src/Prefs';
+import { usePrefs, type ModeUsage } from '../src/Prefs';
+import { useApprendreOuJouer } from '../src/useModules';
 
-const PAGES = [
-  { icone: 'village', titre: 'Chez toi, où que tu sois', texte: 'Nkala, c\'est le village dans ta poche : apprendre la langue, jouer, écouter et retrouver les tiens.' },
-  { icone: 'jouer', titre: 'Quatre portes, un seul compte', texte: 'Apprendre avec Onênji, jouer avec Azeva, écouter avec Onci, vivre au village avec Nkala. Ton XP te suit partout.' },
-  { icone: 'micro', titre: 'Ta voix compte', texte: 'Chaque mot que tu enregistres aide à garder la langue vivante pour les générations qui viennent.' },
+/** Pages selon ce qui est ouvert : au lancement, le village, les annonces et l'assistant ; les cours et les jeux quand ils ouvrent (Capp, 26 déc. 2026). */
+const pages = (): Omit<Etape, 'contenu'>[] => [
+  { cle: 'accueil', images: ['bonjour'], couleurs: DECORS.soleil, titre: 'Chez toi, où que tu sois', texte: 'Nkala, c\'est le village dans ta poche.' },
+  ...(moduleActif('nkala') ? [
+    { cle: 'village', images: ['village'], couleurs: DECORS.foret, titre: 'Trouve ce qu\'il te faut', texte: 'Commerces, marchés, services et pharmacies de garde : sur la carte, près de toi.' },
+    { cle: 'annonces', images: ['accord'], couleurs: DECORS.terre, titre: 'Loue, vends, échange', texte: 'Un logement, un terrain, un objet : les annonces du village sont là.' },
+  ] as Etape[] : []),
+  ...(fonctionActive('assistantIA') ? [{ cle: 'ia', images: ['ancien'], couleurs: DECORS.nuit, titre: 'Une IA qui parle myènè', texte: 'Pose tes questions à Kak\'Igonjo, le vieux sage du village.' }] as Etape[] : []),
+  ...(moduleActif('onenji') || moduleActif('azeva') ? [{ cle: 'cours', images: ['livre', 'perroquet'], couleurs: DECORS.lagune, titre: moduleActif('onenji') ? 'Apprends la langue' : 'Joue en myènè', texte: moduleActif('onenji') && moduleActif('azeva') ? 'Des cours courts et des jeux, à ton rythme.' : moduleActif('onenji') ? 'Des cours courts, à ton rythme.' : 'Des jeux pour petits et grands.' }] as Etape[] : []),
 ];
 
-/** Écrans 01 à 05 : démarrage animé, trois pages d'accueil, choix du mode (adulte, enfant, lecture facile). */
+/** Écrans 01 à 05 : démarrage animé, pages d'accueil, choix du mode (adulte, enfant, lecture facile). */
 export default function Entree() {
   const { regler } = usePrefs();
-  const { c } = useTheme();
-  const [etape, setEtape] = useState(-1); // -1 démarrage, 0-2 pages, 3 mode
+  const apprendre = useApprendreOuJouer();
+  const [demarrage, setDemarrage] = useState(true);
+  const [mode, setMode] = useState<ModeUsage>('adulte');
   const op = useRef(new Animated.Value(0)).current;
   useEffect(() => {
     Animated.timing(op, { toValue: 1, duration: 900, easing: Easing.out(Easing.quad), useNativeDriver: true }).start();
-    const t = setTimeout(() => setEtape(0), 1800);
+    const t = setTimeout(() => setDemarrage(false), 1800);
     return () => clearTimeout(t);
   }, [op]);
 
-  const choisir = (mode: ModeUsage) => regler({ mode, entreeVue: true });
-
-  if (etape === -1) return (
+  if (demarrage) return (
     <Ecran defile={false} contenu={{ alignItems: 'center', justifyContent: 'center', gap: 18 }}>
       <Animated.View style={{ opacity: op, alignItems: 'center', gap: 16 }}>
         <Logo taille={96} />
@@ -36,31 +42,17 @@ export default function Entree() {
     </Ecran>
   );
 
-  if (etape <= 2) {
-    const p = PAGES[etape];
-    return (
-      <Ecran defile={false} contenu={{ justifyContent: 'space-between', paddingBottom: 32 }}>
-        <View style={{ alignItems: 'flex-end' }}><Bouton label="Passer" variante="fantome" petit large={false} onPress={() => setEtape(3)} /></View>
-        <View style={{ alignItems: 'center', gap: 18 }}>
-          {etape === 2 ? <Mascotte taille={150} humeur="parle" /> : <View style={{ width: 150, height: 150, borderRadius: 75, backgroundColor: c.carte, borderWidth: 1, borderColor: c.bordAmbre, alignItems: 'center', justifyContent: 'center' }}><Ic nom={p.icone} taille={64} couleur={c.accent} /></View>}
-          <T v="titre" style={{ textAlign: 'center' }}>{p.titre}</T>
-          <T v="corps" style={{ textAlign: 'center' }}>{p.texte}</T>
-        </View>
-        <View style={{ gap: 18 }}>
-          <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 8 }}>{PAGES.map((_, i) => <View key={i} style={{ width: i === etape ? 24 : 8, height: 8, borderRadius: 4, backgroundColor: i === etape ? c.accent : c.bord }} />)}</View>
-          <Bouton label={etape === 2 ? 'C\'est parti' : 'Suivant'} onPress={() => setEtape(etape + 1)} />
-        </View>
-      </Ecran>
-    );
-  }
-
-  return (
-    <Ecran>
-      <T v="titre">Comment veux-tu utiliser Nkala ?</T>
-      <T v="corps">Tu pourras changer plus tard dans les réglages.</T>
-      <Carte onPress={() => choisir('adulte')} label="Mode adulte"><View style={{ padding: 18, gap: 6 }}><T v="carte">Adulte ou ado</T><T v="petit">Toutes les fonctions : apprendre, jouer, écouter, village.</T></View></Carte>
-      <Carte onPress={() => choisir('enfant')} label="Mode enfant"><View style={{ padding: 18, gap: 6 }}><T v="carte">Enfant</T><T v="petit">Sans lecture : icônes, sons, grands boutons. Choisi par un parent. Pas de publicité, durée de jeu limitée.</T></View></Carte>
-      <Carte onPress={() => choisir('facile')} label="Lecture facile"><View style={{ padding: 18, gap: 6 }}><T v="carte">Lecture facile</T><T v="petit">Gros caractères et interface épurée.</T></View></Carte>
-    </Ecran>
-  );
+  const MODES: [ModeUsage, string, string][] = [
+    ['adulte', 'Adulte ou ado', 'Toutes les fonctions de Nkala.'],
+    // Le mode enfant ne montre que les cours et les jeux : proposé quand ils sont ouverts.
+    ...(apprendre ? [['enfant', 'Enfant', 'Icônes, sons et grands boutons, sans lecture. Choisi par un parent. Pas de publicité, durée de jeu limitée.'] as [ModeUsage, string, string]] : []),
+    ['facile', 'Lecture facile', 'Gros caractères et écrans plus simples.'],
+  ];
+  return <Etapes etapes={[...pages(), {
+    cle: 'mode', images: apprendre ? ['mere', 'enfant', 'ancien'] : ['mere', 'ancien'], couleurs: DECORS.fleur, titre: 'Qui utilise ce téléphone ?', texte: 'Tu pourras changer dans les réglages.', bouton: 'C\'est parti',
+    contenu: <View style={{ gap: 14 }}>
+      <Reponses valeurs={MODES.map(([v, l]) => [v, l])} actif={mode} onChoix={v => setMode(v as ModeUsage)} couleur={DECORS.fleur[1]} />
+      <T v="corps" style={{ textAlign: 'center' }}>{MODES.find(([v]) => v === mode)?.[2]}</T>
+    </View>,
+  }]} onFin={() => regler({ mode, entreeVue: true })} />;
 }

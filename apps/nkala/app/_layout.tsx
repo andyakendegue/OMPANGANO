@@ -39,9 +39,9 @@ function Pile({ auPret }: { auPret: () => void }) {
   const { pret, profil, invite } = useAuth();
   const { prefs, pret: prefsPretes, palette, clair } = usePrefs();
   // Interrupteurs de modules côté serveur : relus au démarrage, à la connexion et au retour dans l'app ; hors-ligne, les valeurs de départ restent.
-  useRelectureModules(profil?.id);
+  const modulesPrets = useRelectureModules(profil?.id);
   useModules();
-  const prete = pret && prefsPretes;
+  const prete = pret && prefsPretes && modulesPrets;
   useEffect(() => { if (prete) auPret(); }, [prete, auPret]);
   if (!prete) return <Attente />;
   const connecte = !!profil;
@@ -54,8 +54,7 @@ function Pile({ auPret }: { auPret: () => void }) {
       <StatusBar style={clair ? 'dark' : 'light'} />
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: palette.fond } }}>
         <Stack.Protected guard={!entree}><Stack.Screen name="entree" /></Stack.Protected>
-        <Stack.Protected guard={dedans && (prefs.autorisationsVues || !inscrit)}><Stack.Screen name="(tabs)" /></Stack.Protected>
-        <Stack.Protected guard={entree && inscrit && !prefs.autorisationsVues}><Stack.Screen name="autorisations" /></Stack.Protected>
+        <Stack.Protected guard={dedans}><Stack.Screen name="(tabs)" /></Stack.Protected>
         <Stack.Protected guard={entree && connecte && !inscrit}><Stack.Screen name="inscription" /></Stack.Protected>
         <Stack.Protected guard={entree && !connecte && !invite}><Stack.Screen name="connexion" /></Stack.Protected>
       </Stack>

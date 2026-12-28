@@ -23,6 +23,7 @@ import { positionActuelle } from '../logement/medias';
 import { usePrefs, useTheme } from '../Prefs';
 import { PlanVue } from './PlanVue';
 import { useAltitude, useMarche } from './useMarche';
+import { useFonction } from '../useModules';
 
 const ICONE: Record<Geste, string> = { droit: 'arrow-up', gauche: 'arrow-back', droite: 'arrow-forward', demi_tour: 'return-down-back', monter: 'trending-up', descendre: 'trending-down', arrivee: 'flag' };
 /** Rayon montré par la caméra dans un bâtiment. */
@@ -41,7 +42,8 @@ export function GuideEspace({ plan, site, commerces, cats, vers, camera, retour,
   const nom = useCallback((e: EmplacementPlan) => (lieuDe(e)?.nom as string | undefined) ?? e.nom ?? (e.numero ? `N° ${e.numero}` : ''), [lieuDe]);
   const couleur = useCallback((e: EmplacementPlan) => { const k = cats.find(x => x.id === lieuDe(e)?.categorie_id)?.couleur; return /^#[0-9a-f]{6}$/i.test(k ?? '') ? k as string : '#A8826D'; }, [lieuDe, cats]);
 
-  const [vue, setVue] = useState<'plan' | 'camera'>('plan');
+  const ra = useFonction('realiteAugmentee').ouverte;
+  const [vueChoisie, setVue] = useState<'plan' | 'camera'>('plan'), vue = ra ? vueChoisie : 'plan';
   const [but, setBut] = useState<string | null>(vers ?? null);
   const [choisi, setChoisi] = useState<string | null>(null);
   const [sansMarches, setSansMarches] = useState(false);
@@ -157,7 +159,7 @@ export function GuideEspace({ plan, site, commerces, cats, vers, camera, retour,
           <BoutonIcone nom="retour" label="Quitter le guide" rond taille={48} onPress={retour} />
           <View pointerEvents="none" style={{ flex: 1, minWidth: 0, alignItems: 'center' }}><Pastille label={[site.nom, etage && nomNiveau(etage)].filter(Boolean).join(' · ')} couleur={c.fort} fond={c.fond2} /></View>
           {cible && <BoutonIcone nom={voix ? 'haut_parleur' : 'muet'} label={voix ? 'Couper la voix' : 'Activer la voix'} rond taille={48} actif={voix} onPress={() => setVoix(!voix)} />}
-          {pos && <BoutonIcone nom={vue === 'camera' ? 'carte' : 'camera'} label={vue === 'camera' ? 'Voir le plan' : 'Voir avec la caméra'} rond taille={48} onPress={() => { setErreurCamera(null); setVue(vue === 'camera' ? 'plan' : 'camera'); }} />}
+          {ra && pos && <BoutonIcone nom={vue === 'camera' ? 'carte' : 'camera'} label={vue === 'camera' ? 'Voir le plan' : 'Voir avec la caméra'} rond taille={48} onPress={() => { setErreurCamera(null); setVue(vue === 'camera' ? 'plan' : 'camera'); }} />}
         </View>
         {vue === 'plan' && plan.niveaux.length > 1 && <Rangee espace={8}>{plan.niveaux.map(k => <Puce key={k.id} label={nomNiveau(k)} actif={niveau === k.id} onPress={() => setNiveau(k.id)} />)}</Rangee>}
         {courante && !av?.arrive && <Carte plat accent={c.accent} style={{ backgroundColor: c.fond2 }}><View accessibilityLiveRegion="polite" style={{ padding: 14, gap: 10 }}>

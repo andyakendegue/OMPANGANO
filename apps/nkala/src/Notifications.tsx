@@ -52,8 +52,8 @@ export async function programmerAlerteGarde(actif: boolean) {
 export function Notifications_() {
   const { profil } = useAuth();
   const { prefs } = usePrefs();
-  useEffect(() => { if (prefs.autorisationsVues) programmerRappel(prefs.mode === 'enfant' ? null : prefs.rappel); }, [prefs.rappel, prefs.autorisationsVues, prefs.mode]);
-  useEffect(() => { if (prefs.autorisationsVues) AsyncStorage.getItem(CLE_GARDE).then(v => programmerAlerteGarde(v === '1')).catch(() => {}); }, [prefs.autorisationsVues]);
+  useEffect(() => { if (prefs.entreeVue) programmerRappel(prefs.mode === 'enfant' ? null : prefs.rappel); }, [prefs.rappel, prefs.entreeVue, prefs.mode]);
+  useEffect(() => { if (prefs.entreeVue) AsyncStorage.getItem(CLE_GARDE).then(v => programmerAlerteGarde(v === '1')).catch(() => {}); }, [prefs.entreeVue]);
   // Jeton de notification poussée : seulement si l'autorisation est déjà donnée, sur un vrai appareil, avec un compte
   useEffect(() => {
     if (Platform.OS === 'web' || !profil || prefs.mode === 'enfant') return;
@@ -63,6 +63,6 @@ export function Notifications_() {
         await enregistrerJeton();
       } catch { /* simulateur ou réseau : sans importance */ }
     })();
-  }, [profil?.id, prefs.autorisationsVues, prefs.mode]);
+  }, [profil?.id, prefs.entreeVue, prefs.mode]);
   return null;
 }

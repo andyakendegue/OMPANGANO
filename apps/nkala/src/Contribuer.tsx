@@ -1,10 +1,12 @@
 /** Ompangano (contribuer) : accueil avec défi, enregistrement (écran historique de collecte), validation, classement, rangs et badges, défis, mes enregistrements. */
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useEffect, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { chargerBadges, chargerClassement, chargerDefis, defisEnCours, moduleActif, peutAjouterLieu, progressionDefi, RANGS, type LigneClassement } from '@nkala/noyau';
 import { useAuth } from './AuthProvider';
 import { Collecte } from './Collecte';
 import { Moderation } from './Admin';
+import { CLE_GUIDE_VU } from './Guide';
 import { Ezango } from './Ezango';
 import { ProposerChant } from './ProposerChant';
 import { ProposerLieu } from './ProposerLieu';
@@ -38,6 +40,8 @@ export function Contribuer({ retour }: { retour: () => void }) {
   useSurchargeModule('ompangano');
   usePartie(PARTIE[pile.ecran.t]);
   const { profil } = useAuth();
+  // Première visite : le guide du contributeur s'ouvre une fois, ici et plus au démarrage de l'app (demande de Capp, 26 déc. 2026).
+  useEffect(() => { if (profil) AsyncStorage.getItem(CLE_GUIDE_VU).then(v => { if (!v) emettre('guide'); }).catch(() => {}); }, [profil?.id]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!profil) return <Ecran><Entete titre="Contribuer" retour={retour} /><EtatVide mascotte titre="Un compte est nécessaire" texte="Crée un compte pour enregistrer ta voix et valider des phrases." /></Ecran>;
   const e = pile.ecran;
   if (e.t === 'collecte') return <Historique titre="Enregistrer ma voix" pile={pile}><View style={{ flex: 1 }}><Collecte onGuide={() => emettre('guide')} /></View></Historique>;

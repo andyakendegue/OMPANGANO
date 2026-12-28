@@ -3,9 +3,9 @@
  * Le texte gardé comme preuve est celui du serveur, jamais celui envoyé par l'application.
  */
 import type { FastifyRequest } from 'fastify';
-import { accordParentRequis, CHAMPS_ORIGINE, ethnieMyene, texteAccord, validerOrigine, VERSION_ACCORD_ORIGINE, VERSION_ACCORDS, type FormOrigine, type TypeAccord } from '../../../packages/noyau/src/accords.ts';
+import { accordParentRequis, CHAMPS_ORIGINE, ethnieMyene, texteAccord, validerAccordVoix, validerOrigine, VERSION_ACCORD_ORIGINE, VERSION_ACCORDS, type FormOrigine, type TypeAccord } from '../../../packages/noyau/src/accords.ts';
 import { profilDepuisInscription, validerInscription, type FormInscription } from '../../../packages/noyau/src/inscription.ts';
-import { estMineur } from '../../../packages/noyau/src/accordVoix.ts';
+import { estMineur, VERSION_ACCORD_PARENTAL } from '../../../packages/noyau/src/accordVoix.ts';
 import type { Queryable } from './db.ts';
 import { journaliser, str, type Ctx } from './ctx.ts';
 import { userRow } from './model.ts';
@@ -54,8 +54,10 @@ export function registerAccords({ app, db, fail, ensureUser, notify }: Ctx, majS
     const b = (req.body || {}) as Record<string, any>;
     const f: FormInscription = {
       nomComplet: texte(b.nomComplet), contact: texte(b.contact), dateNaissance: texte(b.dateNaissance),
-      conditions: b.conditions === true, ia: b.ia === true, voix: b.voix === true, image: b.image === true, signature: texte(b.signature),
+      conditions: b.conditions === true, ia: b.ia === true, signature: texte(b.signature),
       accordCompte: b.accordCompte === true,
+      // Absents (app du 26 déc. 2026 et suivantes) : demandés au premier enregistrement, les accords déjà donnés ne changent pas.
+      ...('voix' in b ? { voix: b.voix === true } : {}), ...('image' in b ? { image: b.image === true } : {}),
       ...(b.parent && typeof b.parent === 'object' ? { parent: { nom: texte(b.parent.nom), lien: texte(b.parent.lien), contact: texte(b.parent.contact) } } : {}),
     };
     const erreur = validerInscription(f);
@@ -66,10 +68,15 @@ export function registerAccords({ app, db, fail, ensureUser, notify }: Ctx, majS
     const row = await db.tx(async q => {
       const u = await compte(q, req), uid = req.auth!.uid;
       if (dateFigee(u.data) && f.dateNaissance !== String(u.data.birthDate).slice(0, 10)) fail(403, MESSAGE_DATE_MINEUR);
+      // Un accord de voix ou d'image reste valable s'il a été signé par la bonne personne : le parent d'un mineur, ou l'adulte lui-même.
+      const garde = async (type: 'voix' | 'image') => !!(await q.query<any>(`SELECT 1 FROM accords WHERE user_id = $1 AND type = $2 AND retire_le IS NULL AND (qualite IS NOT NULL) = $3`, [uid, type, mineur]))[0];
+      const demande = { voix: f.voix !== undefined, image: f.image !== undefined };
+      f.voix ??= await garde('voix'); f.image ??= await garde('image');
       await q.query(`UPDATE users SET data = data || $2::jsonb WHERE id = $1`, [uid, JSON.stringify(profilDepuisInscription(f))]);
       await donner(q, uid, 'conditions', VERSION_ACCORDS, mineur, signataire, qualite);
       await donner(q, uid, 'ia', VERSION_ACCORDS, mineur, signataire, qualite);
       for (const [type, oui] of [['voix', f.voix], ['image', f.image], ['compte', mineur]] as const) {
+        if (oui && type !== 'compte' && !demande[type]) continue; // accord déjà signé, preuve d'origine gardée
         if (oui) await donner(q, uid, type, VERSION_ACCORDS, mineur, signataire, qualite); else await retirer(q, uid, type);
       }
       await journaliser(q, uid, u.data?.registrationCompleted ? 'accords_redonnes' : 'inscription', uid, { version: VERSION_ACCORDS, mineur, voix: f.voix, image: f.image });
@@ -82,6 +89,31 @@ export function registerAccords({ app, db, fail, ensureUser, notify }: Ctx, majS
 
   app.get('/v1/me/accords', async (req) =>
     db.query(`SELECT type, version, texte, signataire, qualite, donne_le, retire_le FROM accords WHERE user_id = $1 ORDER BY donne_le DESC, id DESC LIMIT 200`, [req.auth!.uid]));
+
+  /** Voix et image, au premier enregistrement. Un accord non coché ici ne change pas : il se retire par la route suivante. */
+  app.post('/v1/me/accords/voix', async (req) => {
+    const b = (req.body || {}) as Record<string, unknown>;
+    const f = { voix: b.voix === true, image: b.image === true, signature: texte(b.signature) };
+    const erreur = validerAccordVoix(f);
+    if (erreur) fail(400, erreur);
+    const row = await db.tx(async q => {
+      const u = await compte(q, req), uid = req.auth!.uid, d = u.data || {};
+      if (accordParentRequis(d)) fail(403, MESSAGE_ACCORD_PARENT);
+      if (d.accordsVersion !== VERSION_ACCORDS) fail(403, "Complète d'abord ton inscription.");
+      const mineur = estMineur(d.birthDate), qualite = mineur ? d.legalGuardianLink || 'parent' : null;
+      for (const type of ['voix', 'image'] as const) if (f[type]) await donner(q, uid, type, VERSION_ACCORDS, mineur, f.signature.trim(), qualite);
+      const champs = {
+        ...(f.voix ? { consentVoiceUsage: true, ...(mineur ? { parentalVoiceConsent: true, parentalConsentAt: new Date().toISOString(), parentalConsentVersion: VERSION_ACCORD_PARENTAL } : {}) } : {}),
+        ...(f.image ? { consentImageUsage: true } : {}),
+      };
+      await q.query(`UPDATE users SET data = data || $2::jsonb WHERE id = $1`, [uid, JSON.stringify(champs)]);
+      await journaliser(q, uid, 'accord_donne', uid, { voix: f.voix, image: f.image, mineur });
+      return lire(q, uid);
+    });
+    majSons();
+    notify('users');
+    return { ...userRow(row), contributeur: await estContributeur(db, req.auth!.uid) };
+  });
 
   app.delete('/v1/me/accords/:type', async (req) => {
     const champ = Object.keys(CHAMP_ACCORD).find(k => CHAMP_ACCORD[k] === (req.params as { type: string }).type);

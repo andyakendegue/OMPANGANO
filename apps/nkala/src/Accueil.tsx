@@ -4,7 +4,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useEffect, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { chargerDefiDuJour, chargerMotDuJour, envoyerCodeLien, verifierCodeLien, normaliserTelephone, jourLocal, moduleActif, RANGS, rangPourXp, type Ligne } from '@nkala/noyau';
+import { chargerDefiDuJour, chargerMotDuJour, envoyerCodeLien, verifierCodeLien, normaliserTelephone, fonctionActive, jourLocal, moduleActif, type ModuleId, RANGS, rangPourXp, type Ligne } from '@nkala/noyau';
 import { useAuth } from './AuthProvider';
 import { catalogue } from './catalogue';
 import { emettre } from './evenements';
@@ -15,7 +15,9 @@ import { usePrefs, useTheme, type NiveauAnim } from './Prefs';
 import { useProgres } from './Progres';
 import { EmplacementPub } from './Pub';
 import { useContenus } from './useContenu';
+import { ouvrirAssistant } from './Assistant';
 import { usePartie } from './Usage';
+import { useApprendreOuJouer } from './useModules';
 
 const prenom = (n?: string) => (n ?? '').trim().split(/\s+/)[0] || '';
 
@@ -34,33 +36,50 @@ export function AccueilEcran() {
   useEffect(() => { chargerMotDuJour().then(r => setMot(r.mot)).catch(() => {}); }, []);
   const aujourdhui = donnees.jours?.includes(jourLocal());
   const enfant = prefs.mode === 'enfant';
+  const apprendre = useApprendreOuJouer();
   const nom = prenom(profil?.displayName || profil?.fullName);
-  const retour = donnees.serie > 1 && !aujourdhui;
+  const retour = apprendre && donnees.serie > 1 && !aujourdhui;
   return (
     <Ecran bas={100}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
         <View style={{ flex: 1 }}>
           <T v="titre">{retour ? 'Bon retour' : 'Mbolo'}{nom ? `, ${nom}` : ''} !</T>
-          <T v="petit">{rang.rang.nom} · {xp} XP</T>
+          <T v="petit">{apprendre ? `${rang.rang.nom} · ${xp} XP` : 'Le village dans ta poche'}</T>
         </View>
         <BoutonRecherche />
       </View>
       <BandeauHorsLigne />
-      {invite && !profil && <Carte accent={c.accent}><View style={{ padding: 16, gap: 8 }}><T v="carte">Tu essaies sans compte</T><T v="petit">Ta progression reste sur ce téléphone. Crée un compte pour la garder, contribuer et apparaître dans les classements.</T><Bouton label="Créer un compte" petit large={false} onPress={() => routeur.push('/connexion' as never)} /></View></Carte>}
-      <Carte onPress={() => routeur.push('/serie' as never)} label="Ma série"><View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, padding: 16 }}>
+      {invite && !profil && <Carte accent={c.accent}><View style={{ padding: 16, gap: 8 }}><T v="carte">Tu essaies sans compte</T><T v="petit">{apprendre ? 'Ta progression reste sur ce téléphone. Crée un compte pour la garder, contribuer et apparaître dans les classements.' : 'Crée un compte pour publier une annonce et parler à Kak\'Igonjo.'}</T><Bouton label="Créer un compte" petit large={false} onPress={() => routeur.push('/connexion' as never)} /></View></Carte>}
+      {!enfant && moduleActif('nkala') && <>
+        <Porte icone="village" couleur={c.modules.nkala} titre="Le village" texte="Commerces, marchés, services et pharmacies de garde" onPress={() => routeur.push('/village' as never)} />
+        <Porte icone="etiquette" couleur={c.accent} titre="Les annonces" texte="Louer, vendre, trouver un logement" onPress={() => routeur.push(`/village?section=annonces&n=${Date.now()}` as never)} />
+      </>}
+      {!enfant && fonctionActive('assistantIA') && <Porte icone="etoile" couleur={c.modules.ompangano} titre="Parler à Kak'Igonjo" texte="L'IA qui parle myènè" onPress={ouvrirAssistant} />}
+      {apprendre && <Carte onPress={() => routeur.push('/serie' as never)} label="Ma série"><View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, padding: 16 }}>
         <Flamme taille={40} eteinte={!donnees.serie} />
         <View style={{ flex: 1 }}><T v="sousTitre">{donnees.serie ?? 0} jour{(donnees.serie ?? 0) > 1 ? 's' : ''} de suite</T><T v="petit">{aujourdhui ? 'Objectif du jour atteint, bravo !' : 'Une leçon ou une partie suffit pour continuer.'}</T></View>
         <Anneau valeur={aujourdhui ? 1 : 0} taille={52} epaisseur={6}><Ic nom={aujourdhui ? 'ok' : 'etoile'} taille={20} couleur={aujourdhui ? c.succes : c.discret} /></Anneau>
-      </View></Carte>
+      </View></Carte>}
       {moduleActif('onenji') && <Carte accent={c.modules.onenji} onPress={() => routeur.push('/apprendre' as never)} label="Commencer ou reprendre une leçon"><View style={{ padding: 18, gap: 8 }}><T v="libelle">{Object.keys(donnees.leconsTerminees ?? {}).length ? 'Reprendre là où tu en étais' : 'Ta première leçon'}</T><T v="sousTitre">{Object.keys(donnees.leconsTerminees ?? {}).length ? 'Continue ton parcours' : 'Commencer ma première leçon'}</T><Bouton label="C'est parti" variante="ambre" petit large={false} icone="lecture" onPress={() => routeur.push('/apprendre' as never)} /></View></Carte>}
       {moduleActif('azeva') && defi && <Carte accent={c.modules.azeva} onPress={() => routeur.push('/azeva' as never)} label="Défi du jour"><View style={{ flexDirection: 'row', gap: 14, alignItems: 'center', padding: 16 }}><Ic nom="jouer" taille={30} couleur={c.modules.azeva} /><View style={{ flex: 1 }}><T v="libelle">Défi du jour</T><T v="carte">{defi.titre}</T></View><Ic nom="suivant" taille={18} couleur={c.discret} /></View></Carte>}
       {mot && !enfant && <Carte><View style={{ padding: 16, flexDirection: 'row', alignItems: 'center', gap: 14 }}><View style={{ flex: 1 }}><T v="libelle">Mot du jour</T><T v="titre" style={{ fontStyle: 'italic' }}>{mot.myene}</T><T v="corps">{mot.francais}</T></View><Son audio={mot.audio} /></View></Carte>}
       {!enfant && <EmplacementPub zone="bandeau_accueil" />}
       {!enfant && (res.actualites ?? []).length > 0 && <><SectionTitre titre="Dans le village" action="Tout voir" onAction={() => routeur.push('/village' as never)} />{(res.actualites ?? []).slice(0, 2).map(a => <Carte key={a.id} plat onPress={() => routeur.push('/village' as never)} label={a.titre}><View style={{ padding: 14 }}><T v="carte">{a.titre}</T><T v="petit">{a.resume}</T></View></Carte>)}</>}
       {enfant && <View style={{ flexDirection: 'row', gap: 14 }}>
-        {[['apprendre', 'Apprendre', '/apprendre'], ['jouer', 'Jouer', '/azeva']].map(([i, l, r]) => <Pressable key={l} accessibilityRole="button" accessibilityLabel={l} onPress={() => routeur.push(r as never)} style={{ flex: 1, height: 150, borderRadius: 28, backgroundColor: c.carte, borderWidth: 2, borderColor: c.accent, alignItems: 'center', justifyContent: 'center', gap: 10 }}><Ic nom={i} taille={56} couleur={c.accent} /><T v="sousTitre">{l}</T></Pressable>)}
+        {[['apprendre', 'Apprendre', '/apprendre', 'onenji'], ['jouer', 'Jouer', '/azeva', 'azeva'], ['village', 'Village', '/village', 'nkala']].filter(x => (x[3] === 'nkala' ? !apprendre : true) && moduleActif(x[3] as ModuleId)).map(([i, l, r]) => <Pressable key={l} accessibilityRole="button" accessibilityLabel={l} onPress={() => routeur.push(r as never)} style={{ flex: 1, height: 150, borderRadius: 28, backgroundColor: c.carte, borderWidth: 2, borderColor: c.accent, alignItems: 'center', justifyContent: 'center', gap: 10 }}><Ic nom={i} taille={56} couleur={c.accent} /><T v="sousTitre">{l}</T></Pressable>)}
       </View>}
     </Ecran>
+  );
+}
+
+/** Grande entrée de l'accueil : une icône, un titre, une ligne. */
+function Porte({ icone, couleur, titre, texte, onPress }: { icone: string; couleur: string; titre: string; texte: string; onPress: () => void }) {
+  const { c } = useTheme();
+  return (
+    <Carte accent={couleur} onPress={onPress} label={titre}><View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, padding: 16 }}>
+      <View style={{ width: 48, height: 48, borderRadius: 16, backgroundColor: `${couleur}2E`, alignItems: 'center', justifyContent: 'center' }}><Ic nom={icone} taille={26} couleur={couleur} /></View>
+      <View style={{ flex: 1 }}><T v="carte">{titre}</T><T v="petit">{texte}</T></View><Ic nom="suivant" taille={18} couleur={c.discret} />
+    </View></Carte>
   );
 }
 
@@ -98,7 +117,7 @@ export function ProfilEcran({ suite }: { suite: React.ReactNode }) {
   const { profil } = useAuth();
   const { donnees, xp, rang } = useProgres();
   const total = Object.keys(donnees.leconsTerminees ?? {}).length;
-  const anneaux = [['Onênji', c.modules.onenji, Math.min(1, total / 10), `${total}`], ['Azeva', c.modules.azeva, Math.min(1, (donnees.parties ?? 0) / 20), `${donnees.parties ?? 0}`], ['Ompangano', c.modules.ompangano, Math.min(1, (donnees.contributions ?? 0) / 10), `${donnees.contributions ?? 0}`]] as const;
+  const anneaux = ([['Onênji', c.modules.onenji, Math.min(1, total / 10), `${total}`, 'onenji'], ['Azeva', c.modules.azeva, Math.min(1, (donnees.parties ?? 0) / 20), `${donnees.parties ?? 0}`, 'azeva'], ['Ompangano', c.modules.ompangano, Math.min(1, (donnees.contributions ?? 0) / 10), `${donnees.contributions ?? 0}`, 'ompangano']] as const).filter(x => moduleActif(x[4]));
   return (
     <Ecran bas={100}>
       <Entete titre="Mon profil" retour={() => routeur.back()} droite={<BoutonIcone nom="reglages" label="Réglages" onPress={() => routeur.push('/reglages' as never)} />} />

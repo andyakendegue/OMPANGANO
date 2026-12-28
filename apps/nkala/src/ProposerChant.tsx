@@ -9,6 +9,7 @@ import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { AudioModule, RecordingPresets, setAudioModeAsync, useAudioPlayer, useAudioRecorder } from 'expo-audio';
 import { consentementDonne, construireContribution, voixAutorisee, type QuestionnaireItem } from '@nkala/noyau';
+import { BoutonAccordVoix } from './AccordVoix';
 import { useAuth } from './AuthProvider';
 import { soumettre } from './fileAttente';
 import { Bouton, Carte, Champ, Ecran, Entete, EtatVide, Ic, Mascotte, Onde, Puce, T } from './kit';
@@ -85,7 +86,8 @@ export function ProposerChant({ retour }: { retour: () => void }) {
       </View></Carte>
       {!voixOk ? (
         <Carte><View style={{ padding: 16, gap: 8 }}>
-          <T v="corps">Pour partager ta voix, il faut avoir autorisé l'usage de ta voix dans ton profil{' '}(et, pour un mineur, l'accord d'un parent).</T>
+          <T v="corps">Pour partager ta voix, donne d'abord ton accord. Pour un mineur, c'est un parent qui le donne.</T>
+          <BoutonAccordVoix label="Autoriser ma voix" />
         </View></Carte>
       ) : etat === 'refus' ? (
         <T v="corps">Le micro est refusé. Tu peux l'autoriser dans les réglages du téléphone.</T>

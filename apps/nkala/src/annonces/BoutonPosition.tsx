@@ -4,6 +4,7 @@ import { ActivityIndicator, Pressable } from 'react-native';
 import { Ic, useToast } from '../kit';
 import { positionActuelle } from '../logement/medias';
 import { useTheme } from '../Prefs';
+import { useFonction } from '../useModules';
 
 export function BoutonPosition({ bas, onPosition }: { bas: number; onPosition: (p: { lat: number; lng: number }) => void }) {
   const { c } = useTheme();
@@ -28,6 +29,7 @@ export const basBouton = (cfg: { plein?: boolean; couvertBas?: number; points: u
 /** Passer de la carte à l'explorateur (caméra), juste au-dessus de « Ma position ». */
 export function BoutonExplorer({ bas, onPress }: { bas: number; onPress: () => void }) {
   const { c } = useTheme();
+  if (!useFonction('realiteAugmentee').ouverte) return null;
   return (
     <Pressable accessibilityRole="button" accessibilityLabel="Explorer autour de moi avec la caméra" hitSlop={6} onPress={onPress}
       style={({ pressed }) => ({ position: 'absolute', right: 12, bottom: bas + 60, width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center', backgroundColor: c.fond2, borderWidth: 1, borderColor: c.bord, opacity: pressed ? 0.8 : 1, shadowColor: '#170D08', shadowOpacity: 0.35, shadowRadius: 8, shadowOffset: { width: 0, height: 3 }, elevation: 5 })}>

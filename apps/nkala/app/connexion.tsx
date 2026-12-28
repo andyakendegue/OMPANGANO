@@ -6,6 +6,7 @@ import { ConnexionClassique } from '../src/ConnexionClassique';
 import { BoutonGoogle } from '../src/Google';
 import { Bouton, Ecran, Mascotte, T } from '../src/kit';
 import { ThemeKey, useTheme } from '../src/Prefs';
+import { useApprendreOuJouer } from '../src/useModules';
 
 type Vue = 'choix' | 'classique';
 
@@ -14,6 +15,7 @@ export default function Connexion() {
   const { entrerInvite, erreurProfil } = useAuth();
   const [erreur, setErreur] = useState<string | null>(null);
   const { c } = useTheme();
+  const apprendre = useApprendreOuJouer();
   const [vue, setVue] = useState<Vue>('choix');
 
   if (vue === 'classique') return <View style={{ flex: 1 }}><ThemeKey><ConnexionClassique /></ThemeKey><View style={{ position: 'absolute', top: 12, left: 12 }}><Bouton label="Retour" variante="fantome" petit large={false} icone="retour" onPress={() => setVue('choix')} /></View></View>;
@@ -32,7 +34,7 @@ export default function Connexion() {
           : <BoutonGoogle surErreur={setErreur} />}
         {Platform.OS !== 'web' && (erreur || erreurProfil) && <T v="corps" couleur={c.erreur} accessibilityRole="alert" style={{ textAlign: 'center' }}>{erreur || `Profil indisponible : ${erreurProfil}`}</T>}
         <Pressable accessibilityRole="button" onPress={entrerInvite} style={{ alignItems: 'center', padding: 12 }}><T v="corps" couleur={c.accent} style={{ textDecorationLine: 'underline' }}>Essayer sans compte</T></Pressable>
-        <T v="petit" style={{ textAlign: 'center' }}>Sans compte, tes leçons et tes parties restent sur ce téléphone. Pour contribuer, publier ou apparaître dans les classements, il faut un compte.</T>
+        <T v="petit" style={{ textAlign: 'center' }}>{apprendre ? 'Sans compte, tes leçons et tes parties restent sur ce téléphone. Pour contribuer, publier ou apparaître dans les classements, il faut un compte.' : 'Sans compte, tu peux visiter le village et lire les annonces. Pour publier ou parler à Kak\'Igonjo, il faut un compte.'}</T>
       </Ecran>
     </KeyboardAvoidingView>
   );

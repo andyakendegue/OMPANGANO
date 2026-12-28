@@ -6,6 +6,7 @@ import { imageLieu } from '../imageLieu';
 import { Bouton, Carte, Champ, Ecran, Entete, EtatVide, Ic, Pastille, Puce, Rangee, SectionTitre, T, Visuel } from '../kit';
 import { nonVerifie, PastilleVerifie } from '../NonVerifie';
 import { useTheme } from '../Prefs';
+import { useFonction } from '../useModules';
 import { Prix, releveLe } from '../boutiques/Produits';
 import { CarteNouvelle } from '../boutiques/Nouvelles';
 
@@ -17,6 +18,7 @@ export function PageEspace({ site, nouvelles, commerces, cats, types, espace, ho
   const [q, setQ] = useState('');
   const [metier, setMetier] = useState<string | undefined>();
   const [secteur, setSecteur] = useState<string | undefined>();
+  const ra = useFonction('realiteAugmentee');
   const plan = espace?.plan ?? null;
   const places = useMemo(() => new Map((plan?.emplacements ?? []).filter(e => e.lieu_id).map(e => [e.lieu_id!, e])), [plan]);
   const cherche = q.trim().length >= 2, produits = cherche ? chercherProduits(espace?.produits ?? [], q).filter(p => commerces.some(l => l.id === p.lieu_id)) : [];
@@ -35,7 +37,7 @@ export function PageEspace({ site, nouvelles, commerces, cats, types, espace, ho
       {plan && !cherche && <>
         <View style={{ flexDirection: 'row', gap: 12 }}>
           <Carte accent="#2563EB" onPress={() => onGuide({})} label="Ouvrir le plan et le guide" style={{ flex: 1 }}><View style={{ padding: 16, gap: 8, minHeight: 124 }}><Ic nom="carte" taille={28} couleur={c.accent} /><T v="carte">Plan et guide</T><T v="petit">Le chemin, allée par allée</T></View></Carte>
-          <Carte accent="#C85A32" onPress={() => onGuide({ camera: true })} label="Explorer avec la caméra" style={{ flex: 1 }}><View style={{ padding: 16, gap: 8, minHeight: 124 }}><Ic nom="camera" taille={28} couleur={c.accent} /><T v="carte">Explorer</T><T v="petit">Les boutiques dans la caméra</T></View></Carte>
+          {ra.ouverte && <Carte accent="#C85A32" onPress={() => onGuide({ camera: true })} label="Explorer avec la caméra" style={{ flex: 1 }}><View style={{ padding: 16, gap: 8, minHeight: 124 }}><Ic nom="camera" taille={28} couleur={c.accent} /><T v="carte">Explorer</T>{ra.essai && <Pastille label="ADMIN" couleur={c.accent} />}<T v="petit">Les boutiques dans la caméra</T></View></Carte>}
         </View>
         {horsLigne && <T v="petit">Sans réseau : plan et prix de votre dernière visite.</T>}
       </>}

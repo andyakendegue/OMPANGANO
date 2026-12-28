@@ -35,6 +35,8 @@ import { MettreEnAvant } from './annonces/MettreEnAvant';
 import { avecIcones, titreCategorieAnnonce } from './annonces/categoriesAnnonces';
 import { CarteVillage, pointsCarte } from './CarteVillage';
 import { CarteExplorateur, Explorateur } from './explorateur/Explorateur';
+import { useFonction } from './useModules';
+import { PhotosLieu } from './PhotosLieu';
 import { DossierJustificatifs } from './Justificatifs';
 import { MiseEnGarde, PastilleVerifie, SignalerFraude, nonVerifie } from './NonVerifie';
 import { PageEspace } from './espaces/EspaceMarchand';
@@ -82,7 +84,7 @@ function usePosition() {
   return { pos, localiser, demande, noter };
 }
 
-export function Village() {
+export function Village({ voulue }: { voulue?: { section?: string; n?: string } } = {}) {
   const pile = usePile<E>({ t: 'racine' });
   useTempsOnglet('nkala');
   const [section, setSection] = useState<Section>('chercher');
@@ -91,6 +93,8 @@ export function Village() {
   const { res, demo, chargement, relire } = useContenus(['categories_lieux', 'types_commerces', 'lieux', 'gardes', 'actualites', 'magazine', 'services', 'categories_annonces', 'sondages']);
   const P = usePosition();
   const toast = useToast();
+  // Ouvert depuis l'accueil (« Les annonces ») : la bonne partie, même si une fiche était restée ouverte
+  useEffect(() => { if (voulue?.section === 'annonces') { setSection('annonces'); pile.racine(); } }, [voulue?.section, voulue?.n]); // eslint-disable-line react-hooks/exhaustive-deps
   // Notification « Vous êtes à proximité » touchée : ouvrir l'annonce de logement
   useEffect(() => {
     const ouvrir = () => { const id = prendreAnnonceEnAttente(); if (!id) return; setSection('annonces'); chargerAnnonce(id).then(a => pile.pousser({ t: 'annonce', a: a as Ligne })).catch(() => {}); };
@@ -105,6 +109,7 @@ export function Village() {
   }, [pile.pousser]);
   // Retour à l'accueil du Village : les annonces des boutiques ont pu changer
   useEffect(() => { if (pile.ecran.t === 'racine') N.recharger(); }, [pile.ecran.t, N.recharger]);
+  const ra = useFonction('realiteAugmentee').ouverte;
   const { cats, types, lieux } = useMemo(() => {
     const cats = familles(res.categories_lieux ?? [], !!demo.types_commerces), types = res.types_commerces ?? [];
     const parId = new Map(types.map(t => [t.id, t])), noms = new Map(cats.map(k => [k.id, k.titre]));
@@ -124,7 +129,7 @@ export function Village() {
     case 'resultats': return <Resultats q={e.q} cat={e.cat} type={e.type} {...ctx} />;
     case 'explorer': case 'guide': case 'plan': return <Explorer {...e} {...ctx} />;
     case 'carte': return <CarteVillage cat={e.cat} vers={e.vers} site={D.lieux.find(l => l.id === e.site)} D={D} cats={avecGarde(D.cats)} P={P} retour={pile.retour} onExplorer={() => pile.pousser({ t: 'explorateur', genre: 'lieux' })} onFiche={id => pile.pousser({ t: 'lieu', id })} />;
-    case 'explorateur': return <Explorateur genre={e.genre} D={D} retour={pile.retour} onCarte={() => pile.pousser({ t: e.genre === 'annonces' ? 'carteAnnonces' : 'carte' })} onItineraire={id => pile.pousser({ t: e.genre === 'annonces' ? 'carteAnnonces' : 'carte', vers: id })} onLieu={id => pile.pousser({ t: 'lieu', id })} onAnnonce={ouvrirAnnonce} />;
+    case 'explorateur': return !ra ? <Ecran><Entete titre="Explorer autour de moi" retour={pile.retour} /><EtatVide icone="camera" titre="Pas encore ouvert" texte="L'explorateur n'est pas disponible pour le moment." /></Ecran> : <Explorateur genre={e.genre} D={D} retour={pile.retour} onCarte={() => pile.pousser({ t: e.genre === 'annonces' ? 'carteAnnonces' : 'carte' })} onItineraire={id => pile.pousser({ t: e.genre === 'annonces' ? 'carteAnnonces' : 'carte', vers: id })} onLieu={id => pile.pousser({ t: 'lieu', id })} onAnnonce={ouvrirAnnonce} />;
     case 'lieu': return <Fiche id={e.id} {...ctx} relire={relireLieux} />;
     case 'gerer': { const l = D.lieux.find(x => x.id === e.id); return l ? <GererBoutique l={l} retour={pile.retour} relire={relireLieux} /> : <Ecran><Entete titre="Lieu introuvable" retour={pile.retour} /></Ecran>; }
     case 'boutiques': return <MesBoutiques lieux={D.lieux} retour={pile.retour} onGerer={id => pile.pousser({ t: 'gerer', id })} onLieu={id => pile.pousser({ t: 'lieu', id })} />;
@@ -297,6 +302,7 @@ function Fiche({ id, D, pile, P, relire }: Ctx & { id: string; relire: () => voi
       <Visuel uri={imageLieu(l.photo)} couleur={cat?.couleur} hauteur={190} largeur="100%" icone={cat?.icone || 'batiment'} />
       <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}><OuvertPastille h={garde ? '24h/24' : l.horaires} />{garde && <Pastille label={`De garde jusqu'au ${jusquAu(garde.fin)}`} couleur={c.succes} fond={c.carte} />}<PastilleVerifie l={l} />{num(l.note) > 0 && <Pastille label={`★ ${num(l.note).toFixed(1)}`} couleur={c.accent} fond={c.carte} />}{km !== null && <Pastille label={`${km.toFixed(1)} km`} fond={c.carte} />}</View>
       <MiseEnGarde l={l} />
+      <PhotosLieu lieu={l.id} modifiable={ajout && l.exemple !== true} />
       {!!l.metiers && <T v="corps" couleur={c.accent}>{l.metiers}</T>}
       {!!l.description && <T v="corps">{l.description}</T>}
       <Carte plat><View style={{ padding: 14, gap: 8 }}>

@@ -1,0 +1,16 @@
+<fr-FR>
+Nouveautés de cette version :
+• Accueil plus clair : le village, les annonces et Kak'Igonjo en un geste.
+• Inscription plus courte. Ton ethnie et ton village sont demandés seulement si tu suis un cours, ta voix seulement si tu veux enregistrer.
+• Photos de l'intérieur des commerces et des lieux.
+• Cours : chacun voit d'abord sa variété.
+• Corrections et sécurité.
+</fr-FR>
+<en-US>
+What's new in this version:
+• Clearer home screen: the village, listings and Kak'Igonjo in one tap.
+• Shorter sign-up. Your ethnic group and village are asked only if you take a lesson, your voice only if you want to record.
+• Photos from inside shops and places.
+• Lessons: you see your own variety first.
+• Fixes and security.
+</en-US>

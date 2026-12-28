@@ -34,7 +34,7 @@ function LecteurVideo({ url }: { url: string }) {
   return <VideoView player={player} nativeControls contentFit="contain" style={{ width: '100%', aspectRatio: 16 / 9, backgroundColor: '#000', borderRadius: 14 }} />;
 }
 
-function PleinEcranPhotos({ photos, depart, visible, onClose }: { photos: MediaVu[]; depart: number; visible: boolean; onClose: () => void }) {
+export function PleinEcranPhotos({ photos, depart, visible, onClose }: { photos: MediaVu[]; depart: number; visible: boolean; onClose: () => void }) {
   const { width, height } = useWindowDimensions();
   const ins = useSafeAreaInsets();
   const [i, setI] = useState(depart);

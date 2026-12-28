@@ -18,6 +18,7 @@ import { Bouton, BoutonIcone, Carte, Chargement, Ecran, Entete, EtatVide, Ic, Pa
 import { PastilleVerifie, aEviter } from '../NonVerifie';
 import { Panneau } from '../PanneauCarte';
 import { useTheme } from '../Prefs';
+import { useFonction } from '../useModules';
 import { VueRA } from './VueRA';
 
 type Point = { lat: number; lng: number };
@@ -131,5 +132,7 @@ export function Explorateur({ genre: g, D, retour, onCarte, onItineraire, onLieu
 /** Entrée de l'explorateur, dans l'annuaire et dans les annonces. */
 export function CarteExplorateur({ genre, onPress }: { genre: Genre; onPress: () => void }) {
   const { c } = useTheme();
-  return <Carte accent="#C85A32" onPress={onPress} label="Explorer autour de moi avec la caméra"><View style={{ padding: 16, flexDirection: 'row', gap: 12, alignItems: 'center' }}><Ic nom="camera" taille={28} couleur={c.accent} /><View style={{ flex: 1 }}><T v="carte">Explorer autour de moi</T><T v="petit">{genre === 'lieux' ? 'Ouvrez la caméra : les commerces et services apparaissent autour de vous' : 'Ouvrez la caméra : les annonces apparaissent autour de vous'}</T></View><Ic nom="suivant" taille={18} couleur={c.discret} /></View></Carte>;
+  const { ouverte, essai } = useFonction('realiteAugmentee');
+  if (!ouverte) return null;
+  return <Carte accent="#C85A32" onPress={onPress} label="Explorer autour de moi avec la caméra"><View style={{ padding: 16, flexDirection: 'row', gap: 12, alignItems: 'center' }}><Ic nom="camera" taille={28} couleur={c.accent} /><View style={{ flex: 1 }}><T v="carte">Explorer autour de moi</T>{essai && <Pastille label="ADMIN" couleur={c.accent} />}<T v="petit">{genre === 'lieux' ? 'Ouvrez la caméra : les commerces et services apparaissent autour de vous' : 'Ouvrez la caméra : les annonces apparaissent autour de vous'}</T></View><Ic nom="suivant" taille={18} couleur={c.discret} /></View></Carte>;
 }

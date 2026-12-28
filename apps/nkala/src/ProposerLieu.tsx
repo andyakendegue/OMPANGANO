@@ -14,6 +14,7 @@ import { Bouton, Carte, Champ, Chargement, Ecran, Entete, EtatVide, Ic, Pastille
 import { copierDurable, envoyerFichier, motifArret } from './logement/fileMediasAnnonce';
 import { choisirImages, nouvelId, positionActuelle, positionDejaAutorisee, preparerImage, type Source } from './logement/medias';
 import { ChampJustificatifs, useJustificatifs } from './Justificatifs';
+import { ChampPhotosLieu, usePhotosLieu } from './PhotosLieu';
 import { useTheme } from './Prefs';
 import { useContenus } from './useContenu';
 import { familles } from './familles';
@@ -66,6 +67,7 @@ export function ProposerLieu({ retour, corriger, type, cat, site, onPublie }: { 
   const [occupe, setOccupe] = useState(false);
   const [mes, setMes] = useState<Ligne[]>([]);
   const preuves = useJustificatifs();
+  const autres = usePhotosLieu();
   const envoye = useRef(false);
   const uid = profil?.id;
   const recharger = () => { if (uid) mesContenus('lieux_proposes').then(l => setMes(l as Ligne[])).catch(() => {}); };
@@ -140,8 +142,10 @@ export function ProposerLieu({ retour, corriger, type, cat, site, onPublie }: { 
       if (!corriger) await AsyncStorage.removeItem(CLE).catch(() => {});
       // La fiche est déjà en ligne : un envoi coupé ne la perd pas, le justificatif s'ajoute depuis la fiche
       const manque = preuves.pret && r.lieu_id ? await preuves.envoyer(r.lieu_id).then(() => false, () => true) : false;
+      const perdues = autres.attente.length > 0 && r.lieu_id ? await autres.envoyer(r.lieu_id).then(() => false, () => true) : false;
+      if (perdues) toast('Fiche enregistrée, mais des photos ne sont pas arrivées. Ajoutez-les depuis la fiche.', 'erreur');
       if (manque) toast('Fiche enregistrée, mais le justificatif n\'est pas arrivé. Ajoutez-le depuis la fiche.', 'erreur');
-      else toast(corriger ? 'Fiche corrigée, merci.' : 'Lieu ajouté à l\'annuaire, merci.', 'succes');
+      else if (!perdues) toast(corriger ? 'Fiche corrigée, merci.' : 'Lieu ajouté à l\'annuaire, merci.', 'succes');
       if (r.lieu_id) onPublie(r.lieu_id); else retour();
     } catch (e) {
       if (b.photo) set({ photo: { ...b.photo, envoyee: false } });
@@ -175,7 +179,7 @@ export function ProposerLieu({ retour, corriger, type, cat, site, onPublie }: { 
       {b.categorie_id === 'pharmacie' && <T v="petit">Indiquez les horaires habituels. Les gardes viennent du planning publié par l'équipe.</T>}
       <Horaires valeur={b.horaires} onChange={h => set({ horaires: h })} />
 
-      <SectionTitre titre="Photo" />
+      <SectionTitre titre="Photo principale" />
       {b.photo ? <Visuel uri={b.photo.uri} hauteur={170} largeur="100%" /> : corriger?.photo ? <Visuel uri={imageLieu(corriger.photo)} hauteur={170} largeur="100%" /> : null}
       <View style={{ flexDirection: 'row', gap: 10 }}>
         <Bouton label="Prendre" icone="camera" petit onPress={() => prendre('camera')} style={{ flex: 1 }} />
@@ -183,6 +187,7 @@ export function ProposerLieu({ retour, corriger, type, cat, site, onPublie }: { 
         {b.photo && <Bouton label="Retirer" variante="fantome" petit onPress={() => set({ photo: undefined })} style={{ flex: 1 }} />}
       </View>
       <T v="petit">Photographiez la façade, sans personne reconnaissable.</T>
+      {!corriger && <><SectionTitre titre="Autres photos" /><ChampPhotosLieu g={autres} /></>}
 
       {corriger?.verifie !== true && <>
         <SectionTitre titre="Justificatif" />

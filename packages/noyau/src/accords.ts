@@ -1,7 +1,8 @@
 /**
  * Accords des utilisateurs (décisions de Capp, 23 déc. 2026 ; loi n° 001/2011 modifiée par la loi n° 025/2023).
  * Textes affichés tels quels par l'app et gardés par le serveur avec leur version : ne jamais modifier un texte sans changer sa version.
- * - À l'inscription : conditions, IA (obligatoires), voix, image (facultatives), accord du parent pour un mineur. Aucune question sur l'origine.
+ * - À l'inscription : conditions, IA (obligatoires), accord du parent pour un mineur. Aucune question sur l'origine.
+ * - Au premier enregistrement : voix, et image si la personne le veut (demande de Capp, 26 déc. 2026).
  * - Au premier cours : ethnie, clans, village, avec un accord écrit et signé. Le serveur refuse ces données par tout autre chemin.
  */
 import { api } from './api';
@@ -117,6 +118,15 @@ export function validerOrigine(f: FormOrigine): string | null {
 }
 
 export interface AccordDonne { type: TypeAccord; version: string; texte: string; signataire: string; qualite: string | null; donne_le: string; retire_le: string | null }
+
+/** Voix et image : demandées quand la personne veut enregistrer, jamais à l'inscription. Signé comme les autres accords. */
+export interface FormAccordVoix { voix: boolean; image: boolean; signature: string }
+export function validerAccordVoix(f: FormAccordVoix): string | null {
+  if (!f.voix && !f.image) return 'Coche au moins un accord.';
+  if (f.signature.trim().length < 2 || f.signature.length > 200) return 'Écris le nom pour signer.';
+  return null;
+}
+export const donnerAccordVoix = (f: FormAccordVoix) => api<UserProfile>('POST', '/v1/me/accords/voix', f);
 
 export const enregistrerOrigine = (f: FormOrigine) => api<UserProfile>('POST', '/v1/me/origine', f);
 /** Retire l'accord : ethnie, clans et village sont effacés. Sert aussi à refuser la reprise d'anciennes réponses. */

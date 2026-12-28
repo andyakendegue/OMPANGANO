@@ -15,18 +15,20 @@ import type { MediaStorage } from './storage.ts';
 import { cheminsDe, ligneCarte, lignePublique, marquerAEffacer, preparerAnnonceLogement, requeteAnnonces, signerLogement } from './annoncesLogement.ts';
 import { alertesConcernees, etatQuota, filtresAlerte, preparerAnnonceGenerique, reglageAnnonces, reserverPublication } from './annoncesGeneriques.ts';
 import { envoyerPush } from './push.ts';
+import { FONCTIONS_ESSAI } from '../../../packages/noyau/src/fonctionsEssai.ts';
 import { validerReglageVedettes } from '../../../packages/noyau/src/vedettes.ts';
 import { estContributeur, MESSAGE_CONTRIBUTEUR, routesContributeurs } from './contributeurs.ts';
 import { COLLECTION_LIEUX, copierPhotoLieu, preparerLieu, publierLieu, vueProposition } from './lieuxProposes.ts';
 
 const MODULES = ['ompangano', 'onenji', 'azeva', 'ontci', 'nkala', 'traducteur'];
-const FONCTIONS = ['publicite', 'achats', 'assistantIA', 'salleParis'];
+const FONCTIONS = ['publicite', 'achats', 'assistantIA', 'salleParis', ...FONCTIONS_ESSAI] as string[];
 const liste = (v: string | undefined) => (v ?? '').split(',').map(x => x.trim()).filter(Boolean);
 const MAX_LIGNES = 5000;
 
 /**
  * Interrupteurs : variables du serveur, puis réglages de la console par-dessus. La salle des paris n'est jamais ouverte par cette route.
- * `pourAdmin` : ajoute les modules réservés aux administrateurs (réglage `modules_admin`), listés dans `essai`.
+ * `pourAdmin` : ajoute les modules et fonctions réservés aux administrateurs (réglages `modules_admin` et `fonctions_admin`), listés dans
+ * `essai` et `essaiFonctions`. Une fonction en essai l'est d'office, tant que la console n'a pas choisi.
  */
 export async function modulesActuels(q: Queryable, env = process.env, pourAdmin = false) {
   const m = env.MODULES_ACTIFS, f = env.FONCTIONS_ACTIVES;
@@ -41,7 +43,10 @@ export async function modulesActuels(q: Queryable, env = process.env, pourAdmin 
   const dba = await parametre<Record<string, boolean>>(q, 'modules_admin', {});
   const essai = MODULES.filter(id => dba[id] === true && modules[id] !== true);
   for (const id of essai) modules[id] = true;
-  return essai.length ? { modules, fonctions, essai } : { modules, fonctions };
+  const dbfa = await parametre<Record<string, boolean>>(q, 'fonctions_admin', {});
+  const essaiFonctions = FONCTIONS_ESSAI.filter(id => dbfa[id] !== false && fonctions[id] !== true);
+  for (const id of essaiFonctions) fonctions[id] = true;
+  return { modules, fonctions, ...(essai.length ? { essai } : {}), ...(essaiFonctions.length ? { essaiFonctions } : {}) };
 }
 
 const UTILISATEUR: Record<string, { statut: 'publie' | 'en_attente'; max: number; titre: string }> = {
@@ -568,7 +573,7 @@ export function registerContenus({ app, db, fail, acteur, notify, env }: Ctx, st
   });
 
   // ---------------------------------------------------------------- réglages et interrupteurs
-  const CLES = ['annonces', 'modules', 'modules_admin', 'fonctions', 'ia_quotas', 'ia_contexte', 'ia_tarifs', 'pub_plafonds', 'maintenance', 'contact', 'cours_distance', 'vedettes', 'achats'];
+  const CLES = ['annonces', 'modules', 'modules_admin', 'fonctions', 'fonctions_admin', 'ia_quotas', 'ia_contexte', 'ia_tarifs', 'pub_plafonds', 'maintenance', 'contact', 'cours_distance', 'vedettes', 'achats'];
   app.get('/v1/admin/parametres', async (req) => {
     await staff(req);
     const r = await db.query<any>(`SELECT cle, valeur, par, updated_at FROM parametres ORDER BY cle`);
@@ -579,8 +584,8 @@ export function registerContenus({ app, db, fail, acteur, notify, env }: Ctx, st
     const { cle } = req.params as { cle: string };
     if (!CLES.includes(cle)) return fail(404, 'Réglage inconnu.');
     let valeur = (req.body as any)?.valeur;
-    if (cle === 'modules' || cle === 'modules_admin' || cle === 'fonctions') {
-      const ok = cle === 'fonctions' ? FONCTIONS : MODULES;
+    if (cle === 'modules' || cle === 'modules_admin' || cle === 'fonctions' || cle === 'fonctions_admin') {
+      const ok: readonly string[] = cle === 'fonctions' ? FONCTIONS : cle === 'fonctions_admin' ? FONCTIONS_ESSAI : MODULES;
       if (!valeur || typeof valeur !== 'object') return fail(400, 'Objet attendu.');
       valeur = Object.fromEntries(Object.entries(valeur).filter(([k, v]) => ok.includes(k) && typeof v === 'boolean' && !(k === 'salleParis' && v)));
     } else if (cle === 'cours_distance') {

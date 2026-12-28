@@ -68,3 +68,5 @@ export * from './usage';
 export * from './espaces';
 export * from './boutiques';
 export * from './justificatifs';
+export * from './fonctionsEssai';
+export * from './photosLieu';

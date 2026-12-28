@@ -200,3 +200,32 @@ test('migration 036 : noms de clans corrigés, doublons retirés, réponses suiv
   assert.equal((await db.query<any>(`SELECT data FROM villages WHERE id = 'nv'`))[0].data.clan, 'Agekaza');
   const u = await brut('nclan'); assert.equal(u.data.paternalClan, 'Avangue'); assert.equal(u.origine_a_confirmer.maternalClan, 'Agekaza');
 });
+
+test('voix et image : hors de l\'inscription, demandées au premier enregistrement', async () => {
+  const t = tok('tard'), { voix: _v, image: _i, ...court } = adulte;
+  assert.equal((await call('POST', '/v1/me/accords/voix', t, { voix: true, signature: 'Awa Test' })).status, 403, 'inscription d\'abord');
+  assert.equal((await call('POST', '/v1/me/inscription', t, court)).body.consentVoiceUsage, false, 'rien n\'est supposé accepté');
+  assert.equal((await call('POST', '/v1/me/accords/voix', t, { voix: true, signature: '' })).status, 400);
+  assert.equal((await call('POST', '/v1/me/accords/voix', t, { voix: 'oui', signature: 'Awa Test' })).status, 400);
+  const r = await call('POST', '/v1/me/accords/voix', t, { voix: true, image: false, signature: 'Awa Test' });
+  assert.equal(r.status, 200); assert.equal(r.body.consentVoiceUsage, true); assert.equal(r.body.consentImageUsage, false);
+  const actifs = async () => (await db.query<any>(`SELECT type, donne_le FROM accords WHERE user_id = 'tard' AND retire_le IS NULL ORDER BY type`));
+  const avant = await actifs(); assert.deepEqual(avant.map(a => a.type), ['conditions', 'ia', 'voix']);
+  // Revoir ses accords sans parler de la voix : l'accord et sa preuve restent.
+  assert.equal((await call('POST', '/v1/me/inscription', t, court)).body.consentVoiceUsage, true);
+  assert.deepEqual((await actifs()).find(a => a.type === 'voix'), avant.find(a => a.type === 'voix'));
+  // Une ancienne version de l'app envoie encore la case : vide, elle retire l'accord.
+  assert.equal((await call('POST', '/v1/me/inscription', t, { ...court, voix: false })).body.consentVoiceUsage, false);
+  assert.deepEqual((await actifs()).map(a => a.type), ['conditions', 'ia']);
+});
+
+test('voix d\'un mineur : signée par le parent ; un accord d\'adulte ne vaut pas pour un mineur', async () => {
+  const t = tok('petit'), enfant = { nomComplet: 'Petit', contact: '+241', dateNaissance: '2015-01-01', conditions: true, ia: true, signature: 'Marie', accordCompte: true, parent: { nom: 'Marie', lien: 'Mère', contact: '+241' } };
+  assert.equal((await call('POST', '/v1/me/inscription', t, enfant)).body.parentalVoiceConsent, false);
+  const r = await call('POST', '/v1/me/accords/voix', t, { voix: true, signature: 'Marie' });
+  assert.equal(r.body.parentalVoiceConsent, true); assert.ok(r.body.parentalConsentAt);
+  assert.equal((await db.query<any>(`SELECT qualite FROM accords WHERE user_id = 'petit' AND type = 'voix' AND retire_le IS NULL`))[0].qualite, 'Mère');
+  const a = tok('faux-adulte'); await call('POST', '/v1/me/inscription', a, { ...adulte, voix: true });
+  const m = await call('POST', '/v1/me/inscription', a, enfant);
+  assert.equal(m.body.consentVoiceUsage, false); assert.equal(m.body.parentalVoiceConsent, false);
+});

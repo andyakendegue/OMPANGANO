@@ -12,7 +12,7 @@ export type NiveauAnim = 'completes' | 'legeres' | 'aucune';
 export interface Prefs {
   theme: ThemePref; sons: boolean; vibrations: boolean; animations: NiveauAnim; mode: ModeUsage;
   /** Heure du rappel doux (HH:MM) ou null. */
-  rappel: string | null; entreeVue: boolean; invite: boolean; autorisationsVues: boolean;
+  rappel: string | null; entreeVue: boolean; invite: boolean;
   /** Espace parents : code à 4 chiffres et limite de jeu quotidienne en minutes. */
   parentsCode: string | null; limiteMinutes: number | null;
   /** Variante (dialecte) des cours d'Onênji : orungu par défaut, les autres étiquetées (audit Apprendre §8.3). */
@@ -23,7 +23,7 @@ export interface Prefs {
   signesLecture: boolean;
 }
 
-const DEFAUT: Prefs = { theme: 'auto', sons: true, vibrations: true, animations: 'completes', mode: 'adulte', rappel: null, entreeVue: false, invite: false, autorisationsVues: false, parentsCode: null, limiteMinutes: null, variante: 'orungu', varianteChoisie: false, signesLecture: true };
+const DEFAUT: Prefs = { theme: 'auto', sons: true, vibrations: true, animations: 'completes', mode: 'adulte', rappel: null, entreeVue: false, invite: false, parentsCode: null, limiteMinutes: null, variante: 'orungu', varianteChoisie: false, signesLecture: true };
 const CLE = 'nkala_prefs_v1';
 
 interface Etat {

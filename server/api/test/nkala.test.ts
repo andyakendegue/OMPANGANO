@@ -102,6 +102,19 @@ test('interrupteurs : la console remplace les variables, la salle des paris rest
   assert.equal((await call('PUT', '/v1/admin/parametres/fonctions', (await user()).token, { valeur: {} })).status, 403);
 });
 
+test('réalité augmentée et 360° des lieux : aux administrateurs d\'abord, puis à tous ou à personne', async () => {
+  const etat = async (jeton?: string) => { const f = (await call('GET', jeton ? '/v1/modules' : '/pub/modules', jeton)).body; return [f.fonctions.realiteAugmentee === true, f.essaiFonctions]; };
+  const u = (await user()).token, deux = ['realiteAugmentee', 'photo360Lieux'];
+  assert.deepEqual([await etat(), await etat(u), await etat(ADMIN)], [[false, undefined], [false, undefined], [true, deux]]);
+  await call('PUT', '/v1/admin/parametres/fonctions', ADMIN, { valeur: { assistantIA: true, realiteAugmentee: true } });
+  assert.deepEqual([await etat(), await etat(ADMIN)], [[true, undefined], [true, ['photo360Lieux']]]);
+  await call('PUT', '/v1/admin/parametres/fonctions', ADMIN, { valeur: { assistantIA: true, realiteAugmentee: false } });
+  assert.equal((await call('PUT', '/v1/admin/parametres/fonctions_admin', ADMIN, { valeur: { realiteAugmentee: false, salleParis: true } })).status, 200);
+  assert.deepEqual([await etat(), await etat(ADMIN)], [[false, undefined], [false, ['photo360Lieux']]]); assert.equal((await call('GET', '/v1/modules', ADMIN)).body.fonctions.salleParis, false);
+  assert.equal((await call('PUT', '/v1/admin/parametres/fonctions_admin', u, { valeur: { realiteAugmentee: true } })).status, 403);
+  await call('PUT', '/v1/admin/parametres/fonctions_admin', ADMIN, { valeur: {} });
+});
+
 test('modules réservés aux administrateurs : cachés au public, ouverts aux admins connectés', async () => {
   await call('PUT', '/v1/admin/parametres/modules', ADMIN, { valeur: { azeva: false } });
   assert.equal((await call('PUT', '/v1/admin/parametres/modules_admin', ADMIN, { valeur: { azeva: true, inconnu: true } })).status, 200);
