@@ -1,7 +1,10 @@
 [
- "src/langues/Selecteur.tsx",
- "src/langues/index.tsx",
+ "app/(tabs)/_layout.tsx",
+ "src/Accueil.tsx",
  "src/Assistant.tsx",
  "src/ForfaitIa.tsx",
- "src/KakIgonjo.tsx"
+ "src/Globale.tsx",
+ "src/KakIgonjo.tsx",
+ "src/langues/Selecteur.tsx",
+ "src/langues/index.tsx"
 ]
