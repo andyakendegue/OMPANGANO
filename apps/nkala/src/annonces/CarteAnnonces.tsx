@@ -67,7 +67,7 @@ export function CarteAnnonces({ cat, q: q0 = '', vers, cats, P, retour, onOuvrir
         <T v="libelle">{tx('annonces.distance')}</T>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
           {!moi && <Puce label={tx('annonces.pres_de_moi')} icone="itineraire" onPress={P.localiser} />}
-          {moi && RAYONS.map(r => <Puce key={r} label={`${r} km`} actif={rayon === r} onPress={() => setRayon(rayon === r ? undefined : r)} />)}
+          {moi && RAYONS.map(r => <Puce key={r} label={`${r} km`} actif={rayon === r} onPress={() => setRayon(rayon === r ? undefined : r)} />)} // langues-ok : unité ou compteur
         </View>
         <T v="libelle">{tx('annonces.prix_au_plus_fcfa')}</T>
         <Champ valeur={prixMax} onChange={t => setPrixMax(t.replace(/\D/g, ''))} placeholder={tx('annonces.sans_limite')} clavier="number-pad" />

@@ -235,7 +235,7 @@ function CarteLieu({ l, cat, pos, garde, onPress }: { l: Ligne; cat?: Ligne; pos
         {nonVerifie(l) && <View style={{ flexDirection: 'row' }}><PastilleVerifie l={l} /></View>}
         {garde && <T v="petit" couleur={c.succes}>{tx('village.de_garde_jusqu_au', { date: jusquAu(garde.fin) })}</T>}
         {!!l.metiers && <T v="petit" couleur={c.accent} numberOfLines={2}>{l.metiers}</T>}
-        <T v="petit">{[l.quartier, l.ville, km !== null && `${km.toFixed(1)} km`, num(l.note) > 0 && `★ ${num(l.note).toFixed(1)}`].filter(Boolean).join(' · ')}</T>
+        <T v="petit">{[l.quartier, l.ville, km !== null && `${km.toFixed(1)} km`, num(l.note) > 0 && `★ ${num(l.note).toFixed(1)}`].filter(Boolean).join(' · ')}</T> {/* langues-ok : unité ou compteur */}
       </View>
     </Carte>
   );
@@ -312,7 +312,7 @@ function Fiche({ id, D, pile, P }: Ctx & { id: string }) {
       <Entete titre={l.nom} sous={cat?.titre} retour={pile.retour} />
       {ajout && <Bouton label={tx('village.modifier_cette_fiche')} variante="ambre" petit icone="modifier" onPress={() => pile.pousser({ t: 'modifierLieu', id: l.id })} />}
       <Visuel uri={imageLieu(l.photo)} couleur={cat?.couleur} hauteur={190} largeur="100%" icone={cat?.icone || 'batiment'} />
-      <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}><OuvertPastille h={garde ? '24h/24' : l.horaires} />{garde && <Pastille label={tx('village.de_garde_jusqu_au', { fin: jusquAu(garde.fin) })} couleur={c.succes} fond={c.carte} />}<PastilleVerifie l={l} />{num(l.note) > 0 && <Pastille label={`★ ${num(l.note).toFixed(1)}`} couleur={c.accent} fond={c.carte} />}{km !== null && <Pastille label={`${km.toFixed(1)} km`} fond={c.carte} />}</View>
+      <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}><OuvertPastille h={garde ? '24h/24' : l.horaires} />{garde && <Pastille label={tx('village.de_garde_jusqu_au', { fin: jusquAu(garde.fin) })} couleur={c.succes} fond={c.carte} />}<PastilleVerifie l={l} />{num(l.note) > 0 && <Pastille label={`★ ${num(l.note).toFixed(1)}`} couleur={c.accent} fond={c.carte} />}{km !== null && <Pastille label={`${km.toFixed(1)} km`} fond={c.carte} />}</View> {/* langues-ok : unité ou compteur */}
       <MiseEnGarde l={l} />
       <PhotosLieu lieu={l.id} />
       {!!l.metiers && <T v="corps" couleur={c.accent}>{l.metiers}</T>}

@@ -124,7 +124,7 @@ function Controler({ j, fait, avecLieu }: { j: JustificatifAdmin; fait: () => vo
       <View style={{ flexDirection: 'row', gap: 10 }}><Bouton label={tx('village.retirer_2')} petit charge={occupe} desactive={motif.trim().length < 3} onPress={() => agir('retirer')} style={{ flex: 1 }} /><Bouton label={tx('village.annuler')} petit variante="fantome" onPress={() => setMotif(null)} style={{ flex: 1 }} /></View></>}
     <Feuille visible={!!vue} onClose={() => setVue(null)} titre={GENRES_JUSTIFICATIF[j.genre]}>
       {vue && !vue.intact && <T v="corps" couleur={c.erreur}>{tx('village.attention_ce_fichier_a_change_depuis')}</T>}
-      {vue && <Image source={{ uri: vue.url }} style={{ width: '100%', aspectRatio: 0.72 }} resizeMode="contain" accessibilityLabel={`${GENRES_JUSTIFICATIF[j.genre]} de ${j.nom}`} />}
+      {vue && <Image source={{ uri: vue.url }} style={{ width: '100%', aspectRatio: 0.72 }} resizeMode="contain" accessibilityLabel={tx('village.justificatif_de', { genre: GENRES_JUSTIFICATIF[j.genre], nom: j.nom })} />}
       <T v="petit">{tx('village.votre_lecture_est_inscrite_au_journal')}</T>
     </Feuille>
   </View>;

@@ -8,7 +8,7 @@ import { Bouton, BoutonIcone, Carte, Chargement, Ecran, Entete, EtatVide, Ic, Pa
 import { ACHAT_MOBILE_BIENTOT, PAIEMENT_LOCAL } from '../paiementLocal';
 import { useTheme } from '../Prefs';
 import { PayerProduit } from './PayerProduit';
-import { useTexte } from '../langues';
+import { useTexte, dateTexte } from '../langues';
 
 const dire = (j: string, long = false) => new Date(`${j}T12:00:00`).toLocaleDateString('fr-FR', long ? { weekday: 'long', day: 'numeric', month: 'long' } : { day: 'numeric', month: 'short' });
 const periode = (v: { debut: string; fin: string }) => (v.debut === v.fin ? `le ${dire(v.debut)}` : `du ${dire(v.debut)} au ${dire(v.fin)}`);
@@ -62,7 +62,7 @@ export function MettreEnAvant({ a, retour }: { a: Ligne; retour: () => void }) {
         <T v="carte">{resa.support === 'pub' ? tx('annonces.publicite_dans_les_listes') : tx('annonces.a_la_une_place', { place: resa.place })}</T>
         <T v="corps">{periode(resa)}</T>
         <T v="titre" couleur={c.accent}>{PAIEMENT_LOCAL ? formaterPrix(resa.prix_fcfa) : resa.prix_nkr ? tx('annonces.nkoruna', { prix_nkr: resa.prix_nkr }) : ''}</T>
-        {resa.expire_at && <T v="petit">{tx('annonces.place_gardee_jusqu_a')} {new Date(resa.expire_at).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}{tx('annonces.ensuite_elle_revient_au_premier_qui')}</T>}
+        {resa.expire_at && <T v="petit">{tx('annonces.place_gardee', { heure: dateTexte(resa.expire_at, { hour: '2-digit', minute: '2-digit' }) })}</T>}
       </View></Carte>
       <PayerProduit produit={resa.produit} prix={resa.prix_fcfa} prixNkr={resa.prix_nkr} succes={resa.debut <= jourGabon() ? 'C\'est payé : votre annonce est en avant.' : `C'est payé : votre annonce sera en avant ${periode(resa)}.`} attente="Votre annonce sera mise en avant dès la confirmation." onPaye={() => { setResa(null); relire(); voirPlaces(); }} />
       <Bouton label={tx('annonces.liberer_la_place')} petit variante="fantome" onPress={() => annuler(resa)} />
@@ -100,7 +100,7 @@ export function MettreEnAvant({ a, retour }: { a: Ligne; retour: () => void }) {
             onPress={() => { if (p.libre) setPlace(p.place); else if (p.prochaine) { setPlace(p.place); setDebut(p.prochaine.debut); } }}
             style={{ flexDirection: 'row', gap: 12, alignItems: 'center', padding: 14, borderRadius: 16, borderWidth: 2, borderColor: p.libre && choix === p ? c.accent : c.bord, backgroundColor: c.carte }}>
             <View style={{ flex: 1, gap: 2 }}><T v="carte">{support === 'pub' ? tx('annonces.publicite') : tx('annonces.place', { place: p.place })}</T>
-              {p.libre ? <T v="petit" couleur={c.succes}>{tx('annonces.libre')}</T> : p.prochaine ? <T v="petit">{tx('annonces.prise_libre')} {periode(p.prochaine)} {tx('annonces.toucher_pour_choisir_ces_dates')}</T> : <T v="petit">{tx('annonces.complet_sur_toute_la_periode_ouverte')}</T>}</View>
+              {p.libre ? <T v="petit" couleur={c.succes}>{tx('annonces.libre')}</T> : p.prochaine ? <T v="petit">{tx('annonces.prise_libre_periode', { periode: periode(p.prochaine) })}</T> : <T v="petit">{tx('annonces.complet_sur_toute_la_periode_ouverte')}</T>}</View>
             <T v="sousTitre" couleur={p.libre ? c.accent : c.discret}>{prixDit(p)}</T>
           </Pressable>))}
         {places && !payable ? <T v="petit">{ACHAT_MOBILE_BIENTOT}</T> : <Bouton label={choix?.libre ? prixDit(choix) ? tx('annonces.reserver_prix', { prix: prixDit(choix) }) : tx('annonces.reserver') : tx('annonces.choisissez_une_place_libre')} variante="ambre" charge={occupe} desactive={!choix?.libre} onPress={reserver} />}

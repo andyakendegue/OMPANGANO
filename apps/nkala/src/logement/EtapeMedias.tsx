@@ -136,7 +136,7 @@ export function EtapeMedias({ medias, ajouter, modifier, retirer, deplacer, prog
                   <View style={{ flexDirection: 'row', gap: 6, flexWrap: 'wrap' }}>
                     {m.erreur ? <Pastille label={tx('logement.erreur')} couleur={c.erreur} fond={c.carte} /> : fini ? <Pastille label={tx('logement.envoye')} couleur={c.succes} fond={c.carte} /> : <Pastille label={tx('logement.en_attente')} fond={c.carte} />}
                     {m.capturedInApp && <Pastille label={tx('logement.pris_sur_place')} couleur={c.accent} fond={c.carte} />}
-                    {!!m.dureeS && <Pastille label={`${Math.round(m.dureeS)} s`} fond={c.carte} />}
+                    {!!m.dureeS && <Pastille label={`${Math.round(m.dureeS)} s`} fond={c.carte} />} // langues-ok : unité ou compteur
                   </View>
                   {!!m.erreur && <T v="petit" couleur={c.erreur}>{m.erreur}</T>}
                 </View>

@@ -208,7 +208,7 @@ function FicheBoutique({ e, plan, commerces, modifier, fermer, deplacer }: { e: 
   return <>
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}><T v="carte" style={{ flex: 1 }} numberOfLines={1}>{lieu?.nom ?? e.nom ?? tx('espaces.boutique')}</T><BoutonIcone nom="fermer" label={tx('espaces.fermer')} rond taille={40} onPress={fermer} /></View>
     <T v="libelle">{tx('espaces.commerce_de_l_annuaire')}</T>
-    {lieu ? <View style={{ flexDirection: 'row' }}><Puce label={`${lieu.nom} ✕`} actif onPress={() => maj({ lieu_id: undefined })} /></View> : <>
+    {lieu ? <View style={{ flexDirection: 'row' }}><Puce label={`${lieu.nom} ✕`} actif onPress={() => maj({ lieu_id: undefined })} /></View> : <> {/* langues-ok : unité ou compteur */}
       {commerces.length > 8 && <Champ valeur={q} onChange={setQ} icone="chercher" placeholder={tx('espaces.nom_du_commerce')} />}
       {proposes.length ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{proposes.map(l => <Puce key={l.id} label={l.nom} onPress={() => maj({ lieu_id: l.id, nom: undefined })} />)}</View> : <T v="petit">{tx('espaces.aucun_commerce_a_placer_ajoutez_le')}</T>}
       <T v="libelle">{tx('espaces.nom_affiche')}</T>

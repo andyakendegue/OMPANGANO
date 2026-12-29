@@ -131,7 +131,8 @@ export function ecartsTextes(reference: Textes, langue: Textes): { manquantes: s
   for (const [k, v] of Object.entries(ref)) {
     const b = base(k);
     // Pluriels : une langue peut avoir d'autres formes que le français (_few, _many) ; il suffit qu'une forme existe.
-    const formes = Object.entries(l).filter(([kk]) => kk === k || base(kk) === b && b !== kk);
+    // Une clé simple ne se compare qu'à elle-même ; une clé de pluriel, à toutes les formes de pluriel de la langue.
+    const formes = Object.entries(l).filter(([kk]) => kk === k || k !== b && base(kk) === b && b !== kk);
     if (!cles.has(b) || !formes.some(([, t]) => String(t).trim())) { manquantes.push(k); continue; }
     const attendu = variablesDe(v).join(',');
     for (const [kk, t] of formes) if (String(t).trim() && variablesDe(String(t)).join(',') !== attendu) variables.push(kk);

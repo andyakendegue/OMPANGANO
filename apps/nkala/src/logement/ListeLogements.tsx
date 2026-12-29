@@ -107,7 +107,7 @@ export function ListeLogements({ onOuvrir, onPublier, onAlertes, onMesAnnonces }
         <Puce label={f.rayon_km ? tx('logement.km', { rayon_km: f.rayon_km }) : localise ? tx('logement.localisation') : tx('logement.autour_de_moi')} icone="itineraire" actif={!!f.rayon_km} onPress={() => (f.rayon_km ? set({ rayon_km: undefined, lat: undefined, lng: undefined, tri: f.tri === 'distance' ? 'recent' : f.tri }) : autourDeMoi(3))} />
         <Puce label={tx('logement.avec_360')} actif={!!f.avec360} onPress={() => set({ avec360: !f.avec360 })} />
         <Puce label={tx('logement.certifiees')} actif={!!f.certifiee} onPress={() => set({ certifiee: !f.certifiee })} />
-        {RAYONS_KM.map(km => <Puce key={km} label={`${km} km`} actif={f.rayon_km === km} onPress={() => (f.rayon_km === km ? set({ rayon_km: undefined, lat: undefined, lng: undefined, tri: f.tri === 'distance' ? 'recent' : f.tri }) : f.lat !== undefined ? set({ rayon_km: km }) : autourDeMoi(km))} />)}
+        {RAYONS_KM.map(km => <Puce key={km} label={`${km} km`} actif={f.rayon_km === km} onPress={() => (f.rayon_km === km ? set({ rayon_km: undefined, lat: undefined, lng: undefined, tri: f.tri === 'distance' ? 'recent' : f.tri }) : f.lat !== undefined ? set({ rayon_km: km }) : autourDeMoi(km))} />)} // langues-ok : unité ou compteur
       </Rangee>
       <Rangee>{TRIS.map(([id, l]) => <Puce key={id} label={l} actif={f.tri === id} onPress={() => (id === 'distance' && f.lat === undefined ? autourDeMoi() .then(() => set({ tri: 'distance' })) : set({ tri: id }))} />)}</Rangee>
       <EmplacementPub zone="annonce_dans_liste" />
@@ -138,7 +138,7 @@ export function ListeLogements({ onOuvrir, onPublier, onAlertes, onMesAnnonces }
         <T v="libelle">{tx('logement.quartier_ou_ville')}</T>
         <Champ valeur={f.quartier ?? ''} onChange={t => set({ quartier: t || undefined })} placeholder={tx('logement.ex_batterie_iv_owendo')} auto="words" />
         <T v="libelle">{tx('logement.rayon_autour_de_moi')}</T>
-        <Rangee>{[1, 3, 5, 10].map(r => <Puce key={r} label={`${r} km`} actif={f.rayon_km === r} onPress={() => (f.rayon_km === r ? set({ rayon_km: undefined }) : f.lat !== undefined ? set({ rayon_km: r }) : autourDeMoi(r))} />)}</Rangee>
+        <Rangee>{[1, 3, 5, 10].map(r => <Puce key={r} label={`${r} km`} actif={f.rayon_km === r} onPress={() => (f.rayon_km === r ? set({ rayon_km: undefined }) : f.lat !== undefined ? set({ rayon_km: r }) : autourDeMoi(r))} />)}</Rangee> {/* langues-ok : unité ou compteur */}
         <T v="libelle">{tx('logement.equipements_cles')}</T>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{CATALOGUE_LOGEMENT.filtresCles.map(id => { const it = itemEquipement(id); return it ? <Puce key={id} label={it.label} icone={it.icon} actif={!!f.equip?.includes(id)} onPress={() => basc(id)} /> : null; })}</View>
         <Rangee><Puce label={tx('logement.avec_360')} actif={!!f.avec360} onPress={() => set({ avec360: !f.avec360 })} /><Puce label={tx('logement.avec_video')} actif={!!f.avecVideo} onPress={() => set({ avecVideo: !f.avecVideo })} /><Puce label={tx('logement.certifiees_seulement')} actif={!!f.certifiee} onPress={() => set({ certifiee: !f.certifiee })} /></Rangee>

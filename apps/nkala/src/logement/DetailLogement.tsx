@@ -84,7 +84,7 @@ export function Galerie({ medias }: { medias: MediaVu[] }) {
           </ScrollView>
           <View style={{ position: 'absolute', bottom: 10, right: 10, flexDirection: 'row', gap: 6 }}>
             {!!photos[i]?.piece && <Pastille label={libellePiece(photos[i].piece)} couleur="#FDFAF7" fond="rgba(23,13,8,0.75)" />}
-            <Pastille label={`${i + 1} / ${photos.length}`} couleur="#FDFAF7" fond="rgba(23,13,8,0.75)" />
+            <Pastille label={`${i + 1} / ${photos.length}`} couleur="#FDFAF7" fond="rgba(23,13,8,0.75)" /> {/* langues-ok : unité ou compteur */}
           </View>
         </View>
       )}
@@ -94,7 +94,7 @@ export function Galerie({ medias }: { medias: MediaVu[] }) {
             {vignette(v) && <Image source={{ uri: vignette(v) }} style={{ position: 'absolute', width: '100%', height: '100%' }} />}
             <View style={{ width: 64, height: 64, borderRadius: 32, backgroundColor: 'rgba(23,13,8,0.75)', alignItems: 'center', justifyContent: 'center' }}><Ic nom="lecture" taille={30} couleur="#F59E0B" /></View>
             <View style={{ position: 'absolute', bottom: 10, left: 10, flexDirection: 'row', gap: 6 }}>
-              {!!v.dureeS && <Pastille label={`${Math.round(v.dureeS)} s`} couleur="#FDFAF7" fond="rgba(23,13,8,0.75)" />}
+              {!!v.dureeS && <Pastille label={`${Math.round(v.dureeS)} s`} couleur="#FDFAF7" fond="rgba(23,13,8,0.75)" />} // langues-ok : unité ou compteur
               {!!v.piece && <Pastille label={libellePiece(v.piece)} couleur="#FDFAF7" fond="rgba(23,13,8,0.75)" />}
             </View>
           </Pressable>

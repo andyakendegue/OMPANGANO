@@ -11,8 +11,8 @@ export function PaiementAnnonce({ quota, visible, onClose, onPaye }: { quota: Qu
   const prix = quota.prix_fcfa ?? 500;
   return (
     <Feuille visible={visible} onClose={onClose} titre={t('annonces.annonce_supplementaire')}>
-      {PAIEMENT_LOCAL ? <T v="corps">{t('annonces.votre_annonce_gratuite_du_mois')}{quota.utilisees} / {quota.gratuites_mois}{t('annonces.est_utilisee_une_annonce_supplementaire_')} <T v="corps" fort>{formaterPrix(prix)}</T>.</T>
-        : <T v="corps">{t('annonces.votre_annonce_gratuite_du_mois')}{quota.utilisees} / {quota.gratuites_mois}{t('annonces.est_utilisee')}</T>}
+      {PAIEMENT_LOCAL ? <T v="corps">{t('annonces.gratuite_utilisee_supplement', { utilisees: quota.utilisees, gratuites: quota.gratuites_mois })} <T v="corps" fort>{formaterPrix(prix)}</T>.</T>
+        : <T v="corps">{t('annonces.gratuite_utilisee', { utilisees: quota.utilisees, gratuites: quota.gratuites_mois })}</T>}
       {visible && <PayerProduit produit={quota.produit} prix={prix} prixNkr={quota.prix_nkr} succes="Paiement confirmé : votre annonce part maintenant." attente="L'annonce partira dès la confirmation." onPaye={onPaye} />}
       <Bouton label={t('annonces.plus_tard')} variante="fantome" petit onPress={onClose} />
       <T v="petit">{t('annonces.votre_brouillon_reste_enregistre_sur_ce')}</T>

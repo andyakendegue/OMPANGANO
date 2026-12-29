@@ -56,6 +56,8 @@ test('variables et clés : une traduction doit garder les mêmes variables ; plu
   // Le russe a plus de formes de pluriel que le français : elles comptent comme la même clé.
   assert.deepEqual(ecartsTextes(ref, { a: 'Привет {{prenom}}', b: { c: 'Ок' }, m_one: '{{count}} слово', m_few: '{{count}} слова', m_many: '{{count}} слов' }), { manquantes: [], variables: [] });
   assert.deepEqual(Object.keys(aPlat({ x: { y: 'a', z: { w: 'b' } } })), ['x.y', 'x.z.w']);
+  // Une clé simple (« Salles de bain ») à côté de ses pluriels n'est pas comparée aux formes de pluriel.
+  assert.deepEqual(ecartsTextes({ sdb: 'Salles de bain', sdb_one: '{{count}} salle', sdb_other: '{{count}} salles' }, { sdb: 'Bathrooms', sdb_one: '{{count}} bathroom', sdb_other: '{{count}} bathrooms' }), { manquantes: [], variables: [] });
 });
 
 test('fichiers livrés : chaque langue publiée a tous les textes du français, avec les mêmes variables', () => {

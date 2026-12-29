@@ -60,7 +60,7 @@ export function ListeErreurs({ erreurs, etapeDe, etapes, onAller }: { erreurs: s
         const k = etapeDe(x);
         return (
           <Pressable key={x} accessibilityRole={k === null ? 'text' : 'button'} disabled={k === null} onPress={() => k !== null && onAller(k)} style={{ flexDirection: 'row', gap: 8, alignItems: 'center', minHeight: 32 }}>
-            <View style={{ flex: 1 }}><T v="corps">{x}</T>{k !== null && <T v="petit" couleur={c.accent}>{tx('annonces.etape_2')} {k + 1} : {etapes[k]}</T>}</View>
+            <View style={{ flex: 1 }}><T v="corps">{x}</T>{k !== null && <T v="petit" couleur={c.accent}>{tx('annonces.etape_nom', { n: k + 1, nom: etapes[k] })}</T>}</View>
             {k !== null && <Ic nom="suivant" taille={16} couleur={c.accent} />}
           </Pressable>);
       })}

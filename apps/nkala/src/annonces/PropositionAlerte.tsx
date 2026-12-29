@@ -41,7 +41,7 @@ export function PropositionAlerte({ filtres, nombre }: { filtres: RechercheSuivi
   const oui = async () => { setOccupe(true); const r = await suivreRecherche(nomRecherche(f), f, rayon); setOccupe(false); toast(r.message, r.ok ? 'succes' : 'erreur'); setFeuille(false); if (r.ok) setMontrer(false); };
   return (
     <Carte plat><View style={{ padding: 14, gap: 10 }}>
-      <View style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}><Ic nom="cloche" taille={22} couleur={c.accent} /><View style={{ flex: 1 }}><T v="carte">{tx('annonces.vous_prevenir_en_passant_a_cote')}</T><T v="petit">« {nomRecherche(f)} {tx('annonces.une_notification_quand_vous_etes_pres')}</T></View></View>
+      <View style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}><Ic nom="cloche" taille={22} couleur={c.accent} /><View style={{ flex: 1 }}><T v="carte">{tx('annonces.vous_prevenir_en_passant_a_cote')}</T><T v="petit">{tx('annonces.notification_pres', { recherche: nomRecherche(f) })}</T></View></View>
       <View style={{ flexDirection: 'row', gap: 10 }}><Bouton label={tx('annonces.non_merci')} petit variante="fantome" onPress={non} style={{ flex: 1 }} /><Bouton label={tx('annonces.oui')} petit onPress={() => setFeuille(true)} style={{ flex: 1 }} /></View>
       <Feuille visible={feuille} onClose={() => setFeuille(false)} titre={tx('annonces.alerte_de_proximite')}>
         <T v="corps">{tx('annonces.previendra_alerte', { recherche: nomRecherche(f) })}</T>
