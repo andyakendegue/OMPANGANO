@@ -319,7 +319,9 @@
   "photos_360_au_plus": "",
   "horaires_actuels_valeur": "",
   "motif_valeur": "",
-  "justificatif_de": ""
+  "justificatif_de": "",
+  "commune": "",
+  "magazine": ""
  },
  "circuits": {
   "titre": "",
@@ -393,7 +395,8 @@
   "se_reveille": "",
   "arrive": "",
   "action_faite": "",
-  "accueil": ""
+  "accueil": "",
+  "envoyer": ""
  },
  "accueil": {
   "mbolo": "",
@@ -488,7 +491,10 @@
   "numero_lie_fusion": "",
   "numero_lie": "",
   "te_deconnecter": "",
-  "tes_contenus_en_attente_d_envoi": ""
+  "tes_contenus_en_attente_d_envoi": "",
+  "apprendre": "",
+  "jouer": "",
+  "village": ""
  },
  "globale": {
   "essai_visible_des_administrateurs_seulem": "",
@@ -556,7 +562,11 @@
   "nkala": "",
   "qui_utilise_ce_telephone": "",
   "tu_pourras_changer_dans_les_reglages": "",
-  "c_est_parti": ""
+  "c_est_parti": "",
+  "adulte_ou_ado": "",
+  "toutes_les_fonctions_de_nkala": "",
+  "lecture_facile": "",
+  "gros_caracteres_et_ecrans_plus_simples": ""
  },
  "connexion": {
   "retour": "",
@@ -641,7 +651,9 @@
   "ecris_nom_signer": "",
   "bienvenue": "",
   "enchante_naissance": "",
-  "format_date": ""
+  "format_date": "",
+  "rien_n_est_vendu_la_voix": "",
+  "tu_peux_changer_d_avis_dans": ""
  },
  "etapes": {
   "fenetre_precedente": "",
@@ -824,7 +836,10 @@
   "verifiez_reprise_tel": "",
   "code_recu_le_date": "",
   "code_recu_le_par": "",
-  "code_unique_jusqu_au": ""
+  "code_unique_jusqu_au": "",
+  "produits": "",
+  "promotions_et_evenements": "",
+  "fiche": ""
  },
  "annonces": {
   "position_indisponible_autorisez_la_local": "",
@@ -1038,7 +1053,15 @@
   "etape_nom": "",
   "notification_pres": "",
   "place_gardee": "",
-  "prise_libre_periode": ""
+  "prise_libre_periode": "",
+  "recentes": "",
+  "prix_croissant": "",
+  "prix_decroissant": "",
+  "plus_completes": "",
+  "liste": "",
+  "grille": "",
+  "en_haut_de_la_page_annonces": "",
+  "au_milieu_des_listes_d_annonces": ""
  },
  "logement": {
   "fermer_la_capture": "",
@@ -1277,7 +1300,23 @@
   "partage_message": "",
   "video_max": "",
   "logements_sur_carte_one": "",
-  "logements_sur_carte_other": ""
+  "logements_sur_carte_other": "",
+  "placez_vous_au_milieu_de_la": "",
+  "tenez_le_telephone_droit_a_hauteur": "",
+  "tournez_autour_du_telephone_sans_le": "",
+  "amenez_le_cercle_sur_chaque_point": "",
+  "faites_d_abord_le_tour_des": "",
+  "recentes": "",
+  "prix_croissant": "",
+  "prix_decroissant": "",
+  "distance": "",
+  "plus_completes": "",
+  "partiellement": "",
+  "non_meuble": "",
+  "interieure": "",
+  "exterieure": "",
+  "americaine": "",
+  "aucune": ""
  },
  "explorateur": {
   "explorer_autour_de_moi": "",
@@ -1441,6 +1480,9 @@
   "reduire_le_plan": "",
   "revenir_a_ma_position": "",
   "voir_tout_l_etage": "",
-  "encore_niveau": ""
+  "encore_niveau": "",
+  "choisir": "",
+  "tracer_une_allee": "",
+  "poser_une_boutique": ""
  }
 }

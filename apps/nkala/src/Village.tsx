@@ -162,7 +162,7 @@ export function Village({ voulue }: { voulue?: { section?: string; n?: string } 
     default: return (
       <Ecran bas={90}>
         <Entete titre={tx('village.village')} sous={tx('village.chercher_trouver_s_entraider')} />
-        <Rangee>{([['chercher', 'Annuaire'], ['annonces', 'Annonces'], ['actus', 'Actualités'], ['commune', 'Commune+'], ['magazine', 'Magazine'], ['services', 'Services']] as [Section, string][]).map(([id, l]) => <Puce key={id} label={l} actif={section === id} onPress={() => setSection(id)} />)}</Rangee>
+        <Rangee>{([['chercher', tx('village.annuaire')], ['annonces', tx('village.annonces')], ['actus', tx('village.actualites')], ['commune', tx('village.commune')], ['magazine', tx('village.magazine')], ['services', tx('village.services')]] as [Section, string][]).map(([id, l]) => <Puce key={id} label={l} actif={section === id} onPress={() => setSection(id)} />)}</Rangee>
         {section === 'chercher' && <Chercher {...ctx} />}
         {section === 'annonces' && <IndexAnnonces cats={D.catAnn} onChercher={q => pile.pousser({ t: 'annoncesTrouvees', q })} onCategorie={cat => pile.pousser({ t: 'annoncesCat', cat })} onCarte={() => pile.pousser({ t: 'carteAnnonces' })} onExplorer={() => pile.pousser({ t: 'explorateur', genre: 'annonces' })} onOuvrir={ouvrirAnnonce}
           onPublier={() => pile.pousser({ t: 'publier' })} onMesAnnonces={() => pile.pousser({ t: 'mesAnnonces' })} onAlertes={() => pile.pousser({ t: 'alertes' })} />}

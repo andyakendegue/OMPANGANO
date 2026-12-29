@@ -12,15 +12,15 @@ import type { ResultatCapture } from './pageCapture360';
 import { autoriserPosition, fichierDepuisDataUri, nouvelId, positionActuelle, type ImageChoisie } from './medias';
 import { Panorama } from './Panorama';
 import { etatEspace, installerEspace } from './capteurEspace';
-import { useTexte } from '../langues';
+import { useTexte, t as tr } from '../langues';
 
 type Etape = 'intro' | 'prise' | 'apercu';
 const CONSIGNES: [string, string][] = [
-  ['locate-outline', 'Placez-vous au milieu de la pièce, à plus d\'un mètre des murs et des meubles.'],
-  ['phone-portrait-outline', 'Tenez le téléphone droit, à hauteur des yeux.'],
-  ['sync-outline', 'Tournez autour du téléphone, sans le déplacer : c\'est vous qui bougez, pas lui.'],
-  ['radio-button-on-outline', 'Amenez le cercle sur chaque point et ne bougez plus : la photo se prend seule.'],
-  ['arrow-up-outline', 'Faites d\'abord le tour des murs, puis le plafond, puis le sol.'],
+  ['locate-outline', tr('logement.placez_vous_au_milieu_de_la')],
+  ['phone-portrait-outline', tr('logement.tenez_le_telephone_droit_a_hauteur')],
+  ['sync-outline', tr('logement.tournez_autour_du_telephone_sans_le')],
+  ['radio-button-on-outline', tr('logement.amenez_le_cercle_sur_chaque_point')],
+  ['arrow-up-outline', tr('logement.faites_d_abord_le_tour_des')],
 ];
 
 export function Capture360({ visible, onClose, onTermine, lieu }: { /** Lieu de l'annuaire : la « Visite certifiée » ne concerne que les annonces. */ lieu?: boolean; visible: boolean; onClose: () => void; onTermine: (img: ImageChoisie) => void }) {

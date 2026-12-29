@@ -151,6 +151,7 @@ function JaugeContexte({ chat, admin }: { chat: FicheChat; admin: boolean }) {
 }
 
 export function AssistantFlottant() {
+  const tx = useTexte();
   const { c } = useTheme();
   const t = useTexte();
   const { reduireAnim, vibrer, prefs, regler } = usePrefs();
@@ -364,7 +365,7 @@ export function AssistantFlottant() {
           <View style={{ paddingLeft: 18, paddingRight: 8, paddingTop: 8, paddingBottom: 10, gap: 6, borderBottomWidth: 1, borderBottomColor: c.bord }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2 }}>
               <View style={{ flex: 1 }}>
-                <T v="carte" accessibilityRole="header" numberOfLines={1}>{vue === 'liste' ? t('kakigonjo.mes_chats') : chat?.titre && chat.titre !== 'Nouveau chat' ? chat.titre : NOM_ASSISTANT}</T>
+                <T v="carte" accessibilityRole="header" numberOfLines={1}>{vue === 'liste' ? t('kakigonjo.mes_chats') : chat?.titre && chat.titre !== tx('kakigonjo.nouveau_chat') ? chat.titre : NOM_ASSISTANT}</T>
                 <T v="petit" numberOfLines={1}>{vue === 'liste' ? t('kakigonjo.nb_chats', { count: chats.length }) : chat ? `${NOM_ASSISTANT} · ${t('kakigonjo.nb_messages', { count: chat.messages })}` : t('kakigonjo.sous_titre')}</T>
               </View>
               {utilisable && bouton('ajouter', t('kakigonjo.nouveau_chat'), nouveauChat)}
@@ -445,7 +446,7 @@ export function AssistantFlottant() {
               onPress={() => (langueMicro === 'fr' ? (dictee.ecoute ? dictee.arreter() : dictee.demarrer()) : (parole.etat === 'ecoute' ? parole.arreter() : parole.demarrer()))}
               style={{ width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: microActif ? c.erreur : c.carte, borderWidth: 1, borderColor: microActif ? c.erreur : c.bord, opacity: parole.etat === 'analyse' ? 0.5 : 1 }}>
               <Ic nom={microActif ? 'stop' : 'micro'} taille={19} couleur={microActif ? c.surAccent : c.accent} /></Pressable>
-            <Pressable accessibilityRole="button" accessibilityLabel="Envoyer" accessibilityState={{ disabled: !texte.trim() || occupe }} disabled={!texte.trim() || occupe || vue !== 'chat'} onPress={() => envoyer()}
+            <Pressable accessibilityRole="button" accessibilityLabel={tx('kakigonjo.envoyer')} accessibilityState={{ disabled: !texte.trim() || occupe }} disabled={!texte.trim() || occupe || vue !== 'chat'} onPress={() => envoyer()}
               style={{ width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: c.accent, opacity: !texte.trim() || occupe ? 0.45 : 1 }}><Ic nom="envoyer" taille={19} couleur={c.surAccent} /></Pressable>
           </View>
         </Animated.View>}

@@ -319,7 +319,9 @@
   "photos_360_au_plus": "{{n}} 360° photos at most.",
   "horaires_actuels_valeur": "Current hours: {{valeur}}",
   "motif_valeur": "Reason: {{motif}}",
-  "justificatif_de": "{{genre}} for {{nom}}"
+  "justificatif_de": "{{genre}} for {{nom}}",
+  "commune": "Town+",
+  "magazine": "Magazine"
  },
  "circuits": {
   "titre": "Sightseeing tours",
@@ -393,7 +395,8 @@
   "se_reveille": "Kak'Igonjo is waking up… The first answer can take a minute or two ({{s}} s).",
   "arrive": "Just a moment, Kak'Igonjo is on his way… ({{min}} min {{s}} s)",
   "action_faite": "{{action}}: done",
-  "accueil": "Mbolo {prénom}! Myê no Kak'Igonjo. Wulinya myê, what do you need?"
+  "accueil": "Mbolo {prénom}! Myê no Kak'Igonjo. Wulinya myê, what do you need?",
+  "envoyer": "Send"
  },
  "accueil": {
   "mbolo": "Mbolo, {{nom}}!",
@@ -488,7 +491,10 @@
   "numero_lie_fusion": "Number linked. Your SMS progress ({{xp}} XP) has been merged into this account.",
   "numero_lie": "Number linked.",
   "te_deconnecter": "Sign out?",
-  "tes_contenus_en_attente_d_envoi": "Your content waiting to be sent stays on this phone. You can sign back in with your number."
+  "tes_contenus_en_attente_d_envoi": "Your content waiting to be sent stays on this phone. You can sign back in with your number.",
+  "apprendre": "Learn",
+  "jouer": "Play",
+  "village": "Village"
  },
  "globale": {
   "essai_visible_des_administrateurs_seulem": "{{label}} (trial, visible to administrators only)",
@@ -556,7 +562,11 @@
   "nkala": "Nkala",
   "qui_utilise_ce_telephone": "Who uses this phone?",
   "tu_pourras_changer_dans_les_reglages": "You can change this in the settings.",
-  "c_est_parti": "Let's go"
+  "c_est_parti": "Let's go",
+  "adulte_ou_ado": "Adult or teen",
+  "toutes_les_fonctions_de_nkala": "All of Nkala's features.",
+  "lecture_facile": "Easy reading",
+  "gros_caracteres_et_ecrans_plus_simples": "Large text and simpler screens."
  },
  "connexion": {
   "retour": "Back",
@@ -641,7 +651,9 @@
   "ecris_nom_signer": "Write the name to sign.",
   "bienvenue": "{{salut}}! Welcome to Nkala",
   "enchante_naissance": "Nice to meet you, {{prenom}}! Your date of birth?",
-  "format_date": "DD/MM/YYYY"
+  "format_date": "DD/MM/YYYY",
+  "rien_n_est_vendu_la_voix": "Nothing is sold. Your voice is asked for separately, if you ever want to record.",
+  "tu_peux_changer_d_avis_dans": "You can change your mind in Me, then Account and data."
  },
  "etapes": {
   "fenetre_precedente": "Previous window",
@@ -824,7 +836,10 @@
   "verifiez_reprise_tel": "Check on site or by calling the listing's number ({{telephone}}) that this person runs this shop, scan their proof document, then give them a code in person from “Run the shop”, “Shopkeeper”.",
   "code_recu_le_date": "Code received on {{date}}.",
   "code_recu_le_par": "Code received on {{date}}, given by {{nom}}.",
-  "code_unique_jusqu_au": "Single use, until {{date}}. This code won't be shown again."
+  "code_unique_jusqu_au": "Single use, until {{date}}. This code won't be shown again.",
+  "produits": "Products",
+  "promotions_et_evenements": "Promotions and events",
+  "fiche": "Listing"
  },
  "annonces": {
   "position_indisponible_autorisez_la_local": "Location unavailable: allow location for Nkala in the settings.",
@@ -1038,7 +1053,15 @@
   "etape_nom": "Step {{n}}: {{nom}}",
   "notification_pres": "“{{recherche}}”: a notification when you're near one of these listings.",
   "place_gardee": "Spot held until {{heure}}. After that, it goes to the first person who asks for it.",
-  "prise_libre_periode": "Taken. Free {{periode}}: tap to choose these dates."
+  "prise_libre_periode": "Taken. Free {{periode}}: tap to choose these dates.",
+  "recentes": "Newest",
+  "prix_croissant": "Price: low to high",
+  "prix_decroissant": "Price: high to low",
+  "plus_completes": "Most complete",
+  "liste": "List",
+  "grille": "Grid",
+  "en_haut_de_la_page_annonces": "At the top of the Listings page, seen first.",
+  "au_milieu_des_listes_d_annonces": "In the middle of listing lists, marked “Ad”."
  },
  "logement": {
   "fermer_la_capture": "Close the capture",
@@ -1277,7 +1300,23 @@
   "partage_message": "{{titre}} — {{prix}}{{lieu}}\nSee it in the Nkala app (Village > Listings > Housing).",
   "video_max": "{{n}} seconds and 50 MB at most.",
   "logements_sur_carte_one": "{{count}} home on the map. Hidden locations appear as an approximate area.",
-  "logements_sur_carte_other": "{{count}} homes on the map. Hidden locations appear as an approximate area."
+  "logements_sur_carte_other": "{{count}} homes on the map. Hidden locations appear as an approximate area.",
+  "placez_vous_au_milieu_de_la": "Stand in the middle of the room, more than a metre from walls and furniture.",
+  "tenez_le_telephone_droit_a_hauteur": "Hold the phone straight, at eye level.",
+  "tournez_autour_du_telephone_sans_le": "Turn around the phone without moving it: you move, not the phone.",
+  "amenez_le_cercle_sur_chaque_point": "Bring the circle onto each dot and hold still: the photo is taken by itself.",
+  "faites_d_abord_le_tour_des": "First go round the walls, then the ceiling, then the floor.",
+  "recentes": "Newest",
+  "prix_croissant": "Price: low to high",
+  "prix_decroissant": "Price: high to low",
+  "distance": "Distance",
+  "plus_completes": "Most complete",
+  "partiellement": "Partly",
+  "non_meuble": "Unfurnished",
+  "interieure": "Indoor",
+  "exterieure": "Outdoor",
+  "americaine": "Open-plan",
+  "aucune": "None"
  },
  "explorateur": {
   "explorer_autour_de_moi": "Explore around me",
@@ -1441,6 +1480,9 @@
   "reduire_le_plan": "Shrink the plan",
   "revenir_a_ma_position": "Back to my position",
   "voir_tout_l_etage": "See the whole floor",
-  "encore_niveau": "{{reste}} to go · {{niveau}}"
+  "encore_niveau": "{{reste}} to go · {{niveau}}",
+  "choisir": "Choose",
+  "tracer_une_allee": "Draw an aisle",
+  "poser_une_boutique": "Place a shop"
  }
 }

@@ -200,9 +200,9 @@ export function PublierLogement({ retour, aModifier }: { retour: () => void; aMo
           <Compteur label={tx('logement.wc_exterieurs')} valeur={p.wcExterieurs} onChange={n => setPieces({ wcExterieurs: n })} />
         </View></Carte>
         <T v="libelle">{tx('logement.cuisine')}</T>
-        <Rangee>{([['interieure', 'Intérieure'], ['exterieure', 'Extérieure'], ['americaine', 'Américaine'], ['aucune', 'Aucune']] as const).map(([id, l]) => <Puce key={id} label={l} actif={p.cuisine === id} onPress={() => setPieces({ cuisine: p.cuisine === id ? undefined : id })} />)}</Rangee>
+        <Rangee>{([['interieure', tx('logement.interieure')], ['exterieure', tx('logement.exterieure')], ['americaine', tx('logement.americaine')], ['aucune', tx('logement.aucune')]] as const).map(([id, l]) => <Puce key={id} label={l} actif={p.cuisine === id} onPress={() => setPieces({ cuisine: p.cuisine === id ? undefined : id })} />)}</Rangee>
         <T v="libelle">{tx('logement.meuble')}</T>
-        <Rangee>{([['non', 'Non'], ['partiel', 'Partiellement'], ['oui', 'Oui']] as const).map(([id, l]) => <Puce key={id} label={l} actif={p.meuble === id} onPress={() => setPieces({ meuble: p.meuble === id ? undefined : id })} />)}</Rangee>
+        <Rangee>{([['non', tx('logement.non')], ['partiel', tx('logement.partiellement')], ['oui', tx('logement.oui')]] as const).map(([id, l]) => <Puce key={id} label={l} actif={p.meuble === id} onPress={() => setPieces({ meuble: p.meuble === id ? undefined : id })} />)}</Rangee>
         <View style={{ flexDirection: 'row', gap: 10 }}>
           <View style={{ flex: 1 }}><ChampNombre label={tx('logement.surface_habitable')} unite="m²" decimales valeur={p.surfaceHabitable} onChange={n => setPieces({ surfaceHabitable: n })} /></View>
           <View style={{ flex: 1 }}><ChampNombre label={tx('logement.terrain')} unite="m²" decimales valeur={p.surfaceTerrain} onChange={n => setPieces({ surfaceTerrain: n })} /></View>

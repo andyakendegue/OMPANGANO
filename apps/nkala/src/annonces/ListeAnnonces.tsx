@@ -22,12 +22,12 @@ import { prixAnnonceGenerique, type AnnonceGeneriqueVue } from './DetailAnnonce'
 import { LigneTrajet } from './LigneTrajet';
 import { useTrajet } from './useTrajet';
 import { useRafraichir, useRecharge } from '../rafraichir';
-import { useTexte } from '../langues';
+import { useTexte, t as tr } from '../langues';
 
 export type Affichage = 'liste' | 'grille' | 'carte';
 type Annonce = AnnonceGeneriqueVue & { id: string; cree?: string; statut?: string; remonte_le?: string; motif_refus?: string };
 type Filtres = Record<string, string | number | undefined>;
-const TRIS: [string, string][] = [['recent', 'Récentes'], ['prix', 'Prix croissant'], ['-prix', 'Prix décroissant'], ['distance', 'Distance'], ['completude', 'Plus complètes']];
+const TRIS: [string, string][] = [['recent', tr('annonces.recentes')], ['prix', tr('annonces.prix_croissant')], ['-prix', tr('annonces.prix_decroissant')], ['distance', tr('annonces.distance')], ['completude', tr('annonces.plus_completes')]];
 export const RAYONS_KM = [1, 3, 5, 10];
 
 /** Boutons liste / grille / carte (barre du haut). */
@@ -36,7 +36,7 @@ export function ChoixAffichage({ valeur, onChange }: { valeur: Affichage; onChan
   const { c } = useTheme();
   return (
     <View style={{ flexDirection: 'row', gap: 4, backgroundColor: c.carte, borderRadius: 14, padding: 3, borderWidth: 1, borderColor: c.bord }}>
-      {([['liste', 'liste', 'Liste'], ['grille', 'grille', 'Grille'], ['carte', 'carte', 'Carte']] as [Affichage, string, string][]).map(([id, ic, l]) => (
+      {([['liste', 'liste', tx('annonces.liste')], ['grille', 'grille', tx('annonces.grille')], ['carte', 'carte', tx('annonces.carte')]] as [Affichage, string, string][]).map(([id, ic, l]) => (
         <Pressable key={id} accessibilityRole="button" accessibilityLabel={tx('annonces.affichage', { l })} accessibilityState={{ selected: valeur === id }} onPress={() => onChange(id)}
           style={{ width: 38, height: 34, borderRadius: 11, alignItems: 'center', justifyContent: 'center', backgroundColor: valeur === id ? c.accent : 'transparent' }}>
           <Ic nom={ic} taille={18} couleur={valeur === id ? c.surAccent ?? '#170D08' : c.texte} />

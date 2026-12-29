@@ -29,7 +29,7 @@ export function GererBoutique({ l, retour, relire }: { l: Ligne; retour: () => v
   if (!moi.role) return <Ecran bas={40}>{entete}<Demande l={l} moi={moi} recharger={b.recharger} /></Ecran>;
   if (!boutique.ouverte) return <Ecran bas={40}>{entete}<Ouvrir l={l} fait={async () => { await b.recharger(); relire(); }} /></Ecran>;
   const agent = moi.role === 'agent', o = !moi.gere ? 'abonnement' : onglet;
-  const onglets: [Onglet, string][] = [['produits', 'Produits'], ['annonces', 'Promotions et événements'], ['fiche', 'Fiche'], agent ? ['commercant', 'Commerçant'] : ['abonnement', 'Abonnement']];
+  const onglets: [Onglet, string][] = [['produits', tx('boutiques.produits')], ['annonces', tx('boutiques.promotions_et_evenements')], ['fiche', tx('boutiques.fiche')], agent ? ['commercant', 'Commerçant'] : ['abonnement', 'Abonnement']];
   return (
     <Ecran bas={60}>
       {entete}

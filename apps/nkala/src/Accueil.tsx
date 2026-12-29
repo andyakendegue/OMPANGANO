@@ -29,6 +29,7 @@ const prenom = (n?: string) => (n ?? '').trim().split(/\s+/)[0] || '';
 
 /** Contenus mis en avant, et rien d'autre (NKALA_LIGNE_EDITORIALE_ACCUEIL.md). */
 export function AccueilEcran() {
+  const tx = useTexte();
   const t = useTexte();
   usePartie('accueil');
   useModules();
@@ -65,7 +66,7 @@ export function AccueilEcran() {
         <Rangee>{r.cartes.map(k => <CarteAccueil key={k.cle} k={k} couleur={couleur(k)} />)}</Rangee></View>)}
       {vide && !enfant && <EtatVide mascotte titre={t('accueil.rien_a_la_une_aujourd_hui')} texte={t('accueil.les_lieux_et_les_annonces_du')} action={moduleActif('nkala') ? t('accueil.voir_le_village') : undefined} onAction={() => routeur.push('/village' as never)} />}
       {enfant && <View style={{ flexDirection: 'row', gap: 14 }}>
-        {[['apprendre', 'Apprendre', '/apprendre', 'onenji'], ['jouer', 'Jouer', '/azeva', 'azeva'], ['village', 'Village', '/village', 'nkala']].filter(x => moduleActif(x[3] as ModuleId)).slice(0, 2).map(([i, l, r]) => <Pressable key={l} accessibilityRole="button" accessibilityLabel={l} onPress={() => routeur.push(r as never)} style={{ flex: 1, height: 150, borderRadius: 28, backgroundColor: c.carte, borderWidth: 2, borderColor: c.accent, alignItems: 'center', justifyContent: 'center', gap: 10 }}><Ic nom={i} taille={56} couleur={c.accent} /><T v="sousTitre">{l}</T></Pressable>)}
+        {[['apprendre', tx('accueil.apprendre'), '/apprendre', 'onenji'], ['jouer', tx('accueil.jouer'), '/azeva', 'azeva'], ['village', tx('accueil.village'), '/village', 'nkala']].filter(x => moduleActif(x[3] as ModuleId)).slice(0, 2).map(([i, l, r]) => <Pressable key={l} accessibilityRole="button" accessibilityLabel={l} onPress={() => routeur.push(r as never)} style={{ flex: 1, height: 150, borderRadius: 28, backgroundColor: c.carte, borderWidth: 2, borderColor: c.accent, alignItems: 'center', justifyContent: 'center', gap: 10 }}><Ic nom={i} taille={56} couleur={c.accent} /><T v="sousTitre">{l}</T></Pressable>)}
       </View>}
       {invite && !profil && <Carte accent={c.accent}><View style={{ padding: 16, gap: 8 }}><T v="carte">{t('accueil.tu_essaies_sans_compte')}</T><T v="petit">{t('accueil.cree_un_compte_pour_publier_une')}</T><Bouton label={t('accueil.creer_un_compte')} petit large={false} onPress={() => routeur.push('/connexion' as never)} /></View></Carte>}
     </Ecran>

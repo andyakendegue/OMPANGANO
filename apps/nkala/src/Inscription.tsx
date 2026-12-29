@@ -26,6 +26,7 @@ const depuisIso = (t?: string) => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(t 
  * ethnie, clans, village et rappel au premier cours (PremierCours.tsx) ; voix et image au premier enregistrement (AccordVoix.tsx).
  */
 export default function Inscription({ modifier, onTermine }: { modifier?: boolean; onTermine?: () => void } = {}) {
+  const tx = useTexte();
   const t = useTexte();
   const { profil, appliquerProfil, deconnexion } = useAuth();
   const existant = !!profil?.registrationCompleted;
@@ -113,7 +114,7 @@ export default function Inscription({ modifier, onTermine }: { modifier?: boolea
     {
       cle: 'ia', images: ['idee', 'ordinateur'], couleurs: O.nuit, titre: t('inscription.une_ia_qui_parle_myene'), texte: t('inscription.kak_igonjo_le_vieux_sage_apprend'),
       contenu: <View style={{ gap: 14 }}>
-        <Essentiel couleur={O.nuit[0]} lignes={[['crayon', mineur ? 'Seuls les textes qu\'il propose sont utilisés.' : 'Seuls les textes que tu proposes sont utilisés.'], ['bouclier', 'Rien n\'est vendu. La voix se demande à part, si tu veux un jour enregistrer.'], ['reglages', 'Tu peux changer d\'avis dans Moi, puis Compte et données.']]} />
+        <Essentiel couleur={O.nuit[0]} lignes={[['crayon', mineur ? 'Seuls les textes qu\'il propose sont utilisés.' : 'Seuls les textes que tu proposes sont utilisés.'], ['bouclier', tx('inscription.rien_n_est_vendu_la_voix')], ['reglages', tx('inscription.tu_peux_changer_d_avis_dans')]]} />
         <EnSavoirPlus label={t('inscription.tout_savoir')} titre={ACCORD_IA_TITRE}>{ACCORD_IA_EXPLICATIONS.map(l => <T key={l} v="corps">{l}</T>)}</EnSavoirPlus>
         <CaseAccord texte={TEXTES_ACCORDS.ia[cle]} coche={ia} onChange={setIa} obligatoire />
       </View>,

@@ -80,7 +80,7 @@ export function MettreEnAvant({ a, retour }: { a: Ligne; retour: () => void }) {
       </View></Carte>)}
       {!offre.ouvert ? <EtatVide icone="etoile" titre={tx('annonces.bientot')} texte={tx('annonces.la_mise_en_avant_des_annonces')} /> : <>
         <SectionTitre titre={tx('annonces.ou')} />
-        {([['carrousel', 'etoile', 'À la une', 'En haut de la page Annonces, vue en premier.'], ...(offre.pub ? [['pub', 'etiquette', 'Publicité', 'Au milieu des listes d\'annonces, avec la mention « Publicité ».']] : [])] as [SupportVedette, string, string, string][]).map(([id, ic, t, d]) => (
+        {([['carrousel', 'etoile', tx('annonces.a_la_une'), tx('annonces.en_haut_de_la_page_annonces')], ...(offre.pub ? [['pub', 'etiquette', tx('annonces.publicite'), tx('annonces.au_milieu_des_listes_d_annonces')]] : [])] as [SupportVedette, string, string, string][]).map(([id, ic, t, d]) => (
           <Pressable key={id} accessibilityRole="radio" accessibilityState={{ checked: support === id }} accessibilityLabel={`${t} : ${d}`} onPress={() => setSupport(id)}
             style={{ flexDirection: 'row', gap: 14, alignItems: 'center', padding: 16, borderRadius: 18, borderWidth: 2, borderColor: support === id ? c.accent : c.bord, backgroundColor: c.carte }}>
             <Ic nom={ic} taille={26} couleur={support === id ? c.accent : c.discret} /><View style={{ flex: 1 }}><T v="carte">{t}</T><T v="petit">{d}</T></View></Pressable>))}

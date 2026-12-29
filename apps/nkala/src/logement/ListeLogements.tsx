@@ -17,11 +17,11 @@ import { ChoixAffichage, RAYONS_KM, useAffichage } from '../annonces/ListeAnnonc
 import { LigneTrajet } from '../annonces/LigneTrajet';
 import { useTrajet } from '../annonces/useTrajet';
 import { useRafraichir } from '../rafraichir';
-import { useTexte } from '../langues';
+import { useTexte, t as tr } from '../langues';
 
 type Annonce = AnnonceVue & { id: string; cree?: string };
 const CLE_FILTRES = 'nkala_filtres_logement';
-const TRIS: [NonNullable<FiltresLogement['tri']>, string][] = [['recent', 'Récentes'], ['prix', 'Prix croissant'], ['-prix', 'Prix décroissant'], ['distance', 'Distance'], ['completude', 'Plus complètes']];
+const TRIS: [NonNullable<FiltresLogement['tri']>, string][] = [['recent', tr('logement.recentes')], ['prix', tr('logement.prix_croissant')], ['-prix', tr('logement.prix_decroissant')], ['distance', tr('logement.distance')], ['completude', tr('logement.plus_completes')]];
 
 function CarteLogement({ a, onPress }: { a: Annonce; onPress: () => void }) {
   const tx = useTexte();
@@ -134,7 +134,7 @@ export function ListeLogements({ onOuvrir, onPublier, onAlertes, onMesAnnonces }
         <T v="libelle">{tx('logement.chambres_au_moins')}</T>
         <Rangee>{[1, 2, 3, 4, 5].map(n => <Puce key={n} label={n === 5 ? tx('logement.5_et') : String(n)} actif={f.chambres_min === n} onPress={() => set({ chambres_min: f.chambres_min === n ? undefined : n })} />)}</Rangee>
         <T v="libelle">{tx('logement.meuble')}</T>
-        <Rangee>{([['oui', 'Meublé'], ['partiel', 'Partiellement'], ['non', 'Non meublé']] as const).map(([id, l]) => <Puce key={id} label={l} actif={f.meuble === id} onPress={() => set({ meuble: f.meuble === id ? undefined : id })} />)}</Rangee>
+        <Rangee>{([['oui', tx('logement.meuble')], ['partiel', tx('logement.partiellement')], ['non', tx('logement.non_meuble')]] as const).map(([id, l]) => <Puce key={id} label={l} actif={f.meuble === id} onPress={() => set({ meuble: f.meuble === id ? undefined : id })} />)}</Rangee>
         <T v="libelle">{tx('logement.quartier_ou_ville')}</T>
         <Champ valeur={f.quartier ?? ''} onChange={t => set({ quartier: t || undefined })} placeholder={tx('logement.ex_batterie_iv_owendo')} auto="words" />
         <T v="libelle">{tx('logement.rayon_autour_de_moi')}</T>

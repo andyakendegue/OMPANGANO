@@ -319,7 +319,9 @@
   "photos_360_au_plus": "{{n}} photos 360° au plus.",
   "horaires_actuels_valeur": "Horaires actuels : {{valeur}}",
   "motif_valeur": "Motif : {{motif}}",
-  "justificatif_de": "{{genre}} de {{nom}}"
+  "justificatif_de": "{{genre}} de {{nom}}",
+  "commune": "Commune+",
+  "magazine": "Magazine"
  },
  "circuits": {
   "titre": "Circuits touristiques",
@@ -393,7 +395,8 @@
   "se_reveille": "Kak'Igonjo se réveille… La première réponse peut prendre une minute ou deux ({{s}} s).",
   "arrive": "Encore un instant, Kak'Igonjo arrive… ({{min}} min {{s}} s)",
   "action_faite": "{{action}} : fait",
-  "accueil": "Mbolo {prénom} ! Myê no Kak'Igonjo. Wulinya myê, de quoi as-tu besoin ?"
+  "accueil": "Mbolo {prénom} ! Myê no Kak'Igonjo. Wulinya myê, de quoi as-tu besoin ?",
+  "envoyer": "Envoyer"
  },
  "accueil": {
   "mbolo": "Mbolo, {{nom}} !",
@@ -488,7 +491,10 @@
   "numero_lie_fusion": "Numéro lié. Ta progression par SMS ({{xp}} XP) a été réunie à ce compte.",
   "numero_lie": "Numéro lié.",
   "te_deconnecter": "Te déconnecter ?",
-  "tes_contenus_en_attente_d_envoi": "Tes contenus en attente d'envoi restent sur ce téléphone. Tu pourras te reconnecter avec ton numéro."
+  "tes_contenus_en_attente_d_envoi": "Tes contenus en attente d'envoi restent sur ce téléphone. Tu pourras te reconnecter avec ton numéro.",
+  "apprendre": "Apprendre",
+  "jouer": "Jouer",
+  "village": "Village"
  },
  "globale": {
   "essai_visible_des_administrateurs_seulem": "{{label}} (essai, visible des administrateurs seulement)",
@@ -556,7 +562,11 @@
   "nkala": "Nkala",
   "qui_utilise_ce_telephone": "Qui utilise ce téléphone ?",
   "tu_pourras_changer_dans_les_reglages": "Tu pourras changer dans les réglages.",
-  "c_est_parti": "C'est parti"
+  "c_est_parti": "C'est parti",
+  "adulte_ou_ado": "Adulte ou ado",
+  "toutes_les_fonctions_de_nkala": "Toutes les fonctions de Nkala.",
+  "lecture_facile": "Lecture facile",
+  "gros_caracteres_et_ecrans_plus_simples": "Gros caractères et écrans plus simples."
  },
  "connexion": {
   "retour": "Retour",
@@ -641,7 +651,9 @@
   "ecris_nom_signer": "Écris le nom pour signer.",
   "bienvenue": "{{salut}} ! Bienvenue dans Nkala",
   "enchante_naissance": "Enchanté, {{prenom}} ! Ta date de naissance ?",
-  "format_date": "JJ/MM/AAAA"
+  "format_date": "JJ/MM/AAAA",
+  "rien_n_est_vendu_la_voix": "Rien n'est vendu. La voix se demande à part, si tu veux un jour enregistrer.",
+  "tu_peux_changer_d_avis_dans": "Tu peux changer d'avis dans Moi, puis Compte et données."
  },
  "etapes": {
   "fenetre_precedente": "Fenêtre précédente",
@@ -824,7 +836,10 @@
   "verifiez_reprise_tel": "Vérifiez sur place ou en appelant le numéro de la fiche ({{telephone}}) que cette personne tient ce commerce, scannez son justificatif, puis remettez-lui un code en main propre depuis « Tenir la boutique », « Commerçant ».",
   "code_recu_le_date": "Code reçu le {{date}}.",
   "code_recu_le_par": "Code reçu le {{date}}, remis par {{nom}}.",
-  "code_unique_jusqu_au": "Une seule utilisation, jusqu'au {{date}}. Ce code ne sera plus affiché ensuite."
+  "code_unique_jusqu_au": "Une seule utilisation, jusqu'au {{date}}. Ce code ne sera plus affiché ensuite.",
+  "produits": "Produits",
+  "promotions_et_evenements": "Promotions et événements",
+  "fiche": "Fiche"
  },
  "annonces": {
   "position_indisponible_autorisez_la_local": "Position indisponible : autorisez la localisation pour Nkala dans les réglages.",
@@ -1038,7 +1053,15 @@
   "etape_nom": "Étape {{n}} : {{nom}}",
   "notification_pres": "« {{recherche}} » : une notification quand vous êtes près d'une de ces annonces.",
   "place_gardee": "Place gardée jusqu'à {{heure}}. Ensuite, elle revient au premier qui la demande.",
-  "prise_libre_periode": "Prise. Libre {{periode}} : toucher pour choisir ces dates."
+  "prise_libre_periode": "Prise. Libre {{periode}} : toucher pour choisir ces dates.",
+  "recentes": "Récentes",
+  "prix_croissant": "Prix croissant",
+  "prix_decroissant": "Prix décroissant",
+  "plus_completes": "Plus complètes",
+  "liste": "Liste",
+  "grille": "Grille",
+  "en_haut_de_la_page_annonces": "En haut de la page Annonces, vue en premier.",
+  "au_milieu_des_listes_d_annonces": "Au milieu des listes d'annonces, avec la mention « Publicité »."
  },
  "logement": {
   "fermer_la_capture": "Fermer la capture",
@@ -1277,7 +1300,23 @@
   "partage_message": "{{titre}} — {{prix}}{{lieu}}\nÀ voir dans l'application Nkala (Village > Annonces > Logement).",
   "video_max": "{{n}} secondes et 50 Mo au plus.",
   "logements_sur_carte_one": "{{count}} logement sur la carte. Les emplacements masqués apparaissent en zone approximative.",
-  "logements_sur_carte_other": "{{count}} logements sur la carte. Les emplacements masqués apparaissent en zone approximative."
+  "logements_sur_carte_other": "{{count}} logements sur la carte. Les emplacements masqués apparaissent en zone approximative.",
+  "placez_vous_au_milieu_de_la": "Placez-vous au milieu de la pièce, à plus d'un mètre des murs et des meubles.",
+  "tenez_le_telephone_droit_a_hauteur": "Tenez le téléphone droit, à hauteur des yeux.",
+  "tournez_autour_du_telephone_sans_le": "Tournez autour du téléphone, sans le déplacer : c'est vous qui bougez, pas lui.",
+  "amenez_le_cercle_sur_chaque_point": "Amenez le cercle sur chaque point et ne bougez plus : la photo se prend seule.",
+  "faites_d_abord_le_tour_des": "Faites d'abord le tour des murs, puis le plafond, puis le sol.",
+  "recentes": "Récentes",
+  "prix_croissant": "Prix croissant",
+  "prix_decroissant": "Prix décroissant",
+  "distance": "Distance",
+  "plus_completes": "Plus complètes",
+  "partiellement": "Partiellement",
+  "non_meuble": "Non meublé",
+  "interieure": "Intérieure",
+  "exterieure": "Extérieure",
+  "americaine": "Américaine",
+  "aucune": "Aucune"
  },
  "explorateur": {
   "explorer_autour_de_moi": "Explorer autour de moi",
@@ -1441,6 +1480,10 @@
   "reduire_le_plan": "Réduire le plan",
   "revenir_a_ma_position": "Revenir à ma position",
   "voir_tout_l_etage": "Voir tout l'étage",
-  "encore_niveau": "Encore {{reste}} · {{niveau}}"
- }
+  "encore_niveau": "Encore {{reste}} · {{niveau}}",
+  "choisir": "Choisir",
+  "tracer_une_allee": "Tracer une allée",
+  "poser_une_boutique": "Poser une boutique"
+ },
+ "(tabs)": {}
 }

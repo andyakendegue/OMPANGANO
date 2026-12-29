@@ -97,7 +97,9 @@ function visiter(n) {
     while (e.parent && (ts.isConditionalExpression(e.parent) && e.parent.condition !== e || ts.isParenthesizedExpression(e.parent) || ts.isBinaryExpression(e.parent) && [ts.SyntaxKind.BarBarToken, ts.SyntaxKind.QuestionQuestionToken].includes(e.parent.operatorToken.kind) && e.parent.right === e)) e = e.parent;
     return ts.isPropertyAssignment(e.parent) && e.parent.initializer === e && (PROPS.has(e.parent.name.getText(sf)) || ['action', 'libelleAction', 'sousTitre', 'resume', 'intro'].includes(e.parent.name.getText(sf)));
   };
-  if ((ts.isStringLiteral(n) || ts.isNoSubstitutionTemplateLiteral(n)) && visible(n.text) && (dansJsxOuProp(n) || argumentDeMessage(n) || valeurDePropriete(n))) {
+  // Libellé d'un couple [identifiant, 'Libellé'] (ou [id, 'Libellé', 'Aide']) : listes de puces, de choix, d'onglets
+  const libelleDeCouple = x => { const t = x.parent; if (!ts.isArrayLiteralExpression(t) || t.elements.length < 2 || t.elements.length > 4 || t.elements[0] === x) return false; const id = t.elements[0]; return (ts.isStringLiteral(id) && /^[\w:.-]*$/.test(id.text) || ts.isNumericLiteral(id) || id.kind === ts.SyntaxKind.NullKeyword || ts.isIdentifier(id) || ts.isPropertyAccessExpression(id)) && ts.isArrayLiteralExpression(t.parent); };
+  if ((ts.isStringLiteral(n) || ts.isNoSubstitutionTemplateLiteral(n)) && visible(n.text) && (dansJsxOuProp(n) || argumentDeMessage(n) || valeurDePropriete(n) || libelleDeCouple(n))) {
     if (ts.isJsxAttribute(n.parent)) return;
     const k = cle(n.text); remplacements.push([n.getStart(sf), n.getEnd(), appel(n, k, [])]); return;
   }
