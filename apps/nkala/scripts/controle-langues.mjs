@@ -51,7 +51,8 @@ const traduits = existsSync(path.join(DOSSIER, 'ecrans_traduits.json')) ? lire('
 const PROPS = 'title|titre|label|libelle|placeholder|accessibilityLabel|accessibilityHint|texte|sous|message|sousTitre|bouton|vide|aide|a|b|erreur';
 const motifs = [
   // Texte entre deux balises JSX : > Bonjour <
-  />\s*([^<>{}\n]*\p{L}{2,}[^<>{}\n]*)\s*</u,
+  // (le code entre > et <, comme « > 4 && x < », n'en est pas : pas de && || = ( ) ? ; dans un texte affiché)
+  />\s*([^<>{}\n&|=()?;]*\p{L}{2,}[^<>{}\n&|=()?;]*)\s*</u,
   // Propriété visible avec une chaîne : label="Valider" ou titre='…'
   new RegExp(`\\b(?:${PROPS})=\\s*["']([^"']*\\p{L}{2,}[^"']*)["']`, 'u'),
   new RegExp(`\\b(?:${PROPS})=\\{\\s*["'\`]([^"'\`]*\\p{L}{2,}[^"'\`]*)["'\`]\\s*\\}`, 'u'),
