@@ -38,7 +38,13 @@
   "chercher": "Search for a language",
   "changer": "Change",
   "gabon": "Languages of Gabon",
-  "autres": "Other languages"
+  "autres": "Other languages",
+  "titre": "App language",
+  "pastille": "Language: {{nom}}. Tap to change the language.",
+  "choisie": "Selected language",
+  "aucune": "No language matches “{{recherche}}”.",
+  "bandeau": "Nkala is shown in {{nom}}.",
+  "note_cours": "Lesson content keeps its own language."
  },
  "village": {
   "annuaire": "Directory",

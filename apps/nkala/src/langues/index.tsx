@@ -15,6 +15,7 @@ import { AppState } from 'react-native';
 import { chaineRepli, choisirLangue, langueDe, type DefLangue, type Textes } from '@nkala/noyau';
 import { usePrefs } from '../Prefs';
 import LANGUES_BRUTES from '../../../../NKALA_LANGUES/langues.json';
+import { BandeauLangue } from './Selecteur';
 
 export const LANGUES = LANGUES_BRUTES as DefLangue[];
 export const LANGUES_PUBLIEES = LANGUES.filter(l => l.publie);
@@ -81,7 +82,7 @@ export function LangueProvider({ children }: { children: React.ReactNode }) {
   }, [langue, pret]);
   const changer = useCallback((r: string) => regler({ langue: r }), [regler]);
   const valeur = useMemo(() => ({ langue, reglage, def: langueDe(langue, LANGUES), telephone, changer }), [langue, reglage, telephone, changer]);
-  return <Ctx.Provider value={valeur}>{children}</Ctx.Provider>;
+  return <Ctx.Provider value={valeur}>{children}<BandeauLangue /></Ctx.Provider>;
 }
 
 export function useLangue(): EtatLangue {
