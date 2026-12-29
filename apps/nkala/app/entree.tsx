@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { fonctionActive, moduleActif, MYENE } from '@nkala/noyau';
 import { DECORS, Etapes, Reponses, type Etape } from '../src/Etapes';
 import { Ecran, Onde, T } from '../src/kit';
 import { Logo } from '../src/Fond';
 import { usePrefs, type ModeUsage } from '../src/Prefs';
+import { PastilleLangue } from '../src/langues/Selecteur';
 import { useApprendreOuJouer } from '../src/useModules';
 
 /** Pages selon ce qui est ouvert : au lancement, le village, les annonces et l'assistant ; les cours et les jeux quand ils ouvrent (Capp, 26 déc. 2026). */
@@ -21,6 +23,7 @@ const pages = (): Omit<Etape, 'contenu'>[] => [
 /** Écrans 01 à 05 : démarrage animé, pages d'accueil, choix du mode (adulte, enfant, lecture facile). */
 export default function Entree() {
   const { regler } = usePrefs();
+  const ins = useSafeAreaInsets();
   const apprendre = useApprendreOuJouer();
   const [demarrage, setDemarrage] = useState(true);
   const [mode, setMode] = useState<ModeUsage>('adulte');
@@ -48,11 +51,14 @@ export default function Entree() {
     ...(apprendre ? [['enfant', 'Enfant', 'Icônes, sons et grands boutons, sans lecture. Choisi par un parent. Pas de publicité, durée de jeu limitée.'] as [ModeUsage, string, string]] : []),
     ['facile', 'Lecture facile', 'Gros caractères et écrans plus simples.'],
   ];
-  return <Etapes etapes={[...pages(), {
+  return <View style={{ flex: 1 }}><Etapes etapes={[...pages(), {
     cle: 'mode', images: apprendre ? ['mere', 'enfant', 'ancien'] : ['mere', 'ancien'], couleurs: DECORS.fleur, titre: 'Qui utilise ce téléphone ?', texte: 'Tu pourras changer dans les réglages.', bouton: 'C\'est parti',
     contenu: <View style={{ gap: 14 }}>
       <Reponses valeurs={MODES.map(([v, l]) => [v, l])} actif={mode} onChoix={v => setMode(v as ModeUsage)} couleur={DECORS.fleur[1]} />
       <T v="corps" style={{ textAlign: 'center' }}>{MODES.find(([v]) => v === mode)?.[2]}</T>
     </View>,
-  }]} onFin={() => regler({ mode, entreeVue: true })} />;
+  }]} onFin={() => regler({ mode, entreeVue: true })} />
+    {/* Pastille de langue : en haut à droite, sous la barre d'avancement */}
+    <View style={{ position: 'absolute', top: ins.top + 44, right: 16 }}><PastilleLangue /></View>
+  </View>;
 }

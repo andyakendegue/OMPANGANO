@@ -72,7 +72,7 @@ export function PastilleLangue({ style }: { style?: object }) {
   return (
     <>
       <Pressable onPress={() => setOuvert(true)} accessibilityRole="button" accessibilityLabel={t('langue.pastille', { nom: def?.nom ?? langue })} hitSlop={8}
-        style={[{ minWidth: 44, minHeight: 44, paddingHorizontal: 12, borderRadius: 22, borderWidth: 1, borderColor: c.bord, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 }, style]}>
+        style={[{ minWidth: 44, minHeight: 44, paddingHorizontal: 12, borderRadius: 22, borderWidth: 1, borderColor: c.bord, backgroundColor: c.carteHaut, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 }, style]}>
         <Ic nom="globe-outline" taille={18} couleur={c.texte} />
         <T v="petit" fort>{codeCourt(langue)}</T>
       </Pressable>

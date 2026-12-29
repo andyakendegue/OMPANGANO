@@ -21,6 +21,7 @@ import { ouvrirCarte } from './ouvrir';
 import { imageLieu } from './imageLieu';
 import { iconeAnnonce } from './annonces/categoriesAnnonces';
 import { couleurAnnonce, iconeCategorie } from './iconesNkala';
+import { EntreeLangue, PastilleLangue } from './langues/Selecteur';
 import { CarrouselVedettes } from './annonces/CarrouselVedettes';
 
 const prenom = (n?: string) => (n ?? '').trim().split(/\s+/)[0] || '';
@@ -48,6 +49,7 @@ export function AccueilEcran() {
     <Ecran bas={100}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
         <View style={{ flex: 1 }}><T v="titre">{nom ? `Mbolo, ${nom} !` : 'Mbolo !'}</T><T v="petit">Le village dans ta poche</T></View>
+        <PastilleLangue />
         <BoutonRecherche />
       </View>
       <BandeauHorsLigne />
@@ -165,6 +167,7 @@ export function ReglagesEcran() {
   return (
     <Ecran bas={100}>
       <Entete titre="Réglages" retour={() => routeur.back()} />
+      <EntreeLangue />
       <Ligne titre="Affichage">{(['auto', 'clair', 'sombre'] as const).map(t => <Puce key={t} label={t === 'auto' ? 'Comme le téléphone' : t === 'clair' ? 'Clair (plein soleil)' : 'Sombre'} actif={prefs.theme === t} onPress={() => regler({ theme: t })} icone={t === 'clair' ? 'soleil' : t === 'sombre' ? 'lune' : undefined} />)}</Ligne>
       <Ligne titre="Mode">{(['adulte', 'enfant', 'facile'] as const).map(m => <Puce key={m} label={m === 'adulte' ? 'Adulte' : m === 'enfant' ? 'Enfant' : 'Lecture facile'} actif={prefs.mode === m} onPress={() => regler({ mode: m })} />)}</Ligne>
       <Ligne titre="Animations">{([['completes', 'Complètes'], ['legeres', 'Légères'], ['aucune', 'Aucune']] as [NiveauAnim, string][]).map(([a, l]) => <Puce key={a} label={l} actif={prefs.animations === a} onPress={() => regler({ animations: a })} />)}</Ligne>

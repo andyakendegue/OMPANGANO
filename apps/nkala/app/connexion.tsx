@@ -6,6 +6,7 @@ import { ConnexionClassique } from '../src/ConnexionClassique';
 import { BoutonGoogle } from '../src/Google';
 import { Bouton, Ecran, Mascotte, T } from '../src/kit';
 import { ThemeKey, useTheme } from '../src/Prefs';
+import { PastilleLangue } from '../src/langues/Selecteur';
 import { useApprendreOuJouer } from '../src/useModules';
 
 type Vue = 'choix' | 'classique';
@@ -23,7 +24,8 @@ export default function Connexion() {
   return (
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
       <Ecran>
-        <View style={{ alignItems: 'center', gap: 10, marginTop: 24 }}>
+        <View style={{ alignItems: 'flex-end' }}><PastilleLangue /></View>
+        <View style={{ alignItems: 'center', gap: 10, marginTop: 8 }}>
           <Mascotte taille={120} humeur="content" />
           <T v="titre" style={{ textAlign: 'center' }}>{MYENE.MBOLO.mot} !</T>
           <T v="corps" style={{ textAlign: 'center' }}>Entre dans Nkala avec ton compte Google : un seul compte, sur tous tes appareils.</T>
