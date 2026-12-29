@@ -5,6 +5,7 @@ import * as WebBrowser from 'expo-web-browser';
 import { useAuth } from './AuthProvider';
 import config from './firebaseConfig';
 import { couleurs, stylesDyn } from './theme';
+import { t as tr, useTexte } from './langues';
 
 WebBrowser.maybeCompleteAuthSession();
 
@@ -17,24 +18,26 @@ const ANDROID = process.env.EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_ID || '74342929987
 interface Props { surErreur: (m: string | null) => void }
 
 type Etape = null | 'google' | 'connexion' | 'profil';
+// Clés des textes (NKALA_LANGUES), traduites à l'affichage.
 const LIBELLES: Record<Exclude<Etape, null>, string> = {
-  google: 'Connexion à Google…',
-  connexion: 'Vérification de ton compte…',
-  profil: 'Ouverture de ton profil…',
+  google: 'connexion.etape_google',
+  connexion: 'connexion.etape_compte',
+  profil: 'connexion.etape_profil',
 };
 
 /** Fenêtre d'attente : la connexion Google enchaîne plusieurs échanges (Google, Firebase, profil) qui peuvent prendre quelques secondes. */
 function Attente({ etape }: { etape: Etape }) {
+  const t = useTexte();
   const etapes: Exclude<Etape, null>[] = ['google', 'connexion', 'profil'];
   const i = etape ? etapes.indexOf(etape) : -1;
   return (
     <Modal visible={!!etape} transparent animationType="fade" statusBarTranslucent>
       <View style={a.voile} accessibilityViewIsModal>
-        <View style={a.carte} accessibilityRole="progressbar" accessibilityLabel={etape ? LIBELLES[etape] : ''} accessibilityLiveRegion="polite">
+        <View style={a.carte} accessibilityRole="progressbar" accessibilityLabel={etape ? t(LIBELLES[etape]) : ''} accessibilityLiveRegion="polite">
           <ActivityIndicator size="large" color={couleurs.ambre} />
-          <Text style={a.titre}>{etape ? LIBELLES[etape] : ''}</Text>
+          <Text style={a.titre}>{etape ? t(LIBELLES[etape]) : ''}</Text>
           <View style={a.points}>{etapes.map((e, k) => <View key={e} style={[a.point, k <= i && a.pointFait]} />)}</View>
-          <Text style={a.sous}>Ne ferme pas l'application.</Text>
+          <Text style={a.sous}>{t('connexion.ne_ferme_pas_l_application')}</Text>
         </View>
       </View>
     </Modal>
@@ -54,12 +57,13 @@ function useFinAttente(etape: Etape, setEtape: (e: Etape) => void, surErreur: (m
 }
 
 export function BoutonGoogle({ surErreur }: Props) {
+  const t = useTexte();
   if (Platform.OS === 'web') return <GoogleWeb surErreur={surErreur} />;
   const identifiant = Platform.OS === 'ios' ? IOS : ANDROID;
   if (!identifiant || !WEB) {
     return (
-      <Pressable style={[s.bouton, { opacity: 0.5 }]} onPress={() => surErreur(`Connexion Google non configurée pour ${Platform.OS === 'ios' ? 'iOS' : 'Android'} : renseignez EXPO_PUBLIC_GOOGLE_${Platform.OS === 'ios' ? 'IOS' : 'ANDROID'}_CLIENT_ID (voir NKALA_EXPO.md).`)}>
-        <Text style={s.texte}>Continuer avec Google</Text>
+      <Pressable style={[s.bouton, { opacity: 0.5 }]} onPress={() => surErreur(`Connexion Google non configurée pour ${Platform.OS === 'ios' ? 'iOS' : 'Android'} : renseignez EXPO_PUBLIC_GOOGLE_${Platform.OS === 'ios' ? 'IOS' : 'ANDROID'}_CLIENT_ID (voir NKALA_EXPO.md).`)}> {/* langues-ok : message pour les développeurs */}
+        <Text style={s.texte}>{t('connexion.continuer_avec_google')}</Text>
       </Pressable>
     );
   }
@@ -71,18 +75,19 @@ function messageAndroid(e: any): string | null {
   const code = String(e?.code ?? '');
   if (code === 'SIGN_IN_CANCELLED' || code === '12501') return null; // fenêtre fermée
   if (code === 'IN_PROGRESS') return null;
-  if (code === 'PLAY_SERVICES_NOT_AVAILABLE') return 'Les services Google Play sont absents ou à mettre à jour sur ce téléphone.';
-  if (code === '10' || code === 'DEVELOPER_ERROR') return 'La connexion Google n\'est pas encore autorisée pour cette version de Nkala. Réessaie un peu plus tard.';
-  if (code === '7' || code === 'NETWORK_ERROR') return 'Pas de connexion Internet. Vérifie ta connexion et réessaie.';
+  if (code === 'PLAY_SERVICES_NOT_AVAILABLE') return tr('connexion.play_absents');
+  if (code === '10' || code === 'DEVELOPER_ERROR') return tr('connexion.google_non_autorisee');
+  if (code === '7' || code === 'NETWORK_ERROR') return tr('connexion.pas_internet');
   // Sans code : message déjà écrit pour la personne (Firebase, lecture du profil).
   if (!code && e?.message) return String(e.message);
-  return 'Connexion Google impossible. Réessaie.';
+  return tr('connexion.google_impossible');
 }
 
 /** Android : connexion Google native (liste des comptes du téléphone, sans navigateur). Le navigateur et son adresse de retour
  *  « nkala.essaka.engineering:/ » sont refusés par Google (erreur 400 invalid_request) depuis l'arrêt des schémas d'URI personnalisés
  *  pour les clients Android. Le jeton reçu est émis pour le client web (même projet) : Firebase l'accepte. */
 function GoogleAndroid({ surErreur }: Props) {
+  const t = useTexte();
   const { googleJeton } = useAuth();
   const [etape, setEtape] = useState<Etape>(null);
   useFinAttente(etape, setEtape, surErreur);
@@ -115,7 +120,7 @@ function GoogleAndroid({ surErreur }: Props) {
   return (
     <>
       <Pressable style={[s.bouton, !!etape && { opacity: 0.6 }]} disabled={!!etape} onPress={connecter} accessibilityRole="button">
-        <Text style={s.texte}>Continuer avec Google</Text>
+        <Text style={s.texte}>{t('connexion.continuer_avec_google')}</Text>
       </Pressable>
       <Attente etape={etape} />
     </>
@@ -123,6 +128,7 @@ function GoogleAndroid({ surErreur }: Props) {
 }
 
 function GoogleWeb({ surErreur }: Props) {
+  const t = useTexte();
   const { googleWeb } = useAuth();
   const [etape, setEtape] = useState<Etape>(null);
   useFinAttente(etape, setEtape, surErreur);
@@ -130,7 +136,7 @@ function GoogleWeb({ surErreur }: Props) {
     <>
       <Pressable style={[s.bouton, !!etape && { opacity: 0.6 }]} disabled={!!etape}
         onPress={async () => { setEtape('google'); surErreur(null); try { setEtape((await googleWeb()) ? 'profil' : null); } catch (e) { setEtape(null); surErreur((e as Error).message); } }}>
-        <Text style={s.texte}>Continuer avec Google</Text>
+        <Text style={s.texte}>{t('connexion.continuer_avec_google')}</Text>
       </Pressable>
       <Attente etape={etape} />
     </>
@@ -139,6 +145,7 @@ function GoogleWeb({ surErreur }: Props) {
 
 // Chargé seulement quand les identifiants existent : le hook refuse de s'initialiser sans identifiant de la plateforme.
 function GoogleNatif({ surErreur }: Props) {
+  const t = useTexte();
   const { googleJeton } = useAuth();
   const [requete, reponse, ouvrir] = Google.useIdTokenAuthRequest({ webClientId: WEB, iosClientId: IOS || undefined, androidClientId: ANDROID || undefined });
   const [etape, setEtape] = useState<Etape>(null);
@@ -162,7 +169,7 @@ function GoogleNatif({ surErreur }: Props) {
     <>
       <Pressable style={[s.bouton, (!requete || !!etape) && { opacity: 0.6 }]} disabled={!requete || !!etape}
         onPress={async () => { surErreur(null); setEtape('google'); try { const r = await ouvrir(); if (r.type !== 'success') setEtape(null); } catch (e) { setEtape(null); surErreur((e as Error).message); } }}>
-        {!requete ? <ActivityIndicator color="#1f1f1f" /> : <Text style={s.texte}>Continuer avec Google</Text>}
+        {!requete ? <ActivityIndicator color="#1f1f1f" /> : <Text style={s.texte}>{t('connexion.continuer_avec_google')}</Text>}
       </Pressable>
       <Attente etape={etape} />
     </>

@@ -4,9 +4,11 @@ import { useAuth } from './AuthProvider';
 import { BoutonGoogle } from './Google';
 import { couleurs, stylesDyn } from './theme';
 import { Logo, fond, useLarge } from './Fond';
+import { useTexte } from './langues';
 
 /** Écran d'accès (mêmes textes que AuthGateScreen du site web). Pas de connexion anonyme. */
 export function ConnexionClassique() {
+  const t = useTexte();
   const { erreurProfil } = useAuth();
   const [erreur, setErreur] = useState<string | null>(null);
   const large = useLarge();
@@ -16,26 +18,26 @@ export function ConnexionClassique() {
       <ScrollView contentContainerStyle={[s.page, large && s.pageLarge]}>
         <View style={[s.colonne, large && s.colonneLarge]}>
         <View style={{ alignItems: 'center', marginTop: 24 }}><Logo taille={84} /></View>
-        <Text style={s.marque}>Nkala</Text>
-        <Text style={s.sous}>Crowdsourcing & Sauvegarde de la Langue Myènè</Text>
-        <View style={s.pile}><Text style={s.badge}>Mode Avion Prêt</Text><Text style={s.badge}>Accès Sécurisé Réservé</Text><Text style={s.badge}>Authentification Obligatoire</Text></View>
-        <Text style={s.h1}>Gardons Vivante la Parole de nos Aïeux</Text>
-        <Text style={s.texte}>Pour garantir l'authenticité patrimoniale des enregistrements oraux, l'ancrage tribal et généalogique des locuteurs et l'intégrité du corpus linguistique, l'accès à l'application est strictement réservé aux membres identifiés.</Text>
-        <Argument t="Voix Certifiées" d="Traçabilité de chaque enregistrement vocal" />
-        <Argument t="Ancrage Ethnique" d="6 ethnies Myènè, filiation et village d'origine" />
-        <Argument t="Titres & Badges" d="Progression de sagesse et récompenses" />
-        <Argument t="Mode Hors-Ligne" d="Collecte autonome dans les villages" />
+        <Text style={s.marque}>{t('connexion.nkala')}</Text>
+        <Text style={s.sous}>{t('connexion.crowdsourcing_sauvegarde_de_la_langue_my')}</Text>
+        <View style={s.pile}><Text style={s.badge}>{t('connexion.mode_avion_pret')}</Text><Text style={s.badge}>{t('connexion.acces_securise_reserve')}</Text><Text style={s.badge}>{t('connexion.authentification_obligatoire')}</Text></View>
+        <Text style={s.h1}>{t('connexion.gardons_vivante_la_parole_de_nos')}</Text>
+        <Text style={s.texte}>{t('connexion.pour_garantir_l_authenticite_patrimonial')}</Text>
+        <Argument t={t('connexion.voix_certifiees')} d={t('connexion.voix_certifiees_d')} />
+        <Argument t={t('connexion.ancrage')} d={t('connexion.ancrage_d')} />
+        <Argument t={t('connexion.titres_badges')} d={t('connexion.titres_badges_d')} />
+        <Argument t={t('connexion.hors_ligne')} d={t('connexion.hors_ligne_d')} />
 
         </View>
         <View style={[s.colonne, large && s.colonneLarge]}>
         <View style={s.carte}>
-          <Text style={s.h2}>Continuer avec Google</Text>
-          <Text style={s.texte}>Identifiez-vous pour accéder au studio de contribution</Text>
+          <Text style={s.h2}>{t('connexion.continuer_avec_google')}</Text>
+          <Text style={s.texte}>{t('connexion.identifiez_vous_pour_acceder_au_studio')}</Text>
           <BoutonGoogle surErreur={setErreur} />
-          {(erreur || erreurProfil) && <Text style={s.erreur}>{erreur || `Profil indisponible : ${erreurProfil}`}</Text>}
-          <Text style={s.discret}>🔒 Authentification sécurisée par le protocole Nkala.</Text>
+          {(erreur || erreurProfil) && <Text style={s.erreur}>{erreur || t('connexion.profil_indisponible', { erreurProfil })}</Text>}
+          <Text style={s.discret}>{t('connexion.authentification_securisee_par_le_protoc')}</Text>
         </View>
-        <Text style={s.discret}>Nkala • Sauvegarde et Vitalisation des Langues Myènè du Gabon</Text>
+        <Text style={s.discret}>{t('connexion.nkala_sauvegarde_et_vitalisation_des_lan')}</Text>
         </View>
       </ScrollView>
     </KeyboardAvoidingView>

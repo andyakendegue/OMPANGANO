@@ -9,6 +9,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Bouton, BoutonIcone, Feuille, Ic, T } from './kit';
 import { usePrefs, useTheme } from './Prefs';
+import { useTexte } from './langues';
 
 export const IMAGES = {
   bonjour: require('../assets/inscription/waving_hand_3d_dark.png'), calendrier: require('../assets/inscription/calendar_3d.png'),
@@ -47,6 +48,7 @@ export function Etapes({ etapes, onFin, onQuitter, quitter, charge, erreur, pied
   /** Action discrète sous le bouton. */
   pied?: React.ReactNode;
 }) {
+  const t = useTexte();
   const { c } = useTheme();
   const { reduireAnim, vibrer } = usePrefs();
   const ins = useSafeAreaInsets();
@@ -84,8 +86,8 @@ export function Etapes({ etapes, onFin, onQuitter, quitter, charge, erreur, pied
   return (
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, backgroundColor: c.fond }}>
       <View style={{ paddingTop: ins.top + 8, paddingHorizontal: 16, paddingBottom: 8, flexDirection: 'row', alignItems: 'center', gap: 12, width: '100%', maxWidth: 640, alignSelf: 'center' }}>
-        {reculer ? <BoutonIcone nom={i > 0 || !quitter ? 'retour' : 'fermer'} label={i > 0 ? 'Fenêtre précédente' : quitter ?? 'Retour'} onPress={reculer} /> : <View style={{ width: 44, height: 44 }} />}
-        <View accessible accessibilityRole="progressbar" accessibilityLabel={`Étape ${i + 1} sur ${etapes.length}`} style={{ flex: 1, height: 12, borderRadius: 6, backgroundColor: c.squelette, overflow: 'hidden' }}>
+        {reculer ? <BoutonIcone nom={i > 0 || !quitter ? 'retour' : 'fermer'} label={i > 0 ? t('etapes.fenetre_precedente') : quitter ?? t('etapes.retour')} onPress={reculer} /> : <View style={{ width: 44, height: 44 }} />}
+        <View accessible accessibilityRole="progressbar" accessibilityLabel={t('etapes.etape_sur', { n: i + 1, total: etapes.length })} style={{ flex: 1, height: 12, borderRadius: 6, backgroundColor: c.squelette, overflow: 'hidden' }}>
           <Animated.View style={{ height: 12, borderRadius: 6, backgroundColor: e.couleurs[1], width: avance.interpolate({ inputRange: [0, 1], outputRange: ['0%', '100%'] }) }} />
         </View>
         <T v="petit" fort style={{ minWidth: 34, textAlign: 'right' }}>{i + 1}/{etapes.length}</T>
@@ -108,7 +110,7 @@ export function Etapes({ etapes, onFin, onQuitter, quitter, charge, erreur, pied
       </ScrollView>
       <View style={{ paddingHorizontal: 20, paddingTop: 10, paddingBottom: ins.bottom + 8, gap: 4, width: '100%', maxWidth: 640, alignSelf: 'center' }}>
         <View accessibilityLiveRegion="polite">{!!message && <T v="corps" couleur={c.erreur} style={{ textAlign: 'center' }}>{message}</T>}</View>
-        <Bouton label={e.bouton ?? 'Continuer'} variante="ambre" charge={charge} onPress={suivant} />
+        <Bouton label={e.bouton ?? t('etapes.continuer')} variante="ambre" charge={charge} onPress={suivant} />
         {pied}
       </View>
     </KeyboardAvoidingView>
@@ -158,11 +160,12 @@ export function LienTexte({ label, icone, onPress, charge }: { label: string; ic
 
 /** Texte complet, ouvert seulement si la personne le demande. */
 export function EnSavoirPlus({ label, titre, children }: { label: string; titre: string; children: React.ReactNode }) {
+  const t = useTexte();
   const [ouvert, setOuvert] = useState(false);
   return (
     <>
       <LienTexte label={label} icone="info" onPress={() => setOuvert(true)} />
-      <Feuille visible={ouvert} onClose={() => setOuvert(false)} titre={titre}>{children}<Bouton label="J'ai compris" variante="ambre" onPress={() => setOuvert(false)} /></Feuille>
+      <Feuille visible={ouvert} onClose={() => setOuvert(false)} titre={titre}>{children}<Bouton label={t('etapes.j_ai_compris')} variante="ambre" onPress={() => setOuvert(false)} /></Feuille>
     </>
   );
 }

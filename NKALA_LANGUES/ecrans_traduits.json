@@ -1,9 +1,15 @@
 [
  "app/(tabs)/_layout.tsx",
+ "app/connexion.tsx",
+ "app/entree.tsx",
  "src/Accueil.tsx",
  "src/Assistant.tsx",
+ "src/ConnexionClassique.tsx",
+ "src/Etapes.tsx",
  "src/ForfaitIa.tsx",
  "src/Globale.tsx",
+ "src/Google.tsx",
+ "src/Inscription.tsx",
  "src/KakIgonjo.tsx",
  "src/langues/Selecteur.tsx",
  "src/langues/index.tsx"

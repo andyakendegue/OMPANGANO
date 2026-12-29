@@ -8,20 +8,22 @@ import { Logo } from '../src/Fond';
 import { usePrefs, type ModeUsage } from '../src/Prefs';
 import { PastilleLangue } from '../src/langues/Selecteur';
 import { useApprendreOuJouer } from '../src/useModules';
+import { useTexte, t as tr } from '../src/langues';
 
 /** Pages selon ce qui est ouvert : au lancement, le village, les annonces et l'assistant ; les cours et les jeux quand ils ouvrent (Capp, 26 déc. 2026). */
 const pages = (): Omit<Etape, 'contenu'>[] => [
-  { cle: 'accueil', images: ['bonjour'], couleurs: DECORS.soleil, titre: 'Chez toi, où que tu sois', texte: 'Nkala, c\'est le village dans ta poche.' },
+  { cle: 'accueil', images: ['bonjour'], couleurs: DECORS.soleil, titre: tr('entree.chez_toi_ou_que_tu_sois'), texte: tr('entree.nkala_c_est_le_village_dans') },
   ...(moduleActif('nkala') ? [
-    { cle: 'village', images: ['village'], couleurs: DECORS.foret, titre: 'Trouve ce qu\'il te faut', texte: 'Commerces, marchés, services et pharmacies de garde : sur la carte, près de toi.' },
-    { cle: 'annonces', images: ['accord'], couleurs: DECORS.terre, titre: 'Loue, vends, échange', texte: 'Un logement, un terrain, un objet : les annonces du village sont là.' },
+    { cle: 'village', images: ['village'], couleurs: DECORS.foret, titre: tr('entree.trouve_ce_qu_il_te_faut'), texte: tr('entree.commerces_marches_services_et_pharmacies') },
+    { cle: 'annonces', images: ['accord'], couleurs: DECORS.terre, titre: tr('entree.loue_vends_echange'), texte: tr('entree.un_logement_un_terrain_un_objet') },
   ] as Etape[] : []),
-  ...(fonctionActive('assistantIA') ? [{ cle: 'ia', images: ['ancien'], couleurs: DECORS.nuit, titre: 'Une IA qui parle myènè', texte: 'Pose tes questions à Kak\'Igonjo, le vieux sage du village.' }] as Etape[] : []),
-  ...(moduleActif('onenji') || moduleActif('azeva') ? [{ cle: 'cours', images: ['livre', 'perroquet'], couleurs: DECORS.lagune, titre: moduleActif('onenji') ? 'Apprends la langue' : 'Joue en myènè', texte: moduleActif('onenji') && moduleActif('azeva') ? 'Des cours courts et des jeux, à ton rythme.' : moduleActif('onenji') ? 'Des cours courts, à ton rythme.' : 'Des jeux pour petits et grands.' }] as Etape[] : []),
+  ...(fonctionActive('assistantIA') ? [{ cle: 'ia', images: ['ancien'], couleurs: DECORS.nuit, titre: tr('entree.une_ia_qui_parle_myene'), texte: tr('entree.pose_tes_questions_a_kak_igonjo') }] as Etape[] : []),
+  ...(moduleActif('onenji') || moduleActif('azeva') ? [{ cle: 'cours', images: ['livre', 'perroquet'], couleurs: DECORS.lagune, titre: moduleActif('onenji') ? tr('entree.apprends_la_langue') : tr('entree.joue_en_myene'), texte: moduleActif('onenji') && moduleActif('azeva') ? tr('entree.des_cours_courts_et_des_jeux') : moduleActif('onenji') ? tr('entree.des_cours_courts_a_ton_rythme') : tr('entree.des_jeux_pour_petits_et_grands') }] as Etape[] : []),
 ];
 
 /** Écrans 01 à 05 : démarrage animé, pages d'accueil, choix du mode (adulte, enfant, lecture facile). */
 export default function Entree() {
+  const t = useTexte();
   const { regler } = usePrefs();
   const ins = useSafeAreaInsets();
   const apprendre = useApprendreOuJouer();
@@ -38,7 +40,7 @@ export default function Entree() {
     <Ecran defile={false} contenu={{ alignItems: 'center', justifyContent: 'center', gap: 18 }}>
       <Animated.View style={{ opacity: op, alignItems: 'center', gap: 16 }}>
         <Logo taille={96} />
-        <T v="titre">Nkala</T>
+        <T v="titre">{t('entree.nkala')}</T>
         <Onde barres={14} hauteur={40} />
         <T v="corps" style={{ fontStyle: 'italic' }}>{MYENE.NKALA.mot} · {MYENE.NKALA.sens.toLowerCase()}</T>
       </Animated.View>
@@ -52,7 +54,7 @@ export default function Entree() {
     ['facile', 'Lecture facile', 'Gros caractères et écrans plus simples.'],
   ];
   return <View style={{ flex: 1 }}><Etapes etapes={[...pages(), {
-    cle: 'mode', images: apprendre ? ['mere', 'enfant', 'ancien'] : ['mere', 'ancien'], couleurs: DECORS.fleur, titre: 'Qui utilise ce téléphone ?', texte: 'Tu pourras changer dans les réglages.', bouton: 'C\'est parti',
+    cle: 'mode', images: apprendre ? ['mere', 'enfant', 'ancien'] : ['mere', 'ancien'], couleurs: DECORS.fleur, titre: t('entree.qui_utilise_ce_telephone'), texte: t('entree.tu_pourras_changer_dans_les_reglages'), bouton: t('entree.c_est_parti'),
     contenu: <View style={{ gap: 14 }}>
       <Reponses valeurs={MODES.map(([v, l]) => [v, l])} actif={mode} onChoix={v => setMode(v as ModeUsage)} couleur={DECORS.fleur[1]} />
       <T v="corps" style={{ textAlign: 'center' }}>{MODES.find(([v]) => v === mode)?.[2]}</T>
