@@ -4,6 +4,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { MYENE, TEXTES_GUIDE } from '@nkala/noyau';
 import { BlocsTexte, EcranModal } from './ui';
 import { couleurs, stylesDyn } from './theme';
+import { useTexte } from './langues';
 
 export const CLE_GUIDE_VU = 'nkala_guide_visuel_vu_v1';
 const ONGLETS = ['1. Objectifs', '2. Contribuer (3 étapes)', '3. Ethnies & Hors-ligne', '4. Badges & Défis'];
@@ -12,6 +13,7 @@ const ONGLETS = ['1. Objectifs', '2. Contribuer (3 étapes)', '3. Ethnies & Hors
 export function GuideModale({ visible, prenom, apresInscription, onClose, onAller }: {
   visible: boolean; prenom?: string; apresInscription?: boolean; onClose: () => void; onAller?: (cible: 'contribuer' | 'ezango' | 'classement' | 'profil') => void;
 }) {
+  const tx = useTexte();
   const [page, setPage] = useState(0);
   const terminer = (cible?: 'contribuer' | 'ezango' | 'classement' | 'profil') => {
     AsyncStorage.setItem(CLE_GUIDE_VU, 'true').catch(() => {});
@@ -20,8 +22,8 @@ export function GuideModale({ visible, prenom, apresInscription, onClose, onAlle
   };
   return (
     <EcranModal visible={visible}
-      titre={prenom ? `${MYENE.MBOLO.mot}, ${prenom} ! Voici comment utiliser Nkala` : 'Objectifs & Guide Visuel de la Plateforme Nkala'}
-      sousTitre={apresInscription ? `${MYENE.SALE.mot} ! Bienvenue à bord • Guide Visuel & Objectifs` : 'Guide Visuel Interactif & Objectifs Nkala'}
+      titre={prenom ? tx('aide.voici_comment_utiliser_nkala', { mot: MYENE.MBOLO.mot, prenom }) : tx('aide.objectifs_guide_visuel_de_la_plateforme')}
+      sousTitre={apresInscription ? tx('aide.bienvenue_a_bord_guide_visuel_objectifs', { mot: MYENE.SALE.mot }) : tx('aide.guide_visuel_interactif_objectifs_nkala')}
       onClose={() => terminer()}>
       <View style={s.onglets}>
         {ONGLETS.map((o, i) => (
@@ -30,10 +32,10 @@ export function GuideModale({ visible, prenom, apresInscription, onClose, onAlle
       </View>
       <BlocsTexte blocs={TEXTES_GUIDE[String(page)] || []} onBouton={t => terminer(t.includes('Ethnie') ? 'ezango' : 'contribuer')} />
       <View style={s.pied}>
-        <Pressable disabled={page === 0} onPress={() => setPage(p => p - 1)} style={[s.nav, page === 0 && { opacity: 0.4 }]}><Text style={s.navTexte}>Étape précédente</Text></Pressable>
+        <Pressable disabled={page === 0} onPress={() => setPage(p => p - 1)} style={[s.nav, page === 0 && { opacity: 0.4 }]}><Text style={s.navTexte}>{tx('aide.etape_precedente')}</Text></Pressable>
         {page < ONGLETS.length - 1
-          ? <Pressable onPress={() => setPage(p => p + 1)} style={[s.nav, s.navPlein]}><Text style={[s.navTexte, { color: '#fff' }]}>Étape suivante</Text></Pressable>
-          : <Pressable onPress={() => terminer('contribuer')} style={[s.nav, s.navPlein]}><Text style={[s.navTexte, { color: '#fff' }]}>C'est compris, commencer !</Text></Pressable>}
+          ? <Pressable onPress={() => setPage(p => p + 1)} style={[s.nav, s.navPlein]}><Text style={[s.navTexte, { color: '#fff' }]}>{tx('aide.etape_suivante')}</Text></Pressable>
+          : <Pressable onPress={() => terminer('contribuer')} style={[s.nav, s.navPlein]}><Text style={[s.navTexte, { color: '#fff' }]}>{tx('aide.c_est_compris_commencer')}</Text></Pressable>}
       </View>
     </EcranModal>
   );

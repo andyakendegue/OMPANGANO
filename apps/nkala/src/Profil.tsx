@@ -16,6 +16,7 @@ import { MonCompte } from './MonCompte';
 import { useVersionDonnees } from './donnees';
 import { contributionsEnFile, nombreEnAttente, retirerDeLaFile } from './fileAttente';
 import { couleurs, stylesDyn } from './theme';
+import { useTexte, t as tr, nombre } from './langues';
 
 type Section = 'apercu' | 'activite' | 'compte';
 type Plage = '7d' | '30d' | 'all';
@@ -42,11 +43,12 @@ function useMesContributions() {
 
 const confirmer = (m: string, ok: () => void) => {
   if (Platform.OS === 'web') { if ((globalThis as any).confirm?.(m)) ok(); return; }
-  Alert.alert('Nkala', m, [{ text: 'Annuler', style: 'cancel' }, { text: 'Oui', onPress: ok }]);
+  Alert.alert(tr('compte.nkala'), m, [{ text: 'Annuler', style: 'cancel' }, { text: 'Oui', onPress: ok }]);
 };
 
 /** Profil du contributeur : mêmes sections et mêmes textes que UserProfileView du site web. */
 export function ProfilContributeur() {
+  const tx = useTexte();
   const { profil, deconnexion } = useAuth();
   const routeur = useRouter();
   const { liste, erreur, charger } = useMesContributions();
@@ -92,8 +94,8 @@ export function ProfilContributeur() {
     setParole(f.id);
     Speech.speak(f.myeneText, { language: 'fr-FR', onDone: () => setParole(null), onStopped: () => setParole(null) });
   };
-  const retirer = (c: Contribution) => confirmer('Supprimer cette contribution (et son enregistrement) ?', async () => {
-    try { if (c.offlineQueued) await retirerDeLaFile(c.id); else await supprimerContribution(c.id); await charger(); } catch (e) { Alert.alert('Suppression impossible', (e as Error).message); }
+  const retirer = (c: Contribution) => confirmer(tx('compte.supprimer_cette_contribution_et_son_enre'), async () => {
+    try { if (c.offlineQueued) await retirerDeLaFile(c.id); else await supprimerContribution(c.id); await charger(); } catch (e) { Alert.alert(tx('compte.suppression_impossible'), (e as Error).message); }
   });
 
   if (!profil) return null;
@@ -107,20 +109,20 @@ export function ProfilContributeur() {
         <View style={s.ligneH}>
           <View style={s.avatar}><Text style={s.avatarTexte}>{(profil.fullName || profil.displayName || 'U').charAt(0).toUpperCase()}</Text></View>
           <View style={{ flex: 1 }}>
-            <Text style={s.nom}>{profil.fullName || profil.displayName || 'Visiteur Nkala'}</Text>
-            {profil.role === 'admin' && <Text style={s.badgeAdmin}>Aîné / Admin</Text>}
-            <Text style={s.discret}>Niveau {niveau.index} : {niveau.name}</Text>
+            <Text style={s.nom}>{profil.fullName || profil.displayName || tx('compte.visiteur_nkala')}</Text>
+            {profil.role === 'admin' && <Text style={s.badgeAdmin}>{tx('compte.aine_admin')}</Text>}
+            <Text style={s.discret}>{tx('compte.niveau')} {niveau.index} : {niveau.name}</Text>
             {!!profil.contact && <Text style={s.discret}>{profil.contact}</Text>}
           </View>
         </View>
         <View style={s.pile}>
-          <Pressable style={s.petit} onPress={() => emettre('guide')}><Text style={s.petitTexte}>Guide & Objectifs</Text></Pressable>
-          <Pressable style={s.petit} onPress={() => setFiliation(true)}><Text style={s.petitTexte}>Modifier mes informations</Text></Pressable>
+          <Pressable style={s.petit} onPress={() => emettre('guide')}><Text style={s.petitTexte}>{tx('compte.guide_objectifs')}</Text></Pressable>
+          <Pressable style={s.petit} onPress={() => setFiliation(true)}><Text style={s.petitTexte}>{tx('compte.modifier_mes_informations')}</Text></Pressable>
         </View>
       </View>
 
       <View style={s.pile}>
-        {([['apercu', 'Aperçu'], ['activite', 'Mon activité'], ['compte', 'Compte & données']] as const).map(([id, nom]) => (
+        {([['apercu', tx('compte.apercu')], ['activite', tx('compte.mon_activite')], ['compte', tx('compte.compte_donnees')]] as const).map(([id, nom]) => (
           <Pressable key={id} onPress={() => setSection(id)} style={[s.onglet, section === id && s.ongletActif]}><Text style={[s.ongletTexte, section === id && { color: '#fff' }]}>{nom}</Text></Pressable>
         ))}
       </View>
@@ -128,15 +130,15 @@ export function ProfilContributeur() {
       {section === 'apercu' && (
         <>
           <View style={s.carte}>
-            <Text style={s.titre}>Mon identité</Text>
-            {!!profil.birthPlace && <Text style={s.texte}>Lieu de Naissance : {profil.birthPlace}</Text>}
-            <Text style={s.texte}>Date de Naissance : {profil.birthDate || 'Non spécifiée'}</Text>
+            <Text style={s.titre}>{tx('compte.mon_identite')}</Text>
+            {!!profil.birthPlace && <Text style={s.texte}>{tx('compte.lieu_de_naissance')} {profil.birthPlace}</Text>}
+            <Text style={s.texte}>{tx('compte.date_de_naissance')} {profil.birthDate || tx('compte.non_specifiee')}</Text>
           </View>
 
           <View style={s.carte}>
-            <Text style={s.titre}>Conditions d'utilisation</Text>
-            <Text style={s.discret}>Vos accords se lisent et se retirent dans « Compte & données ».</Text>
-            <Pressable style={s.petit} onPress={() => setConditions(true)}><Text style={s.petitTexte}>Relire les conditions</Text></Pressable>
+            <Text style={s.titre}>{tx('compte.conditions_d_utilisation')}</Text>
+            <Text style={s.discret}>{tx('compte.vos_accords_se_lisent_et_se')}</Text>
+            <Pressable style={s.petit} onPress={() => setConditions(true)}><Text style={s.petitTexte}>{tx('compte.relire_les_conditions')}</Text></Pressable>
           </View>
 
           <View style={s.grille}>
@@ -146,18 +148,18 @@ export function ProfilContributeur() {
           </View>
 
           <View style={s.carte}>
-            <Text style={s.titre}>Progression des Contributions au Fil du Temps</Text>
-            <Text style={s.discret}>{mode === 'cumule' ? `Évolution cumulée (${total} contribution${total > 1 ? 's' : ''} au total)` : `Activité par jour (+${ajoutPeriode} contribution${ajoutPeriode > 1 ? 's' : ''} sur la période)`}</Text>
+            <Text style={s.titre}>{tx('compte.progression_des_contributions_au_fil_du')}</Text>
+            <Text style={s.discret}>{mode === 'cumule' ? tx('compte.evolution_cumulee_contributions_au_total', { count: total }) : tx('compte.activite_par_jour_contributions_sur_la', { count: ajoutPeriode })}</Text>
             <View style={s.pile}>
-              {([['cumule', 'Cumulé'], ['quotidien', 'Quotidien']] as const).map(([id, nom]) => <Pressable key={id} onPress={() => setMode(id)} style={[s.mini, mode === id && s.miniActif]}><Text style={[s.miniTexte, mode === id && { color: '#fff' }]}>{nom}</Text></Pressable>)}
-              {([['7d', '7j'], ['30d', '30j'], ['all', 'Tout']] as const).map(([id, nom]) => <Pressable key={id} onPress={() => setPlage(id)} style={[s.mini, plage === id && s.miniActif]}><Text style={[s.miniTexte, plage === id && { color: '#fff' }]}>{nom}</Text></Pressable>)}
+              {([['cumule', tx('compte.cumule')], ['quotidien', tx('compte.quotidien')]] as const).map(([id, nom]) => <Pressable key={id} onPress={() => setMode(id)} style={[s.mini, mode === id && s.miniActif]}><Text style={[s.miniTexte, mode === id && { color: '#fff' }]}>{nom}</Text></Pressable>)}
+              {([['7d', '7j'], ['30d', '30j'], ['all', tx('compte.tout')]] as const).map(([id, nom]) => <Pressable key={id} onPress={() => setPlage(id)} style={[s.mini, plage === id && s.miniActif]}><Text style={[s.miniTexte, plage === id && { color: '#fff' }]}>{nom}</Text></Pressable>)}
             </View>
             {!liste && !erreur ? <ActivityIndicator color={couleurs.ambre} /> : (
               <View style={s.barres}>{serie.map(p => (
                 <View key={p.jour} style={s.colonne}><View style={[s.barre, { height: Math.max(2, ((mode === 'cumule' ? p.cumul : p.n) / maxi) * 70), backgroundColor: (mode === 'cumule' ? p.cumul : p.n) ? couleurs.ambre : couleurs.bord }]} /></View>
               ))}</View>
             )}
-            {erreur && <Text style={s.erreur}>Historique indisponible : {erreur}</Text>}
+            {erreur && <Text style={s.erreur}>{tx('compte.historique_indisponible')} {erreur}</Text>}
           </View>
         </>
       )}
@@ -165,13 +167,13 @@ export function ProfilContributeur() {
       {section === 'activite' && (
         <>
           <View style={s.carte}>
-            <Text style={s.titre}>Mon Vocabulaire Myènè Favori</Text>
-            <Text style={s.discret}>Vos expressions sauvegardées depuis l'onglet Explorer (disponibles hors-ligne)</Text>
+            <Text style={s.titre}>{tx('compte.mon_vocabulaire_myene_favori')}</Text>
+            <Text style={s.discret}>{tx('compte.vos_expressions_sauvegardees_depuis_l_on')}</Text>
             <Text style={s.texte}>{favoris.length} favori{favoris.length > 1 ? 's' : ''}</Text>
             {favoris.length === 0 && (
               <>
-                <Text style={s.discret}>Vous n'avez pas encore ajouté de vocabulaire Myènè à vos favoris. Cliquez sur le bouton ⭐ Favori sur n'importe quelle fiche de l'onglet Explorer pour la retrouver ici à tout moment.</Text>
-                <Pressable style={s.petit} onPress={() => { demanderOnglet('ezango'); routeur.push('/(tabs)'); }}><Text style={s.petitTexte}>Parcourir le Vocabulaire Myènè</Text></Pressable>
+                <Text style={s.discret}>{tx('compte.vous_n_avez_pas_encore_ajoute')}</Text>
+                <Pressable style={s.petit} onPress={() => { demanderOnglet('ezango'); routeur.push('/(tabs)'); }}><Text style={s.petitTexte}>{tx('compte.parcourir_le_vocabulaire_myene')}</Text></Pressable>
               </>
             )}
             {favoris.map(f => (
@@ -179,7 +181,7 @@ export function ProfilContributeur() {
                 <View style={{ flex: 1 }}>
                   <Text style={s.myene}>{f.myeneText}</Text>
                   <Text style={s.texte}>« {f.frenchText} »</Text>
-                  <Text style={s.discret}>Ethnie {f.dialect}</Text>
+                  <Text style={s.discret}>{tx('compte.ethnie')} {f.dialect}</Text>
                 </View>
                 <Pressable onPress={() => dire(f)} hitSlop={8}><Text style={s.icone}>{parole === f.id ? '⏹' : '🔊'}</Text></Pressable>
                 <Pressable onPress={() => favori(f.id)} hitSlop={8}><Text style={[s.icone, { color: couleurs.ambre }]}>★</Text></Pressable>
@@ -188,17 +190,17 @@ export function ProfilContributeur() {
           </View>
 
           <View style={s.carte}>
-            <Text style={s.titre}>Mes contributions ({liste?.length ?? 0})</Text>
-            <Text style={s.discret}>Seules celles « en attente » peuvent être supprimées</Text>
+            <Text style={s.titre}>{tx('compte.mes_contributions_n', { n: liste?.length ?? 0 })}</Text>
+            <Text style={s.discret}>{tx('compte.seules_celles_en_attente_peuvent_etre')}</Text>
             {!liste && !erreur && <ActivityIndicator color={couleurs.ambre} />}
-            {erreur && <Text style={s.erreur}>Indisponible : {erreur}</Text>}
+            {erreur && <Text style={s.erreur}>{tx('compte.indisponible')} {erreur}</Text>}
             {[...(liste || [])].sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || '')).slice(0, 100).map(c => (
               <View key={c.id} style={s.element}>
                 <View style={{ flex: 1 }}>
                   <Text style={s.texteClair} numberOfLines={1}>« {c.frenchText} »</Text>
                   <Text style={s.discret} numberOfLines={1}>{c.proposedSpelling || c.originalMyeneText} {c.audioUrl ? '· 🎙️' : ''} · {statut(c)}</Text>
                 </View>
-                {c.status === 'pending' && <Pressable onPress={() => retirer(c)} hitSlop={8}><Text style={s.danger}>Supprimer</Text></Pressable>}
+                {c.status === 'pending' && <Pressable onPress={() => retirer(c)} hitSlop={8}><Text style={s.danger}>{tx('compte.supprimer')}</Text></Pressable>}
               </View>
             ))}
           </View>
@@ -208,19 +210,19 @@ export function ProfilContributeur() {
       {section === 'compte' && (
         <>
           <View style={s.carte}>
-            <Text style={s.titre}>Statut & Privilèges :</Text>
-            <Text style={s.discret}>Attribué par l'administration Nkala</Text>
-            <Text style={s.texteClair}>{profil.role === 'admin' ? '👑 Administrateur' : profil.role === 'validator' ? '🔍 Validateur Certifié' : profil.contributeur ? '✍️ Contributeur' : 'Membre'}</Text>
+            <Text style={s.titre}>{tx('compte.statut_privileges')}</Text>
+            <Text style={s.discret}>{tx('compte.attribue_par_l_administration_nkala')}</Text>
+            <Text style={s.texteClair}>{profil.role === 'admin' ? tx('compte.administrateur') : profil.role === 'validator' ? tx('compte.validateur_certifie') : profil.contributeur ? tx('compte.contributeur') : tx('compte.membre')}</Text>
           </View>
           <View style={s.carte}>
-            <Text style={s.titre}>Stockage Hors-ligne & PWA :</Text>
-            <Text style={s.discret}>{nbFiches.toLocaleString('fr-FR')} fiches en mémoire · {attente} contribution(s) en attente d’envoi</Text>
-            <Pressable style={s.petit} onPress={() => emettre('horsligne')}><Text style={s.petitTexte}>Gérer le pack</Text></Pressable>
-            <Pressable style={s.alerte} onPress={() => confirmer('Vider le cache hors-ligne ?', async () => { await catalogue.vider(); setNbFiches(0); })}><Text style={s.danger}>Vider le cache hors-ligne</Text></Pressable>
+            <Text style={s.titre}>{tx('compte.stockage_hors_ligne_pwa')}</Text>
+            <Text style={s.discret}>{tx('compte.fiches_et_attente', { fiches: nombre(nbFiches), attente })}</Text>
+            <Pressable style={s.petit} onPress={() => emettre('horsligne')}><Text style={s.petitTexte}>{tx('compte.gerer_le_pack')}</Text></Pressable>
+            <Pressable style={s.alerte} onPress={() => confirmer(tx('compte.vider_le_cache_hors_ligne'), async () => { await catalogue.vider(); setNbFiches(0); })}><Text style={s.danger}>{tx('compte.vider_le_cache_hors_ligne_2')}</Text></Pressable>
           </View>
           <MesAccords />
           <MonCompte />
-          <Pressable onPress={deconnexion}><Text style={s.danger}>{MYENE.KA_MENE.mot} · Se déconnecter</Text></Pressable>
+          <Pressable onPress={deconnexion}><Text style={s.danger}>{tx('compte.au_revoir_deconnecter', { mot: MYENE.KA_MENE.mot })}</Text></Pressable>
         </>
       )}
 

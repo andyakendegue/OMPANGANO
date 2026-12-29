@@ -12,6 +12,7 @@ import { Visuel } from './kit';
 import { ouvrirLien } from './lien';
 import { useTheme } from './Prefs';
 import { polices } from './theme';
+import { useTexte } from './langues';
 
 /** Compteur des activités qui interdisent la publicité (exercice, question, leçon, devoir, enregistrement de voix). */
 let activites = 0;
@@ -46,6 +47,7 @@ function useSansPub(): { abonne: boolean; sansPub: string[] } {
  * aucune donnée personnelle n'est transmise. L'affichage et le clic sont comptés une fois.
  */
 export function EmplacementPub({ zone }: { zone: ZonePub }) {
+  const tx = useTexte();
   const { profil } = useAuth();
   const { abonne, sansPub } = useSansPub();
   const { c } = useTheme();
@@ -68,12 +70,12 @@ export function EmplacementPub({ zone }: { zone: ZonePub }) {
   if (!visible || !creation) return null;
   const { hauteur } = ZONES[zone];
   return (
-    <Pressable accessibilityRole={creation.lien ? 'link' : 'image'} accessibilityLabel={`Publicité : ${creation.texte_alt}`}
+    <Pressable accessibilityRole={creation.lien ? 'link' : 'image'} accessibilityLabel={tx('commun.publicite', { texte_alt: creation.texte_alt })}
       onPress={() => { if (creation.annonceId) { signalerPub('clic', creation.id, zone).catch(() => {}); demanderOuvertureAnnonce(creation.annonceId); try { router.navigate('/(tabs)/village'); } catch { /* déjà sur le Village */ } } else if (creation.lien) { signalerPub('clic', creation.id, zone).catch(() => {}); ouvrirLien(creation.lien); } }}
       style={{ height: hauteur ?? 50, borderRadius: 14, overflow: 'hidden', borderWidth: 1, borderColor: c.bord, backgroundColor: c.carte, flexDirection: 'row', alignItems: 'center' }}>
       <Visuel uri={creation.image} largeur={(hauteur ?? 50) * 2} hauteur={hauteur ?? 50} rayon={0} icone="etiquette" />
       <View style={{ flex: 1, paddingHorizontal: 12 }}>
-        <Text style={{ fontFamily: polices.corpsGras, fontSize: 11, color: c.discret }}>Publicité{creation.annonceur ? ` · ${creation.annonceur}` : ''}</Text>
+        <Text style={{ fontFamily: polices.corpsGras, fontSize: 11, color: c.discret }}>{tx('commun.publicite_2')}{creation.annonceur ? ` · ${creation.annonceur}` : ''}</Text>
         <Text numberOfLines={2} style={{ fontFamily: polices.corpsMoyen, fontSize: 13, color: c.fort }}>{creation.titre || creation.texte_alt}</Text>
       </View>
     </Pressable>
@@ -106,6 +108,7 @@ export function useFilPub(zone: ZonePub, n = 3): PubFil[] {
 
 /** Publication sponsorisée, au format d'un élément de la liste, avec la mention « Publicité » toujours visible. */
 export function PubDansListe({ pub }: { pub: PubFil }) {
+  const tx = useTexte();
   const { c } = useTheme();
   const compte = useRef(false);
   useEffect(() => { if (!compte.current) { compte.current = true; signalerPub('affichage', pub.id, pub.zone).catch(() => {}); } }, [pub.id, pub.zone]);
@@ -113,15 +116,15 @@ export function PubDansListe({ pub }: { pub: PubFil }) {
     if (pub.annonceId) { signalerPub('clic', pub.id, pub.zone).catch(() => {}); demanderOuvertureAnnonce(pub.annonceId); try { router.navigate('/(tabs)/village'); } catch { /* déjà sur le Village */ } return; }
     if (pub.lien) { signalerPub('clic', pub.id, pub.zone).catch(() => {}); ouvrirLien(pub.lien); } };
   return (
-    <View accessibilityLabel={`Publicité : ${pub.texte_alt}`} style={{ borderRadius: 20, overflow: 'hidden', borderWidth: 1, borderColor: c.bordAmbre, backgroundColor: c.carte }}>
+    <View accessibilityLabel={tx('commun.publicite', { texte_alt: pub.texte_alt })} style={{ borderRadius: 20, overflow: 'hidden', borderWidth: 1, borderColor: c.bordAmbre, backgroundColor: c.carte }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 14, paddingTop: 12 }}>
-        <View style={{ paddingHorizontal: 8, paddingVertical: 2, borderRadius: 6, backgroundColor: c.squelette }}><Text style={{ fontFamily: polices.corpsTresGras, fontSize: 11, letterSpacing: 0.6, color: c.discret }}>PUBLICITÉ</Text></View>
-        <Text numberOfLines={1} style={{ flex: 1, fontFamily: polices.corpsGras, fontSize: 13, color: c.fort }}>{pub.annonceur || 'Annonceur'}</Text>
+        <View style={{ paddingHorizontal: 8, paddingVertical: 2, borderRadius: 6, backgroundColor: c.squelette }}><Text style={{ fontFamily: polices.corpsTresGras, fontSize: 11, letterSpacing: 0.6, color: c.discret }}>{tx('commun.publicite_3')}</Text></View>
+        <Text numberOfLines={1} style={{ flex: 1, fontFamily: polices.corpsGras, fontSize: 13, color: c.fort }}>{pub.annonceur || tx('commun.annonceur')}</Text>
       </View>
       {pub.image ? <Visuel uri={pub.image} largeur="100%" hauteur={150} rayon={0} icone="etiquette" style={{ marginTop: 10 }} /> : null}
       <View style={{ padding: 14, gap: 10 }}>
         <Text style={{ fontFamily: polices.corpsMoyen, fontSize: 15, lineHeight: 21, color: c.texte }}>{pub.titre || pub.texte_alt}</Text>
-        {pub.lien || pub.annonceId ? <Pressable accessibilityRole="link" accessibilityLabel={`${pub.cta || 'Découvrir'} : ${pub.texte_alt}`} onPress={ouvrir} style={{ alignSelf: 'flex-start', paddingHorizontal: 16, height: 38, borderRadius: 12, borderWidth: 1.5, borderColor: c.accent, justifyContent: 'center' }}><Text style={{ fontFamily: polices.titre, fontSize: 14, color: c.accent }}>{pub.cta || 'Découvrir'}</Text></Pressable> : null}
+        {pub.lien || pub.annonceId ? <Pressable accessibilityRole="link" accessibilityLabel={`${pub.cta || tx('commun.decouvrir')} : ${pub.texte_alt}`} onPress={ouvrir} style={{ alignSelf: 'flex-start', paddingHorizontal: 16, height: 38, borderRadius: 12, borderWidth: 1.5, borderColor: c.accent, justifyContent: 'center' }}><Text style={{ fontFamily: polices.titre, fontSize: 14, color: c.accent }}>{pub.cta || tx('commun.decouvrir')}</Text></Pressable> : null}
       </View>
     </View>
   );
@@ -143,6 +146,7 @@ const INTERSTITIEL = { toutesLes: 3, delaiMs: 3 * 60_000, fermetureApres: 5 } as
  * le bouton « Fermer » apparaît après 5 secondes. À placer sur l'écran de résultats : elle se décide une fois, au montage.
  */
 export function PubEntreEcrans({ zone = 'interstitiel_jeux', toujours }: { zone?: ZonePub; /** Sans règle de fréquence (avant une vidéo gratuite avec publicité). */ toujours?: boolean }) {
+  const tx = useTexte();
   const autorise = usePubsAutorisees(zone);
   const { c } = useTheme();
   const [creation, setCreation] = useState<CreationPub | null>(null);
@@ -159,14 +163,14 @@ export function PubEntreEcrans({ zone = 'interstitiel_jeux', toujours }: { zone?
   return (
     <Modal visible transparent animationType="fade" onRequestClose={() => { if (reste <= 0) setCreation(null); }}>
       <View style={{ flex: 1, backgroundColor: 'rgba(8,4,2,0.92)', alignItems: 'center', justifyContent: 'center', padding: 24, gap: 16 }}>
-        <Text style={{ fontFamily: polices.corpsGras, fontSize: 12, color: '#A8826D' }}>Publicité{creation.annonceur ? ` · ${creation.annonceur}` : ''} · {zone === 'video_igolani' ? 'elle finance les vidéos gratuites' : 'elle finance les jeux gratuits'}</Text>
-        <Pressable accessibilityRole={creation.lien ? 'link' : 'image'} accessibilityLabel={`Publicité : ${creation.texte_alt}`} onPress={() => { if (creation.lien) { signalerPub('clic', creation.id, zone).catch(() => {}); ouvrirLien(creation.lien); } }}
+        <Text style={{ fontFamily: polices.corpsGras, fontSize: 12, color: '#A8826D' }}>{tx('commun.publicite_2')}{creation.annonceur ? ` · ${creation.annonceur}` : ''} · {zone === 'video_igolani' ? tx('commun.elle_finance_les_videos_gratuites') : tx('commun.elle_finance_les_jeux_gratuits')}</Text>
+        <Pressable accessibilityRole={creation.lien ? 'link' : 'image'} accessibilityLabel={tx('commun.publicite', { texte_alt: creation.texte_alt })} onPress={() => { if (creation.lien) { signalerPub('clic', creation.id, zone).catch(() => {}); ouvrirLien(creation.lien); } }}
           style={{ width: '100%', maxWidth: 420, borderRadius: 20, overflow: 'hidden', backgroundColor: c.carte }}>
           <Visuel uri={creation.image} largeur="100%" hauteur={320} rayon={0} icone="etiquette" />
           <View style={{ padding: 14 }}><Text style={{ fontFamily: polices.corpsMoyen, fontSize: 15, color: c.fort }}>{creation.titre || creation.texte_alt}</Text></View>
         </Pressable>
         <Pressable accessibilityRole="button" disabled={reste > 0} onPress={() => setCreation(null)} style={{ paddingHorizontal: 22, paddingVertical: 12, borderRadius: 14, backgroundColor: reste > 0 ? '#27150C' : '#F59E0B' }}>
-          <Text style={{ fontFamily: polices.corpsGras, fontSize: 15, color: reste > 0 ? '#A8826D' : '#170D08' }}>{reste > 0 ? `Fermer dans ${reste} s` : 'Fermer'}</Text>
+          <Text style={{ fontFamily: polices.corpsGras, fontSize: 15, color: reste > 0 ? '#A8826D' : '#170D08' }}>{reste > 0 ? tx('commun.fermer_dans_s', { reste }) : tx('commun.fermer')}</Text>
         </Pressable>
       </View>
     </Modal>
@@ -181,6 +185,7 @@ export const PUB_LECON_TOUTES_LES = 2;
  * choix est de quitter. Sans annonce disponible (régie vide, formule sans publicité, enfant, hors ligne), on continue aussitôt.
  */
 export function PubObligatoire({ zone = 'interstitiel_apprendre', onFin, onQuitter }: { zone?: ZonePub; onFin: () => void; onQuitter: () => void }) {
+  const tx = useTexte();
   const autorise = usePubsAutorisees(zone);
   const { c } = useTheme();
   const [creation, setCreation] = useState<(CreationPub & { attente_s?: number }) | null>(null);
@@ -200,17 +205,17 @@ export function PubObligatoire({ zone = 'interstitiel_apprendre', onFin, onQuitt
   return (
     <Modal visible transparent animationType="fade" onRequestClose={onQuitter}>
       <View style={{ flex: 1, backgroundColor: 'rgba(8,4,2,0.94)', alignItems: 'center', justifyContent: 'center', padding: 24, gap: 16 }}>
-        <Text style={{ fontFamily: polices.corpsGras, fontSize: 12, color: '#A8826D', textAlign: 'center' }}>Publicité{creation.annonceur ? ` · ${creation.annonceur}` : ''} · elle finance les cours gratuits</Text>
-        <Pressable accessibilityRole={creation.lien ? 'link' : 'image'} accessibilityLabel={`Publicité : ${creation.texte_alt}`} onPress={() => { if (creation.lien) { signalerPub('clic', creation.id, zone).catch(() => {}); ouvrirLien(creation.lien); } }}
+        <Text style={{ fontFamily: polices.corpsGras, fontSize: 12, color: '#A8826D', textAlign: 'center' }}>{tx('commun.publicite_2')}{creation.annonceur ? ` · ${creation.annonceur}` : ''} {tx('commun.elle_finance_les_cours_gratuits')}</Text>
+        <Pressable accessibilityRole={creation.lien ? 'link' : 'image'} accessibilityLabel={tx('commun.publicite', { texte_alt: creation.texte_alt })} onPress={() => { if (creation.lien) { signalerPub('clic', creation.id, zone).catch(() => {}); ouvrirLien(creation.lien); } }}
           style={{ width: '100%', maxWidth: 420, borderRadius: 20, overflow: 'hidden', backgroundColor: c.carte }}>
           <Visuel uri={creation.image} largeur="100%" hauteur={320} rayon={0} icone="etiquette" />
           <View style={{ padding: 14 }}><Text style={{ fontFamily: polices.corpsMoyen, fontSize: 15, color: c.fort }}>{creation.titre || creation.texte_alt}</Text></View>
         </Pressable>
         <Pressable accessibilityRole="button" disabled={reste > 0} onPress={finir} style={{ paddingHorizontal: 22, paddingVertical: 12, borderRadius: 14, backgroundColor: reste > 0 ? '#27150C' : '#F59E0B' }}>
-          <Text style={{ fontFamily: polices.corpsGras, fontSize: 15, color: reste > 0 ? '#A8826D' : '#170D08' }}>{reste > 0 ? `La leçon reprend dans ${reste} s` : 'Continuer la leçon'}</Text>
+          <Text style={{ fontFamily: polices.corpsGras, fontSize: 15, color: reste > 0 ? '#A8826D' : '#170D08' }}>{reste > 0 ? tx('commun.la_lecon_reprend_dans_s', { reste }) : tx('commun.continuer_la_lecon')}</Text>
         </Pressable>
-        <Pressable accessibilityRole="button" onPress={onQuitter} hitSlop={8}><Text style={{ fontFamily: polices.corpsMoyen, fontSize: 13, color: '#A8826D' }}>Quitter la leçon</Text></Pressable>
-        <Text style={{ fontFamily: polices.corps, fontSize: 11, color: '#7A5E4E', textAlign: 'center' }}>Une formule sans publicité retire ces annonces.</Text>
+        <Pressable accessibilityRole="button" onPress={onQuitter} hitSlop={8}><Text style={{ fontFamily: polices.corpsMoyen, fontSize: 13, color: '#A8826D' }}>{tx('commun.quitter_la_lecon')}</Text></Pressable>
+        <Text style={{ fontFamily: polices.corps, fontSize: 11, color: '#7A5E4E', textAlign: 'center' }}>{tx('commun.une_formule_sans_publicite_retire_ces')}</Text>
       </View>
     </Modal>
   );

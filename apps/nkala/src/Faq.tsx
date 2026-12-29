@@ -3,11 +3,13 @@ import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { CATEGORIES_FAQ, FAQ_CONTRIBUTION, type CategorieFaq } from '@nkala/noyau';
 import { EcranModal } from './ui';
 import { couleurs, stylesDyn } from './theme';
+import { useTexte } from './langues';
 
 /** Foire aux questions : mêmes questions et mêmes réponses que le site web (textes générés depuis le web). */
 export function FaqModale({ visible, tribu, filtreTribu, onFiltreTribu, onClose }: {
   visible: boolean; tribu?: string; filtreTribu?: string; onFiltreTribu?: (t: string) => void; onClose: () => void;
 }) {
+  const tx = useTexte();
   const [recherche, setRecherche] = useState('');
   const [categorie, setCategorie] = useState<'all' | CategorieFaq>('all');
   const [ouverts, setOuverts] = useState<Set<string>>(new Set());
@@ -24,23 +26,22 @@ export function FaqModale({ visible, tribu, filtreTribu, onFiltreTribu, onClose 
   const basculer = (id: string) => setOuverts(o => { const n = new Set(o); n.has(id) ? n.delete(id) : n.add(id); return n; });
 
   return (
-    <EcranModal visible={visible} titre="Guide & Règles de Contribution en Langue Omyènè" sousTitre="Foire Aux Questions (FAQ) Règles officielles de contribution Myènè" onClose={onClose}>
-      <Text style={s.p}>Consultez les règles linguistiques (Ethnies vs Clans, orthographe, sens français et voix) ou recherchez un mot-clé en temps réel.</Text>
+    <EcranModal visible={visible} titre={tx('aide.guide_regles_de_contribution_en_langue')} sousTitre={tx('aide.foire_aux_questions_faq_regles_officiell')} onClose={onClose}>
+      <Text style={s.p}>{tx('aide.consultez_les_regles_linguistiques_ethni')}</Text>
 
       <View style={s.note}>
-        <Text style={s.noteTitre}>Rappel Linguistique Essentiel : Ethnies vs Clans</Text>
+        <Text style={s.noteTitre}>{tx('aide.rappel_linguistique_essentiel_ethnies_vs')}</Text>
         <Text style={s.p}>
-          Les différences orthographiques, phonétiques et tonales en Myènè concernent uniquement les 6 Ethnies (Mpongwè, Adyumba, Enenga, Nkomi, Galoa, Orungu) et jamais les Clans. Les questions sont donc exclusivement filtrées par Ethnie et par Thème.
-        </Text>
+          {tx('aide.les_differences_orthographiques_phonetiq')}</Text>
         {!!tribu && !!onFiltreTribu && (
           <Pressable onPress={() => { onFiltreTribu(filtreTribu === tribu ? 'all' : tribu); onClose(); }} style={s.bouton}>
-            <Text style={s.boutonTexte}>{filtreTribu === tribu ? `Filtre actif : Ethnie ${tribu}` : `Filtrer par mon ethnie (${tribu})`}</Text>
+            <Text style={s.boutonTexte}>{filtreTribu === tribu ? tx('aide.filtre_actif_ethnie', { tribu }) : tx('aide.filtrer_par_mon_ethnie', { tribu })}</Text>
           </Pressable>
         )}
       </View>
 
       <TextInput style={s.champ} value={recherche} onChangeText={setRecherche} autoCapitalize="none"
-        placeholder="Rechercher en temps réel dans la FAQ (ex: ethnie, clan, ton, orthographe, sens français, micro, hors-ligne...)" placeholderTextColor={couleurs.discret} />
+        placeholder={tx('aide.rechercher_en_temps_reel_dans_la')} placeholderTextColor={couleurs.discret} />
 
       <View style={s.pile}>
         {CATEGORIES_FAQ.map(c => (
@@ -51,14 +52,14 @@ export function FaqModale({ visible, tribu, filtreTribu, onFiltreTribu, onClose 
       </View>
 
       <View style={s.pile}>
-        <Pressable onPress={() => setOuverts(new Set(resultats.map(r => r.id)))}><Text style={s.lien}>Tout déplier</Text></Pressable>
-        <Pressable onPress={() => setOuverts(new Set())}><Text style={s.lien}>Tout replier</Text></Pressable>
+        <Pressable onPress={() => setOuverts(new Set(resultats.map(r => r.id)))}><Text style={s.lien}>{tx('aide.tout_deplier')}</Text></Pressable>
+        <Pressable onPress={() => setOuverts(new Set())}><Text style={s.lien}>{tx('aide.tout_replier')}</Text></Pressable>
       </View>
 
       {recherche.trim() !== '' && (
-        <Text style={s.discret}>Résultat{resultats.length > 1 ? 's' : ''} pour « {recherche.trim()} » : {resultats.length} question{resultats.length > 1 ? 's' : ''} trouvée{resultats.length > 1 ? 's' : ''}</Text>
+        <Text style={s.discret}>{tx('aide.resultats_pour', { count: resultats.length, recherche: recherche.trim() })}</Text>
       )}
-      {resultats.length === 0 && <Text style={s.p}>Aucune question ne correspond à votre recherche.</Text>}
+      {resultats.length === 0 && <Text style={s.p}>{tx('aide.aucune_question_ne_correspond_a_votre')}</Text>}
 
       {resultats.map(f => {
         const ouvert = ouverts.has(f.id);

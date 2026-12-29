@@ -23,6 +23,7 @@ const pages = (): Omit<Etape, 'contenu'>[] => [
 
 /** Écrans 01 à 05 : démarrage animé, pages d'accueil, choix du mode (adulte, enfant, lecture facile). */
 export default function Entree() {
+  const tx = useTexte();
   const t = useTexte();
   const { regler } = usePrefs();
   const ins = useSafeAreaInsets();
@@ -48,10 +49,10 @@ export default function Entree() {
   );
 
   const MODES: [ModeUsage, string, string][] = [
-    ['adulte', 'Adulte ou ado', 'Toutes les fonctions de Nkala.'],
+    ['adulte', tx('entree.adulte_ou_ado'), tx('entree.toutes_les_fonctions_de_nkala')],
     // Le mode enfant ne montre que les cours et les jeux : proposé quand ils sont ouverts.
     ...(apprendre ? [['enfant', 'Enfant', 'Icônes, sons et grands boutons, sans lecture. Choisi par un parent. Pas de publicité, durée de jeu limitée.'] as [ModeUsage, string, string]] : []),
-    ['facile', 'Lecture facile', 'Gros caractères et écrans plus simples.'],
+    ['facile', tx('entree.lecture_facile'), tx('entree.gros_caracteres_et_ecrans_plus_simples')],
   ];
   return <View style={{ flex: 1 }}><Etapes etapes={[...pages(), {
     cle: 'mode', images: apprendre ? ['mere', 'enfant', 'ancien'] : ['mere', 'ancien'], couleurs: DECORS.fleur, titre: t('entree.qui_utilise_ce_telephone'), texte: t('entree.tu_pourras_changer_dans_les_reglages'), bouton: t('entree.c_est_parti'),

@@ -1,5 +1,6 @@
 import { Image, Platform, StyleSheet, Text, View, useWindowDimensions, type ViewStyle } from 'react-native';
 import { couleurs, stylesDyn } from './theme';
+import { useTexte, t as tr } from './langues';
 
 /** Largeur au-delà de laquelle l'application passe en mise en page « grand écran » (navigateur, tablette). */
 export const LARGE = 900;
@@ -28,16 +29,17 @@ export function Page({ children, largeur = 1100, style }: { children: React.Reac
 
 /** Logo Nkala (même visuel que l'en-tête du site web). */
 export function Logo({ taille = 40 }: { taille?: number }) {
+  const t = useTexte();
   return (
     <View style={[s.cadre, { width: taille, height: taille, borderRadius: taille / 4 }]}>
-      <Image source={require('../assets/logo.png')} style={{ width: '100%', height: '100%' }} resizeMode="contain" accessibilityLabel="Logo Nkala" />
+      <Image source={require('../assets/logo.png')} style={{ width: '100%', height: '100%' }} resizeMode="contain" accessibilityLabel={t('commun.logo_nkala')} />
     </View>
   );
 }
 export const Marque = ({ taille = 40 }: { taille?: number }) => (
   <View style={s.marque}>
     <Logo taille={taille} />
-    <Text style={s.nom}>Nkala</Text>
+    <Text style={s.nom}>{tr('commun.nkala')}</Text>
   </View>
 );
 

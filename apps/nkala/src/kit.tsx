@@ -16,6 +16,7 @@ import { degrades, marque, ombres, polices, rayons, texte as styles } from './th
 import { FAMILLES_API, FAMILLES_GRAPHIE, LETTRES_MYENE, SIGNES_LECTURE, insererSon, normaliserSaisieMyene, type FamilleSons } from '@nkala/noyau';
 import { VieilOrungu } from './KakIgonjo';
 import { ICONES_NKALA } from './iconesNkala';
+import { useTexte } from './langues';
 
 // ------------------------------------------------------------------ icônes sémantiques → Ionicons
 const ICONES: Record<string, keyof typeof Ionicons.glyphMap> = {
@@ -64,12 +65,13 @@ export const useBloquerDefilement = () => useContext(DefilementCtx).bloquer;
 const SEUIL_TIRER = 64;
 /** Tirer vers le bas pour actualiser. Sur le web, où ce contrôle n'existe pas, le geste au doigt est suivi ici. */
 export function useTirer(actif = true) {
+  const tx = useTexte();
   const { c } = useTheme();
   const toast = useToast();
   const ins = useSafeAreaInsets();
   const [charge, setCharge] = useState(false), [tire, setTire] = useState(0);
   const haut = useRef(0), depart = useRef<number | null>(null);
-  const lancer = async () => { setCharge(true); const ok = await rafraichirTout(); setCharge(false); if (!ok) toast('Pas de réseau : la dernière version connue reste affichée.', 'erreur'); };
+  const lancer = async () => { setCharge(true); const ok = await rafraichirTout(); setCharge(false); if (!ok) toast(tx('commun.pas_de_reseau_la_derniere_version'), 'erreur'); };
   if (!actif) return { props: {}, tete: null };
   if (Platform.OS !== 'web') return { props: { refreshControl: <RefreshControl refreshing={charge} onRefresh={lancer} progressViewOffset={ins.top} tintColor={c.accent} colors={[c.accent]} progressBackgroundColor={c.fond2} /> }, tete: null };
   const y = (e: { nativeEvent: { touches: ArrayLike<{ pageY: number }> } }) => (e.nativeEvent.touches.length === 1 ? e.nativeEvent.touches[0].pageY : null);
@@ -81,7 +83,7 @@ export function useTirer(actif = true) {
       onTouchEnd: () => { depart.current = null; if (tire >= SEUIL_TIRER) void lancer(); setTire(0); },
       onTouchCancel: () => { depart.current = null; setTire(0); },
     },
-    tete: charge || tire > 0 ? <View accessibilityLabel="Actualisation" accessibilityLiveRegion="polite" style={{ height: charge ? 44 : tire, alignItems: 'center', justifyContent: 'center', overflow: 'hidden', opacity: charge ? 1 : Math.min(1, tire / SEUIL_TIRER) }}>
+    tete: charge || tire > 0 ? <View accessibilityLabel={tx('commun.actualisation')} accessibilityLiveRegion="polite" style={{ height: charge ? 44 : tire, alignItems: 'center', justifyContent: 'center', overflow: 'hidden', opacity: charge ? 1 : Math.min(1, tire / SEUIL_TIRER) }}>
       {charge ? <ActivityIndicator color={c.accent} /> : <Ic nom="fleche_bas" taille={22} couleur={c.accent} style={{ transform: [{ rotate: tire >= SEUIL_TIRER ? '180deg' : '0deg' }] }} />}</View> : null,
   };
 }
@@ -243,13 +245,14 @@ export function Champ({ valeur, onChange, placeholder, icone, secret, clavier, l
 
 /** Barre de lettres de l'écriture commune (E3) : ê ô ngh c j ny ; ‘ et tréma quand les signes de lecture sont affichés (E6). */
 export function BarreLettres({ onLettre }: { onLettre: (l: string) => void }) {
+  const tx = useTexte();
   const { c } = useTheme();
   const { prefs } = usePrefs();
   const lettres: string[] = [...LETTRES_MYENE, ...(prefs.signesLecture !== false ? SIGNES_LECTURE : [])];
   return (
-    <ScrollView horizontal keyboardShouldPersistTaps="always" showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }} accessibilityLabel="Lettres du myènè">
+    <ScrollView horizontal keyboardShouldPersistTaps="always" showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }} accessibilityLabel={tx('commun.lettres_du_myene')}>
       {lettres.map(l => (
-        <Pressable key={l} onPress={() => onLettre(l)} accessibilityRole="button" accessibilityLabel={l === '‘' ? 'apostrophe inversée de l\'indéfini' : `lettre ${l}`}
+        <Pressable key={l} onPress={() => onLettre(l)} accessibilityRole="button" accessibilityLabel={l === '‘' ? tx('commun.apostrophe_inversee_de_l_indefini') : `lettre ${l}`}
           style={{ minWidth: 44, height: 40, paddingHorizontal: 10, borderRadius: 12, backgroundColor: c.carte, borderWidth: 1, borderColor: c.bord, alignItems: 'center', justifyContent: 'center' }}>
           <Text style={{ fontFamily: polices.corps, fontSize: 18, color: c.fort }}>{l}</Text>
         </Pressable>
@@ -340,12 +343,13 @@ export function Flamme({ taille = 28, eteinte }: { taille?: number; eteinte?: bo
 
 /** Kak'Igonjo, le vieux sage du village : la mascotte de Nkala (décision de Capp, 13 nov. 2026). L'humeur règle le mouvement et l'opacité. */
 export function Mascotte({ taille = 96, humeur = 'content' }: { taille?: number; humeur?: 'content' | 'triste' | 'parle' | 'dort' }) {
+  const tx = useTexte();
   const v = useBoucle(humeur === 'parle' ? 900 : 2400);
   const { prefs } = usePrefs();
   const bouge = prefs.animations === 'completes' && humeur !== 'dort';
   const rebond = bouge ? v.interpolate({ inputRange: [0, 0.5, 1], outputRange: [0, humeur === 'parle' ? -2 : -4, 0] }) : 0;
   return (
-    <Animated.View style={{ transform: [{ translateY: rebond as number }], opacity: humeur === 'dort' ? 0.55 : humeur === 'triste' ? 0.85 : 1 }} accessibilityLabel="Kak'Igonjo, le vieux sage" accessible>
+    <Animated.View style={{ transform: [{ translateY: rebond as number }], opacity: humeur === 'dort' ? 0.55 : humeur === 'triste' ? 0.85 : 1 }} accessibilityLabel={tx('commun.kak_igonjo_le_vieux_sage')} accessible>
       <VieilOrungu taille={taille} />
     </Animated.View>
   );
@@ -353,11 +357,12 @@ export function Mascotte({ taille = 96, humeur = 'content' }: { taille?: number;
 
 // ------------------------------------------------------------------ feuilles, états, toasts
 export function Feuille({ visible, onClose, titre, children }: { visible: boolean; onClose: () => void; titre?: string; children: React.ReactNode }) {
+  const tx = useTexte();
   const { c } = useTheme();
   const ins = useSafeAreaInsets();
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose} statusBarTranslucent>
-      <Pressable accessibilityLabel="Fermer" onPress={onClose} style={{ flex: 1, backgroundColor: 'rgba(8,4,2,0.55)' }} />
+      <Pressable accessibilityLabel={tx('commun.fermer')} onPress={onClose} style={{ flex: 1, backgroundColor: 'rgba(8,4,2,0.55)' }} />
       <View style={{ backgroundColor: c.fond2, borderTopLeftRadius: 28, borderTopRightRadius: 28, borderTopWidth: 1, borderColor: c.bordAmbre, paddingHorizontal: 20, paddingTop: 12, paddingBottom: ins.bottom + 20, gap: 14, maxHeight: '88%', width: '100%', maxWidth: 640, alignSelf: 'center' }}>
         <View style={{ alignSelf: 'center', width: 40, height: 5, borderRadius: 9, backgroundColor: c.bord }} />
         {titre && <T v="sousTitre">{titre}</T>}
@@ -380,7 +385,8 @@ export function EtatVide({ icone = 'info', titre, texte, action, onAction, masco
 }
 
 export function EtatErreur({ texte = 'Rien n\'est perdu. Vérifie ta connexion et réessaie.', onRetry }: { texte?: string; onRetry?: () => void }) {
-  return <EtatVide icone="alerte" titre="Quelque chose a coincé" texte={texte} action={onRetry ? 'Réessayer' : undefined} onAction={onRetry} />;
+  const tx = useTexte();
+  return <EtatVide icone="alerte" titre={tx('commun.quelque_chose_a_coince')} texte={texte} action={onRetry ? 'Réessayer' : undefined} onAction={onRetry} />;
 }
 
 export function Chargement({ lignes = 3 }: { lignes?: number }) {
@@ -394,10 +400,11 @@ export function useEnLigne() {
 }
 
 export function BandeauHorsLigne() {
+  const tx = useTexte();
   const en = useEnLigne();
   const { c } = useTheme();
   if (en) return null;
-  return <View accessibilityRole="alert" style={{ flexDirection: 'row', alignItems: 'center', gap: 8, padding: 10, borderRadius: 12, backgroundColor: c.carte, borderWidth: 1, borderColor: c.bord }}><Ic nom="reseau" taille={16} couleur={c.accent} /><T v="petit" couleur={c.texte}>Hors ligne : tes actions sont gardées et envoyées au retour du réseau.</T></View>;
+  return <View accessibilityRole="alert" style={{ flexDirection: 'row', alignItems: 'center', gap: 8, padding: 10, borderRadius: 12, backgroundColor: c.carte, borderWidth: 1, borderColor: c.bord }}><Ic nom="reseau" taille={16} couleur={c.accent} /><T v="petit" couleur={c.texte}>{tx('commun.hors_ligne_tes_actions_sont_gardees')}</T></View>;
 }
 
 type Gravite = 'info' | 'succes' | 'erreur';
@@ -439,9 +446,10 @@ export function Avatar({ nom, taille = 44, couleur, uri, actif }: { nom?: string
 }
 
 export function Entete({ titre, sous, retour, droite, recherche = true }: { titre: string; sous?: string; retour?: () => void; droite?: React.ReactNode; recherche?: boolean }) {
+  const tx = useTexte();
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-      {retour && <BoutonIcone nom="retour" label="Retour" onPress={retour} />}
+      {retour && <BoutonIcone nom="retour" label={tx('commun.retour')} onPress={retour} />}
       <View style={{ flex: 1 }}><T v="sousTitre" numberOfLines={1}>{titre}</T>{!!sous && <T v="petit" numberOfLines={1}>{sous}</T>}</View>
       {droite}
       {recherche && <BoutonRecherche />}
@@ -451,11 +459,12 @@ export function Entete({ titre, sous, retour, droite, recherche = true }: { titr
 
 /** Recherche globale, présente dans l'en-tête de chaque écran (sauf la recherche elle-même, la console et le mode enfant). */
 export function BoutonRecherche() {
+  const tx = useTexte();
   const routeur = useRouter();
   const chemin = usePathname();
   const { prefs } = usePrefs();
   if (prefs.mode === 'enfant' || /^\/(recherche|admin|validation)/.test(chemin)) return null;
-  return <BoutonIcone nom="chercher" label="Recherche" onPress={() => routeur.push('/recherche' as never)} />;
+  return <BoutonIcone nom="chercher" label={tx('commun.recherche')} onPress={() => routeur.push('/recherche' as never)} />;
 }
 
 export function SectionTitre({ titre, action, onAction }: { titre: string; action?: string; onAction?: () => void }) {
@@ -487,12 +496,13 @@ export const rayonsKit = rayons;
 
 /** Confirmation d'une action destructive (écran 97) : `const [dialogue, confirmer] = useConfirmer();` puis `confirmer({ titre, texte, action, onOk })` et `{dialogue}` dans le rendu. */
 export function useConfirmer() {
+  const tx = useTexte();
   const [d, setD] = useState<{ titre: string; texte?: string; action: string; onOk: () => void } | null>(null);
   const dialogue = (
     <Feuille visible={!!d} onClose={() => setD(null)} titre={d?.titre}>
       {!!d?.texte && <T v="corps">{d.texte}</T>}
-      <Bouton label={d?.action ?? 'Confirmer'} onPress={() => { const f = d?.onOk; setD(null); f?.(); }} />
-      <Bouton label="Annuler" variante="fantome" onPress={() => setD(null)} />
+      <Bouton label={d?.action ?? tx('commun.confirmer')} onPress={() => { const f = d?.onOk; setD(null); f?.(); }} />
+      <Bouton label={tx('commun.annuler')} variante="fantome" onPress={() => setD(null)} />
     </Feuille>
   );
   return [dialogue, setD] as const;

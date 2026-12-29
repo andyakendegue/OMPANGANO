@@ -7,12 +7,14 @@ import { jouerSon } from './sons';
 import { Ic, Mascotte, T, Bouton } from './kit';
 import { usePrefs, useTheme } from './Prefs';
 import { mouvement } from './theme';
+import { useTexte } from './langues';
 
 export type Fete = { type: 'rang'; rang: Rang } | { type: 'succes'; titre: string; xp: number };
 const Ctx = createContext<{ feter: (f: Fete) => void }>({ feter: () => {} });
 export const useFetes = () => useContext(Ctx);
 
 export function FetesProvider({ children }: { children: React.ReactNode }) {
+  const t = useTexte();
   const [file, setFile] = useState<Fete[]>([]);
   const feter = useCallback((f: Fete) => setFile(l => [...l, f]), []);
   const courante = file[0];
@@ -30,16 +32,16 @@ export function FetesProvider({ children }: { children: React.ReactNode }) {
             <View style={{ width: '100%', maxWidth: 380, borderRadius: 28, padding: 26, alignItems: 'center', gap: 14, backgroundColor: c.fond2, borderWidth: 1, borderColor: c.bordAmbre }}>
               {courante.type === 'rang' ? <>
                 <Mascotte taille={110} humeur="content" />
-                <T v="libelle">Nouveau rang</T>
+                <T v="libelle">{t('commun.nouveau_rang')}</T>
                 <T v="titre" style={{ textAlign: 'center' }}>{courante.rang.nom}</T>
                 <T v="corps" style={{ textAlign: 'center' }}>{courante.rang.description}</T>
               </> : <>
                 <View style={{ width: 92, height: 92, borderRadius: 46, backgroundColor: c.carte, borderWidth: 2, borderColor: c.accent, alignItems: 'center', justifyContent: 'center' }}><Ic nom="coupe" taille={44} couleur={c.accent} /></View>
-                <T v="libelle">Succès débloqué</T>
+                <T v="libelle">{t('commun.succes_debloque')}</T>
                 <T v="titre" style={{ textAlign: 'center' }}>{courante.titre}</T>
-                {courante.xp > 0 && <T v="corps">+{courante.xp} XP</T>}
+                {courante.xp > 0 && <T v="corps">+{courante.xp} {t('commun.xp')}</T>}
               </>}
-              <Bouton label="Continuer" variante="ambre" onPress={() => setFile(l => l.slice(1))} />
+              <Bouton label={t('commun.continuer')} variante="ambre" onPress={() => setFile(l => l.slice(1))} />
             </View>
           )}
         </View>

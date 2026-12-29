@@ -2,22 +2,24 @@ import { useEffect, useState } from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import { chargerStatsModeration, type StatsModeration } from '@nkala/noyau';
 import { couleursSombres as couleurs } from './theme';
+import { useTexte, t as tr } from './langues';
 
 const LIBELLES: [string, string][] = [
-  ['approved', '100 % validés'], ['audio_approved_text_revision', 'Voix bonne, écrit à corriger'],
-  ['text_approved_audio_revision', 'Écrit bon, voix à refaire'], ['rejected', 'Rejetés'],
+  ['approved', tr('compte.100_valides')], ['audio_approved_text_revision', tr('compte.voix_bonne_ecrit_a_corriger')],
+  ['text_approved_audio_revision', tr('compte.ecrit_bon_voix_a_refaire')], ['rejected', tr('compte.rejetes')],
 ];
 
 /** Statistiques des modérations du validateur connecté (aucune autre donnée de l'administration). */
 export function StatsModeration_() {
+  const tx = useTexte();
   const [st, setSt] = useState<StatsModeration | null>(null);
   const [erreur, setErreur] = useState<string | null>(null);
   useEffect(() => { chargerStatsModeration().then(setSt).catch(e => setErreur((e as Error).message)); }, []);
-  if (erreur) return <Text style={s.erreur}>Indisponible : {erreur}</Text>;
+  if (erreur) return <Text style={s.erreur}>{tx('compte.indisponible')} {erreur}</Text>;
   if (!st) return <ActivityIndicator color={couleurs.ambre} />;
   return (
     <View style={{ gap: 12 }}>
-      <Text style={s.titre}>Mes modérations</Text>
+      <Text style={s.titre}>{tx('compte.mes_moderations')}</Text>
       <View style={s.grille}>
         <Stat n={st.total} t="Total" accent /><Stat n={st.aujourdhui} t="Aujourd’hui" /><Stat n={st.septJours} t="7 jours" /><Stat n={st.trenteJours} t="30 jours" />
       </View>
@@ -25,8 +27,8 @@ export function StatsModeration_() {
         {LIBELLES.map(([id, nom]) => (
           <View key={id} style={s.ligne}><Text style={s.texte}>{nom}</Text><Text style={s.valeur}>{st.counts[id as keyof typeof st.counts] || 0}</Text></View>
         ))}
-        <View style={s.ligne}><Text style={s.texte}>En attente d’examen (file commune)</Text><Text style={s.valeur}>{st.enAttente}</Text></View>
-        {st.derniere && <Text style={s.discret}>Dernière modération : {new Date(st.derniere).toLocaleString('fr-FR')}</Text>}
+        <View style={s.ligne}><Text style={s.texte}>{tx('compte.en_attente_d_examen_file_commune')}</Text><Text style={s.valeur}>{st.enAttente}</Text></View>
+        {st.derniere && <Text style={s.discret}>{tx('compte.derniere_moderation')} {new Date(st.derniere).toLocaleString('fr-FR')}</Text>}
       </View>
     </View>
   );

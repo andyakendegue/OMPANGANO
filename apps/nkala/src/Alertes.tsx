@@ -4,6 +4,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Notifications from 'expo-notifications';
 import { EcranModal } from './ui';
 import { couleurs, stylesDyn } from './theme';
+import { useTexte } from './langues';
 
 // Historique des alertes de l'application (équivalent de NotificationService.addInAppNotification du site web).
 const CLE = 'nkala_inapp_alerts';
@@ -31,6 +32,7 @@ export async function notifierLocal(titre: string, corps: string) {
 
 /** « Notifications & Rappels Quotidiens » : autorisation, test, rappel quotidien programmé, historique. */
 export function AlertesModale({ visible, onClose, onChange }: { visible: boolean; onClose: () => void; onChange?: () => void }) {
+  const t = useTexte();
   const [liste, setListe] = useState<Alerte[]>([]);
   const [autorisee, setAutorisee] = useState(false);
   const [heure, setHeure] = useState('18:30');
@@ -54,7 +56,7 @@ export function AlertesModale({ visible, onClose, onChange }: { visible: boolean
       await Notifications.cancelAllScheduledNotificationsAsync();
       if (actif && Number.isFinite(h) && Number.isFinite(m)) {
         await Notifications.scheduleNotificationAsync({
-          content: { title: 'Nkala', body: 'Validez 2 expressions et enregistrez votre voix pour maintenir votre série active.' },
+          content: { title: t('alertes.nkala'), body: 'Validez 2 expressions et enregistrez votre voix pour maintenir votre série active.' },
           trigger: { type: Notifications.SchedulableTriggerInputTypes.DAILY, hour: h, minute: m },
         });
       }
@@ -63,27 +65,27 @@ export function AlertesModale({ visible, onClose, onChange }: { visible: boolean
   };
 
   return (
-    <EcranModal visible={visible} titre="Notifications & Rappels Quotidiens" sousTitre="Gardez le lien régulier avec l'apprentissage de la langue Myènè" onClose={onClose}>
+    <EcranModal visible={visible} titre={t('alertes.notifications_rappels_quotidiens')} sousTitre={t('alertes.gardez_le_lien_regulier_avec_l')} onClose={onClose}>
       <View style={s.carte}>
-        <View style={s.ligne}><Text style={s.titre}>Notifications Push</Text><Text style={autorisee ? s.ok : s.discret}>{autorisee ? 'Autorisées' : 'Non activées'}</Text></View>
-        {!autorisee && <Pressable style={s.bouton} onPress={activer}><Text style={s.boutonTexte}>Activer les notifications</Text></Pressable>}
-        <Pressable style={s.bouton2} onPress={tester}><Text style={s.boutonTexte}>Tester une notification maintenant</Text></Pressable>
+        <View style={s.ligne}><Text style={s.titre}>{t('alertes.notifications_push')}</Text><Text style={autorisee ? s.ok : s.discret}>{autorisee ? t('alertes.autorisees') : t('alertes.non_activees')}</Text></View>
+        {!autorisee && <Pressable style={s.bouton} onPress={activer}><Text style={s.boutonTexte}>{t('alertes.activer_les_notifications')}</Text></Pressable>}
+        <Pressable style={s.bouton2} onPress={tester}><Text style={s.boutonTexte}>{t('alertes.tester_une_notification_maintenant')}</Text></Pressable>
       </View>
 
       <View style={s.carte}>
-        <View style={s.ligne}><Text style={s.titre}>Rappel Quotidien Personnalisé</Text><Switch value={actif} onValueChange={setActif} trackColor={{ true: couleurs.terre }} /></View>
-        <Text style={s.discret}>Une notification discrète vous invitera à valider 2 expressions et enregistrer votre voix pour maintenir votre série active.</Text>
+        <View style={s.ligne}><Text style={s.titre}>{t('alertes.rappel_quotidien_personnalise')}</Text><Switch value={actif} onValueChange={setActif} trackColor={{ true: couleurs.terre }} /></View>
+        <Text style={s.discret}>{t('alertes.une_notification_discrete_vous_invitera_')}</Text>
         <View style={s.ligne}>
           <TextInput style={s.champ} value={heure} onChangeText={setHeure} placeholder="18:30" placeholderTextColor={couleurs.discret} keyboardType="numbers-and-punctuation" maxLength={5} />
-          <Pressable style={s.bouton} onPress={programmer}><Text style={s.boutonTexte}>{enregistre ? 'Enregistré !' : 'Programmer'}</Text></Pressable>
+          <Pressable style={s.bouton} onPress={programmer}><Text style={s.boutonTexte}>{enregistre ? t('alertes.enregistre') : t('alertes.programmer')}</Text></Pressable>
         </View>
       </View>
 
       <View style={s.ligne}>
-        <Text style={s.titre}>Historique des alertes</Text>
-        <Pressable onPress={async () => { await toutLu(); await charger(); onChange?.(); }}><Text style={s.lien}>Tout marquer comme lu</Text></Pressable>
+        <Text style={s.titre}>{t('alertes.historique_des_alertes')}</Text>
+        <Pressable onPress={async () => { await toutLu(); await charger(); onChange?.(); }}><Text style={s.lien}>{t('alertes.tout_marquer_comme_lu')}</Text></Pressable>
       </View>
-      {liste.length === 0 && <Text style={s.discret}>Aucune alerte pour l'instant. Vos récompenses apparaîtront ici.</Text>}
+      {liste.length === 0 && <Text style={s.discret}>{t('alertes.aucune_alerte_pour_l_instant_vos')}</Text>}
       {liste.map(a => (
         <View key={a.id} style={[s.carte, !a.read && { borderColor: couleurs.ambre }]}>
           <Text style={s.titre}>{a.title}</Text>

@@ -5,6 +5,7 @@ import { useAuth } from './AuthProvider';
 import { useVersionDonnees } from './donnees';
 import { MesBadges } from './Recompenses';
 import { couleurs, stylesDyn } from './theme';
+import { useTexte } from './langues';
 
 if (Platform.OS === 'android') UIManager.setLayoutAnimationEnabledExperimental?.(true);
 
@@ -12,6 +13,7 @@ interface Retour { rangGagne: number; xpGagne: number; rang: number }
 
 /** Classement : en-tête du contributeur, badges, podium, transitions de rang animées et simulation d'XP (comme LeaderboardAndRewards du site web). */
 export function Classement() {
+  const tx = useTexte();
   const { profil } = useAuth();
   const version = useVersionDonnees();
   const [lignes, setLignes] = useState<LigneClassement[] | null>(null);
@@ -80,28 +82,28 @@ export function Classement() {
 
   return (
     <View style={{ gap: 10 }}>
-      {erreur && <Text style={s.erreur}>Classement indisponible : {erreur}</Text>}
+      {erreur && <Text style={s.erreur}>{tx('compte.classement_indisponible')} {erreur}</Text>}
       <View style={s.entete}>
-        <Text style={s.niv}>Niv. {niveau.index}</Text>
-        <Text style={s.nomJoueur}>{profil?.fullName || profil?.displayName || 'Contributeur Nkala'}</Text>
+        <Text style={s.niv}>{tx('compte.niv')} {niveau.index}</Text>
+        <Text style={s.nomJoueur}>{profil?.fullName || profil?.displayName || tx('compte.contributeur_nkala')}</Text>
         <Text style={s.discret}>{niveau.name}</Text>
-        <Text style={s.xpGrand}>✨ {xpMoi} Points XP</Text>
-        <Text style={s.discret}>🔥 Série : {profil?.streakDays || 1} jours</Text>
-        <Text style={s.discret}>Vers le niveau suivant  {suivant ? `${xpMoi} / ${suivant.minXp} XP` : 'Niveau MAX'}</Text>
+        <Text style={s.xpGrand}>✨ {xpMoi} {tx('compte.points_xp')}</Text>
+        <Text style={s.discret}>{tx('compte.serie')} {profil?.streakDays || 1} jours</Text>
+        <Text style={s.discret}>{tx('compte.vers_le_niveau_suivant')} {suivant ? `${xpMoi} / ${suivant.minXp} XP` : tx('compte.niveau_max')}</Text>
         <View style={s.piste}><View style={[s.rempli, { width: `${pct}%` }]} /></View>
-        <View style={s.ligneH}><Text style={s.discret}>{niveau.name}</Text><Text style={s.discret}>{suivant ? suivant.name : 'Maîtrise Suprême'}</Text></View>
+        <View style={s.ligneH}><Text style={s.discret}>{niveau.name}</Text><Text style={s.discret}>{suivant ? suivant.name : tx('compte.maitrise_supreme')}</Text></View>
       </View>
 
       <MesBadges />
 
-      <Text style={s.h}>Classement Mondial des Contributeurs</Text>
-      <Text style={s.discret}>En direct de l'Ogooué & de l'Estuaire • Transitions de rang dynamiques</Text>
+      <Text style={s.h}>{tx('compte.classement_mondial_des_contributeurs')}</Text>
+      <Text style={s.discret}>{tx('compte.en_direct_de_l_ogooue_de')}</Text>
       <View style={s.ligneH}>
-        <Pressable style={s.petit} onPress={simuler}><Text style={s.petitTexte}>Simuler montée en rang (+XP)</Text></Pressable>
-        {Object.keys(boosts).length > 0 && <Pressable style={s.petit} onPress={reinitialiser}><Text style={s.petitTexte}>Réinitialiser</Text></Pressable>}
+        <Pressable style={s.petit} onPress={simuler}><Text style={s.petitTexte}>{tx('compte.simuler_montee_en_rang_xp')}</Text></Pressable>
+        {Object.keys(boosts).length > 0 && <Pressable style={s.petit} onPress={reinitialiser}><Text style={s.petitTexte}>{tx('compte.reinitialiser')}</Text></Pressable>}
       </View>
 
-      <TextInput style={s.champ} placeholder="Chercher un contributeur" placeholderTextColor={couleurs.discret} value={nom} onChangeText={setNom} />
+      <TextInput style={s.champ} placeholder={tx('compte.chercher_un_contributeur')} placeholderTextColor={couleurs.discret} value={nom} onChangeText={setNom} />
 
       {tries.length >= 3 && (
         <View style={s.podium}>
@@ -109,7 +111,7 @@ export function Classement() {
             <View key={u.id} style={[s.marche, i === 1 && s.premier, retours[u.id] && s.marcheHausse]}>
               <Text style={{ fontSize: 22 }}>{i === 1 ? '👑' : i === 0 ? '🥈' : '🥉'}</Text>
               <Text style={s.nomPodium} numberOfLines={1}>{nomDe(u)}</Text>
-              <Text style={s.xp}>{u.xp} XP</Text>
+              <Text style={s.xp}>{u.xp} {tx('compte.xp')}</Text>
             </View>
           ))}
         </View>
@@ -123,15 +125,15 @@ export function Classement() {
             <View style={{ flex: 1 }}>
               <Text style={s.nom} numberOfLines={1}>{nomDe(u)}{moi ? '  (Vous)' : ''}</Text>
               <Text style={s.discret} numberOfLines={1}>{u.level}</Text>
-              {r && <Text style={s.retour}>{r.rangGagne > 0 ? `▲ +${r.rangGagne} rang${r.rangGagne > 1 ? 's' : ''} ` : ''}{r.xpGagne > 0 ? `+${r.xpGagne} XP` : ''}</Text>}
+              {r && <Text style={s.retour}>{r.rangGagne > 0 ? tx('compte.rangs', { count: r.rangGagne }) : ''}{r.xpGagne > 0 ? tx('compte.xp_2', { xpGagne: r.xpGagne }) : ''}</Text>}
             </View>
-            <Text style={s.xp}>{u.xp} XP</Text>
+            <Text style={s.xp}>{u.xp} {tx('compte.xp')}</Text>
           </View>
         );
       })}
-      {lignes && tries.length === 0 && <Text style={s.discret}>Aucun contributeur trouvé.</Text>}
-      {tries.length > 100 && <Text style={s.discret}>100 premiers affichés sur {tries.length}.</Text>}
-      <Pressable onPress={charger}><Text style={s.lien}>Actualiser le classement</Text></Pressable>
+      {lignes && tries.length === 0 && <Text style={s.discret}>{tx('compte.aucun_contributeur_trouve')}</Text>}
+      {tries.length > 100 && <Text style={s.discret}>{tx('compte.100_premiers_affiches_sur')} {tries.length}.</Text>}
+      <Pressable onPress={charger}><Text style={s.lien}>{tx('compte.actualiser_le_classement')}</Text></Pressable>
     </View>
   );
 }

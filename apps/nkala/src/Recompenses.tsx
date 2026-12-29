@@ -6,9 +6,11 @@ import { chargerBadges, chargerDefis, conditionBadge, defisEnCours, MYENE, progr
 import { ajouterAlerte, notifierLocal } from './Alertes';
 import { useAuth } from './AuthProvider';
 import { couleurs, stylesDyn } from './theme';
+import { useTexte } from './langues';
 
 /** Défi hebdomadaire en cours et progression. La progression est comptée par le serveur à la validation des contributions. */
 export function BandeauDefi() {
+  const t = useTexte();
   const { profil } = useAuth();
   const [defis, setDefis] = useState<WeeklyChallenge[]>([]);
   useEffect(() => { chargerDefis().then(l => setDefis(defisEnCours(l))).catch(() => {}); }, []);
@@ -19,10 +21,10 @@ export function BandeauDefi() {
         const p = progressionDefi(profil, d);
         return (
           <View key={d.id} style={[s.carte, p.termine && { borderColor: '#22c55e' }]}>
-            <Text style={s.titre}>{d.badgeRewardIcon || '🏆'} {d.title}{p.termine ? ' · accompli' : ''}</Text>
+            <Text style={s.titre}>{d.badgeRewardIcon || '🏆'} {d.title}{p.termine ? t('compte.accompli') : ''}</Text>
             {!!d.description && <Text style={s.discret}>{d.description}</Text>}
             <View style={s.piste}><View style={[s.rempli, { width: `${Math.round((p.fait / Math.max(1, p.cible)) * 100)}%` }]} /></View>
-            <Text style={s.discret}>{p.fait} / {p.cible} · +{d.xpReward} XP{d.badgeRewardName ? ` · badge « ${d.badgeRewardName} »` : ''} · jusqu’au {d.endDate?.slice(0, 10)}</Text>
+            <Text style={s.discret}>{p.fait} / {p.cible} · +{d.xpReward} {t('compte.xp')}{d.badgeRewardName ? t('compte.badge', { badgeRewardName: d.badgeRewardName }) : ''} {t('compte.jusqu_au')} {d.endDate?.slice(0, 10)}</Text>
           </View>
         );
       })}
@@ -32,6 +34,7 @@ export function BandeauDefi() {
 
 /** Grille des badges : débloqués en couleur, les autres grisés avec leur condition. */
 export function MesBadges() {
+  const t = useTexte();
   const { profil } = useAuth();
   const [badges, setBadges] = useState<Badge[] | null>(null);
   useEffect(() => { chargerBadges().then(setBadges).catch(() => setBadges([])); }, []);
@@ -40,7 +43,7 @@ export function MesBadges() {
   const debloques = badges.filter(b => miens.has(b.id) || (profil?.xp || 0) >= (b.requiredXp || 99999)).length;
   return (
     <View style={s.carte}>
-      <Text style={s.titre}>Vos Badges & Titres Honorifiques Nkala</Text>
+      <Text style={s.titre}>{t('compte.vos_badges_titres_honorifiques_nkala')}</Text>
       <Text style={s.discret}>{debloques} sur {badges.length} débloqués</Text>
       {badges.map(b => {
         const ok = miens.has(b.id) || (profil?.xp || 0) >= (b.requiredXp || 99999);
@@ -82,6 +85,7 @@ const s = stylesDyn(() => ({
  * XP gagnés, et célébration quand un défi hebdomadaire vient d'être accompli.
  */
 export function CelebrationDefi({ defis }: { defis: WeeklyChallenge[] }) {
+  const t = useTexte();
   const { profil } = useAuth();
   const routeur = useRouter();
   const [defi, setDefi] = useState<WeeklyChallenge | null>(null);
@@ -100,7 +104,7 @@ export function CelebrationDefi({ defis }: { defis: WeeklyChallenge[] }) {
         const gagne = (profil.xp || 0) - (avant.xp || 0);
         if (gagne > 0) {
           const message = `+${gagne} XP depuis votre dernière visite. ${MYENE.AKEWA.mot} !`;
-          await ajouterAlerte({ userId: profil.id, type: 'reward', title: `${MYENE.MBIAMBIE.mot} ! Contributions validées`, message });
+          await ajouterAlerte({ userId: profil.id, type: 'reward', title: t('compte.contributions_validees', { mot: MYENE.MBIAMBIE.mot }), message });
           notifierLocal(`${MYENE.MBIAMBIE.mot} ! Contributions validées`, message);
         }
       }
@@ -114,13 +118,13 @@ export function CelebrationDefi({ defis }: { defis: WeeklyChallenge[] }) {
       <View style={s.fond}>
         <View style={s.fiche}>
           <Text style={{ fontSize: 56, textAlign: 'center' }}>{defi.badgeRewardIcon || '🏆'}</Text>
-          <Text style={s.sur}>Défi Hebdomadaire Accompli !</Text>
+          <Text style={s.sur}>{t('compte.defi_hebdomadaire_accompli')}</Text>
           <Text style={s.titreC}>{defi.title}</Text>
-          <Text style={s.discret}>Tu as brillamment relevé le défi ! Ton investissement pour préserver et enrichir la langue des ancêtres est récompensé.</Text>
-          <View style={s.ligneC}><Text style={s.discret}>Badge Obtenu</Text><Text style={s.valeur}>{defi.badgeRewardIcon} {defi.badgeRewardName}</Text></View>
-          <View style={s.ligneC}><Text style={s.discret}>Bonus d’Expérience</Text><Text style={s.valeur}>+{defi.xpReward} XP</Text></View>
-          <Pressable style={s.bouton} onPress={() => setDefi(null)}><Text style={s.boutonTexte}>Continuer le crowdsourcing</Text></Pressable>
-          <Pressable style={s.bouton2} onPress={() => { setDefi(null); routeur.push('/(tabs)/profil'); }}><Text style={s.boutonTexte}>Voir mon profil</Text></Pressable>
+          <Text style={s.discret}>{t('compte.tu_as_brillamment_releve_le_defi')}</Text>
+          <View style={s.ligneC}><Text style={s.discret}>{t('compte.badge_obtenu')}</Text><Text style={s.valeur}>{defi.badgeRewardIcon} {defi.badgeRewardName}</Text></View>
+          <View style={s.ligneC}><Text style={s.discret}>{t('compte.bonus_d_experience')}</Text><Text style={s.valeur}>+{defi.xpReward} {t('compte.xp')}</Text></View>
+          <Pressable style={s.bouton} onPress={() => setDefi(null)}><Text style={s.boutonTexte}>{t('compte.continuer_le_crowdsourcing')}</Text></Pressable>
+          <Pressable style={s.bouton2} onPress={() => { setDefi(null); routeur.push('/(tabs)/profil'); }}><Text style={s.boutonTexte}>{t('compte.voir_mon_profil')}</Text></Pressable>
         </View>
       </View>
     </Modal>

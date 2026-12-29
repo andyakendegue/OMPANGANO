@@ -6,6 +6,7 @@
  */
 import { useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, Animated, Easing, Image, Platform, StyleSheet, View } from 'react-native';
+import { useTexte } from './langues';
 
 const FOND = '#170D08';
 const TAILLE = 240;            // largeur de l'image de l'écran natif (app.json, plugin expo-splash-screen)
@@ -23,6 +24,7 @@ const LARGEUR_BARRE = 78;
 const HAUT_MOT = 600;          // le mot « nkala » commence ici dans l'image source
 
 export function SplashAnime({ visible, auRetrait, auPremierAffichage }: { visible: boolean; auRetrait?: () => void; auPremierAffichage?: () => void }) {
+  const t = useTexte();
   const [monte, setMonte] = useState(true);
   const [reduit, setReduit] = useState(false);
   const onde = useRef(new Animated.Value(0)).current;
@@ -56,7 +58,7 @@ export function SplashAnime({ visible, auRetrait, auPremierAffichage }: { visibl
     <Animated.View
       pointerEvents={visible ? 'auto' : 'none'}
       onLayout={auPremierAffichage}
-      accessible accessibilityRole="progressbar" accessibilityLabel="Nkala se prépare"
+      accessible accessibilityRole="progressbar" accessibilityLabel={t('commun.nkala_se_prepare')}
       style={[StyleSheet.absoluteFill, s.fond, { opacity: sortie.interpolate({ inputRange: [0, 1], outputRange: [1, 0] }) }]}>
       <Animated.View style={{ width: TAILLE, height: TAILLE, transform: [{ scale: sortie.interpolate({ inputRange: [0, 1], outputRange: [1, 1.06] }) }] }}>
         {/* le mot « nkala », découpé dans l'image de l'écran natif */}

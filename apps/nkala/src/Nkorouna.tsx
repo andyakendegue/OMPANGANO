@@ -9,6 +9,7 @@ import { Bouton, Carte, Chargement, Ic, Pastille, T } from './kit';
 import { useGlobale } from './Globale';
 import { useTheme } from './Prefs';
 import { PAIEMENT_LOCAL } from './paiementLocal';
+import { useTexte } from './langues';
 
 export const formatNkr = (n: number) => `${n.toLocaleString('fr-FR')} NKR`;
 
@@ -23,6 +24,7 @@ const libelle = (m: MouvementNkr) => {
 };
 
 export function PortefeuilleNkorouna({ portefeuille, erreur }: { portefeuille: PortefeuilleNkr | null; erreur?: boolean }) {
+  const t = useTexte();
   const { c } = useTheme();
   const [ouvert, setOuvert] = useState(false);
   const [registre, setRegistre] = useState<EtatPublicNkr | null>(null);
@@ -34,38 +36,38 @@ export function PortefeuilleNkorouna({ portefeuille, erreur }: { portefeuille: P
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
         <Ic nom="piece" taille={26} couleur={c.accent} />
         <View style={{ flex: 1 }}>
-          <T v="petit">Mes Nkoruna</T>
-          {erreur ? <T v="corps">Solde indisponible (réseau).</T> : !portefeuille ? <Chargement lignes={1} /> : <T v="titre" couleur={c.accent}>{formatNkr(portefeuille.solde)}</T>}
+          <T v="petit">{t('compte.mes_nkoruna')}</T>
+          {erreur ? <T v="corps">{t('compte.solde_indisponible_reseau')}</T> : !portefeuille ? <Chargement lignes={1} /> : <T v="titre" couleur={c.accent}>{formatNkr(portefeuille.solde)}</T>}
         </View>
-        {portefeuille?.gele && <Pastille label="Compte gelé" couleur={c.erreur} fond={c.carte} />}
+        {portefeuille?.gele && <Pastille label={t('compte.compte_gele')} couleur={c.erreur} fond={c.carte} />}
       </View>
-      <T v="petit">{PAIEMENT_LOCAL ? 'Achète des Nkoruna en FCFA (Mobile Money), puis paie ton forfait et les vidéos d\'Igôlani en un toucher.' : 'Paie ton forfait et les vidéos d\'Igôlani en Nkoruna, en un toucher.'}</T>
+      <T v="petit">{PAIEMENT_LOCAL ? t('compte.achete_des_nkoruna_en_fcfa_mobile') : t('compte.paie_ton_forfait_et_les_videos')}</T>
 
       {portefeuille && (
         <Pressable onPress={() => setOuvert(o => !o)} accessibilityRole="button" style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
           <Ic nom={ouvert ? 'fleche_haut' : 'fleche_bas'} taille={16} couleur={c.accent} />
-          <T v="libelle" couleur={c.accent}>{ouvert ? 'Masquer l\'historique' : `Historique (${portefeuille.mouvements.length})`}</T>
+          <T v="libelle" couleur={c.accent}>{ouvert ? t('compte.masquer_l_historique') : t('compte.historique', { length: portefeuille.mouvements.length })}</T>
         </Pressable>
       )}
-      {ouvert && portefeuille && (portefeuille.mouvements.length === 0 ? <T v="petit">Aucun mouvement pour l'instant.</T> :
+      {ouvert && portefeuille && (portefeuille.mouvements.length === 0 ? <T v="petit">{t('compte.aucun_mouvement_pour_l_instant')}</T> :
         portefeuille.mouvements.map(m => (
           <View key={m.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 4, borderBottomWidth: 1, borderBottomColor: c.bord }}>
             <View style={{ flex: 1 }}>
               <T v="corps" numberOfLines={1}>{libelle(m)}</T>
-              <T v="petit">{new Date(m.le).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' })} · empreinte {m.hash.slice(0, 10)}…</T>
+              <T v="petit">{new Date(m.le).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' })} {t('compte.empreinte')} {m.hash.slice(0, 10)}…</T>
             </View>
             <T v="carte" couleur={m.montant > 0 ? c.succes : c.texte}>{m.montant > 0 ? '+' : '−'}{formatNkr(Math.abs(m.montant))}</T>
           </View>)))}
 
       <Pressable onPress={basculerRegistre} accessibilityRole="button" style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
         <Ic nom="bouclier" taille={16} couleur={c.discret} />
-        <T v="petit">Registre public et vérifiable</T>
+        <T v="petit">{t('compte.registre_public_et_verifiable')}</T>
       </Pressable>
       {voirRegistre && (!registre ? <Chargement lignes={1} /> : (
         <View style={{ gap: 4 }}>
-          <T v="petit">En circulation : {formatNkr(registre.enCirculation)} · dépensés : {formatNkr(registre.depenses)}</T>
-          <T v="petit">{registre.chaine.mouvements.toLocaleString('fr-FR')} mouvements, chacun scellé au précédent (empreinte {registre.chaine.derniereEmpreinte.slice(0, 12)}…).</T>
-          <T v="petit">{registre.ancrages[0] ? `Dernier sceau : mouvements ${registre.ancrages[0].de} à ${registre.ancrages[0].jusqua}, ${new Date(registre.ancrages[0].le).toLocaleDateString('fr-FR')}${registre.ancrages[0].transaction ? ` · publié sur ${registre.ancrages[0].reseau}` : ''}.` : 'Aucun sceau publié pour l\'instant.'}</T>
+          <T v="petit">{t('compte.en_circulation')} {formatNkr(registre.enCirculation)} {t('compte.depenses')} {formatNkr(registre.depenses)}</T>
+          <T v="petit">{registre.chaine.mouvements.toLocaleString('fr-FR')} {t('compte.mouvements_chacun_scelle_au_precedent_em')} {registre.chaine.derniereEmpreinte.slice(0, 12)}…).</T>
+          <T v="petit">{registre.ancrages[0] ? t('compte.dernier_sceau_mouvements_a', { de: registre.ancrages[0].de, jusqua: registre.ancrages[0].jusqua, v3: new Date(registre.ancrages[0].le).toLocaleDateString('fr-FR'), v4: registre.ancrages[0].transaction ? ` · publié sur ${registre.ancrages[0].reseau}` : '' }) : t('compte.aucun_sceau_publie_pour_l_instant')}</T>
         </View>))}
     </View></Carte>
   );
@@ -73,6 +75,7 @@ export function PortefeuilleNkorouna({ portefeuille, erreur }: { portefeuille: P
 
 /** Raccourci du profil : solde et accès à la boutique (packs, paiement en NKR, historique). */
 export function CarteNkorounaProfil() {
+  const t = useTexte();
   const { c } = useTheme();
   const { ouvrirBoutique, boutique } = useGlobale();
   const [solde, setSolde] = useState<number | null>(null);
@@ -80,8 +83,8 @@ export function CarteNkorounaProfil() {
   return (
     <Carte><View style={{ padding: 16, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
       <Ic nom="piece" taille={26} couleur={c.accent} />
-      <View style={{ flex: 1 }}><T v="petit">Mes Nkoruna</T><T v="carte" couleur={c.accent}>{solde === null ? '…' : formatNkr(solde)}</T></View>
-      <Bouton label="Boutique" petit large={false} variante="ambre" onPress={ouvrirBoutique} />
+      <View style={{ flex: 1 }}><T v="petit">{t('compte.mes_nkoruna')}</T><T v="carte" couleur={c.accent}>{solde === null ? '…' : formatNkr(solde)}</T></View>
+      <Bouton label={t('compte.boutique')} petit large={false} variante="ambre" onPress={ouvrirBoutique} />
     </View></Carte>
   );
 }

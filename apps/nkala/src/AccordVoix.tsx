@@ -9,10 +9,12 @@ import { useAuth } from './AuthProvider';
 import { CaseAccord, ChampTitre } from './CaseAccord';
 import { DECORS, Essentiel, Etapes, type Etape } from './Etapes';
 import { Bouton, T } from './kit';
+import { useTexte } from './langues';
 
 type Type = 'voix' | 'image';
 
 function Fenetres({ type, fermer }: { type: Type; fermer: () => void }) {
+  const t = useTexte();
   const { profil, appliquerProfil } = useAuth();
   const mineur = estMineur(profil?.birthDate), cle = mineur ? 'parent' : 'adulte';
   const [voix, setVoix] = useState(false);
@@ -31,19 +33,19 @@ function Fenetres({ type, fermer }: { type: Type; fermer: () => void }) {
   const etapes: Etape[] = [
     {
       cle: 'accord', images: type === 'voix' ? ['voix'] : ['bonjour'], couleurs: DECORS.fleur,
-      titre: type === 'voix' ? (mineur ? 'Sa voix compte' : 'Ta voix compte') : (mineur ? 'Son image' : 'Ton image'),
-      texte: mineur ? 'Cette page est à remplir par le parent.' : undefined,
+      titre: type === 'voix' ? (mineur ? t('accords.sa_voix_compte') : t('accords.ta_voix_compte')) : (mineur ? t('accords.son_image') : t('accords.ton_image')),
+      texte: mineur ? t('accords.cette_page_est_a_remplir_par') : undefined,
       contenu: <View style={{ gap: 14 }}>
-        {type === 'voix' && <Essentiel couleur={DECORS.fleur[1]} lignes={[['micro', 'Un correcteur écoute et dit si c\'est juste'], ['bouclier', 'Jamais vendue, jamais utilisée pour reconnaître quelqu\'un'], ['reglages', 'Tu peux retirer cet accord dans Moi, puis Compte et données']]} />}
+        {type === 'voix' && <Essentiel couleur={DECORS.fleur[1]} lignes={[['micro', t('accords.un_correcteur_ecoute_et_dit_si')], ['bouclier', t('accords.jamais_vendue_jamais_utilisee_pour_recon')], ['reglages', t('accords.tu_peux_retirer_cet_accord_dans')]]} />}
         {type === 'voix' && <CaseAccord texte={TEXTES_ACCORDS.voix[cle]} coche={voix} onChange={setVoix} obligatoire />}
         {!profil?.consentImageUsage && <CaseAccord texte={TEXTES_ACCORDS.image[cle]} coche={image} onChange={setImage} obligatoire={type === 'image'} />}
       </View>,
       verifier: () => ((type === 'voix' ? voix : image) ? null : type === 'voix' ? 'Coche l\'accord pour enregistrer, ou ferme cette fenêtre.' : 'Coche l\'accord, ou ferme cette fenêtre.'),
     },
     {
-      cle: 'signature', images: ['crayon'], couleurs: DECORS.soleil, titre: 'Signe, et c\'est prêt !', texte: mineur ? 'Le parent écrit son nom.' : 'Écris ton nom pour confirmer.',
-      contenu: <ChampTitre label={mineur ? 'Signature : le parent écrit son nom' : 'Signature : écris ton nom'} valeur={signature} onChange={setSignature} auto="words" maxLength={200} />,
-      verifier: () => (signature.trim().length >= 2 ? null : 'Écris le nom pour signer.'), bouton: 'J\'accepte',
+      cle: 'signature', images: ['crayon'], couleurs: DECORS.soleil, titre: t('accords.signe_et_c_est_pret'), texte: mineur ? t('accords.le_parent_ecrit_son_nom') : t('accords.ecris_ton_nom_pour_confirmer'),
+      contenu: <ChampTitre label={mineur ? t('accords.signature_le_parent_ecrit_son_nom') : t('accords.signature_ecris_ton_nom')} valeur={signature} onChange={setSignature} auto="words" maxLength={200} />,
+      verifier: () => (signature.trim().length >= 2 ? null : 'Écris le nom pour signer.'), bouton: t('accords.j_accepte'),
     },
   ];
   return <Etapes etapes={etapes} onFin={valider} onQuitter={fermer} quitter="Fermer" charge={occupe} erreur={erreur} />;
@@ -51,10 +53,11 @@ function Fenetres({ type, fermer }: { type: Type; fermer: () => void }) {
 
 /** Bouton qui ouvre l'accord. N'affiche rien sans compte ; si l'inscription n'est pas complète, dit où la compléter. */
 export function BoutonAccordVoix({ label, type = 'voix', surAccord }: { label: string; type?: Type; surAccord?: () => void }) {
+  const t = useTexte();
   const { profil } = useAuth();
   const [ouvert, setOuvert] = useState(false);
   if (!profil) return null;
-  if (!accordsAJour(profil) || accordParentRequis(profil)) return <T v="petit">Complète d'abord tes accords : Moi, puis Compte et données, puis « Revoir mes accords ».</T>;
+  if (!accordsAJour(profil) || accordParentRequis(profil)) return <T v="petit">{t('accords.complete_d_abord_tes_accords_moi')}</T>;
   const fermer = () => { setOuvert(false); surAccord?.(); };
   return <>
     <Bouton petit large={false} label={label} icone={type === 'voix' ? 'micro' : undefined} variante="fantome" onPress={() => setOuvert(true)} />

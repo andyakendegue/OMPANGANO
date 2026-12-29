@@ -6,11 +6,13 @@ import { catalogue } from './catalogue';
 import { listerFile, rejouerFile } from './fileAttente';
 import { EcranModal } from './ui';
 import { couleurs, stylesDyn } from './theme';
+import { useTexte } from './langues';
 
 type Bandeau = { type: 'error' | 'success'; text: string } | null;
 
 /** Mode hors-ligne et synchronisation : pack complet du catalogue sur l'appareil, file d'attente des contributions. */
 export function HorsLigneModale({ visible, onClose, onChange }: { visible: boolean; onClose: () => void; onChange?: () => void }) {
+  const t = useTexte();
   const [enLigne, setEnLigne] = useState(true);
   const [nb, setNb] = useState(0);
   const [file, setFile] = useState<{ id: string; texte: string; avecVoix: boolean; date: string }[]>([]);
@@ -43,39 +45,39 @@ export function HorsLigneModale({ visible, onClose, onChange }: { visible: boole
   const vider = async () => { await catalogue.vider(); setConfirmerVidage(false); await charger(); onChange?.(); setBandeau({ type: 'success', text: 'Le pack hors-ligne a été vidé.' }); };
 
   return (
-    <EcranModal visible={visible} titre="Mode Hors-Ligne & Synchronisation" sousTitre="Contribuez sans interruption, même sans réseau" onClose={onClose}>
+    <EcranModal visible={visible} titre={t('horsligne.mode_hors_ligne_synchronisation')} sousTitre={t('horsligne.contribuez_sans_interruption_meme_sans_r')} onClose={onClose}>
       {bandeau && <Text style={bandeau.type === 'success' ? s.ok : s.erreur}>{bandeau.text}</Text>}
-      <Text style={enLigne ? s.ok : s.erreur}>{enLigne ? 'Connexion active (Synchronisation automatique activée)' : 'Mode Hors-ligne (Toutes vos actions sont sauvegardées localement)'}</Text>
+      <Text style={enLigne ? s.ok : s.erreur}>{enLigne ? t('horsligne.connexion_active_synchronisation_automat') : t('horsligne.mode_hors_ligne_toutes_vos_actions')}</Text>
 
       <View style={s.carte}>
-        <Text style={s.titre}>Pack Nkala Local  {nb > 0 ? 'Téléchargé & Actif' : 'Cache automatique actif'}</Text>
-        <Text style={s.texte}>Téléchargez l’intégralité des expressions, images et prononciations dans la mémoire de votre appareil. Vous pourrez naviguer, ajouter des favoris, valider et enregistrer vos audios au village ou en mode avion.</Text>
-        <Text style={s.discret}>Contenu : {nb.toLocaleString('fr-FR')} phrases</Text>
-        {progres !== null && <Text style={s.texte}>Téléchargement… {progres}%</Text>}
+        <Text style={s.titre}>{t('horsligne.pack_nkala_local')} {nb > 0 ? t('horsligne.telecharge_actif') : t('horsligne.cache_automatique_actif')}</Text>
+        <Text style={s.texte}>{t('horsligne.telechargez_l_integralite_des_expression')}</Text>
+        <Text style={s.discret}>{t('horsligne.contenu')} {nb.toLocaleString('fr-FR')} phrases</Text>
+        {progres !== null && <Text style={s.texte}>{t('horsligne.telechargement')} {progres}%</Text>}
         <Pressable style={[s.bouton, occupe && { opacity: 0.6 }]} onPress={telecharger} disabled={occupe}>
-          {occupe && progres !== null ? <ActivityIndicator color="#fff" /> : <Text style={s.boutonTexte}>{nb > 0 ? 'Mettre à jour le pack hors-ligne' : 'Télécharger le pack complet (Phrases & Images)'}</Text>}
+          {occupe && progres !== null ? <ActivityIndicator color="#fff" /> : <Text style={s.boutonTexte}>{nb > 0 ? t('horsligne.mettre_a_jour_le_pack_hors') : t('horsligne.telecharger_le_pack_complet_phrases_imag')}</Text>}
         </Pressable>
         {confirmerVidage ? (
           <View style={{ gap: 8 }}>
-            <Text style={s.texte}>Vider le cache hors-ligne ?</Text>
+            <Text style={s.texte}>{t('horsligne.vider_le_cache_hors_ligne')}</Text>
             <View style={s.ligne}>
-              <Pressable style={[s.bouton, { flex: 1, backgroundColor: '#991b1b' }]} onPress={vider}><Text style={s.boutonTexte}>Confirmer</Text></Pressable>
-              <Pressable style={[s.bouton2, { flex: 1 }]} onPress={() => setConfirmerVidage(false)}><Text style={s.boutonTexte}>Annuler</Text></Pressable>
+              <Pressable style={[s.bouton, { flex: 1, backgroundColor: '#991b1b' }]} onPress={vider}><Text style={s.boutonTexte}>{t('horsligne.confirmer')}</Text></Pressable>
+              <Pressable style={[s.bouton2, { flex: 1 }]} onPress={() => setConfirmerVidage(false)}><Text style={s.boutonTexte}>{t('horsligne.annuler')}</Text></Pressable>
             </View>
           </View>
-        ) : nb > 0 && <Pressable onPress={() => setConfirmerVidage(true)}><Text style={s.danger}>Vider le cache hors-ligne</Text></Pressable>}
+        ) : nb > 0 && <Pressable onPress={() => setConfirmerVidage(true)}><Text style={s.danger}>{t('horsligne.vider_le_cache_hors_ligne_2')}</Text></Pressable>}
       </View>
 
       <View style={s.carte}>
-        <Text style={s.titre}>File d'Attente de Synchronisation  {file.length} en attente</Text>
-        {file.length === 0 && <Text style={s.texte}>Aucune donnée en attente. Toutes vos contributions, favoris, validations et points XP sont synchronisés.</Text>}
+        <Text style={s.titre}>{t('horsligne.file_d_attente_de_synchronisation')} {file.length} {t('horsligne.en_attente')}</Text>
+        {file.length === 0 && <Text style={s.texte}>{t('horsligne.aucune_donnee_en_attente_toutes_vos')}</Text>}
         {file.map(f => (
           <View key={f.id} style={s.element}>
             <Text style={s.texte} numberOfLines={1}>{f.texte}</Text>
-            <Text style={s.discret}>{f.avecVoix ? 'avec voix · ' : ''}{new Date(f.date).toLocaleString('fr-FR')}</Text>
+            <Text style={s.discret}>{f.avecVoix ? t('horsligne.avec_voix') : ''}{new Date(f.date).toLocaleString('fr-FR')}</Text>
           </View>
         ))}
-        <Pressable style={[s.bouton, occupe && { opacity: 0.6 }]} onPress={synchroniser} disabled={occupe}><Text style={s.boutonTexte}>Synchroniser automatiquement maintenant</Text></Pressable>
+        <Pressable style={[s.bouton, occupe && { opacity: 0.6 }]} onPress={synchroniser} disabled={occupe}><Text style={s.boutonTexte}>{t('horsligne.synchroniser_automatiquement_maintenant')}</Text></Pressable>
       </View>
     </EcranModal>
   );

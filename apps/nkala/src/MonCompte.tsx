@@ -12,10 +12,12 @@ import { partagerFichier } from './partage';
 import { Bouton } from './kit';
 import { MesReleves } from './MesReleves';
 import { couleurs } from './theme';
+import { useTexte, t as tr } from './langues';
 
-const message = (m: string) => (Platform.OS === 'web' ? (globalThis as any).alert?.(m) : Alert.alert('Nkala', m));
+const message = (m: string) => (Platform.OS === 'web' ? (globalThis as any).alert?.(m) : Alert.alert(tr('compte.nkala'), m));
 
 export function MonCompte() {
+  const t = useTexte();
   const { deconnexion } = useAuth();
   const s = styles();
   const [charge, setCharge] = useState<'' | 'export' | 'sessions' | 'suppression'>('');
@@ -57,29 +59,29 @@ export function MonCompte() {
     <>
     <MesReleves />
     <View style={s.carte}>
-      <Text style={s.titre}>Mes données et mon compte</Text>
-      <Text style={s.discret}>Vous pouvez à tout moment récupérer une copie de vos données ou supprimer votre compte.</Text>
-      <Bouton label="Télécharger mes données" icone="download-outline" variante="fantome" charge={charge === 'export'} onPress={exporter} />
-      <Bouton label="Déconnecter tous mes appareils" icone="log-out-outline" variante="fantome" charge={charge === 'sessions'} onPress={deconnecterPartout} />
+      <Text style={s.titre}>{t('compte.mes_donnees_et_mon_compte')}</Text>
+      <Text style={s.discret}>{t('compte.vous_pouvez_a_tout_moment_recuperer')}</Text>
+      <Bouton label={t('compte.telecharger_mes_donnees')} icone="download-outline" variante="fantome" charge={charge === 'export'} onPress={exporter} />
+      <Bouton label={t('compte.deconnecter_tous_mes_appareils')} icone="log-out-outline" variante="fantome" charge={charge === 'sessions'} onPress={deconnecterPartout} />
       <Pressable accessibilityRole="button" onPress={() => { setSaisie(''); setSoldeNkr(null); setOuvert(true); }} style={s.lienDanger}>
-        <Text style={s.danger}>Supprimer mon compte</Text>
+        <Text style={s.danger}>{t('compte.supprimer_mon_compte')}</Text>
       </Pressable>
 
       <Modal visible={ouvert} animationType="slide" transparent onRequestClose={() => setOuvert(false)}>
         <View style={s.fond}>
           <ScrollView contentContainerStyle={s.boite}>
-            <Text style={s.titre}>Supprimer définitivement mon compte</Text>
-            <Text style={s.texte}>Seront effacés : votre profil, votre e-mail et votre numéro, votre progression, vos scores, vos discussions avec Kak'Igonjo, vos certificats et vos accès payants en cours.</Text>
-            <Text style={s.texte}>Les phrases que vous avez proposées restent dans le corpus, sans votre nom. Les paiements sont gardés 10 ans (obligation comptable), sans lien avec un profil.</Text>
+            <Text style={s.titre}>{t('compte.supprimer_definitivement_mon_compte')}</Text>
+            <Text style={s.texte}>{t('compte.seront_effaces_votre_profil_votre_e')}</Text>
+            <Text style={s.texte}>{t('compte.les_phrases_que_vous_avez_proposees')}</Text>
             <View style={s.ligne}>
-              <Switch value={garderVoix} onValueChange={setGarderVoix} accessibilityLabel="Laisser mes enregistrements au corpus, anonymes" />
-              <Text style={[s.texte, { flex: 1 }]}>Laisser mes enregistrements de voix au corpus, de façon anonyme (sinon ils sont effacés).</Text>
+              <Switch value={garderVoix} onValueChange={setGarderVoix} accessibilityLabel={t('compte.laisser_mes_enregistrements_au_corpus_an')} />
+              <Text style={[s.texte, { flex: 1 }]}>{t('compte.laisser_mes_enregistrements_de_voix_au')}</Text>
             </View>
-            {soldeNkr && <Text style={s.danger}>{soldeNkr} En confirmant à nouveau, vous renoncez à ce solde.</Text>}
-            <Text style={s.texte}>Pour confirmer, écrivez SUPPRIMER :</Text>
-            <TextInput value={saisie} onChangeText={setSaisie} autoCapitalize="characters" autoCorrect={false} accessibilityLabel="Écrire SUPPRIMER pour confirmer" style={s.champ} placeholder="SUPPRIMER" placeholderTextColor="#8a7a70" />
-            <Bouton label="Supprimer mon compte" desactive={saisie.trim().toUpperCase() !== 'SUPPRIMER'} charge={charge === 'suppression'} onPress={supprimer} />
-            <Bouton label="Annuler" variante="fantome" onPress={() => setOuvert(false)} />
+            {soldeNkr && <Text style={s.danger}>{soldeNkr} {t('compte.en_confirmant_a_nouveau_vous_renoncez')}</Text>}
+            <Text style={s.texte}>{t('compte.pour_confirmer_ecrivez_supprimer')}</Text>
+            <TextInput value={saisie} onChangeText={setSaisie} autoCapitalize="characters" autoCorrect={false} accessibilityLabel={t('compte.ecrire_supprimer_pour_confirmer')} style={s.champ} placeholder={t('compte.supprimer_2')} placeholderTextColor="#8a7a70" />
+            <Bouton label={t('compte.supprimer_mon_compte')} desactive={saisie.trim().toUpperCase() !== 'SUPPRIMER'} charge={charge === 'suppression'} onPress={supprimer} />
+            <Bouton label={t('compte.annuler')} variante="fantome" onPress={() => setOuvert(false)} />
           </ScrollView>
         </View>
       </Modal>
