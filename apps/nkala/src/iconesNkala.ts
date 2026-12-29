@@ -47,6 +47,14 @@ export const ICONES_NKALA: Record<string, { d: string; p: string }> = {
   ecoles: { d: 'M12 7c-2-1.6-5-2-8.5-2v13c3.5 0 6.5.400 8.5 2 2-1.6 5-2 8.5-2V5c-3.5 0-6.5.400-8.5 2ZM12 7v13M6.5 9.2c1 .1 1.9.3 2.7.6M6.5 13c1 .1 1.9.3 2.7.6', p: rond(16.3, 11.4, 1.6) },
   // Fronton à colonnes
   administration: { d: 'M3.5 10 12 3.8l8.5 6.2ZM6.5 13v4.2M12 13v4.2M17.5 13v4.2M3.5 20.5h17', p: rond(12, 7.7, 1.1) },
+  // Bâtiment officiel et son drapeau
+  ministeres: { d: 'M4.5 20.5V12.5h15v8M3 20.5h18M12 12.5V3.5h5.5l-1.5 2 1.5 2H12M8 15.5v2M16 15.5v2', p: rond(12, 16.7, 1.6) },
+  // Bouclier
+  securite: { d: 'M12 3.2l7.5 2.8v5.5c0 4.5-3 7.7-7.5 9.3-4.5-1.6-7.5-4.8-7.5-9.3V6ZM8.5 15.3a3.6 3.6 0 0 1 7 0', p: rond(12, 9.5, 1.8) },
+  // Balance
+  justice: { d: 'M12 6v14.5M8 20.5h8M5 7.5h14M5 7.5l-2.5 6.5h5ZM19 7.5l-2.5 6.5h5ZM2.5 14a2.5 2.5 0 0 0 5 0M16.5 14a2.5 2.5 0 0 0 5 0', p: rond(12, 4.3, 1.5) },
+  // Usine et ses toits en dents de scie
+  entreprises: { d: 'M3.5 20.5V12.5l5-3.5v3.5l5-3.5v3.5h2.2L16.5 4h2.5l1.5 8.5v8ZM7.5 16.8h2M14.5 16.8h2', p: rond(12, 16.8, 1.4) },
   // Porte-documents
   services: { d: 'M5 8h14a1.5 1.5 0 0 1 1.5 1.5v9A1.5 1.5 0 0 1 19 20H5a1.5 1.5 0 0 1-1.5-1.5v-9A1.5 1.5 0 0 1 5 8ZM9 8V5.8A1.5 1.5 0 0 1 10.5 4.3h3A1.5 1.5 0 0 1 15 5.8V8M3.5 13.2h4.8M15.7 13.2h4.8', p: rond(12, 13.2, 1.7) },
   // Lit

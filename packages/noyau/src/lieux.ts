@@ -25,6 +25,17 @@ export interface PropositionLieu {
   /** Chemin de la photo dans le stockage : annonces/{uid}/{brouillonId}/{fichier}. */
   photo?: string;
 }
+/** Services de l'État : ni boutique, ni reprise par un particulier. */
+const SERVICES_PUBLICS = new Set(['administration', 'ministeres', 'securite', 'justice']);
+export const estServicePublic = (categorie?: string) => SERVICES_PUBLICS.has(categorie ?? '');
+/**
+ * Police, gendarmerie, secours : adresse et contact du public seulement, aucune photo. Le Code pénal (loi 042/2018, version du 30 juin
+ * 2020, art. 65, 6°) punit dessins, photos et relevés topographiques autour des établissements militaires dans les zones interdites, et la gendarmerie est une force militaire.
+ */
+export const sansPhoto = (categorie?: string) => categorie === 'securite';
+/** Camps, bases et casernes militaires : jamais dans l'annuaire. */
+export const estSiteMilitaire = (nom: string) => /\b(camp|caserne|base|garnison|zone|depot) (militaire|aerienne|navale|de l armee|des armees)|garde republicaine|\bgarnison\b/
+  .test(nom.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' '));
 const LIMITES: [keyof PropositionLieu, number][] = [['description', 1500], ['adresse', 200], ['quartier', 120], ['ville', 80], ['horaires', 120]];
 const RE_ID = /^[A-Za-z0-9_.-]{1,80}$/;
 const texte = (v: unknown, max: number) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
@@ -38,6 +49,8 @@ export function validerPropositionLieu(x: unknown, uid: string): { ok: true; lie
   if (nom.length < 2) e.push('Nom du lieu : obligatoire.');
   const categorie_id = typeof o.categorie_id === 'string' && RE_ID.test(o.categorie_id) ? o.categorie_id : '';
   if (!categorie_id) e.push('Catégorie : choisissez-en une.');
+  if ((estServicePublic(categorie_id) || categorie_id === 'autres') && estSiteMilitaire(nom)) e.push('Les sites militaires ne sont pas publiés dans l\'annuaire.');
+  if (o.photo !== undefined && sansPhoto(categorie_id)) e.push('Pas de photo pour la police, la gendarmerie et les secours : retirez-la.');
   const la = o.latitude, lo = o.longitude;
   const position = typeof la === 'number' && typeof lo === 'number' && Number.isFinite(la) && Number.isFinite(lo) && Math.abs(la) <= 90 && Math.abs(lo) <= 180;
   if (!position) e.push('Emplacement : placez le lieu sur la carte.');

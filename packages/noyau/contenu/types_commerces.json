@@ -123,6 +123,50 @@
   "publie": true
  },
  {
+  "id": "centre-d-imagerie",
+  "categorie_id": "sante",
+  "titre": "Centre d'imagerie médicale",
+  "synonymes": [
+   "radio",
+   "scanner",
+   "échographie"
+  ],
+  "ordre": 112,
+  "publie": true
+ },
+ {
+  "id": "don-du-sang",
+  "categorie_id": "sante",
+  "titre": "Centre de transfusion sanguine",
+  "synonymes": [
+   "don du sang",
+   "banque de sang"
+  ],
+  "ordre": 113,
+  "publie": true
+ },
+ {
+  "id": "psychologue",
+  "categorie_id": "sante",
+  "titre": "Psychologue",
+  "synonymes": [
+   "soutien",
+   "thérapie"
+  ],
+  "ordre": 114,
+  "publie": true
+ },
+ {
+  "id": "morgue",
+  "categorie_id": "sante",
+  "titre": "Morgue et maison funéraire",
+  "synonymes": [
+   "chambre mortuaire"
+  ],
+  "ordre": 115,
+  "publie": true
+ },
+ {
   "id": "pharmacie",
   "categorie_id": "pharmacie",
   "titre": "Pharmacie",
@@ -1007,6 +1051,16 @@
   "publie": true
  },
  {
+  "id": "controle-technique",
+  "categorie_id": "auto",
+  "titre": "Contrôle technique",
+  "synonymes": [
+   "visite technique"
+  ],
+  "ordre": 716,
+  "publie": true
+ },
+ {
   "id": "reparateur-de-telephones",
   "categorie_id": "telephonie",
   "titre": "Réparateur de téléphones",
@@ -1880,6 +1934,17 @@
   "publie": true
  },
  {
+  "id": "laverie-automatique",
+  "categorie_id": "maison",
+  "titre": "Laverie automatique",
+  "synonymes": [
+   "linge",
+   "machine à laver"
+  ],
+  "ordre": 1314,
+  "publie": true
+ },
+ {
   "id": "station-de-taxis",
   "categorie_id": "taxis",
   "titre": "Station de taxis",
@@ -2017,6 +2082,51 @@
    "garde de voiture"
   ],
   "ordre": 1412,
+  "publie": true
+ },
+ {
+  "id": "arret-de-bus",
+  "categorie_id": "taxis",
+  "titre": "Arrêt de bus",
+  "synonymes": [
+   "station",
+   "transport en commun"
+  ],
+  "ordre": 1413,
+  "publie": true
+ },
+ {
+  "id": "compagnie-aerienne",
+  "categorie_id": "taxis",
+  "titre": "Compagnie aérienne, agence",
+  "synonymes": [
+   "billet",
+   "avion"
+  ],
+  "ordre": 1414,
+  "publie": true
+ },
+ {
+  "id": "compagnie-de-transport",
+  "categorie_id": "taxis",
+  "titre": "Compagnie de transport",
+  "synonymes": [
+   "bus",
+   "car",
+   "voyageurs",
+   "bateau"
+  ],
+  "ordre": 1415,
+  "publie": true
+ },
+ {
+  "id": "peage-et-pesage",
+  "categorie_id": "taxis",
+  "titre": "Péage et pesage",
+  "synonymes": [
+   "route"
+  ],
+  "ordre": 1416,
   "publie": true
  },
  {
@@ -2440,6 +2550,49 @@
   "publie": true
  },
  {
+  "id": "ecole-specialisee",
+  "categorie_id": "ecoles",
+  "titre": "École spécialisée",
+  "synonymes": [
+   "handicap",
+   "sourds"
+  ],
+  "ordre": 1810,
+  "publie": true
+ },
+ {
+  "id": "foyer-d-etudiants",
+  "categorie_id": "ecoles",
+  "titre": "Foyer et cité universitaire",
+  "synonymes": [
+   "internat",
+   "campus"
+  ],
+  "ordre": 1811,
+  "publie": true
+ },
+ {
+  "id": "centre-de-recherche",
+  "categorie_id": "ecoles",
+  "titre": "Centre de recherche",
+  "synonymes": [
+   "laboratoire",
+   "institut"
+  ],
+  "ordre": 1812,
+  "publie": true
+ },
+ {
+  "id": "archives",
+  "categorie_id": "ecoles",
+  "titre": "Archives",
+  "synonymes": [
+   "documentation"
+  ],
+  "ordre": 1813,
+  "publie": true
+ },
+ {
   "id": "mairie",
   "categorie_id": "administration",
   "titre": "Mairie",
@@ -2459,39 +2612,6 @@
    "province"
   ],
   "ordre": 1902,
-  "publie": true
- },
- {
-  "id": "police-et-gendarmerie",
-  "categorie_id": "administration",
-  "titre": "Police et gendarmerie",
-  "synonymes": [
-   "commissariat",
-   "plainte"
-  ],
-  "ordre": 1903,
-  "publie": true
- },
- {
-  "id": "sapeurs-pompiers",
-  "categorie_id": "administration",
-  "titre": "Sapeurs-pompiers",
-  "synonymes": [
-   "incendie",
-   "secours"
-  ],
-  "ordre": 1904,
-  "publie": true
- },
- {
-  "id": "tribunal",
-  "categorie_id": "administration",
-  "titre": "Tribunal",
-  "synonymes": [
-   "justice",
-   "casier judiciaire"
-  ],
-  "ordre": 1905,
   "publie": true
  },
  {
@@ -2547,6 +2667,580 @@
    "passeport"
   ],
   "ordre": 1910,
+  "publie": true
+ },
+ {
+  "id": "gouvernorat",
+  "categorie_id": "administration",
+  "titre": "Gouvernorat",
+  "synonymes": [
+   "province",
+   "gouverneur"
+  ],
+  "ordre": 1911,
+  "publie": true
+ },
+ {
+  "id": "sous-prefecture",
+  "categorie_id": "administration",
+  "titre": "Sous-préfecture",
+  "synonymes": [
+   "district"
+  ],
+  "ordre": 1912,
+  "publie": true
+ },
+ {
+  "id": "conseil-departemental",
+  "categorie_id": "administration",
+  "titre": "Conseil départemental",
+  "synonymes": [
+   "département"
+  ],
+  "ordre": 1913,
+  "publie": true
+ },
+ {
+  "id": "quartier-et-chefferie",
+  "categorie_id": "administration",
+  "titre": "Chef de quartier",
+  "synonymes": [
+   "chefferie",
+   "certificat de résidence"
+  ],
+  "ordre": 1914,
+  "publie": true
+ },
+ {
+  "id": "caisse-nationale-de-securite-sociale",
+  "categorie_id": "administration",
+  "titre": "Caisse de sécurité sociale",
+  "synonymes": [
+   "CNSS",
+   "retraite",
+   "cotisation",
+   "prestations familiales"
+  ],
+  "ordre": 1915,
+  "publie": true
+ },
+ {
+  "id": "caisse-d-assurance-maladie",
+  "categorie_id": "administration",
+  "titre": "Caisse d'assurance maladie",
+  "synonymes": [
+   "CNAMGS",
+   "carte",
+   "assurance"
+  ],
+  "ordre": 1916,
+  "publie": true
+ },
+ {
+  "id": "passeports-et-immigration",
+  "categorie_id": "administration",
+  "titre": "Passeports et immigration",
+  "synonymes": [
+   "DGDI",
+   "passeport",
+   "carte de séjour",
+   "visa"
+  ],
+  "ordre": 1917,
+  "publie": true
+ },
+ {
+  "id": "douane",
+  "categorie_id": "administration",
+  "titre": "Douane",
+  "synonymes": [
+   "dédouanement",
+   "import"
+  ],
+  "ordre": 1918,
+  "publie": true
+ },
+ {
+  "id": "cadastre-et-foncier",
+  "categorie_id": "administration",
+  "titre": "Cadastre et titres fonciers",
+  "synonymes": [
+   "terrain",
+   "titre foncier",
+   "topographie"
+  ],
+  "ordre": 1919,
+  "publie": true
+ },
+ {
+  "id": "permis-et-cartes-grises",
+  "categorie_id": "administration",
+  "titre": "Permis de conduire et cartes grises",
+  "synonymes": [
+   "transports terrestres",
+   "immatriculation"
+  ],
+  "ordre": 1920,
+  "publie": true
+ },
+ {
+  "id": "service-de-l-emploi",
+  "categorie_id": "administration",
+  "titre": "Service public de l'emploi",
+  "synonymes": [
+   "emploi",
+   "chômage"
+  ],
+  "ordre": 1921,
+  "publie": true
+ },
+ {
+  "id": "centre-social",
+  "categorie_id": "administration",
+  "titre": "Centre social",
+  "synonymes": [
+   "aide sociale",
+   "affaires sociales"
+  ],
+  "ordre": 1922,
+  "publie": true
+ },
+ {
+  "id": "chambre-de-commerce",
+  "categorie_id": "administration",
+  "titre": "Chambre de commerce",
+  "synonymes": [
+   "entreprise",
+   "formalités"
+  ],
+  "ordre": 1923,
+  "publie": true
+ },
+ {
+  "id": "autre-administration",
+  "categorie_id": "administration",
+  "titre": "Autre administration",
+  "synonymes": [
+   "service public",
+   "bureau",
+   "administration"
+  ],
+  "ordre": 1924,
+  "publie": true
+ },
+ {
+  "id": "ministere",
+  "categorie_id": "ministeres",
+  "titre": "Ministère",
+  "synonymes": [
+   "ministre",
+   "cabinet",
+   "secrétariat général"
+  ],
+  "ordre": 2001,
+  "publie": true
+ },
+ {
+  "id": "direction-generale",
+  "categorie_id": "ministeres",
+  "titre": "Direction générale",
+  "synonymes": [
+   "DG",
+   "direction"
+  ],
+  "ordre": 2002,
+  "publie": true
+ },
+ {
+  "id": "direction-provinciale",
+  "categorie_id": "ministeres",
+  "titre": "Direction provinciale",
+  "synonymes": [
+   "délégation",
+   "service provincial"
+  ],
+  "ordre": 2003,
+  "publie": true
+ },
+ {
+  "id": "agence-publique",
+  "categorie_id": "ministeres",
+  "titre": "Agence publique",
+  "synonymes": [
+   "agence nationale",
+   "établissement public"
+  ],
+  "ordre": 2004,
+  "publie": true
+ },
+ {
+  "id": "assemblee-et-senat",
+  "categorie_id": "ministeres",
+  "titre": "Assemblée nationale et Sénat",
+  "synonymes": [
+   "parlement",
+   "député",
+   "sénateur"
+  ],
+  "ordre": 2005,
+  "publie": true
+ },
+ {
+  "id": "autorite-et-conseil",
+  "categorie_id": "ministeres",
+  "titre": "Autorité et conseil national",
+  "synonymes": [
+   "haute autorité",
+   "commission",
+   "régulation"
+  ],
+  "ordre": 2006,
+  "publie": true
+ },
+ {
+  "id": "commissariat-de-police",
+  "categorie_id": "securite",
+  "titre": "Commissariat de police",
+  "synonymes": [
+   "police",
+   "plainte",
+   "caserne",
+   "déclaration de perte"
+  ],
+  "ordre": 2101,
+  "publie": true
+ },
+ {
+  "id": "poste-de-police",
+  "categorie_id": "securite",
+  "titre": "Poste de police",
+  "synonymes": [
+   "police",
+   "plainte"
+  ],
+  "ordre": 2102,
+  "publie": true
+ },
+ {
+  "id": "brigade-de-gendarmerie",
+  "categorie_id": "securite",
+  "titre": "Brigade de gendarmerie",
+  "synonymes": [
+   "gendarmerie",
+   "gendarme",
+   "plainte",
+   "caserne"
+  ],
+  "ordre": 2103,
+  "publie": true
+ },
+ {
+  "id": "police-judiciaire",
+  "categorie_id": "securite",
+  "titre": "Police judiciaire",
+  "synonymes": [
+   "police",
+   "enquête",
+   "plainte"
+  ],
+  "ordre": 2104,
+  "publie": true
+ },
+ {
+  "id": "sapeurs-pompiers",
+  "categorie_id": "securite",
+  "titre": "Sapeurs-pompiers",
+  "synonymes": [
+   "incendie",
+   "secours",
+   "caserne",
+   "urgence"
+  ],
+  "ordre": 2105,
+  "publie": true
+ },
+ {
+  "id": "tribunal",
+  "categorie_id": "justice",
+  "titre": "Tribunal",
+  "synonymes": [
+   "justice",
+   "casier judiciaire",
+   "palais de justice"
+  ],
+  "ordre": 2201,
+  "publie": true
+ },
+ {
+  "id": "cour-d-appel",
+  "categorie_id": "justice",
+  "titre": "Cour d'appel",
+  "synonymes": [
+   "appel",
+   "justice"
+  ],
+  "ordre": 2202,
+  "publie": true
+ },
+ {
+  "id": "haute-juridiction",
+  "categorie_id": "justice",
+  "titre": "Haute juridiction",
+  "synonymes": [
+   "cour de cassation",
+   "conseil d'État",
+   "cour des comptes",
+   "cour constitutionnelle"
+  ],
+  "ordre": 2203,
+  "publie": true
+ },
+ {
+  "id": "greffe",
+  "categorie_id": "justice",
+  "titre": "Greffe",
+  "synonymes": [
+   "registre du commerce",
+   "casier judiciaire",
+   "nationalité"
+  ],
+  "ordre": 2204,
+  "publie": true
+ },
+ {
+  "id": "siege-d-entreprise",
+  "categorie_id": "entreprises",
+  "titre": "Siège d'entreprise",
+  "synonymes": [
+   "société",
+   "bureau",
+   "entreprise",
+   "SARL",
+   "filiale"
+  ],
+  "ordre": 2301,
+  "publie": true
+ },
+ {
+  "id": "immeuble-de-bureaux",
+  "categorie_id": "entreprises",
+  "titre": "Immeuble de bureaux",
+  "synonymes": [
+   "tour",
+   "bureaux"
+  ],
+  "ordre": 2302,
+  "publie": true
+ },
+ {
+  "id": "zone-industrielle",
+  "categorie_id": "entreprises",
+  "titre": "Zone industrielle ou d'activités",
+  "synonymes": [
+   "zone économique",
+   "parc industriel"
+  ],
+  "ordre": 2303,
+  "publie": true
+ },
+ {
+  "id": "usine-et-fabrique",
+  "categorie_id": "entreprises",
+  "titre": "Usine et fabrique",
+  "synonymes": [
+   "industrie",
+   "production",
+   "manufacture",
+   "atelier"
+  ],
+  "ordre": 2304,
+  "publie": true
+ },
+ {
+  "id": "societe-petroliere-et-gaziere",
+  "categorie_id": "entreprises",
+  "titre": "Société pétrolière et gazière",
+  "synonymes": [
+   "pétrole",
+   "raffinerie",
+   "hydrocarbures"
+  ],
+  "ordre": 2305,
+  "publie": true
+ },
+ {
+  "id": "services-petroliers",
+  "categorie_id": "entreprises",
+  "titre": "Services pétroliers",
+  "synonymes": [
+   "parapétrolier",
+   "sous-traitant",
+   "base pétrolière"
+  ],
+  "ordre": 2306,
+  "publie": true
+ },
+ {
+  "id": "mine-et-carriere",
+  "categorie_id": "entreprises",
+  "titre": "Mine et carrière",
+  "synonymes": [
+   "manganèse",
+   "or",
+   "minerai"
+  ],
+  "ordre": 2307,
+  "publie": true
+ },
+ {
+  "id": "exploitation-forestiere",
+  "categorie_id": "entreprises",
+  "titre": "Exploitation forestière",
+  "synonymes": [
+   "bois",
+   "forestier",
+   "grumes"
+  ],
+  "ordre": 2308,
+  "publie": true
+ },
+ {
+  "id": "entreprise-de-construction",
+  "categorie_id": "entreprises",
+  "titre": "Entreprise de construction",
+  "synonymes": [
+   "BTP",
+   "travaux publics",
+   "chantier"
+  ],
+  "ordre": 2309,
+  "publie": true
+ },
+ {
+  "id": "import-export",
+  "categorie_id": "entreprises",
+  "titre": "Import-export",
+  "synonymes": [
+   "négoce",
+   "commerce international"
+  ],
+  "ordre": 2310,
+  "publie": true
+ },
+ {
+  "id": "entrepot-et-logistique",
+  "categorie_id": "entreprises",
+  "titre": "Entrepôt et logistique",
+  "synonymes": [
+   "stockage",
+   "dépôt",
+   "magasinage"
+  ],
+  "ordre": 2311,
+  "publie": true
+ },
+ {
+  "id": "agence-maritime",
+  "categorie_id": "entreprises",
+  "titre": "Agence maritime",
+  "synonymes": [
+   "consignataire",
+   "armateur",
+   "fret"
+  ],
+  "ordre": 2312,
+  "publie": true
+ },
+ {
+  "id": "bureau-d-etudes",
+  "categorie_id": "entreprises",
+  "titre": "Bureau d'études et ingénierie",
+  "synonymes": [
+   "ingénieur",
+   "contrôle",
+   "topographie"
+  ],
+  "ordre": 2313,
+  "publie": true
+ },
+ {
+  "id": "societe-informatique",
+  "categorie_id": "entreprises",
+  "titre": "Société informatique et numérique",
+  "synonymes": [
+   "logiciel",
+   "développeur",
+   "numérique",
+   "internet"
+  ],
+  "ordre": 2314,
+  "publie": true
+ },
+ {
+  "id": "cabinet-de-conseil",
+  "categorie_id": "entreprises",
+  "titre": "Cabinet de conseil",
+  "synonymes": [
+   "audit",
+   "consultant"
+  ],
+  "ordre": 2315,
+  "publie": true
+ },
+ {
+  "id": "centre-d-appels",
+  "categorie_id": "entreprises",
+  "titre": "Centre d'appels",
+  "synonymes": [
+   "relation client"
+  ],
+  "ordre": 2316,
+  "publie": true
+ },
+ {
+  "id": "radio-television-et-presse",
+  "categorie_id": "entreprises",
+  "titre": "Radio, télévision et presse",
+  "synonymes": [
+   "média",
+   "journal",
+   "rédaction"
+  ],
+  "ordre": 2317,
+  "publie": true
+ },
+ {
+  "id": "espace-de-travail-partage",
+  "categorie_id": "entreprises",
+  "titre": "Espace de travail partagé",
+  "synonymes": [
+   "coworking",
+   "incubateur",
+   "pépinière d'entreprises"
+  ],
+  "ordre": 2318,
+  "publie": true
+ },
+ {
+  "id": "location-de-salles",
+  "categorie_id": "entreprises",
+  "titre": "Salle de réunion et de conférence",
+  "synonymes": [
+   "séminaire",
+   "congrès"
+  ],
+  "ordre": 2319,
+  "publie": true
+ },
+ {
+  "id": "autre-entreprise",
+  "categorie_id": "entreprises",
+  "titre": "Autre entreprise",
+  "synonymes": [
+   "société",
+   "bureau"
+  ],
+  "ordre": 2320,
   "publie": true
  },
  {
@@ -2822,6 +3516,96 @@
   "publie": true
  },
  {
+  "id": "stade",
+  "categorie_id": "loisirs",
+  "titre": "Stade",
+  "synonymes": [
+   "football",
+   "tribune",
+   "match"
+  ],
+  "ordre": 2211,
+  "publie": true
+ },
+ {
+  "id": "piscine",
+  "categorie_id": "loisirs",
+  "titre": "Piscine",
+  "synonymes": [
+   "natation"
+  ],
+  "ordre": 2212,
+  "publie": true
+ },
+ {
+  "id": "club-sportif",
+  "categorie_id": "loisirs",
+  "titre": "Club sportif",
+  "synonymes": [
+   "association sportive",
+   "arts martiaux"
+  ],
+  "ordre": 2213,
+  "publie": true
+ },
+ {
+  "id": "centre-culturel",
+  "categorie_id": "loisirs",
+  "titre": "Centre culturel",
+  "synonymes": [
+   "maison des jeunes",
+   "exposition",
+   "culture"
+  ],
+  "ordre": 2214,
+  "publie": true
+ },
+ {
+  "id": "galerie-d-art",
+  "categorie_id": "loisirs",
+  "titre": "Galerie d'art",
+  "synonymes": [
+   "exposition",
+   "peinture"
+  ],
+  "ordre": 2215,
+  "publie": true
+ },
+ {
+  "id": "monument",
+  "categorie_id": "loisirs",
+  "titre": "Monument",
+  "synonymes": [
+   "statue",
+   "mémorial",
+   "place"
+  ],
+  "ordre": 2216,
+  "publie": true
+ },
+ {
+  "id": "parc-national-et-reserve",
+  "categorie_id": "loisirs",
+  "titre": "Parc national et réserve",
+  "synonymes": [
+   "nature",
+   "animaux",
+   "accueil des visiteurs"
+  ],
+  "ordre": 2217,
+  "publie": true
+ },
+ {
+  "id": "casino",
+  "categorie_id": "loisirs",
+  "titre": "Casino",
+  "synonymes": [
+   "machines à sous"
+  ],
+  "ordre": 2218,
+  "publie": true
+ },
+ {
   "id": "eglise",
   "categorie_id": "cultes",
   "titre": "Église",
@@ -2857,6 +3641,38 @@
   "publie": true
  },
  {
+  "id": "mission-et-monastere",
+  "categorie_id": "cultes",
+  "titre": "Mission et monastère",
+  "synonymes": [
+   "paroisse",
+   "couvent"
+  ],
+  "ordre": 2304,
+  "publie": true
+ },
+ {
+  "id": "autre-lieu-de-culte",
+  "categorie_id": "cultes",
+  "titre": "Autre lieu de culte",
+  "synonymes": [
+   "prière",
+   "assemblée"
+  ],
+  "ordre": 2305,
+  "publie": true
+ },
+ {
+  "id": "cimetiere",
+  "categorie_id": "cultes",
+  "titre": "Cimetière",
+  "synonymes": [
+   "tombe"
+  ],
+  "ordre": 2306,
+  "publie": true
+ },
+ {
   "id": "association-et-ong",
   "categorie_id": "autres",
   "titre": "Association et ONG",
@@ -2886,6 +3702,61 @@
    "divers"
   ],
   "ordre": 2403,
+  "publie": true
+ },
+ {
+  "id": "place-et-jardin-publics",
+  "categorie_id": "autres",
+  "titre": "Place et jardin publics",
+  "synonymes": [
+   "square",
+   "rond-point"
+  ],
+  "ordre": 2404,
+  "publie": true
+ },
+ {
+  "id": "maison-de-quartier",
+  "categorie_id": "autres",
+  "titre": "Maison de quartier et salle communale",
+  "synonymes": [
+   "case d'écoute",
+   "réunion"
+  ],
+  "ordre": 2405,
+  "publie": true
+ },
+ {
+  "id": "syndicat-et-ordre",
+  "categorie_id": "autres",
+  "titre": "Syndicat et ordre professionnel",
+  "synonymes": [
+   "patronat",
+   "travailleurs"
+  ],
+  "ordre": 2406,
+  "publie": true
+ },
+ {
+  "id": "parti-politique",
+  "categorie_id": "autres",
+  "titre": "Siège de parti politique",
+  "synonymes": [
+   "parti"
+  ],
+  "ordre": 2407,
+  "publie": true
+ },
+ {
+  "id": "dechetterie",
+  "categorie_id": "autres",
+  "titre": "Décharge et point de tri",
+  "synonymes": [
+   "ordures",
+   "recyclage",
+   "bac à ordures"
+  ],
+  "ordre": 2408,
   "publie": true
  }
 ]

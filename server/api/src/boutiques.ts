@@ -6,6 +6,7 @@
  *  - une alerte ne part qu'aux personnes qui suivent la boutique, de 7 h à 20 h ; le commerçant ne voit que leur nombre.
  */
 import { createHash, randomBytes, randomInt, randomUUID } from 'node:crypto';
+import { estServicePublic, sansPhoto } from '../../../packages/noyau/src/lieux.ts';
 import type { FastifyRequest } from 'fastify';
 import {
   ALPHABET_CODE, codeLisible, GENRES_NOUVELLE, JOURS_CODE, LONGUEUR_CODE, normaliserCode, periodeDite, validerNouvelle,
@@ -225,6 +226,7 @@ export function registerBoutiques({ app, db, fail, acteur, env, notify }: Ctx, s
   // ---------------------------------------------------------------- ouvrir, confier, reprendre
   app.post('/v1/boutiques/:id/ouvrir', async (req) => {
     const a = await agent(req), i = id(req), l = await lieu(i);
+    if (estServicePublic(l.categorie_id)) return fail(400, 'Un service public n\'a pas de boutique.');
     if (l.categorie_id === 'marches') return fail(400, 'Un marché réunit des boutiques : ouvrez celle d\'un de ses commerces.');
     await db.tx(async q => {
       await q.query(`INSERT INTO boutiques (lieu_id, ouverte_par) VALUES ($1,$2) ON CONFLICT (lieu_id) DO UPDATE SET statut = 'ouverte'`, [i, a.auth.uid]);
@@ -282,6 +284,7 @@ export function registerBoutiques({ app, db, fail, acteur, env, notify }: Ctx, s
   });
   app.post('/v1/boutiques/:id/demande', async (req, reply) => {
     const a = await personne(req), i = id(req), l = await lieu(i);
+    if (estServicePublic(l.categorie_id)) return fail(400, 'Un service public ne se reprend pas.');
     if (l.categorie_id === 'marches') return fail(400, 'Demandez la boutique d\'un commerce, pas celle d\'un marché.');
     if ((await boutique(i))?.commercant) return fail(409, 'Cette boutique a déjà son commerçant.');
     if ((await db.query<any>(`SELECT count(*)::int AS n FROM boutiques_demandes WHERE user_id = $1 AND statut = 'en_attente' AND lieu_id <> $2`, [a.auth.uid, i]))[0].n >= 5) return fail(429, 'Cinq demandes attendent déjà une réponse.');
@@ -380,6 +383,7 @@ export function registerBoutiques({ app, db, fail, acteur, env, notify }: Ctx, s
     if (type !== 'photo' && type !== 'pano360') return fail(400, 'Type de photo inconnu.');
     if (!str(b.photo) || !str(b.apercu)) return fail(400, 'Photo absente.');
     const { a } = await gerant(req, i, true);
+    if (sansPhoto((await lieu(i)).categorie_id)) return fail(400, 'Pas de photo pour la police, la gendarmerie et les secours.');
     if (type === 'pano360' && !(await ouvert360(a.isAdmin))) return fail(403, 'Les photos 360° des lieux ne sont pas encore ouvertes.');
     const pid = createHash('sha256').update(`${i}:${b.photo}`).digest('hex').slice(0, 20);
     if ((await db.query(`SELECT 1 FROM lieux_photos WHERE id = $1`, [pid])).length) return { id: pid };

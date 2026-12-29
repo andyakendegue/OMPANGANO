@@ -4,14 +4,14 @@
  */
 import { useState } from 'react';
 import { View } from 'react-native';
-import { publierContenu, type Ligne } from '@nkala/noyau';
+import { estServicePublic, publierContenu, type Ligne } from '@nkala/noyau';
 import { Bouton, Carte, Champ, Feuille, Ic, Pastille, Puce, T, useToast } from './kit';
 import { useTheme } from './Prefs';
 
 /** Lieux publics ou de soins : la mention reste, sans conseiller de les éviter (une pharmacie de garde, un hôpital, une mairie…). */
-const SANS_MISE_EN_GARDE = new Set(['sante', 'pharmacie', 'marches', 'administration', 'ecoles', 'cultes']);
+const SANS_MISE_EN_GARDE = new Set(['sante', 'pharmacie', 'marches', 'ecoles', 'cultes']);
 export const nonVerifie = (l: Ligne) => l.verifie !== true;
-export const aEviter = (l: Ligne) => nonVerifie(l) && !SANS_MISE_EN_GARDE.has(l.categorie_id);
+export const aEviter = (l: Ligne) => nonVerifie(l) && !SANS_MISE_EN_GARDE.has(l.categorie_id) && !estServicePublic(l.categorie_id);
 
 export function PastilleVerifie({ l }: { l: Ligne }) {
   const { c } = useTheme();

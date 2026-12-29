@@ -152,11 +152,43 @@
   "publie": true
  },
  {
+  "id": "ministeres",
+  "titre": "Ministères et institutions",
+  "icone": "flag",
+  "couleur": "#166534",
+  "ordre": 20,
+  "publie": true
+ },
+ {
+  "id": "securite",
+  "titre": "Police, gendarmerie et secours",
+  "icone": "shield",
+  "couleur": "#1E40AF",
+  "ordre": 21,
+  "publie": true
+ },
+ {
+  "id": "justice",
+  "titre": "Justice",
+  "icone": "scale",
+  "couleur": "#6B21A8",
+  "ordre": 22,
+  "publie": true
+ },
+ {
+  "id": "entreprises",
+  "titre": "Entreprises et industrie",
+  "icone": "business",
+  "couleur": "#0E7490",
+  "ordre": 23,
+  "publie": true
+ },
+ {
   "id": "services",
   "titre": "Bureaux et petits métiers",
   "icone": "mallette",
   "couleur": "#334155",
-  "ordre": 20,
+  "ordre": 24,
   "publie": true
  },
  {
@@ -164,7 +196,7 @@
   "titre": "Hôtels et hébergement",
   "icone": "bed",
   "couleur": "#7C3AED",
-  "ordre": 21,
+  "ordre": 25,
   "publie": true
  },
  {
@@ -172,7 +204,7 @@
   "titre": "Sorties, culture et sport",
   "icone": "musical-notes",
   "couleur": "#C026D3",
-  "ordre": 22,
+  "ordre": 26,
   "publie": true
  },
  {
@@ -180,7 +212,7 @@
   "titre": "Lieux de culte",
   "icone": "people",
   "couleur": "#65A30D",
-  "ordre": 23,
+  "ordre": 27,
   "publie": true
  },
  {
@@ -188,7 +220,7 @@
   "titre": "Autres lieux",
   "icone": "location",
   "couleur": "#64748B",
-  "ordre": 24,
+  "ordre": 28,
   "publie": true
  }
 ]

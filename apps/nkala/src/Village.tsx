@@ -24,7 +24,7 @@ import { PublierAnnonce } from './annonces/PublierAnnonce';
 import { ProposerLieu } from './ProposerLieu';
 import { imageLieu } from './imageLieu';
 import { DetailAnnonceGenerique, type AnnonceGeneriqueVue } from './annonces/DetailAnnonce';
-import { peutAjouterLieu, categorieAnnonce, contientMots, gardesEnCours, rechercherTypes, texteLieu, titreCategorieLieu } from '@nkala/noyau';
+import { peutAjouterLieu, categorieAnnonce, contientMots, gardesEnCours, rechercherTypes, sansPhoto, texteLieu, titreCategorieLieu } from '@nkala/noyau';
 import { familles } from './familles';
 import { encreSur } from './iconesNkala';
 import { CarteOSM } from './annonces/CarteOSM';
@@ -305,7 +305,7 @@ function Fiche({ id, D, pile, P, relire }: Ctx & { id: string; relire: () => voi
       <Visuel uri={imageLieu(l.photo)} couleur={cat?.couleur} hauteur={190} largeur="100%" icone={cat?.icone || 'batiment'} />
       <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}><OuvertPastille h={garde ? '24h/24' : l.horaires} />{garde && <Pastille label={`De garde jusqu'au ${jusquAu(garde.fin)}`} couleur={c.succes} fond={c.carte} />}<PastilleVerifie l={l} />{num(l.note) > 0 && <Pastille label={`★ ${num(l.note).toFixed(1)}`} couleur={c.accent} fond={c.carte} />}{km !== null && <Pastille label={`${km.toFixed(1)} km`} fond={c.carte} />}</View>
       <MiseEnGarde l={l} />
-      <PhotosLieu lieu={l.id} modifiable={ajout && l.exemple !== true} />
+      <PhotosLieu lieu={l.id} modifiable={ajout && l.exemple !== true && !sansPhoto(l.categorie_id)} />
       {!!l.metiers && <T v="corps" couleur={c.accent}>{l.metiers}</T>}
       {!!l.description && <T v="corps">{l.description}</T>}
       <Carte plat><View style={{ padding: 14, gap: 8 }}>

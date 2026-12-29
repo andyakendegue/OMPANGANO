@@ -7,7 +7,7 @@ import { userFromClaims, type TokenVerifier } from '../src/auth.ts';
 import { createPgliteDb, runMigrations, type Db } from '../src/db.ts';
 import type { MediaStorage } from '../src/storage.ts';
 import { estOuvert, gardesEnCours, titreCategorieLieu } from '../../../packages/noyau/src/horaires.ts';
-import { contientMots, lieuProche, lieuxRessemblants, memeType, rechercherTypes, validerPropositionLieu, villeProche } from '../../../packages/noyau/src/lieux.ts';
+import { contientMots, estServicePublic, lieuProche, lieuxRessemblants, memeType, rechercherTypes, validerPropositionLieu, villeProche } from '../../../packages/noyau/src/lieux.ts';
 import { existsSync, readFileSync } from 'node:fs';
 import { schemaDe } from '../../../packages/noyau/src/contenu/schemas.ts';
 import { validerLignes } from '../../../packages/noyau/src/contenu/valider.ts';
@@ -212,4 +212,22 @@ test('API médias : une annonce complète (76 fichiers) passe dans la journée, 
   await db.query(`INSERT INTO medias_annonces_envois (user_id, chemin, octets) SELECT 'md1', 'annonces/md1/brouillon1/f' || g || '.jpg', 1 FROM generate_series(1, 159) g`);
   const url = (n: string) => call('POST', '/v1/media/upload-url', t, { path: `annonces/md1/brouillon1/${n}.jpg`, contentType: 'image/jpeg', size: 1000 });
   assert.equal((await url('f160')).status, 200); assert.equal((await url('f1')).status, 200, 'renvoi du même fichier'); assert.equal((await url('f161')).status, 429);
+});
+
+test('services publics : catégories, recherche, sites militaires et photos refusés, ni boutique ni reprise', async () => {
+  const types = contenu('types_commerces'), trouve = (q: string) => rechercherTypes(q, types)[0]?.id;
+  assert.deepEqual([trouve('ministère'), trouve('commissariat'), trouve('gendarmerie'), trouve('CNSS'), trouve('tribunal'), trouve('raffinerie'), trouve('stade')], ['ministere', 'commissariat-de-police', 'brigade-de-gendarmerie', 'caisse-nationale-de-securite-sociale', 'tribunal', 'societe-petroliere-et-gaziere', 'stade']);
+  for (const k of ['administration', 'ministeres', 'securite', 'justice']) assert.ok(estServicePublic(k) && types.some(t => t.categorie_id === k), k);
+  const f = (nom: string, categorie_id: string, plus = {}) => validerPropositionLieu({ brouillonId: 'brouillonS1', nom, categorie_id, latitude: 0.39, longitude: 9.45, ...plus }, 'u1');
+  assert.ok(f('Commissariat central', 'securite').ok); assert.ok(f('Ministère de la Santé', 'ministeres', { photo: 'annonces/u1/brouillonS1/p.jpg' }).ok); assert.ok(f('Caserne des sapeurs-pompiers', 'securite').ok);
+  for (const n of ['Camp militaire de la ville', 'Base aérienne 01', 'Caserne militaire', 'Garde républicaine']) assert.equal(f(n, 'administration').ok, false, n);
+  assert.equal(f('Commissariat central', 'securite', { photo: 'annonces/u1/brouillonS1/p.jpg' }).ok, false);
+  await call('POST', '/v1/admin/contenus/categories_lieux/import', ADMIN, { lignes: contenu('categories_lieux'), mode: 'ajouter' });
+  await call('POST', '/v1/admin/contenus/types_commerces/import', ADMIN, { lignes: types, mode: 'ajouter' });
+  const r = await call('POST', '/v1/utilisateur/lieux_proposes', ADMIN, { brouillonId: 'brouillonS2', nom: 'Commissariat essai', categorie_id: 'securite', types: ['commissariat-de-police'], latitude: 0.39, longitude: 9.45, telephone: '011000000' });
+  assert.equal(r.status, 201, JSON.stringify(r.body));
+  const id = r.body.lieu_id; assert.ok(id);
+  assert.equal((await call('POST', `/v1/boutiques/${id}/ouvrir`, ADMIN)).status, 400);
+  assert.equal((await call('POST', `/v1/boutiques/${id}/demande`, ADMIN, {})).status, 400);
+  assert.equal((await call('POST', `/v1/lieux/${id}/photos`, ADMIN, { type: 'photo', photo: 'annonces/x/brouillonS2/a.jpg', apercu: 'annonces/x/brouillonS2/b.jpg', brouillonId: 'brouillonS2' })).status, 400);
 });

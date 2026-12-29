@@ -6,7 +6,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useEffect, useRef, useState } from 'react';
 import { Pressable, View } from 'react-native';
-import { chargerContenu, enListe, lieuProche, lieuxRessemblants, mesContenus, peutAjouterLieu, villeProche, prefixeMediasAnnonce, publierContenu, supprimerContenu, validerPropositionLieu, type Ligne } from '@nkala/noyau';
+import { chargerContenu, enListe, estServicePublic, lieuProche, lieuxRessemblants, mesContenus, peutAjouterLieu, sansPhoto, villeProche, prefixeMediasAnnonce, publierContenu, supprimerContenu, validerPropositionLieu, type Ligne } from '@nkala/noyau';
 import { useAuth } from './AuthProvider';
 import { ChoixMetiers } from './ChoixMetiers';
 import { ChoixPosition } from './annonces/ChoixPosition';
@@ -125,14 +125,14 @@ export function ProposerLieu({ retour, corriger, type, cat, site, onPublie }: { 
     const lieu = {
       brouillonId: b.brouillonId, ...(corriger ? { lieu_id: corriger.id } : {}), categorie_id: b.categorie_id, types: b.types, types_libres: b.typesLibres, libres_categories: b.libresCats ?? {}, ...(b.siteId && b.categorie_id !== 'marches' ? { site_id: b.siteId } : {}), nom: b.nom, description: b.description, adresse: b.adresse, quartier: b.quartier,
       ville: b.ville, telephone: b.telephone, whatsapp: b.whatsapp, horaires: b.horaires, tags: b.tags.split(',').map(t => t.trim()).filter(Boolean),
-      latitude: b.position?.lat, longitude: b.position?.lng, ...(b.photo ? { photo: b.photo.chemin } : {}),
+      latitude: b.position?.lat, longitude: b.position?.lng, ...(b.photo && !sansPhoto(b.categorie_id) ? { photo: b.photo.chemin } : {}),
     };
     const v = validerPropositionLieu(lieu, uid);
     if (!v.ok) { setErreurs(v.erreurs); return; }
-    if (preuves.incomplet) { setErreurs(['Justificatif : indiquez le type de document et sa date de fin, ou retirez les photos.']); return; }
+    if (preuves.incomplet && !estServicePublic(b.categorie_id)) { setErreurs(['Justificatif : indiquez le type de document et sa date de fin, ou retirez les photos.']); return; }
     setErreurs([]); setOccupe(true);
     try {
-      if (b.photo && !b.photo.envoyee) {
+      if (b.photo && !b.photo.envoyee && !sansPhoto(b.categorie_id)) {
         const r = await envoyerFichier(b.photo.uri, b.photo.chemin, 'image/jpeg', b.photo.octets);
         if (r !== 'ok') { setErreurs([`Photo : ${motifArret() || 'envoi interrompu.'} Réessayez, ou retirez la photo.`]); return; }
         set({ photo: { ...b.photo, envoyee: true } });
@@ -141,8 +141,8 @@ export function ProposerLieu({ retour, corriger, type, cat, site, onPublie }: { 
       envoye.current = true;
       if (!corriger) await AsyncStorage.removeItem(CLE).catch(() => {});
       // La fiche est déjà en ligne : un envoi coupé ne la perd pas, le justificatif s'ajoute depuis la fiche
-      const manque = preuves.pret && r.lieu_id ? await preuves.envoyer(r.lieu_id).then(() => false, () => true) : false;
-      const perdues = autres.attente.length > 0 && r.lieu_id ? await autres.envoyer(r.lieu_id).then(() => false, () => true) : false;
+      const manque = preuves.pret && !estServicePublic(b.categorie_id) && r.lieu_id ? await preuves.envoyer(r.lieu_id).then(() => false, () => true) : false;
+      const perdues = autres.attente.length > 0 && !sansPhoto(b.categorie_id) && r.lieu_id ? await autres.envoyer(r.lieu_id).then(() => false, () => true) : false;
       if (perdues) toast('Fiche enregistrée, mais des photos ne sont pas arrivées. Ajoutez-les depuis la fiche.', 'erreur');
       if (manque) toast('Fiche enregistrée, mais le justificatif n\'est pas arrivé. Ajoutez-le depuis la fiche.', 'erreur');
       else if (!perdues) toast(corriger ? 'Fiche corrigée, merci.' : 'Lieu ajouté à l\'annuaire, merci.', 'succes');
@@ -158,9 +158,10 @@ export function ProposerLieu({ retour, corriger, type, cat, site, onPublie }: { 
   return (
     <Ecran tirer={false} bas={40}>
       <Entete titre={titre} sous="En ligne dès l'envoi" retour={retour} />
+      {!corriger && <T v="corps">Tout lieu qui reçoit du public ou où l'on travaille : commerce, entreprise, administration, école, lieu de culte… Jamais une habitation.</T>}
       <ChoixMetiers b={b} set={set} types={types} cats={cats} />
       <Champ label="Nom *" valeur={b.nom} onChange={t => set({ nom: t })} placeholder="Nom du commerce ou du lieu" auto="words" maxLength={120} />
-      {proches.length > 0 && <Carte plat accent={c.accent}><View style={{ padding: 14, gap: 4 }}><T v="carte">Déjà dans l'annuaire ?</T>{proches.map(l => <T key={l.id} v="petit">{[l.nom, l.quartier, l.ville].filter(Boolean).join(' · ')}</T>)}<T v="petit">Si c'est le même lieu, ouvrez sa fiche et touchez « Corriger cette fiche ».</T></View></Carte>}
+      {proches.length > 0 && <Carte plat accent={c.accent}><View style={{ padding: 14, gap: 4 }}><T v="carte">Déjà dans l'annuaire ?</T>{proches.map(l => <T key={l.id} v="petit">{[l.nom, l.quartier, l.ville].filter(Boolean).join(' · ')}</T>)}<T v="petit">Si c'est le même lieu, ouvrez sa fiche et touchez « Modifier cette fiche ».</T></View></Carte>}
       <Champ label="Description" valeur={b.description} onChange={t => set({ description: t })} placeholder="Produits, services, ce qu'on y trouve…" auto="sentences" lignes={4} maxLength={1500} />
       <Champ label="Mots-clés" valeur={b.tags} onChange={t => set({ tags: t })} placeholder="pain, boissons, gaz (séparés par des virgules)" maxLength={300} />
 
@@ -177,10 +178,11 @@ export function ProposerLieu({ retour, corriger, type, cat, site, onPublie }: { 
       <Champ label="Téléphone du lieu" valeur={b.telephone} onChange={t => set({ telephone: t })} placeholder="+241 06 12 34 56" clavier="phone-pad" />
       <Champ label="WhatsApp" valeur={b.whatsapp} onChange={t => set({ whatsapp: t })} placeholder="+241 07 …" clavier="phone-pad" />
       {b.telephone.replace(/\D/g, '').length >= 6 && !b.whatsapp && <View style={{ flexDirection: 'row' }}><Puce label="Même numéro pour WhatsApp" icone="ok" onPress={() => set({ whatsapp: b.telephone })} /></View>}
-      <T v="petit">Ces numéros seront publics : n'indiquez que ceux du commerce, avec son accord.</T>
+      <T v="petit">Ces numéros seront publics : n'indiquez que ceux du lieu, avec son accord.</T>
       {b.categorie_id === 'pharmacie' && <T v="petit">Indiquez les horaires habituels. Les gardes viennent du planning publié par l'équipe.</T>}
       <Horaires valeur={b.horaires} onChange={h => set({ horaires: h })} />
 
+      {sansPhoto(b.categorie_id) ? <Carte plat accent={c.accent}><View style={{ padding: 14, gap: 4 }}><T v="carte">Pas de photo ici</T><T v="corps">Pour la police, la gendarmerie et les secours, indiquez seulement l'entrée du public, le téléphone et les horaires d'accueil. Les sites militaires ne sont pas publiés.</T></View></Carte> : <>
       <SectionTitre titre="Photo principale" />
       {b.photo ? <Visuel uri={b.photo.uri} hauteur={170} largeur="100%" /> : corriger?.photo ? <Visuel uri={imageLieu(corriger.photo)} hauteur={170} largeur="100%" /> : null}
       <View style={{ flexDirection: 'row', gap: 10 }}>
@@ -190,8 +192,9 @@ export function ProposerLieu({ retour, corriger, type, cat, site, onPublie }: { 
       </View>
       <T v="petit">Photographiez la façade, sans personne reconnaissable.</T>
       {!corriger && <><SectionTitre titre="Autres photos" /><ChampPhotosLieu g={autres} /></>}
+      </>}
 
-      {corriger?.verifie !== true && <>
+      {corriger?.verifie !== true && !estServicePublic(b.categorie_id) && <>
         <SectionTitre titre="Justificatif" />
         <T v="corps">{preuves.pret ? 'La fiche portera la mention « Vérifié ».' : 'Scannez la patente ou le reçu de la place payée. Sans document, la fiche porte la mention « Non vérifié ».'}</T>
         <ChampJustificatifs j={preuves} />

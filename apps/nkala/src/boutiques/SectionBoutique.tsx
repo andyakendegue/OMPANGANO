@@ -1,7 +1,7 @@
 /** Boutique sur la fiche d'un lieu : annonces en cours, « Suivre », produits et prix, puis l'entrée pour la tenir. */
 import { useState } from 'react';
 import { View } from 'react-native';
-import { suivreBoutique, type Ligne, type ProduitCommerce } from '@nkala/noyau';
+import { estServicePublic, suivreBoutique, type Ligne, type ProduitCommerce } from '@nkala/noyau';
 import { useAuth } from '../AuthProvider';
 import { autoriserNotifications } from '../Notifications';
 import { Bouton, SectionTitre, T, useToast } from '../kit';
@@ -16,7 +16,7 @@ export function SectionBoutique({ l, secours, onGerer }: { l: Ligne; /** Prix ga
   const toast = useToast();
   const { boutique: b, moi, recharger } = useBoutique(l.id);
   const [occupe, setOccupe] = useState(false);
-  if (l.categorie_id === 'marches') return null;
+  if (l.categorie_id === 'marches' || estServicePublic(l.categorie_id)) return null;
   const agent = moi?.role === 'agent';
   const suivre = async () => {
     if (!profil) { toast('Connectez-vous pour suivre cette boutique.', 'info'); return; }

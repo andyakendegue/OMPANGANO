@@ -32,7 +32,7 @@ export function ChoixMetiers({ b, set, types, cats }: { b: ChoixCommerces; set: 
   const retirer = (x: Elt) => changer(x.libre ? { typesLibres: b.typesLibres.filter(n => n !== x.cle) } : { types: b.types.filter(id => id !== x.cle) });
   return (
     <View style={{ gap: 10 }}>
-      <T v="libelle">Commerces et services du lieu *</T>
+      <T v="libelle">Type de lieu, commerces et services *</T>
       {choisis.map(x => (
         <View key={x.cle} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56, paddingLeft: 14, paddingRight: 4, borderRadius: 16, backgroundColor: c.carte, borderWidth: 1, borderColor: c.bord }}>
           <Ic nom={cats.find(k => k.id === x.cat)?.icone || 'storefront'} taille={22} couleur={c.accent} />
@@ -40,7 +40,7 @@ export function ChoixMetiers({ b, set, types, cats }: { b: ChoixCommerces; set: 
           <Pressable accessibilityRole="button" accessibilityLabel={`Retirer ${x.titre}`} onPress={() => retirer(x)} style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}><Ic nom="fermer" taille={20} couleur={c.discret} /></Pressable>
         </View>))}
       {!choisis.length && !!b.categorie_id && <View style={{ flexDirection: 'row' }}><Pastille label={`Catégorie : ${nomCat(b.categorie_id) ?? b.categorie_id}`} /></View>}
-      <Bouton label={choisis.length ? 'Ajouter ou modifier' : 'Choisir les commerces'} icone={choisis.length ? 'modifier' : 'ajouter'} variante={choisis.length ? 'fantome' : 'ambre'} onPress={() => setOuvert(true)} />
+      <Bouton label={choisis.length ? 'Ajouter ou modifier' : 'Choisir dans la liste'} icone={choisis.length ? 'modifier' : 'ajouter'} variante={choisis.length ? 'fantome' : 'ambre'} onPress={() => setOuvert(true)} />
       {catsChoisies.length > 1 ? <>
         <T v="petit">Dans quelle catégorie de l'annuaire ce lieu est-il connu d'abord ?</T>
         <Rangee>{catsChoisies.map(id => <Puce key={id} label={nomCat(id) ?? id} icone={cats.find(k => k.id === id)?.icone} actif={b.categorie_id === id} onPress={() => changer({ categorie_id: id })} />)}</Rangee>
@@ -70,7 +70,7 @@ function Fenetre({ visible, fermer, b, changer, retirer, choisis, types, cats }:
       <View style={{ flex: 1, backgroundColor: c.fond, paddingTop: ins.top + 10 }}>
         <View style={{ paddingHorizontal: 20, gap: 12, width: '100%', maxWidth: 640, alignSelf: 'center' }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}><View style={{ flex: 1 }}><T v="sousTitre">Que trouve-t-on ici ?</T></View><BoutonIcone nom="fermer" label="Fermer" onPress={terminer} /></View>
-          <Champ valeur={q} onChange={t => { setQ(t); setNeuf(null); }} icone="chercher" placeholder="Pain, gaz, parfum, Mobile Money…" maxLength={60} />
+          <Champ valeur={q} onChange={t => { setQ(t); setNeuf(null); }} icone="chercher" placeholder="Pain, gaz, ministère, usine…" maxLength={60} />
         </View>
         <ScrollView style={{ flex: 1, marginTop: 12 }} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 20, gap: 10, width: '100%', maxWidth: 640, alignSelf: 'center' }}>
           {neuf ? <Carte plat accent={c.accent}><View style={{ padding: 14, gap: 10 }}>
