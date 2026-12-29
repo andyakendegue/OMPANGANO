@@ -8,6 +8,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { libellePiece } from '@nkala/noyau';
 import { Ic, T } from '../kit';
 import { Panorama, type PanoramaRef } from './Panorama';
+import { useTexte } from '../langues';
 
 export interface Pano { id: string; url: string; urlHd?: string; apercu?: string; piece?: string; pano?: { haov: number; vaov: number; vOffset?: number } }
 
@@ -34,6 +35,7 @@ export function Panorama360({ pano, hauteur = 260 }: { pano: Pano; hauteur?: num
 }
 
 export function Visionneuse360({ panos, depart = 0, visible, onClose }: { panos: Pano[]; depart?: number; visible: boolean; onClose: () => void }) {
+  const t = useTexte();
   const ins = useSafeAreaInsets();
   const [i, setI] = useState(depart);
   const [charge, setCharge] = useState(false);
@@ -54,21 +56,21 @@ export function Visionneuse360({ panos, depart = 0, visible, onClose }: { panos:
         {!charge && !erreur && p.apercu && <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}><Image source={{ uri: p.apercu }} blurRadius={10} style={{ width: '100%', height: '100%' }} /></View>}
         {erreur && <View style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, alignItems: 'center', justifyContent: 'center', padding: 24 }}><T v="corps" couleur="#FED7AA" style={{ textAlign: 'center' }}>{erreur}</T></View>}
         <View pointerEvents="box-none" style={{ position: 'absolute', top: ins.top + 10, left: 14, right: 14, flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-          <BoutonRond icone="fermer" label="Fermer la visionneuse" onPress={onClose} />
+          <BoutonRond icone="fermer" label={t('logement.fermer_la_visionneuse')} onPress={onClose} />
           <View style={{ flex: 1, backgroundColor: 'rgba(23,13,8,0.72)', borderRadius: 14, paddingHorizontal: 12, paddingVertical: 8 }}>
-            <T v="carte" couleur="#FDFAF7" numberOfLines={1}>{libellePiece(p.piece) || 'Photo 360°'}</T>
-            <T v="petit" couleur="#FED7AA">{panos.length > 1 ? `${i + 1} / ${panos.length} · ` : ''}{Platform.OS === 'web' ? 'Glissez pour regarder autour' : 'Glissez ou tournez le téléphone'}</T>
+            <T v="carte" couleur="#FDFAF7" numberOfLines={1}>{libellePiece(p.piece) || t('logement.photo_360')}</T>
+            <T v="petit" couleur="#FED7AA">{panos.length > 1 ? `${i + 1} / ${panos.length} · ` : ''}{Platform.OS === 'web' ? t('logement.glissez_pour_regarder_autour') : t('logement.glissez_ou_tournez_le_telephone')}</T>
           </View>
         </View>
         <View pointerEvents="box-none" style={{ position: 'absolute', bottom: ins.bottom + 18, left: 14, right: 14, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-          <BoutonRond icone="precedent" label="360° précédente" onPress={() => setI((i - 1 + panos.length) % panos.length)} />
+          <BoutonRond icone="precedent" label={t('logement.360_precedente')} onPress={() => setI((i - 1 + panos.length) % panos.length)} />
           <View style={{ flexDirection: 'row', gap: 10 }}>
-            <BoutonRond icone="remove" label="Dézoomer" onPress={() => ref.current?.zoom(15)} />
-            <BoutonRond icone="add" label="Zoomer" onPress={() => ref.current?.zoom(-15)} />
-            {Platform.OS !== 'web' && <BoutonRond icone="phone-portrait-outline" label={gyro ? 'Désactiver le gyroscope' : 'Activer le gyroscope'} actif={gyro} onPress={basculerGyro} />}
-            {!!p.urlHd && <BoutonRond icone="expand" label={hd ? 'Version légère' : 'Haute définition'} actif={hd} onPress={() => setHd(!hd)} />}
+            <BoutonRond icone="remove" label={t('logement.dezoomer')} onPress={() => ref.current?.zoom(15)} />
+            <BoutonRond icone="add" label={t('logement.zoomer')} onPress={() => ref.current?.zoom(-15)} />
+            {Platform.OS !== 'web' && <BoutonRond icone="phone-portrait-outline" label={gyro ? t('logement.desactiver_le_gyroscope') : t('logement.activer_le_gyroscope')} actif={gyro} onPress={basculerGyro} />}
+            {!!p.urlHd && <BoutonRond icone="expand" label={hd ? t('logement.version_legere') : t('logement.haute_definition')} actif={hd} onPress={() => setHd(!hd)} />}
           </View>
-          <BoutonRond icone="suivantPiste" label="360° suivante" onPress={() => setI((i + 1) % panos.length)} />
+          <BoutonRond icone="suivantPiste" label={t('logement.360_suivante')} onPress={() => setI((i + 1) % panos.length)} />
         </View>
       </View>
     </Modal>

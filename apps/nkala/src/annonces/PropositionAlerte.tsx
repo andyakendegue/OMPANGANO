@@ -9,6 +9,7 @@ import { categorieAnnonce, idRecherche, rechercheActive, type RechercheSuivie } 
 import { Bouton, Carte, Feuille, Ic, Puce, Rangee, T, useToast } from '../kit';
 import { alertesDisponibles, lireRecherches, RAYONS_ALERTE, suivreRecherche } from '../logement/alertesProximite';
 import { useTheme } from '../Prefs';
+import { useTexte } from '../langues';
 
 const CLE_REFUS = 'nkala_alertes_refus';
 const lireRefus = async (): Promise<string[]> => { try { return JSON.parse((await AsyncStorage.getItem(CLE_REFUS)) || '[]'); } catch { return []; } };
@@ -19,6 +20,7 @@ export function nomRecherche(f: RechercheSuivie['filtres']): string {
 }
 
 export function PropositionAlerte({ filtres, nombre }: { filtres: RechercheSuivie['filtres']; nombre: number }) {
+  const tx = useTexte();
   const { c } = useTheme();
   const toast = useToast();
   const q = (filtres.q ?? '').trim(), f = { ...(filtres.categorie ? { categorie: filtres.categorie } : {}), ...(filtres.sc ? { sc: filtres.sc } : {}), ...(filtres.transaction ? { transaction: filtres.transaction } : {}), ...(q.length > 1 ? { q } : {}) };
@@ -39,14 +41,14 @@ export function PropositionAlerte({ filtres, nombre }: { filtres: RechercheSuivi
   const oui = async () => { setOccupe(true); const r = await suivreRecherche(nomRecherche(f), f, rayon); setOccupe(false); toast(r.message, r.ok ? 'succes' : 'erreur'); setFeuille(false); if (r.ok) setMontrer(false); };
   return (
     <Carte plat><View style={{ padding: 14, gap: 10 }}>
-      <View style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}><Ic nom="cloche" taille={22} couleur={c.accent} /><View style={{ flex: 1 }}><T v="carte">Vous prévenir en passant à côté ?</T><T v="petit">« {nomRecherche(f)} » : une notification quand vous êtes près d'une de ces annonces.</T></View></View>
-      <View style={{ flexDirection: 'row', gap: 10 }}><Bouton label="Non merci" petit variante="fantome" onPress={non} style={{ flex: 1 }} /><Bouton label="Oui" petit onPress={() => setFeuille(true)} style={{ flex: 1 }} /></View>
-      <Feuille visible={feuille} onClose={() => setFeuille(false)} titre="Alerte de proximité">
-        <T v="corps">Nkala vous préviendra par une notification quand vous passerez près d'une annonce « {nomRecherche(f)} », même application fermée, au plus une fois par jour et par annonce, pendant 30 jours.</T>
-        <T v="petit">Pour cela, le téléphone va demander l'accès à votre position « toujours ». Votre position reste sur votre téléphone : elle n'est jamais envoyée à Nkala. Sans cet accès, l'alerte ne fonctionne que lorsque l'application est ouverte. Le téléphone surveille 20 annonces à la fois, les plus proches de vous.</T>
-        <T v="libelle">Rayon</T>
-        <Rangee>{RAYONS_ALERTE.map(r => <Puce key={r} label={r < 1000 ? `${r} m` : '1 km'} actif={rayon === r} onPress={() => setRayon(r)} />)}</Rangee>
-        <Bouton label="Activer l'alerte" icone="cloche" charge={occupe} onPress={oui} />
+      <View style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}><Ic nom="cloche" taille={22} couleur={c.accent} /><View style={{ flex: 1 }}><T v="carte">{tx('annonces.vous_prevenir_en_passant_a_cote')}</T><T v="petit">« {nomRecherche(f)} {tx('annonces.une_notification_quand_vous_etes_pres')}</T></View></View>
+      <View style={{ flexDirection: 'row', gap: 10 }}><Bouton label={tx('annonces.non_merci')} petit variante="fantome" onPress={non} style={{ flex: 1 }} /><Bouton label={tx('annonces.oui')} petit onPress={() => setFeuille(true)} style={{ flex: 1 }} /></View>
+      <Feuille visible={feuille} onClose={() => setFeuille(false)} titre={tx('annonces.alerte_de_proximite')}>
+        <T v="corps">{tx('annonces.previendra_alerte', { recherche: nomRecherche(f) })}</T>
+        <T v="petit">{tx('annonces.pour_cela_le_telephone_va_demander')}</T>
+        <T v="libelle">{tx('annonces.rayon')}</T>
+        <Rangee>{RAYONS_ALERTE.map(r => <Puce key={r} label={r < 1000 ? `${r} m` : tx('annonces.1_km')} actif={rayon === r} onPress={() => setRayon(r)} />)}</Rangee>
+        <Bouton label={tx('annonces.activer_l_alerte')} icone="cloche" charge={occupe} onPress={oui} />
       </Feuille>
     </View></Carte>
   );

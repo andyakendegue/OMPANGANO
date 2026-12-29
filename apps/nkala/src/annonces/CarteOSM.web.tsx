@@ -4,10 +4,12 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { basBouton, BoutonActualiser, BoutonPosition } from './BoutonPosition';
 import { htmlCarte, type ConfigCarte } from './leafletHtml';
 import { usePositionCarte } from './usePositionCarte';
+import { useTexte } from '../langues';
 
 export interface CarteProps extends ConfigCarte { hauteur?: number; onChoix?: (id: string) => void; /** Fond de carte touché (mode plein). */ onVide?: () => void; onPlace?: (p: { lat: number; lng: number }) => void; /** Position de la personne, dès qu'elle est connue. */ onMoi?: (p: { lat: number; lng: number }) => void; /** Aperçu : la carte ne bouge pas au doigt, la toucher l'agrandit. */ onAgrandir?: () => void }
 
 export function CarteOSM({ hauteur = 380, onChoix, onPlace, onVide, onAgrandir, onMoi, ...props }: CarteProps) {
+  const t = useTexte();
   const ma = usePositionCarte(onMoi), cfg = { ...props, moi: props.moi ?? ma };
   const cadre = useRef<HTMLIFrameElement | null>(null);
   const html = useMemo(() => htmlCarte(cfg), []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -28,12 +30,12 @@ export function CarteOSM({ hauteur = 380, onChoix, onPlace, onVide, onAgrandir, 
     window.addEventListener('message', ecoute);
     return () => window.removeEventListener('message', ecoute);
   }, [onChoix, onPlace, onVide]);
-  const carte = createElement('iframe', { ref: cadre, srcDoc: html, title: 'Carte', sandbox: 'allow-scripts allow-same-origin allow-popups',
+  const carte = createElement('iframe', { ref: cadre, srcDoc: html, title: t('annonces.carte'), sandbox: 'allow-scripts allow-same-origin allow-popups',
     style: { border: 0, width: '100%', height: '100%', borderRadius: cfg.plein ? 0 : 20, display: 'block' } });
   return (
     <View style={cfg.plein ? { flex: 1 } : { height: hauteur }}>
       {carte}
-      {onAgrandir && <Pressable accessibilityRole="button" accessibilityLabel="Agrandir la carte" onPress={onAgrandir} style={StyleSheet.absoluteFill} />}
+      {onAgrandir && <Pressable accessibilityRole="button" accessibilityLabel={t('annonces.agrandir_la_carte')} onPress={onAgrandir} style={StyleSheet.absoluteFill} />}
       {cfg.plein && cfg.placer === undefined && !cfg.couvertBas && <BoutonActualiser bas={basBouton(cfg)} />}
       <BoutonPosition bas={basBouton(cfg)} onPosition={p => cadre.current?.contentWindow?.postMessage(JSON.stringify({ source: 'nkala-app', t: 'centrer', p }), '*')} />
     </View>

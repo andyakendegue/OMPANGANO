@@ -24,6 +24,7 @@ import { usePrefs, useTheme } from '../Prefs';
 import { PlanVue } from './PlanVue';
 import { useAltitude, useMarche } from './useMarche';
 import { useFonction } from '../useModules';
+import { useTexte } from '../langues';
 
 const ICONE: Record<Geste, string> = { droit: 'arrow-up', gauche: 'arrow-back', droite: 'arrow-forward', demi_tour: 'return-down-back', monter: 'trending-up', descendre: 'trending-down', arrivee: 'flag' };
 /** Rayon montré par la caméra dans un bâtiment. */
@@ -33,6 +34,7 @@ const HAUTEUR_ETAGE_M = 2.8;
 export function GuideEspace({ plan, site, commerces, cats, vers, camera, retour, onLieu }: {
   plan: PlanEspace; site: Ligne; commerces: Ligne[]; cats: Ligne[]; /** Emplacement à rejoindre. */ vers?: string; /** Ouvre la caméra dès que la position est connue. */ camera?: boolean; retour: () => void; onLieu: (id: string) => void;
 }) {
+  const tx = useTexte();
   const { c } = useTheme();
   const { vibrer } = usePrefs();
   const ins = useSafeAreaInsets();
@@ -130,24 +132,24 @@ export function GuideEspace({ plan, site, commerces, cats, vers, camera, retour,
       <Visuel uri={imageLieu(lieu?.photo)} couleur={couleur(montre)} largeur={arrivee && !vu ? 104 : 72} hauteur={arrivee && !vu ? 104 : 72} rayon={16} icone={cats.find(k => k.id === lieu?.categorie_id)?.icone || 'storefront'} />
       <View style={{ flex: 1, minWidth: 0, gap: 3 }}>
         {arrivee && !vu && <T v="petit" fort couleur={c.succes}>{cs[cs.length - 1]?.texte}</T>}
-        <T v="carte" numberOfLines={2}>{nom(montre) || 'Emplacement libre'}</T>
+        <T v="carte" numberOfLines={2}>{nom(montre) || tx('espaces.emplacement_libre')}</T>
         <T v="petit" numberOfLines={2}>{[lieu?.metiers, montre.numero && nom(montre) !== `N° ${montre.numero}` && `N° ${montre.numero}`, plan.galeries.find(g => g.id === montre.galerie)?.nom, nomNiveau(plan.niveaux.find(k => k.id === montre.n))].filter(Boolean).join(' · ')}</T>
       </View>
-      {vu && <BoutonIcone nom="fermer" label="Fermer" rond taille={40} onPress={() => setChoisi(null)} />}
+      {vu && <BoutonIcone nom="fermer" label={tx('espaces.fermer')} rond taille={40} onPress={() => setChoisi(null)} />}
     </View>
     {vu ? <View style={{ gap: 10 }}>
-      {pos ? <Bouton label={but === vu.id ? 'Recalculer le chemin' : 'Me guider ici'} petit icone="itineraire" onPress={() => viser(vu.id)} /> : null}
+      {pos ? <Bouton label={but === vu.id ? tx('espaces.recalculer_le_chemin') : tx('espaces.me_guider_ici')} petit icone="itineraire" onPress={() => viser(vu.id)} /> : null}
       <View style={{ flexDirection: 'row', gap: 10 }}>
-        <Bouton label="Je suis ici" petit variante={pos ? 'fantome' : 'brique'} icone="maPosition" onPress={() => partir({ n: vu.n, x: vu.x, y: vu.y })} style={{ flex: 1 }} />
-        {pos && lieu ? <Bouton label="Fiche" petit variante="fantome" onPress={() => onLieu(lieu.id)} style={{ flex: 1 }} /> : null}
+        <Bouton label={tx('espaces.je_suis_ici')} petit variante={pos ? 'fantome' : 'brique'} icone="maPosition" onPress={() => partir({ n: vu.n, x: vu.x, y: vu.y })} style={{ flex: 1 }} />
+        {pos && lieu ? <Bouton label={tx('espaces.fiche')} petit variante="fantome" onPress={() => onLieu(lieu.id)} style={{ flex: 1 }} /> : null}
       </View>
     </View> : <View style={{ flexDirection: 'row', gap: 10 }}>
-      {lieu && <Bouton label="Voir la fiche" petit onPress={() => onLieu(lieu.id)} style={{ flex: 1 }} />}
-      <Bouton label="Aller ailleurs" petit variante="fantome" onPress={() => viser(null)} style={{ flex: 1 }} />
+      {lieu && <Bouton label={tx('espaces.voir_la_fiche')} petit onPress={() => onLieu(lieu.id)} style={{ flex: 1 }} />}
+      <Bouton label={tx('espaces.aller_ailleurs')} petit variante="fantome" onPress={() => viser(null)} style={{ flex: 1 }} />
     </View>}
   </>;
 
-  if (!plan.passages.length) return <Ecran><EtatVide icone="carte" titre="Plan indisponible" texte="Les allées de ce lieu ne sont pas encore relevées." action="Retour" onAction={retour} /></Ecran>;
+  if (!plan.passages.length) return <Ecran><EtatVide icone="carte" titre={tx('espaces.plan_indisponible')} texte={tx('espaces.les_allees_de_ce_lieu_ne')} action="Retour" onAction={retour} /></Ecran>;
   return (
     <View style={{ flex: 1, backgroundColor: c.fond, overflow: 'hidden' }}>
       {vue === 'camera' && pos ? <VueRA config={{ reperes, choisi: choisi ?? but, couvertBas: Math.round(bas), guide: true, chemin: cheminVu, base: etat.base }} onChoix={setChoisi} onVide={() => setChoisi(null)} onDeplacement={surDeplacement}
@@ -156,21 +158,21 @@ export function GuideEspace({ plan, site, commerces, cats, vers, camera, retour,
 
       <View pointerEvents="box-none" onLayout={e => setHaut(ins.top + 10 + e.nativeEvent.layout.height)} style={{ position: 'absolute', top: ins.top + 10, left: 12, right: 12, gap: 10 }}>
         <View pointerEvents="box-none" style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}>
-          <BoutonIcone nom="retour" label="Quitter le guide" rond taille={48} onPress={retour} />
+          <BoutonIcone nom="retour" label={tx('espaces.quitter_le_guide')} rond taille={48} onPress={retour} />
           <View pointerEvents="none" style={{ flex: 1, minWidth: 0, alignItems: 'center' }}><Pastille label={[site.nom, etage && nomNiveau(etage)].filter(Boolean).join(' · ')} couleur={c.fort} fond={c.fond2} /></View>
-          {cible && <BoutonIcone nom={voix ? 'haut_parleur' : 'muet'} label={voix ? 'Couper la voix' : 'Activer la voix'} rond taille={48} actif={voix} onPress={() => setVoix(!voix)} />}
-          {ra && pos && <BoutonIcone nom={vue === 'camera' ? 'carte' : 'camera'} label={vue === 'camera' ? 'Voir le plan' : 'Voir avec la caméra'} rond taille={48} onPress={() => { setErreurCamera(null); setVue(vue === 'camera' ? 'plan' : 'camera'); }} />}
+          {cible && <BoutonIcone nom={voix ? 'haut_parleur' : 'muet'} label={voix ? tx('espaces.couper_la_voix') : tx('espaces.activer_la_voix')} rond taille={48} actif={voix} onPress={() => setVoix(!voix)} />}
+          {ra && pos && <BoutonIcone nom={vue === 'camera' ? 'carte' : 'camera'} label={vue === 'camera' ? tx('espaces.voir_le_plan') : tx('espaces.voir_avec_la_camera')} rond taille={48} onPress={() => { setErreurCamera(null); setVue(vue === 'camera' ? 'plan' : 'camera'); }} />}
         </View>
         {vue === 'plan' && plan.niveaux.length > 1 && <Rangee espace={8}>{plan.niveaux.map(k => <Puce key={k.id} label={nomNiveau(k)} actif={niveau === k.id} onPress={() => setNiveau(k.id)} />)}</Rangee>}
         {courante && !av?.arrive && <Carte plat accent={c.accent} style={{ backgroundColor: c.fond2 }}><View accessibilityLiveRegion="polite" style={{ padding: 14, gap: 10 }}>
           <View style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}>
             <View style={{ width: 52, height: 52, borderRadius: 16, backgroundColor: c.accent, alignItems: 'center', justifyContent: 'center' }}><Ic nom={ICONE[courante.geste]} taille={30} couleur={c.surAccent} /></View>
             <View style={{ flex: 1, minWidth: 0 }}>
-              <T v="carte">{courante.niveau || !av || av.avant > courante.metres - 2 ? courante.texte : `Continue sur ${metresDits(av.avant)}.`}</T>
-              {!!cs[av!.i + 1] && !courante.niveau && <T v="petit" numberOfLines={1}>{`Ensuite : ${cs[av!.i + 1].geste === 'arrivee' ? 'tu arrives' : cs[av!.i + 1].texte.split(', puis')[0].replace(/^./, x => x.toLowerCase()).replace(/\.$/, '')}`}</T>}
+              <T v="carte">{courante.niveau || !av || av.avant > courante.metres - 2 ? courante.texte : tx('espaces.continue_sur', { avant: metresDits(av.avant) })}</T>
+              {!!cs[av!.i + 1] && !courante.niveau && <T v="petit" numberOfLines={1}>{tx('espaces.ensuite', { v1: cs[av!.i + 1].geste === 'arrivee' ? 'tu arrives' : cs[av!.i + 1].texte.split(', puis')[0].replace(/^./, x => x.toLowerCase()).replace(/\.$/, '') })}</T>}
             </View>
           </View>
-          {courante.niveau ? <Bouton label="Je suis arrivé à l'étage" petit onPress={etageFait} /> : !suivi && <Bouton label="C'est fait" petit variante="fantome" icone="ok" onPress={suivante} />}
+          {courante.niveau ? <Bouton label={tx('espaces.je_suis_arrive_a_l_etage')} petit onPress={etageFait} /> : !suivi && <Bouton label={tx('espaces.c_est_fait')} petit variante="fantome" icone="ok" onPress={suivante} />}
         </View></Carte>}
         {!!erreurCamera && <Carte plat style={{ backgroundColor: c.fond2 }}><View style={{ padding: 12 }}><T v="petit">{erreurCamera}</T></View></Carte>}
       </View>
@@ -178,21 +180,21 @@ export function GuideEspace({ plan, site, commerces, cats, vers, camera, retour,
       <View onLayout={e => setBas(e.nativeEvent.layout.height)} style={{ position: 'absolute', left: 0, right: 0, bottom: 0, maxHeight: '46%', width: '100%', maxWidth: 640, alignSelf: 'center', marginHorizontal: 'auto', backgroundColor: c.fond2, borderTopLeftRadius: 24, borderTopRightRadius: 24, borderWidth: 1, borderBottomWidth: 0, borderColor: c.bordAmbre }}>
         <ScrollView style={{ flexGrow: 0 }} contentContainerStyle={{ padding: 16, paddingBottom: ins.bottom + 16, gap: 12 }} showsVerticalScrollIndicator={false}>
           {montre ? fiche : !pos ? <>
-            <View><T v="carte">Où es-tu ?</T><T v="petit">Choisis ton entrée, ou touche sur le plan la boutique devant toi.</T></View>
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{entrees.map(({ k, d }, i) => <Puce key={k.id} icone="enter-outline" label={`${k.entree}${i === 0 && d !== null && d < 150 ? ' (la plus proche)' : ''}`} actif={i === 0 && d !== null && d < 150} onPress={() => partir(k)} />)}</View>
+            <View><T v="carte">{tx('espaces.ou_es_tu')}</T><T v="petit">{tx('espaces.choisis_ton_entree_ou_touche_sur')}</T></View>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{entrees.map(({ k, d }, i) => <Puce key={k.id} icone="enter-outline" label={`${k.entree}${i === 0 && d !== null && d < 150 ? tx('espaces.la_plus_proche') : ''}`} actif={i === 0 && d !== null && d < 150} onPress={() => partir(k)} />)}</View>
           </> : cible && ch && av ? <>
             <View style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}>
-              <View style={{ flex: 1, minWidth: 0 }}><T v="carte" numberOfLines={1}>{nom(cible) || 'Emplacement'}</T><T v="petit">{`Encore ${metresDits(av.reste)}${cible.n !== pos.n ? ` · ${nomNiveau(plan.niveaux.find(k => k.id === cible.n))}` : ''}`}</T></View>
-              <Bouton label="Arrêter" petit variante="fantome" large={false} onPress={() => viser(null)} />
+              <View style={{ flex: 1, minWidth: 0 }}><T v="carte" numberOfLines={1}>{nom(cible) || tx('espaces.emplacement')}</T><T v="petit">{cible.n !== pos.n ? tx('espaces.encore_niveau', { reste: metresDits(av.reste), niveau: nomNiveau(plan.niveaux.find(k => k.id === cible.n)) }) : tx('espaces.encore', { reste: metresDits(av.reste) })}</T></View>
+              <Bouton label={tx('espaces.arreter')} petit variante="fantome" large={false} onPress={() => viser(null)} />
             </View>
-            <Rangee espace={8}><Puce label="Sans escalier" icone="accessibility" actif={sansMarches} onPress={() => { setSansMarches(!sansMarches); placer(pos, { plat: !sansMarches, neuf: true }); }} /><Puce label="Corriger ma position" icone="maPosition" onPress={() => { setEtat({ pos: null, ch: null, cs: [], av: null }); setVue('plan'); }} /></Rangee>
+            <Rangee espace={8}><Puce label={tx('espaces.sans_escalier')} icone="accessibility" actif={sansMarches} onPress={() => { setSansMarches(!sansMarches); placer(pos, { plat: !sansMarches, neuf: true }); }} /><Puce label={tx('espaces.corriger_ma_position')} icone="maPosition" onPress={() => { setEtat({ pos: null, ch: null, cs: [], av: null }); setVue('plan'); }} /></Rangee>
           </> : cible ? <>
-            <T v="carte">{sansMarches ? 'Aucun chemin sans escalier' : 'Aucun chemin relevé jusqu\'ici'}</T>
-            {sansMarches && <Bouton label="Prendre les escaliers" petit onPress={() => { setSansMarches(false); placer(pos, { plat: false, neuf: true }); }} />}
-            <Bouton label="Choisir une autre boutique" petit variante="fantome" onPress={() => viser(null)} />
+            <T v="carte">{sansMarches ? tx('espaces.aucun_chemin_sans_escalier') : tx('espaces.aucun_chemin_releve_jusqu_ici')}</T>
+            {sansMarches && <Bouton label={tx('espaces.prendre_les_escaliers')} petit onPress={() => { setSansMarches(false); placer(pos, { plat: false, neuf: true }); }} />}
+            <Bouton label={tx('espaces.choisir_une_autre_boutique')} petit variante="fantome" onPress={() => viser(null)} />
           </> : <>
-            <View><T v="carte">{vue === 'camera' ? 'Regarde autour de toi' : 'Où veux-tu aller ?'}</T><T v="petit">{vue === 'camera' ? `Les boutiques à moins de ${RAYON_M} mètres s'affichent. Touches-en une pour y aller.` : 'Touche une boutique sur le plan.'}</T></View>
-            <View style={{ flexDirection: 'row' }}><Puce label="Corriger ma position" icone="maPosition" onPress={() => { setEtat({ pos: null, ch: null, cs: [], av: null }); setVue('plan'); }} /></View>
+            <View><T v="carte">{vue === 'camera' ? tx('espaces.regarde_autour_de_toi') : tx('espaces.ou_veux_tu_aller')}</T><T v="petit">{vue === 'camera' ? tx('espaces.les_boutiques_a_moins_de_metres', { RAYON_M }) : tx('espaces.touche_une_boutique_sur_le_plan')}</T></View>
+            <View style={{ flexDirection: 'row' }}><Puce label={tx('espaces.corriger_ma_position')} icone="maPosition" onPress={() => { setEtat({ pos: null, ch: null, cs: [], av: null }); setVue('plan'); }} /></View>
           </>}
         </ScrollView>
       </View>

@@ -2,10 +2,12 @@
 import { createElement, useEffect, useRef } from 'react';
 import { useTheme } from '../Prefs';
 import { htmlExplorateur, type ConfigRA } from './pageExplorateur';
+import { useTexte } from '../langues';
 
 export interface VueRAProps { config: ConfigRA; onChoix: (id: string) => void; onVide: () => void; onErreur: (m: string) => void; onDeplacement?: (e: number, n: number, cap: number) => void }
 
 export function VueRA({ config, onChoix, onVide, onErreur, onDeplacement }: VueRAProps) {
+  const t = useTexte();
   const { c } = useTheme();
   const cadre = useRef<HTMLIFrameElement | null>(null);
   const html = useRef(htmlExplorateur({ accent: c.accent, surAccent: c.surAccent, natif: false })).current;
@@ -25,6 +27,6 @@ export function VueRA({ config, onChoix, onVide, onErreur, onDeplacement }: VueR
     window.addEventListener('message', ecoute);
     return () => window.removeEventListener('message', ecoute);
   }, [onChoix, onVide, onErreur, onDeplacement]);
-  return createElement('iframe', { ref: cadre, srcDoc: html, title: 'Explorateur', allow: 'camera; gyroscope; accelerometer; magnetometer', sandbox: 'allow-scripts allow-same-origin',
+  return createElement('iframe', { ref: cadre, srcDoc: html, title: t('explorateur.explorateur'), allow: 'camera; gyroscope; accelerometer; magnetometer', sandbox: 'allow-scripts allow-same-origin',
     style: { border: 0, width: '100%', height: '100%', flex: 1, backgroundColor: '#170D08', display: 'block' } });
 }

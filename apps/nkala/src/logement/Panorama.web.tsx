@@ -4,11 +4,13 @@
  */
 import { createElement, forwardRef, useEffect, useImperativeHandle, useMemo, useRef } from 'react';
 import { htmlPanorama } from './pannellumHtml';
+import { useTexte } from '../langues';
 
 export interface PanoramaRef { gyro: (on: boolean) => void; zoom: (d: number) => void }
 export interface PanoramaProps { url: string; apercu?: string; pano?: { haov: number; vaov: number; vOffset?: number }; onCharge?: () => void; onErreur?: (m: string) => void }
 
 export const Panorama = forwardRef<PanoramaRef, PanoramaProps>(function Panorama({ url, apercu, pano, onCharge, onErreur }, ref) {
+  const t = useTexte();
   const cadre = useRef<HTMLIFrameElement | null>(null);
   const html = useMemo(() => htmlPanorama({ url, apercu, pano }), [url, apercu, pano?.haov, pano?.vaov]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
@@ -22,7 +24,7 @@ export const Panorama = forwardRef<PanoramaRef, PanoramaProps>(function Panorama
   const envoyer = (m: Record<string, unknown>) => cadre.current?.contentWindow?.postMessage(JSON.stringify({ source: 'nkala-app', ...m }), '*');
   useImperativeHandle(ref, () => ({ gyro: on => envoyer({ t: 'gyro', on }), zoom: d => envoyer({ t: 'zoom', d }) }), []);
   return createElement('iframe', {
-    ref: cadre, srcDoc: html, title: 'Photo 360°', allow: 'fullscreen; gyroscope; accelerometer',
+    ref: cadre, srcDoc: html, title: t('logement.photo_360'), allow: 'fullscreen; gyroscope; accelerometer',
     sandbox: 'allow-scripts allow-same-origin',
     style: { border: 0, width: '100%', height: '100%', flex: 1, backgroundColor: '#170D08', display: 'block' },
   });

@@ -7,6 +7,7 @@ import { Bouton, Carte, Champ, Ic, Puce, T, useConfirmer, useToast, Visuel } fro
 import { useTheme } from '../Prefs';
 import { ChampPhoto, usePhoto } from './ChampPhoto';
 import { ChoixJour } from './ChoixJour';
+import { useTexte } from '../langues';
 
 export function CarteNouvelle({ n, commerce, largeur, onPress, children }: { n: NouvelleBoutique; /** Nom de la boutique, hors de sa fiche. */ commerce?: string; largeur?: number; onPress?: () => void; children?: React.ReactNode }) {
   const { c } = useTheme();
@@ -24,24 +25,26 @@ export function CarteNouvelle({ n, commerce, largeur, onPress, children }: { n: 
 }
 
 export function TenirNouvelles({ lieu, nouvelles, alertes, suivie, recharger }: { lieu: string; nouvelles: NouvelleBoutique[]; alertes: MaBoutique['alertes']; suivie: number; recharger: () => Promise<void> }) {
+  const t = useTexte();
   const { c } = useTheme();
   const toast = useToast();
   const [dialogue, confirmer] = useConfirmer();
   const [f, setF] = useState<NouvelleBoutique | 'neuve' | null>(null);
-  const retirer = (n: NouvelleBoutique) => confirmer({ titre: 'Retirer cette annonce ?', texte: n.alerte === 'prevue' ? 'L\'alerte ne partira pas.' : 'Elle ne sera plus visible.', action: 'Retirer', onOk: () => { retirerNouvelle(lieu, n.id).then(recharger).then(() => toast('Annonce retirée.', 'succes')).catch(e => toast((e as Error).message, 'erreur')); } });
+  const retirer = (n: NouvelleBoutique) => confirmer({ titre: t('boutiques.retirer_cette_annonce'), texte: n.alerte === 'prevue' ? t('boutiques.l_alerte_ne_partira_pas') : t('boutiques.elle_ne_sera_plus_visible'), action: t('boutiques.retirer'), onOk: () => { retirerNouvelle(lieu, n.id).then(recharger).then(() => toast(t('boutiques.annonce_retiree'), 'succes')).catch(e => toast((e as Error).message, 'erreur')); } });
   return <>
-    {f !== 'neuve' && <Bouton label="Annoncer une promotion ou un événement" petit icone="ajouter" onPress={() => setF('neuve')} />}
+    {f !== 'neuve' && <Bouton label={t('boutiques.annoncer_une_promotion_ou_un_evenement')} petit icone="ajouter" onPress={() => setF('neuve')} />}
     {f === 'neuve' && <FormNouvelle lieu={lieu} alertes={alertes} suivie={suivie} fermer={() => setF(null)} recharger={recharger} />}
-    {!nouvelles.length && f !== 'neuve' && <T v="petit">Rien d'annoncé pour le moment. Soldes, déballage, arrivage, dégustation : dites-le à vos clients.</T>}
+    {!nouvelles.length && f !== 'neuve' && <T v="petit">{t('boutiques.rien_d_annonce_pour_le_moment')}</T>}
     {nouvelles.map(n => (f !== 'neuve' && f?.id === n.id ? <FormNouvelle key={n.id} lieu={lieu} n={n} alertes={alertes} suivie={suivie} fermer={() => setF(null)} recharger={recharger} /> : <CarteNouvelle key={n.id} n={n}>
-      {n.alerte !== 'aucune' && <T v="petit" couleur={c.succes}>{n.alerte === 'prevue' ? 'Alerte prête à partir' : 'Alerte envoyée'}</T>}
-      <View style={{ flexDirection: 'row', gap: 10, marginTop: 6 }}><Bouton label="Modifier" petit variante="fantome" onPress={() => setF(n)} style={{ flex: 1 }} /><Bouton label="Retirer" petit variante="fantome" onPress={() => retirer(n)} style={{ flex: 1 }} /></View>
+      {n.alerte !== 'aucune' && <T v="petit" couleur={c.succes}>{n.alerte === 'prevue' ? t('boutiques.alerte_prete_a_partir') : t('boutiques.alerte_envoyee')}</T>}
+      <View style={{ flexDirection: 'row', gap: 10, marginTop: 6 }}><Bouton label={t('boutiques.modifier')} petit variante="fantome" onPress={() => setF(n)} style={{ flex: 1 }} /><Bouton label={t('boutiques.retirer')} petit variante="fantome" onPress={() => retirer(n)} style={{ flex: 1 }} /></View>
     </CarteNouvelle>))}
     {dialogue}
   </>;
 }
 
 function FormNouvelle({ lieu, n, alertes, suivie, fermer, recharger }: { lieu: string; n?: NouvelleBoutique; alertes: MaBoutique['alertes']; suivie: number; fermer: () => void; recharger: () => Promise<void> }) {
+  const t = useTexte();
   const { c } = useTheme();
   const toast = useToast();
   const auj = jourGabon();
@@ -59,16 +62,16 @@ function FormNouvelle({ lieu, n, alertes, suivie, fermer, recharger }: { lieu: s
   const pourquoi = n && n.alerte !== 'aucune' ? 'Une alerte a déjà été demandée pour cette annonce.' : alertes?.aujourdhui ? 'Une alerte est déjà partie aujourd\'hui : une seule par jour, pour ne pas lasser vos clients.' : alertes?.max === 0 ? 'Votre abonnement ne comprend pas d\'alertes.' : 'Les alertes du mois sont toutes utilisées.';
   return <Carte plat accent={c.accent}><View style={{ padding: 14, gap: 12 }}>
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{(Object.keys(GENRES_NOUVELLE) as GenreNouvelle[]).map(g => <Puce key={g} label={GENRES_NOUVELLE[g][0]} icone={GENRES_NOUVELLE[g][1]} actif={f.genre === g} onPress={() => setF({ ...f, genre: g })} />)}</View>
-    <Champ label="Titre" valeur={f.titre} onChange={titre => setF({ ...f, titre })} placeholder="Ex. Déballage de vêtements" auto="sentences" maxLength={80} />
-    <Champ label="Détails" valeur={f.texte} onChange={texte => setF({ ...f, texte })} placeholder="Ce qu'on y trouve, les prix, l'heure…" auto="sentences" lignes={3} maxLength={600} />
-    <ChoixJour titre="Premier jour" jour={f.debut} min={min} max={plusJours(auj, AVANCE_NOUVELLE_MAX_JOURS)} depuis={auj} ecarts={[['Aujourd\'hui', 0], ['Demain', 1], ['Dans 1 semaine', 7]]} onChange={debut => setF({ ...f, debut, fin: f.fin < debut ? debut : f.fin })} />
-    <ChoixJour titre="Dernier jour" jour={f.fin} min={f.debut > auj ? f.debut : auj} max={plusJours(f.debut, DUREE_NOUVELLE_MAX_JOURS - 1)} depuis={f.debut} ecarts={[['Le même jour', 0], ['3 jours', 2], ['1 semaine', 6], ['2 semaines', 13]]} onChange={fin => setF({ ...f, fin })} />
-    <T v="libelle">Photo</T>
+    <Champ label={t('boutiques.titre')} valeur={f.titre} onChange={titre => setF({ ...f, titre })} placeholder={t('boutiques.ex_deballage_de_vetements')} auto="sentences" maxLength={80} />
+    <Champ label={t('boutiques.details')} valeur={f.texte} onChange={texte => setF({ ...f, texte })} placeholder={t('boutiques.ce_qu_on_y_trouve_les')} auto="sentences" lignes={3} maxLength={600} />
+    <ChoixJour titre={t('boutiques.premier_jour')} jour={f.debut} min={min} max={plusJours(auj, AVANCE_NOUVELLE_MAX_JOURS)} depuis={auj} ecarts={[['Aujourd\'hui', 0], ['Demain', 1], ['Dans 1 semaine', 7]]} onChange={debut => setF({ ...f, debut, fin: f.fin < debut ? debut : f.fin })} />
+    <ChoixJour titre={t('boutiques.dernier_jour')} jour={f.fin} min={f.debut > auj ? f.debut : auj} max={plusJours(f.debut, DUREE_NOUVELLE_MAX_JOURS - 1)} depuis={f.debut} ecarts={[['Le même jour', 0], ['3 jours', 2], ['1 semaine', 6], ['2 semaines', 13]]} onChange={fin => setF({ ...f, fin })} />
+    <T v="libelle">{t('boutiques.photo')}</T>
     <ChampPhoto p={photo} />
     {possible ? <View style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}>
-      <Switch accessibilityLabel="Envoyer une alerte" value={alerter} onValueChange={setAlerter} />
-      <View style={{ flex: 1 }}><T v="corps" fort>Envoyer une alerte</T><T v="petit">{suivie > 0 ? `À ${suivie} personne${suivie > 1 ? 's' : ''} qui sui${suivie > 1 ? 'vent' : 't'} la boutique, entre 7 h et 20 h.` : 'Personne ne suit encore la boutique : invitez vos clients à toucher « Suivre ».'}{alertes!.max !== null ? ` Il reste ${alertes!.restantes} alerte${alertes!.restantes > 1 ? 's' : ''} ce mois-ci.` : ''}</T></View>
+      <Switch accessibilityLabel={t('boutiques.envoyer_une_alerte')} value={alerter} onValueChange={setAlerter} />
+      <View style={{ flex: 1 }}><T v="corps" fort>{t('boutiques.envoyer_une_alerte')}</T><T v="petit">{suivie > 0 ? t('boutiques.personnes_suivent', { count: suivie }) : t('boutiques.personne_ne_suit_encore_la_boutique')}{alertes!.max !== null ? ` ${t('boutiques.alertes_restantes', { count: alertes!.restantes })}` : ''}</T></View>
     </View> : <T v="petit">{pourquoi}</T>}
-    <View style={{ flexDirection: 'row', gap: 10 }}><Bouton label="Publier" petit charge={occupe} desactive={f.titre.trim().length < 3} onPress={enregistrer} style={{ flex: 1 }} /><Bouton label="Annuler" petit variante="fantome" desactive={occupe} onPress={fermer} style={{ flex: 1 }} /></View>
+    <View style={{ flexDirection: 'row', gap: 10 }}><Bouton label={t('boutiques.publier')} petit charge={occupe} desactive={f.titre.trim().length < 3} onPress={enregistrer} style={{ flex: 1 }} /><Bouton label={t('boutiques.annuler')} petit variante="fantome" desactive={occupe} onPress={fermer} style={{ flex: 1 }} /></View>
   </View></Carte>;
 }

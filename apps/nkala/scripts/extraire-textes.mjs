@@ -44,6 +44,8 @@ const nomVar = (e, i, pris) => {
   n = n.replace(/[^\w]/g, '') || `v${i + 1}`; while (pris.has(n)) n += '_'; pris.add(n); return n;
 };
 const remplacements = [];
+// Nom de la fonction de traduction : t, sauf si le fichier utilise déjà une variable ou un paramètre « t » (alors tx).
+const T = /\b(const|let|var)\s+t\b(?!\s*=\s*useTexte)|\(\s*t\s*[,):]|[,(]\s*t\s*\)|\bt\s*=>|\{\s*t\s*[,}]/.test(source.replace(/const t = useTexte\(\);/g, '')) ? 'tx' : 't';
 const fonctionsAvecT = new Set(); // nœuds fonction qui reçoivent const t = useTexte()
 let horsComposant = false;
 const estComposantOuHook = f => {
@@ -54,15 +56,24 @@ const estComposantOuHook = f => {
 const fonctionDe = n => { for (let p = n.parent; p; p = p.parent) if (ts.isFunctionDeclaration(p) || ts.isArrowFunction(p) || ts.isFunctionExpression(p) || ts.isMethodDeclaration(p)) { if (estComposantOuHook(p) && p.body && ts.isBlock(p.body)) return p; } return null; };
 const appel = (n, k, vars) => {
   const f = fonctionDe(n);
-  const nomT = f ? 't' : 'tr';
+  const nomT = f ? T : 'tr';
   if (f) fonctionsAvecT.add(f); else horsComposant = true;
   const args = vars.length ? `, { ${vars.map(([v, e]) => (v === e ? v : `${v}: ${e}`)).join(', ')} }` : '';
   return `${nomT}('${section}.${k}'${args})`;
 };
-const gabarit = tpl => { // TemplateExpression → [texte avec {{v}}, vars]
-  const pris = new Set(); let texte = tpl.head.text; const vars = [];
-  tpl.templateSpans.forEach((sp, i) => { const v = nomVar(sp.expression, i, pris); texte += `{{${v}}}` + sp.literal.text; vars.push([v, sp.expression.getText(sf)]); });
-  return [texte, vars];
+// Suffixe de pluriel bricolé : ${n > 1 ? 's' : ''} → vrai pluriel (count), texte _one sans le suffixe, _other avec.
+const suffixePluriel = e => { e = ts.isParenthesizedExpression(e) ? e.expression : e; if (!ts.isConditionalExpression(e)) return null; const vrai = e.whenTrue, faux = e.whenFalse; if (!(ts.isStringLiteral(vrai) && ts.isStringLiteral(faux) && faux.text === '' && /^[a-zA-Zx]{1,3}$/.test(vrai.text))) return null; const c = e.condition; if (!(ts.isBinaryExpression(c) && [ts.SyntaxKind.GreaterThanToken].includes(c.operatorToken.kind) && c.right.getText(sf) === '1') && !(ts.isBinaryExpression(c) && c.operatorToken.kind === ts.SyntaxKind.ExclamationEqualsEqualsToken && c.right.getText(sf) === '1')) return null; return { n: c.left.getText(sf), suffixe: vrai.text }; };
+const gabarit = tpl => { // TemplateExpression → [texte avec {{v}}, vars, pluriel?]
+  const pris = new Set(); let one = tpl.head.text, other = tpl.head.text; const vars = []; let count = null;
+  tpl.templateSpans.forEach((sp, i) => {
+    const pl = suffixePluriel(sp.expression);
+    if (pl && (count === null || count === pl.n)) { count = pl.n; other += pl.suffixe + sp.literal.text; one += sp.literal.text; return; }
+    const ex = sp.expression.getText(sf);
+    const v = count !== null && ex === count || tpl.templateSpans.some(x => { const q = suffixePluriel(x.expression); return q && q.n === ex; }) ? 'count' : nomVar(sp.expression, i, pris);
+    one += `{{${v}}}` + sp.literal.text; other += `{{${v}}}` + sp.literal.text; if (!vars.some(([x]) => x === v)) vars.push([v, ex]);
+  });
+  if (count !== null && !vars.some(([v]) => v === 'count')) vars.push(['count', count]);
+  return count !== null ? [other, vars, one] : [one, vars, null];
 };
 const dansJsxOuProp = n => { for (let p = n.parent; p; p = p.parent) { if (ts.isJsxExpression(p)) { const a = p.parent; if (ts.isJsxAttribute(a)) return PROPS.has(a.name.getText(sf)); return ts.isJsxElement(a) || ts.isJsxFragment(a); } if (ts.isJsxAttribute(p) || ts.isCallExpression(p) || ts.isBlock(p) || ts.isPropertyAssignment(p) && !ts.isObjectLiteralExpression(p.parent) || ts.isBinaryExpression(p) && p.operatorToken.kind === ts.SyntaxKind.EqualsEqualsEqualsToken || ts.isElementAccessExpression(p)) return false; } return false; };
 const argumentDeMessage = n => { const c = n.parent; if (!ts.isCallExpression(c) || !c.arguments.includes(n)) return false; const nom = c.expression.getText(sf).split('.').pop(); return APPELS.has(nom) || c.expression.getText(sf) === 'Alert.alert'; };
@@ -91,8 +102,13 @@ function visiter(n) {
     const k = cle(n.text); remplacements.push([n.getStart(sf), n.getEnd(), appel(n, k, [])]); return;
   }
   if (ts.isTemplateExpression(n) && (dansJsxOuProp(n) || argumentDeMessage(n) || ts.isPropertyAssignment(n.parent) && PROPS.has(n.parent.name.getText(sf)))) {
-    const [texte, vars] = gabarit(n);
-    if (visible(texte.replace(/\{\{\w+\}\}/g, ' '))) { const k = cle(texte); remplacements.push([n.getStart(sf), n.getEnd(), appel(n, k, vars)]); return; }
+    const [texte, vars, one] = gabarit(n);
+    if (visible(texte.replace(/\{\{\w+\}\}/g, ' '))) {
+      let k;
+      if (one !== null) { k = cle(texte); delete fr[section][k]; delete nouvelles[k]; existants.delete(texte); fr[section][`${k}_one`] = one; fr[section][`${k}_other`] = texte; nouvelles[`${k}_one`] = one; nouvelles[`${k}_other`] = texte; }
+      else k = cle(texte);
+      remplacements.push([n.getStart(sf), n.getEnd(), appel(n, k, vars)]); return;
+    }
   }
   ts.forEachChild(n, visiter);
 }
@@ -100,9 +116,9 @@ visiter(sf);
 
 // const t = useTexte() en tête de chaque composant concerné (sauf s'il existe déjà)
 for (const f of fonctionsAvecT) {
-  const corps = f.body; if (/\bconst t = useTexte\(\)/.test(corps.getText(sf))) continue;
+  const corps = f.body; if (new RegExp(`\\bconst ${T} = useTexte\\(\\)`).test(corps.getText(sf))) continue;
   const pos = corps.getStart(sf) + 1; const retrait = (source.slice(0, corps.statements[0]?.getStart(sf) ?? pos).match(/\n([ \t]*)$/) ?? [, '  '])[1];
-  remplacements.push([pos, pos, `\n${retrait}const t = useTexte();`]);
+  remplacements.push([pos, pos, `\n${retrait}const ${T} = useTexte();`]);
 }
 remplacements.sort((a, b) => b[0] - a[0] || b[1] - a[1]);
 let sortie = source;
@@ -115,7 +131,12 @@ if (besoins.length) {
   const re = new RegExp(`import \\{([^}]*)\\} from '${chemin.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')}';`);
   const m = sortie.match(re);
   if (m) { const deja = m[1].split(',').map(s => s.trim()).filter(Boolean); const tous = [...new Set([...deja, ...besoins])]; sortie = sortie.replace(re, `import { ${tous.join(', ')} } from '${chemin}';`); }
-  else { const i = sortie.indexOf('\n', sortie.lastIndexOf('\nimport ', sortie.search(/\n(?!import|\s|\}|\/\/|\/\*|\*)/))) + 1; const der = [...sortie.matchAll(/^import [^\n]*\n/gm)].pop(); const at = der ? der.index + der[0].length : 0; sortie = sortie.slice(0, at) + `import { ${besoins.join(', ')} } from '${chemin}';\n` + sortie.slice(at); void i; }
+  else {
+    // Après la dernière déclaration d'import complète (un import peut tenir sur plusieurs lignes)
+    const fins = [...sortie.matchAll(/^import\b[\s\S]*?from\s+['"][^'"]+['"];?[^\n]*\n|^import\s+['"][^'"]+['"];?\n/gm)];
+    const der = fins.pop(); const at = der ? der.index + der[0].length : 0;
+    sortie = sortie.slice(0, at) + `import { ${besoins.join(', ')} } from '${chemin}';\n` + sortie.slice(at);
+  }
 }
 console.log(`${fichierRel} : ${remplacements.length - fonctionsAvecT.size} texte(s), ${Object.keys(nouvelles).length} clé(s) nouvelle(s) dans « ${section} »`);
 if (essai) { console.log(JSON.stringify(nouvelles, null, 1)); process.exit(0); }

@@ -12,6 +12,7 @@ import type { ResultatCapture } from './pageCapture360';
 import { autoriserPosition, fichierDepuisDataUri, nouvelId, positionActuelle, type ImageChoisie } from './medias';
 import { Panorama } from './Panorama';
 import { etatEspace, installerEspace } from './capteurEspace';
+import { useTexte } from '../langues';
 
 type Etape = 'intro' | 'prise' | 'apercu';
 const CONSIGNES: [string, string][] = [
@@ -23,6 +24,7 @@ const CONSIGNES: [string, string][] = [
 ];
 
 export function Capture360({ visible, onClose, onTermine, lieu }: { /** Lieu de l'annuaire : la « Visite certifiée » ne concerne que les annonces. */ lieu?: boolean; visible: boolean; onClose: () => void; onTermine: (img: ImageChoisie) => void }) {
+  const t = useTexte();
   const { c } = useTheme();
   const ins = useSafeAreaInsets();
   const [etape, setEtape] = useState<Etape>('intro');
@@ -66,15 +68,15 @@ export function Capture360({ visible, onClose, onTermine, lieu }: { /** Lieu de 
     <Modal visible={visible} animationType="fade" onRequestClose={fermer} statusBarTranslucent>
       <View style={{ flex: 1, backgroundColor: '#170D08', paddingTop: ins.top, paddingBottom: ins.bottom }}>
         <PageCapture onFini={fini} onErreur={echec} />
-        <Pressable onPress={fermer} accessibilityRole="button" accessibilityLabel="Fermer la capture" hitSlop={8}
+        <Pressable onPress={fermer} accessibilityRole="button" accessibilityLabel={t('logement.fermer_la_capture')} hitSlop={8}
           style={{ position: 'absolute', top: ins.top + 58, left: 14, width: 44, height: 44, borderRadius: 22, backgroundColor: 'rgba(23,13,8,0.84)', alignItems: 'center', justifyContent: 'center' }}>
           <Ic nom="fermer" taille={22} couleur="#FDFAF7" />
         </Pressable>
         {quitter && <View style={{ position: 'absolute', top: 0, bottom: 0, left: 0, right: 0, backgroundColor: 'rgba(23,13,8,0.8)', alignItems: 'center', justifyContent: 'center', padding: 24 }}>
           <Carte plat><View style={{ padding: 18, gap: 14 }}>
-            <T v="carte">Quitter la capture ? Les photos déjà prises seront perdues.</T>
-            <Bouton label="Continuer la capture" onPress={() => setQuitter(false)} />
-            <Bouton label="Quitter" variante="fantome" onPress={onClose} />
+            <T v="carte">{t('logement.quitter_la_capture_les_photos_deja')}</T>
+            <Bouton label={t('logement.continuer_la_capture')} onPress={() => setQuitter(false)} />
+            <Bouton label={t('logement.quitter')} variante="fantome" onPress={onClose} />
           </View></Carte>
         </View>}
       </View>
@@ -85,24 +87,24 @@ export function Capture360({ visible, onClose, onTermine, lieu }: { /** Lieu de 
     <Modal visible={visible} animationType="slide" onRequestClose={onClose} statusBarTranslucent>
       <View style={{ flex: 1, backgroundColor: c.fond, paddingTop: ins.top + 10, paddingBottom: ins.bottom + 16, paddingHorizontal: 18, gap: 14 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-          <Bouton label="Fermer" variante="fantome" petit large={false} icone="fermer" onPress={onClose} />
-          <T v="sousTitre" style={{ flex: 1 }}>Photo 360°</T>
+          <Bouton label={t('logement.fermer')} variante="fantome" petit large={false} icone="fermer" onPress={onClose} />
+          <T v="sousTitre" style={{ flex: 1 }}>{t('logement.photo_360')}</T>
         </View>
 
         {etape === 'intro' && <ScrollView contentContainerStyle={{ gap: 14 }}>
-          <T v="corps">Vous verrez la pièce se construire autour de vous, photo après photo. Le visiteur pourra ensuite regarder partout, du sol au plafond.</T>
+          <T v="corps">{t('logement.vous_verrez_la_piece_se_construire')}</T>
           {!!erreur && <Carte plat><View style={{ padding: 14, flexDirection: 'row', gap: 10, alignItems: 'center' }}><Ic nom="alert-circle-outline" taille={22} couleur={c.erreur} /><T v="corps" couleur={c.erreur} style={{ flex: 1 }}>{erreur}</T></View></Carte>}
           <Carte plat><View style={{ padding: 14, gap: 12 }}>
             {CONSIGNES.map(([icone, texte]) => <View key={icone} style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}><Ic nom={icone} taille={24} couleur={c.accent} /><T v="corps" style={{ flex: 1 }}>{texte}</T></View>)}
           </View></Carte>
-          <T v="petit">Environ 35 photos, 2 à 3 minutes. {lieu ? 'Attendez qu\'il n\'y ait personne de reconnaissable autour de vous.' : 'Évitez qu\'une personne bouge dans la pièce. Les photos prises ici comptent pour « Visite certifiée ».'}</T>
+          <T v="petit">{t('logement.environ_35_photos_2_a_3')} {lieu ? t('logement.attendez_qu_il_n_y_ait') : t('logement.evitez_qu_une_personne_bouge_dans')}</T>
           {espace === 'installer' && <Carte plat accent={c.accent}><View style={{ padding: 14, gap: 10 }}>
-            <T v="carte">De meilleurs raccords sur ce téléphone</T>
-            <T v="petit">Votre téléphone peut suivre sa position dans la pièce. Il lui manque un composant gratuit de Google : « Services Google Play pour la RA ». Sans lui, la capture marche aussi.</T>
-            <Bouton label="Installer" petit variante="fantome" onPress={() => installerEspace().then(etatEspace).then(setEspace)} />
+            <T v="carte">{t('logement.de_meilleurs_raccords_sur_ce_telephone')}</T>
+            <T v="petit">{t('logement.votre_telephone_peut_suivre_sa_position')}</T>
+            <Bouton label={t('logement.installer')} petit variante="fantome" onPress={() => installerEspace().then(etatEspace).then(setEspace)} />
           </View></Carte>}
-          {espace === 'actif' && Platform.OS === 'android' && <T v="petit">Cette capture utilise les Services Google Play pour la RA (ARCore), fournis par Google et régis par ses règles de confidentialité (policies.google.com/privacy).</T>}
-          <Bouton label={erreur ? 'Réessayer' : 'Commencer'} icone="camera" onPress={commencer} />
+          {espace === 'actif' && Platform.OS === 'android' && <T v="petit">{t('logement.cette_capture_utilise_les_services_googl')}</T>}
+          <Bouton label={erreur ? t('logement.reessayer') : t('logement.commencer')} icone="camera" onPress={commencer} />
         </ScrollView>}
 
         {etape === 'apercu' && resultat && <View style={{ flex: 1, gap: 12 }}>
@@ -110,12 +112,12 @@ export function Capture360({ visible, onClose, onTermine, lieu }: { /** Lieu de 
             <Panorama url={resultat.uri} onErreur={setErreur} />
           </View>
           <T v="petit">{resultat.couverture < 0.97
-            ? `${Math.round((1 - resultat.couverture) * 100)} % de la pièce n'a pas été photographié : cette partie est floue. Vous pouvez recommencer.`
-            : 'Glissez dans tous les sens pour vérifier le résultat, plafond et sol compris.'}</T>
+            ? t('logement.de_la_piece_n_a_pas', { v1: Math.round((1 - resultat.couverture) * 100) })
+            : t('logement.glissez_dans_tous_les_sens_pour')}</T>
           {!!erreur && <T v="petit" couleur={c.erreur}>{erreur}</T>}
           <View style={{ flexDirection: 'row', gap: 10 }}>
-            <Bouton label="Recommencer" variante="fantome" onPress={reinitialiser} style={{ flex: 1 }} />
-            <Bouton label="Utiliser cette 360°" icone="ok" onPress={utiliser} style={{ flex: 1 }} />
+            <Bouton label={t('logement.recommencer')} variante="fantome" onPress={reinitialiser} style={{ flex: 1 }} />
+            <Bouton label={t('logement.utiliser_cette_360')} icone="ok" onPress={utiliser} style={{ flex: 1 }} />
           </View>
         </View>}
       </View>

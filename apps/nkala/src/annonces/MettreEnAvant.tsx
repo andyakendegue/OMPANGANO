@@ -8,12 +8,14 @@ import { Bouton, BoutonIcone, Carte, Chargement, Ecran, Entete, EtatVide, Ic, Pa
 import { ACHAT_MOBILE_BIENTOT, PAIEMENT_LOCAL } from '../paiementLocal';
 import { useTheme } from '../Prefs';
 import { PayerProduit } from './PayerProduit';
+import { useTexte } from '../langues';
 
 const dire = (j: string, long = false) => new Date(`${j}T12:00:00`).toLocaleDateString('fr-FR', long ? { weekday: 'long', day: 'numeric', month: 'long' } : { day: 'numeric', month: 'short' });
 const periode = (v: { debut: string; fin: string }) => (v.debut === v.fin ? `le ${dire(v.debut)}` : `du ${dire(v.debut)} au ${dire(v.fin)}`);
 const ETATS: Record<Vedette['statut'], string> = { a_payer: 'À payer', verification: 'Paiement en vérification', a_venir: 'À venir', en_cours: 'En ligne', terminee: 'Terminée', annulee: 'Annulée', expiree: 'Réservation expirée' };
 
 export function MettreEnAvant({ a, retour }: { a: Ligne; retour: () => void }) {
+  const tx = useTexte();
   const { c } = useTheme();
   const toast = useToast();
   const [dialogue, confirmer] = useConfirmer();
@@ -49,60 +51,60 @@ export function MettreEnAvant({ a, retour }: { a: Ligne; retour: () => void }) {
     catch (e) { const corps = (e as { corps?: { code?: string; places?: PlaceVue[] } }).corps; if (corps?.code === 'complet' && corps.places) { setPlaces(corps.places); setPlace(null); } toast((e as Error).message, 'erreur'); }
     finally { setOccupe(false); }
   };
-  const annuler = (v: Vedette) => confirmer({ titre: 'Libérer cette place ?', texte: 'Votre réservation sera annulée. Rien n\'a été payé.', action: 'Libérer', onOk: async () => { try { await annulerVedette(v.id); if (resa?.id === v.id) setResa(null); relire(); voirPlaces(); } catch (e) { toast((e as Error).message, 'erreur'); } } });
+  const annuler = (v: Vedette) => confirmer({ titre: tx('annonces.liberer_cette_place'), texte: tx('annonces.votre_reservation_sera_annulee_rien_n'), action: tx('annonces.liberer'), onOk: async () => { try { await annulerVedette(v.id); if (resa?.id === v.id) setResa(null); relire(); voirPlaces(); } catch (e) { toast((e as Error).message, 'erreur'); } } });
 
-  if (err) return <Ecran><Entete titre="Mettre en avant" retour={retour} /><EtatVide icone="alerte" titre="Indisponible" texte="Vérifiez votre connexion, puis réessayez." /></Ecran>;
-  if (!offre) return <Ecran><Entete titre="Mettre en avant" retour={retour} /><Chargement /></Ecran>;
+  if (err) return <Ecran><Entete titre={tx('annonces.mettre_en_avant')} retour={retour} /><EtatVide icone="alerte" titre={tx('annonces.indisponible')} texte={tx('annonces.verifiez_votre_connexion_puis_reessayez')} /></Ecran>;
+  if (!offre) return <Ecran><Entete titre={tx('annonces.mettre_en_avant')} retour={retour} /><Chargement /></Ecran>;
   if (resa) return (
     <Ecran bas={40}>
-      <Entete titre="Payer la mise en avant" sous={a.titre} retour={() => { setResa(null); relire(); voirPlaces(); }} />
+      <Entete titre={tx('annonces.payer_la_mise_en_avant')} sous={a.titre} retour={() => { setResa(null); relire(); voirPlaces(); }} />
       <Carte plat><View style={{ padding: 16, gap: 4 }}>
-        <T v="carte">{resa.support === 'pub' ? 'Publicité dans les listes' : `À la une, place ${resa.place}`}</T>
+        <T v="carte">{resa.support === 'pub' ? tx('annonces.publicite_dans_les_listes') : tx('annonces.a_la_une_place', { place: resa.place })}</T>
         <T v="corps">{periode(resa)}</T>
-        <T v="titre" couleur={c.accent}>{PAIEMENT_LOCAL ? formaterPrix(resa.prix_fcfa) : resa.prix_nkr ? `${resa.prix_nkr} Nkoruna` : ''}</T>
-        {resa.expire_at && <T v="petit">Place gardée jusqu'à {new Date(resa.expire_at).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}. Ensuite, elle revient au premier qui la demande.</T>}
+        <T v="titre" couleur={c.accent}>{PAIEMENT_LOCAL ? formaterPrix(resa.prix_fcfa) : resa.prix_nkr ? tx('annonces.nkoruna', { prix_nkr: resa.prix_nkr }) : ''}</T>
+        {resa.expire_at && <T v="petit">{tx('annonces.place_gardee_jusqu_a')} {new Date(resa.expire_at).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}{tx('annonces.ensuite_elle_revient_au_premier_qui')}</T>}
       </View></Carte>
       <PayerProduit produit={resa.produit} prix={resa.prix_fcfa} prixNkr={resa.prix_nkr} succes={resa.debut <= jourGabon() ? 'C\'est payé : votre annonce est en avant.' : `C'est payé : votre annonce sera en avant ${periode(resa)}.`} attente="Votre annonce sera mise en avant dès la confirmation." onPaye={() => { setResa(null); relire(); voirPlaces(); }} />
-      <Bouton label="Libérer la place" petit variante="fantome" onPress={() => annuler(resa)} />
+      <Bouton label={tx('annonces.liberer_la_place')} petit variante="fantome" onPress={() => annuler(resa)} />
       {dialogue}
     </Ecran>
   );
   return (
     <Ecran bas={40}>
-      <Entete titre="Mettre en avant" sous={a.titre} retour={retour} />
+      <Entete titre={tx('annonces.mettre_en_avant')} sous={a.titre} retour={retour} />
       {miennes.map(v => <Carte key={v.id} plat><View style={{ padding: 14, gap: 8 }}>
-        <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}><T v="carte" style={{ flex: 1 }}>{v.support === 'pub' ? 'Publicité' : `À la une, place ${v.place}`}</T><Pastille label={ETATS[v.statut]} couleur={v.statut === 'en_cours' ? c.succes : c.accent} fond={c.carte} /></View>
+        <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}><T v="carte" style={{ flex: 1 }}>{v.support === 'pub' ? tx('annonces.publicite') : tx('annonces.a_la_une_place', { place: v.place })}</T><Pastille label={ETATS[v.statut]} couleur={v.statut === 'en_cours' ? c.succes : c.accent} fond={c.carte} /></View>
         <T v="petit">{periode(v)}</T>
-        {v.statut === 'en_cours' && v.visible === false && <T v="petit">Votre annonce est en relecture : elle réapparaîtra une fois validée.</T>}
-        {v.statut === 'a_payer' && <View style={{ flexDirection: 'row', gap: 10 }}><Bouton label="Payer" petit onPress={() => setResa(v)} style={{ flex: 1 }} /><Bouton label="Libérer" petit variante="fantome" onPress={() => annuler(v)} style={{ flex: 1 }} /></View>}
+        {v.statut === 'en_cours' && v.visible === false && <T v="petit">{tx('annonces.votre_annonce_est_en_relecture_elle')}</T>}
+        {v.statut === 'a_payer' && <View style={{ flexDirection: 'row', gap: 10 }}><Bouton label={tx('annonces.payer')} petit onPress={() => setResa(v)} style={{ flex: 1 }} /><Bouton label={tx('annonces.liberer')} petit variante="fantome" onPress={() => annuler(v)} style={{ flex: 1 }} /></View>}
       </View></Carte>)}
-      {!offre.ouvert ? <EtatVide icone="etoile" titre="Bientôt" texte="La mise en avant des annonces n'est pas encore ouverte." /> : <>
-        <SectionTitre titre="Où ?" />
+      {!offre.ouvert ? <EtatVide icone="etoile" titre={tx('annonces.bientot')} texte={tx('annonces.la_mise_en_avant_des_annonces')} /> : <>
+        <SectionTitre titre={tx('annonces.ou')} />
         {([['carrousel', 'etoile', 'À la une', 'En haut de la page Annonces, vue en premier.'], ...(offre.pub ? [['pub', 'etiquette', 'Publicité', 'Au milieu des listes d\'annonces, avec la mention « Publicité ».']] : [])] as [SupportVedette, string, string, string][]).map(([id, ic, t, d]) => (
           <Pressable key={id} accessibilityRole="radio" accessibilityState={{ checked: support === id }} accessibilityLabel={`${t} : ${d}`} onPress={() => setSupport(id)}
             style={{ flexDirection: 'row', gap: 14, alignItems: 'center', padding: 16, borderRadius: 18, borderWidth: 2, borderColor: support === id ? c.accent : c.bord, backgroundColor: c.carte }}>
             <Ic nom={ic} taille={26} couleur={support === id ? c.accent : c.discret} /><View style={{ flex: 1 }}><T v="carte">{t}</T><T v="petit">{d}</T></View></Pressable>))}
-        <SectionTitre titre="Combien de temps ?" />
+        <SectionTitre titre={tx('annonces.combien_de_temps')} />
         <Rangee>{offre.durees.map(d => <Puce key={d} label={`${d} jour${d > 1 ? 's' : ''}`} actif={jours === d} onPress={() => setJours(d)} />)}</Rangee>
-        <SectionTitre titre="À partir de quand ?" />
+        <SectionTitre titre={tx('annonces.a_partir_de_quand')} />
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-          <BoutonIcone nom="gauche" label="Un jour plus tôt" rond onPress={() => bouger(-1)} />
-          <View style={{ flex: 1, alignItems: 'center' }}><T v="carte">{debut === aujourdhui ? 'Aujourd\'hui' : dire(debut, true)}</T><T v="petit">jusqu'au {dire(plusJours(debut, jours - 1), true)}</T></View>
-          <BoutonIcone nom="suivant" label="Un jour plus tard" rond onPress={() => bouger(1)} />
+          <BoutonIcone nom="gauche" label={tx('annonces.un_jour_plus_tot')} rond onPress={() => bouger(-1)} />
+          <View style={{ flex: 1, alignItems: 'center' }}><T v="carte">{debut === aujourdhui ? tx('annonces.aujourd_hui') : dire(debut, true)}</T><T v="petit">jusqu'au {dire(plusJours(debut, jours - 1), true)}</T></View>
+          <BoutonIcone nom="suivant" label={tx('annonces.un_jour_plus_tard')} rond onPress={() => bouger(1)} />
         </View>
-        <Rangee>{debut !== aujourdhui && <Puce label="Aujourd'hui" onPress={() => setDebut(aujourdhui)} />}<Puce label="+ 1 semaine" onPress={() => bouger(7)} /><Puce label="+ 1 mois" onPress={() => bouger(30)} /></Rangee>
-        <SectionTitre titre={support === 'pub' ? 'Prix' : 'Quelle place ?'} />
-        {support === 'carrousel' && <T v="petit">La place 1 est la première que l'on voit. Une place n'a qu'une annonce à la fois : premier arrivé, premier servi.</T>}
+        <Rangee>{debut !== aujourdhui && <Puce label={tx('annonces.aujourd_hui')} onPress={() => setDebut(aujourdhui)} />}<Puce label={tx('annonces.1_semaine')} onPress={() => bouger(7)} /><Puce label={tx('annonces.1_mois')} onPress={() => bouger(30)} /></Rangee>
+        <SectionTitre titre={support === 'pub' ? tx('annonces.prix') : tx('annonces.quelle_place')} />
+        {support === 'carrousel' && <T v="petit">{tx('annonces.la_place_1_est_la_premiere')}</T>}
         {!places ? <Chargement lignes={2} /> : places.map(p => (
           <Pressable key={support + p.place} accessibilityRole="radio" accessibilityState={{ checked: p.libre && choix === p, disabled: !p.libre && !p.prochaine }} disabled={!p.libre && !p.prochaine}
             onPress={() => { if (p.libre) setPlace(p.place); else if (p.prochaine) { setPlace(p.place); setDebut(p.prochaine.debut); } }}
             style={{ flexDirection: 'row', gap: 12, alignItems: 'center', padding: 14, borderRadius: 16, borderWidth: 2, borderColor: p.libre && choix === p ? c.accent : c.bord, backgroundColor: c.carte }}>
-            <View style={{ flex: 1, gap: 2 }}><T v="carte">{support === 'pub' ? 'Publicité' : `Place ${p.place}`}</T>
-              {p.libre ? <T v="petit" couleur={c.succes}>Libre</T> : p.prochaine ? <T v="petit">Prise. Libre {periode(p.prochaine)} : toucher pour choisir ces dates.</T> : <T v="petit">Complet sur toute la période ouverte.</T>}</View>
+            <View style={{ flex: 1, gap: 2 }}><T v="carte">{support === 'pub' ? tx('annonces.publicite') : tx('annonces.place', { place: p.place })}</T>
+              {p.libre ? <T v="petit" couleur={c.succes}>{tx('annonces.libre')}</T> : p.prochaine ? <T v="petit">{tx('annonces.prise_libre')} {periode(p.prochaine)} {tx('annonces.toucher_pour_choisir_ces_dates')}</T> : <T v="petit">{tx('annonces.complet_sur_toute_la_periode_ouverte')}</T>}</View>
             <T v="sousTitre" couleur={p.libre ? c.accent : c.discret}>{prixDit(p)}</T>
           </Pressable>))}
-        {places && !payable ? <T v="petit">{ACHAT_MOBILE_BIENTOT}</T> : <Bouton label={choix?.libre ? `Réserver${prixDit(choix) ? ` : ${prixDit(choix)}` : ''}` : 'Choisissez une place libre'} variante="ambre" charge={occupe} desactive={!choix?.libre} onPress={reserver} />}
-        <T v="petit">Si vous modifiez l'annonce pendant ce temps, elle disparaît le temps de la relecture. Si vous la supprimez, la place est rendue sans remboursement.</T>
+        {places && !payable ? <T v="petit">{ACHAT_MOBILE_BIENTOT}</T> : <Bouton label={choix?.libre ? prixDit(choix) ? tx('annonces.reserver_prix', { prix: prixDit(choix) }) : tx('annonces.reserver') : tx('annonces.choisissez_une_place_libre')} variante="ambre" charge={occupe} desactive={!choix?.libre} onPress={reserver} />}
+        <T v="petit">{tx('annonces.si_vous_modifiez_l_annonce_pendant')}</T>
       </>}
       {dialogue}
     </Ecran>

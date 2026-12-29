@@ -7,6 +7,7 @@ import { imageLieu } from '../imageLieu';
 import { Bouton, useToast, Visuel } from '../kit';
 import { copierDurable, envoyerFichier, motifArret } from '../logement/fileMediasAnnonce';
 import { choisirImages, nouvelId, preparerImage, type Source } from '../logement/medias';
+import { useTexte } from '../langues';
 
 /** undefined : inchangée ; null : à retirer. */
 type Etat = { uri: string; octets: number; chemin: string } | null | undefined;
@@ -36,12 +37,13 @@ export function usePhoto(actuelle?: string | null) {
 }
 
 export function ChampPhoto({ p, sansRetrait }: { p: ReturnType<typeof usePhoto>; sansRetrait?: boolean }) {
+  const t = useTexte();
   return <>
     {!!p.uri && <Visuel uri={p.uri} hauteur={160} largeur="100%" />}
     <View style={{ flexDirection: 'row', gap: 10 }}>
-      <Bouton label="Prendre" icone="camera" petit variante="fantome" onPress={() => p.prendre('camera')} style={{ flex: 1 }} />
-      <Bouton label="Galerie" icone="image" petit variante="fantome" onPress={() => p.prendre('galerie')} style={{ flex: 1 }} />
+      <Bouton label={t('boutiques.prendre')} icone="camera" petit variante="fantome" onPress={() => p.prendre('camera')} style={{ flex: 1 }} />
+      <Bouton label={t('boutiques.galerie')} icone="image" petit variante="fantome" onPress={() => p.prendre('galerie')} style={{ flex: 1 }} />
     </View>
-    {!!p.uri && !sansRetrait && <Bouton label="Retirer la photo" petit variante="fantome" onPress={p.retirer} />}
+    {!!p.uri && !sansRetrait && <Bouton label={t('boutiques.retirer_la_photo')} petit variante="fantome" onPress={p.retirer} />}
   </>;
 }

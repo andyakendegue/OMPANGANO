@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { Carte, Champ, Ic, T } from '../kit';
 import { useTheme } from '../Prefs';
+import { useTexte } from '../langues';
 
 /** « 1 250,5 » → 1250.5 ; undefined si ce n'est pas (encore) un nombre. */
 export function lireNombre(t: string, decimales = false, negatif = false): number | undefined {
@@ -49,16 +50,17 @@ export function ChampDate({ label, valeur, onChange }: { label: string; valeur?:
 
 /** Liste « À compléter » : toucher une ligne ouvre l'étape où se trouve le champ. */
 export function ListeErreurs({ erreurs, etapeDe, etapes, onAller }: { erreurs: string[]; etapeDe: (e: string) => number | null; etapes: string[]; onAller: (e: number) => void }) {
+  const tx = useTexte();
   const { c } = useTheme();
   if (!erreurs.length) return null;
   return (
     <Carte plat accent={c.erreur}><View style={{ padding: 14, gap: 8 }}>
-      <T v="carte" couleur={c.erreur}>À compléter</T>
+      <T v="carte" couleur={c.erreur}>{tx('annonces.a_completer')}</T>
       {erreurs.map(x => {
         const k = etapeDe(x);
         return (
           <Pressable key={x} accessibilityRole={k === null ? 'text' : 'button'} disabled={k === null} onPress={() => k !== null && onAller(k)} style={{ flexDirection: 'row', gap: 8, alignItems: 'center', minHeight: 32 }}>
-            <View style={{ flex: 1 }}><T v="corps">{x}</T>{k !== null && <T v="petit" couleur={c.accent}>Étape {k + 1} : {etapes[k]}</T>}</View>
+            <View style={{ flex: 1 }}><T v="corps">{x}</T>{k !== null && <T v="petit" couleur={c.accent}>{tx('annonces.etape_2')} {k + 1} : {etapes[k]}</T>}</View>
             {k !== null && <Ic nom="suivant" taille={16} couleur={c.accent} />}
           </Pressable>);
       })}

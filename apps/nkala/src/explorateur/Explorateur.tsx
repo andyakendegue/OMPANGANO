@@ -20,6 +20,7 @@ import { Panneau } from '../PanneauCarte';
 import { useTheme } from '../Prefs';
 import { useFonction } from '../useModules';
 import { VueRA } from './VueRA';
+import { useTexte } from '../langues';
 
 type Point = { lat: number; lng: number };
 interface Suivi { pos: Point | null; vitesse: number; refus: boolean }
@@ -53,6 +54,7 @@ const TITRES: Record<Genre, string> = { lieux: 'Commerces et services', annonces
 export function Explorateur({ genre: g, D, retour, onCarte, onItineraire, onLieu, onAnnonce }: {
   genre: Genre; D: { cats: Ligne[]; lieux: Ligne[]; catAnn: Ligne[]; deGarde: Map<string, { fin: string }> }; retour: () => void; onCarte: () => void; /** Ouvre la carte de Nkala, chemin tracé. */ onItineraire: (id: string) => void; onLieu: (id: string) => void; onAnnonce: (id: string) => void;
 }) {
+  const t = useTexte();
   const { c } = useTheme();
   const ins = useSafeAreaInsets();
   useCacherAssistant();
@@ -84,12 +86,12 @@ export function Explorateur({ genre: g, D, retour, onCarte, onItineraire, onLieu
   const relancer = () => { setErreur(null); setEssai(n => n + 1); };
 
   if (erreur || refus) return (
-    <Ecran><Entete titre="Explorer autour de moi" retour={retour} />
-      <EtatVide icone={erreur ? 'camera' : 'maPosition'} titre={erreur ? 'La caméra ne s\'ouvre pas' : 'Position nécessaire'} texte={erreur ?? 'Autorisez la localisation pour voir ce qu\'il y a autour de vous. Votre position reste sur le téléphone.'} action="Réessayer" onAction={relancer} />
-      {Platform.OS !== 'web' && <Bouton label="Ouvrir les réglages du téléphone" variante="fantome" petit onPress={() => { Linking.openSettings().catch(() => {}); }} />}
+    <Ecran><Entete titre={t('explorateur.explorer_autour_de_moi')} retour={retour} />
+      <EtatVide icone={erreur ? 'camera' : 'maPosition'} titre={erreur ? t('explorateur.la_camera_ne_s_ouvre_pas') : t('explorateur.position_necessaire')} texte={erreur ?? t('explorateur.autorisez_la_localisation_pour_voir_ce')} action="Réessayer" onAction={relancer} />
+      {Platform.OS !== 'web' && <Bouton label={t('explorateur.ouvrir_les_reglages_du_telephone')} variante="fantome" petit onPress={() => { Linking.openSettings().catch(() => {}); }} />}
     </Ecran>
   );
-  if (!pos) return <Ecran><Entete titre="Explorer autour de moi" retour={retour} /><Chargement lignes={1} /><T v="petit" style={{ textAlign: 'center' }}>Recherche de votre position…</T></Ecran>;
+  if (!pos) return <Ecran><Entete titre={t('explorateur.explorer_autour_de_moi')} retour={retour} /><Chargement lignes={1} /><T v="petit" style={{ textAlign: 'center' }}>{t('explorateur.recherche_de_votre_position')}</T></Ecran>;
 
   const garde = !!l && estLieu && D.deGarde.has(l.id), ouvert = l && estLieu ? (garde ? true : estOuvert(l.horaires)) : null;
   return (
@@ -97,14 +99,14 @@ export function Explorateur({ genre: g, D, retour, onCarte, onItineraire, onLieu
       <VueRA config={{ reperes: enVoiture ? [] : reperes, choisi: v ? choisi : null, couvertBas: v ? couvert : 0 }} onChoix={setChoisi} onVide={fermer} onErreur={echec} />
       <View pointerEvents="box-none" style={{ position: 'absolute', top: ins.top + 10, left: 12, right: 12, gap: 10 }}>
         <View pointerEvents="box-none" style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}>
-          <BoutonIcone nom="retour" label="Fermer l'explorateur" rond taille={48} onPress={retour} />
+          <BoutonIcone nom="retour" label={t('explorateur.fermer_l_explorateur')} rond taille={48} onPress={retour} />
           <View pointerEvents="none" style={{ flex: 1, minWidth: 0, alignItems: 'center' }}><Pastille label={TITRES[g]} couleur={c.fort} fond={c.fond2} /></View>
-          <BoutonIcone nom="carte" label="Voir sur la carte" rond taille={48} onPress={onCarte} />
+          <BoutonIcone nom="carte" label={t('explorateur.voir_sur_la_carte')} rond taille={48} onPress={onCarte} />
         </View>
         <Rangee>{RAYONS_AUTOUR.map(x => <Puce key={x} label={formaterDistance(x).replace(',0', '')} actif={r === x} onPress={() => { setRayon(x); fermer(); }} />)}</Rangee>
-        {enVoiture ? <Carte plat accent={c.accent}><View style={{ padding: 14 }}><T v="carte">Explorateur en pause : vous roulez.</T><T v="petit">Il reprend quand vous ralentissez.</T></View></Carte>
-          : (g === 'lieux' || annonces) && !visibles.length ? <Carte plat><View style={{ padding: 14, gap: 8 }}><T v="carte">{`Rien à moins de ${formaterDistance(r).replace(',0', '')}`}</T><T v="petit">{r < 5000 ? 'Élargissez la distance ci-dessus.' : g === 'lieux' ? 'Aucun commerce ni service enregistré près d\'ici pour l\'instant.' : 'Aucune annonce près d\'ici pour l\'instant.'}</T></View></Carte>
-          : caches > 0 ? <View style={{ flexDirection: 'row' }}><Pastille label={`${caches} de plus : réduisez la distance`} couleur={c.fort} fond={c.fond2} /></View> : null}
+        {enVoiture ? <Carte plat accent={c.accent}><View style={{ padding: 14 }}><T v="carte">{t('explorateur.explorateur_en_pause_vous_roulez')}</T><T v="petit">{t('explorateur.il_reprend_quand_vous_ralentissez')}</T></View></Carte>
+          : (g === 'lieux' || annonces) && !visibles.length ? <Carte plat><View style={{ padding: 14, gap: 8 }}><T v="carte">{t('explorateur.rien_a_moins_de', { v1: formaterDistance(r).replace(',0', '') })}</T><T v="petit">{r < 5000 ? t('explorateur.elargissez_la_distance_ci_dessus') : g === 'lieux' ? t('explorateur.aucun_commerce_ni_service_enregistre_pre') : t('explorateur.aucune_annonce_pres_d_ici_pour')}</T></View></Carte>
+          : caches > 0 ? <View style={{ flexDirection: 'row' }}><Pastille label={t('explorateur.de_plus_reduisez_la_distance', { caches })} couleur={c.fort} fond={c.fond2} /></View> : null}
       </View>
 
       {v && l && !enVoiture && <Panneau key={choisi} onFermer={fermer} onHauteur={h => setCouvert(Math.round(h))}>
@@ -115,14 +117,14 @@ export function Explorateur({ genre: g, D, retour, onCarte, onItineraire, onLieu
             <T v="petit" fort couleur={c.accent} numberOfLines={2}>{estLieu ? l.metiers || D.cats.find(k => k.id === l.categorie_id)?.titre : prixDe(l) || titreCategorieAnnonce(l.categorie_id, D.catAnn)}</T>
             <T v="petit" numberOfLines={2}>{[estLieu ? l.adresse : null, estLieu ? l.quartier : quartierAnnonce(l), l.ville, formaterDistance(v.metres)].filter(Boolean).join(' · ')}</T>
           </View>
-          <BoutonIcone nom="fermer" label="Fermer" rond taille={40} onPress={fermer} />
+          <BoutonIcone nom="fermer" label={t('explorateur.fermer')} rond taille={40} onPress={fermer} />
         </View>
-        {estLieu && <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}><PastilleVerifie l={l} />{ouvert !== null && <Pastille label={garde ? 'De garde, jour et nuit' : ouvert ? 'Ouvert' : 'Fermé'} couleur={ouvert ? c.succes : c.erreur} fond={c.carte} />}</View>}
-        {estLieu && aEviter(l) && <T v="petit" couleur={c.fort}>Pour éviter les arnaques, préférez un commerce vérifié et ne payez jamais d'avance.</T>}
-        {v.point.approx && <T v="petit">Emplacement approximatif, à 300 m près.</T>}
+        {estLieu && <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}><PastilleVerifie l={l} />{ouvert !== null && <Pastille label={garde ? t('explorateur.de_garde_jour_et_nuit') : ouvert ? t('explorateur.ouvert') : t('explorateur.ferme')} couleur={ouvert ? c.succes : c.erreur} fond={c.carte} />}</View>}
+        {estLieu && aEviter(l) && <T v="petit" couleur={c.fort}>{t('explorateur.pour_eviter_les_arnaques_preferez_un')}</T>}
+        {v.point.approx && <T v="petit">{t('explorateur.emplacement_approximatif_a_300_m_pres')}</T>}
         <View style={{ flexDirection: 'row', gap: 10 }}>
-          <Bouton label={estLieu ? 'Voir la fiche' : 'Voir l\'annonce'} petit onPress={() => (estLieu ? onLieu : onAnnonce)(l.id)} style={{ flex: 1 }} />
-          <Bouton label="Itinéraire" petit variante="ambre" icone="itineraire" onPress={() => onItineraire(l.id)} style={{ flex: 1 }} />
+          <Bouton label={estLieu ? t('explorateur.voir_la_fiche') : t('explorateur.voir_l_annonce')} petit onPress={() => (estLieu ? onLieu : onAnnonce)(l.id)} style={{ flex: 1 }} />
+          <Bouton label={t('explorateur.itineraire')} petit variante="ambre" icone="itineraire" onPress={() => onItineraire(l.id)} style={{ flex: 1 }} />
         </View>
       </Panneau>}
     </View>
@@ -131,8 +133,9 @@ export function Explorateur({ genre: g, D, retour, onCarte, onItineraire, onLieu
 
 /** Entrée de l'explorateur, dans l'annuaire et dans les annonces. */
 export function CarteExplorateur({ genre, onPress }: { genre: Genre; onPress: () => void }) {
+  const t = useTexte();
   const { c } = useTheme();
   const { ouverte, essai } = useFonction('realiteAugmentee');
   if (!ouverte) return null;
-  return <Carte accent="#C85A32" onPress={onPress} label="Explorer autour de moi avec la caméra"><View style={{ padding: 16, flexDirection: 'row', gap: 12, alignItems: 'center' }}><Ic nom="camera" taille={28} couleur={c.accent} /><View style={{ flex: 1 }}><T v="carte">Explorer autour de moi</T>{essai && <Pastille label="ADMIN" couleur={c.accent} />}<T v="petit">{genre === 'lieux' ? 'Ouvrez la caméra : les commerces et services apparaissent autour de vous' : 'Ouvrez la caméra : les annonces apparaissent autour de vous'}</T></View><Ic nom="suivant" taille={18} couleur={c.discret} /></View></Carte>;
+  return <Carte accent="#C85A32" onPress={onPress} label={t('explorateur.explorer_autour_de_moi_avec_la')}><View style={{ padding: 16, flexDirection: 'row', gap: 12, alignItems: 'center' }}><Ic nom="camera" taille={28} couleur={c.accent} /><View style={{ flex: 1 }}><T v="carte">{t('explorateur.explorer_autour_de_moi')}</T>{essai && <Pastille label={t('explorateur.admin')} couleur={c.accent} />}<T v="petit">{genre === 'lieux' ? t('explorateur.ouvrez_la_camera_les_commerces_et') : t('explorateur.ouvrez_la_camera_les_annonces_apparaisse')}</T></View><Ic nom="suivant" taille={18} couleur={c.discret} /></View></Carte>;
 }

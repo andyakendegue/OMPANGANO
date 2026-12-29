@@ -9,8 +9,10 @@ import { Bouton, Champ, Chargement, Puce, Rangee, T, useToast } from '../kit';
 import { useTheme } from '../Prefs';
 import { BoutonMagasin, useOffreMagasin } from '../OffreMagasin';
 import { ACHAT_MOBILE_BIENTOT, PAIEMENT_LOCAL } from '../paiementLocal';
+import { useTexte } from '../langues';
 
 export function PayerProduit({ produit, famille, prix, prixNkr, succes, attente, onPaye }: { produit: string; /** Abonnement d'une boutique. */ famille?: 'boutique'; prix: number; prixNkr?: number | null; /** Message une fois payé. */ succes: string; /** Phrase affichée pendant la vérification. */ attente: string; onPaye: () => void }) {
+  const tx = useTexte();
   const { c } = useTheme();
   const toast = useToast();
   const [modes, setModes] = useState<{ mode: string; operateurs: { id: string; nom: string }[] } | null>(null);
@@ -31,29 +33,29 @@ export function PayerProduit({ produit, famille, prix, prixNkr, succes, attente,
   const enNkr = async () => { setOccupe(true); try { await depenserNkr(produit, cle.current); finir(); } catch (e) { toast((e as Error).message, 'erreur'); } finally { setOccupe(false); } };
   const mobile = async () => {
     const n = normaliserTelephone(tel);
-    if (!n) { toast('Numéro de téléphone invalide.', 'erreur'); return; }
+    if (!n) { toast(tx('annonces.numero_de_telephone_invalide'), 'erreur'); return; }
     setOccupe(true);
     try { setPay(await creerPaiement(produit, op, n)); } catch (e) { toast((e as Error).message, 'erreur'); } finally { setOccupe(false); }
   };
   return (
     <View style={{ gap: 12 }}>
-      {!!prixNkr && !pay && <Bouton label={`Payer ${prixNkr} Nkoruna`} icone="jeton" charge={occupe} onPress={enNkr} />}
-      {!PAIEMENT_LOCAL ? magasin ? <BoutonMagasin offre={magasin} onAchete={finir} /> : (!prixNkr && <T v="petit">{ACHAT_MOBILE_BIENTOT}</T>) : !pay ? (!modes ? <Chargement lignes={1} /> : modes.operateurs.length === 0 ? <T v="petit">Le paiement Mobile Money n'est pas encore ouvert.</T> : <>
-        <T v="libelle">Mobile Money</T>
+      {!!prixNkr && !pay && <Bouton label={tx('annonces.payer_nkoruna', { prixNkr })} icone="jeton" charge={occupe} onPress={enNkr} />}
+      {!PAIEMENT_LOCAL ? magasin ? <BoutonMagasin offre={magasin} onAchete={finir} /> : (!prixNkr && <T v="petit">{ACHAT_MOBILE_BIENTOT}</T>) : !pay ? (!modes ? <Chargement lignes={1} /> : modes.operateurs.length === 0 ? <T v="petit">{tx('annonces.le_paiement_mobile_money_n_est')}</T> : <>
+        <T v="libelle">{tx('annonces.mobile_money')}</T>
         <Rangee>{modes.operateurs.map(o => <Puce key={o.id} label={o.nom} actif={op === o.id} onPress={() => setOp(o.id)} />)}</Rangee>
-        <Champ valeur={tel} onChange={setTel} placeholder="Votre numéro (+241 …)" clavier="phone-pad" />
-        <Bouton label={`Payer ${formaterPrix(prix)}`} variante="ambre" charge={occupe} desactive={!op || tel.replace(/\D/g, '').length < 7} onPress={mobile} />
+        <Champ valeur={tel} onChange={setTel} placeholder={tx('annonces.votre_numero_241')} clavier="phone-pad" />
+        <Bouton label={tx('annonces.payer_2', { prix: formaterPrix(prix) })} variante="ambre" charge={occupe} desactive={!op || tel.replace(/\D/g, '').length < 7} onPress={mobile} />
       </>) : (
         <View style={{ gap: 10 }}>
-          {pay.statut === 'confirme' ? <T v="carte" couleur={c.succes}>Paiement confirmé.</T>
-            : pay.statut === 'declare' ? <T v="corps">Identifiant reçu : vérification en cours (quelques minutes). {attente}</T>
-            : ['echoue', 'refuse', 'expire'].includes(pay.statut) ? <><T v="carte" couleur={c.erreur}>Paiement non abouti.</T><Bouton label="Réessayer" petit variante="fantome" onPress={() => setPay(null)} /></>
+          {pay.statut === 'confirme' ? <T v="carte" couleur={c.succes}>{tx('annonces.paiement_confirme')}</T>
+            : pay.statut === 'declare' ? <T v="corps">{tx('annonces.identifiant_recu_verification_en_cours_q')} {attente}</T>
+            : ['echoue', 'refuse', 'expire'].includes(pay.statut) ? <><T v="carte" couleur={c.erreur}>{tx('annonces.paiement_non_abouti')}</T><Bouton label={tx('annonces.reessayer')} petit variante="fantome" onPress={() => setPay(null)} /></>
             : pay.mode === 'manuel' ? <>
               {(pay.instructions.etapes ?? []).map((e, i) => <T key={i} v="corps">{i + 1}. {e}</T>)}
-              <Champ valeur={trans} onChange={setTrans} placeholder="Identifiant de la transaction" />
-              <Bouton label="J'ai payé" variante="ambre" desactive={trans.trim().length < 6} onPress={() => declarerPaiement(pay.id, trans.trim()).then(() => lirePaiement(pay.id).then(setPay)).catch(e => toast((e as Error).message, 'erreur'))} />
-            </> : pay.mode === 'simulation' ? <Bouton label="Confirmer (simulation, code 0000)" variante="ambre" onPress={() => simulerPaiement(pay.id, '0000').then(() => lirePaiement(pay.id).then(r => { setPay(r); if (r.statut === 'confirme') finir(); })).catch(e => toast((e as Error).message, 'erreur'))} />
-            : <T v="petit">Validez le paiement sur votre téléphone…</T>}
+              <Champ valeur={trans} onChange={setTrans} placeholder={tx('annonces.identifiant_de_la_transaction')} />
+              <Bouton label={tx('annonces.j_ai_paye')} variante="ambre" desactive={trans.trim().length < 6} onPress={() => declarerPaiement(pay.id, trans.trim()).then(() => lirePaiement(pay.id).then(setPay)).catch(e => toast((e as Error).message, 'erreur'))} />
+            </> : pay.mode === 'simulation' ? <Bouton label={tx('annonces.confirmer_simulation_code_0000')} variante="ambre" onPress={() => simulerPaiement(pay.id, '0000').then(() => lirePaiement(pay.id).then(r => { setPay(r); if (r.statut === 'confirme') finir(); })).catch(e => toast((e as Error).message, 'erreur'))} />
+            : <T v="petit">{tx('annonces.validez_le_paiement_sur_votre_telephone')}</T>}
         </View>
       )}
     </View>

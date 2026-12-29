@@ -10,6 +10,7 @@ import { Bouton, Carte, Champ, Feuille, Ic, Pastille, Puce, SectionTitre, T, use
 import { copierDurable, envoyerFichier, motifArret } from './logement/fileMediasAnnonce';
 import { choisirImages, nouvelId, preparerImage, type Source } from './logement/medias';
 import { useTheme } from './Prefs';
+import { useTexte } from './langues';
 
 const GENRES = Object.entries(GENRES_JUSTIFICATIF) as [GenreJustificatif, string][];
 const jour = (d: string) => new Date(d).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
@@ -49,26 +50,28 @@ export function useJustificatifs() {
 }
 
 export function ChampJustificatifs({ j }: { j: ReturnType<typeof useJustificatifs> }) {
+  const tx = useTexte();
   const { c } = useTheme();
   return <>
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{GENRES.map(([id, t]) => <Puce key={id} label={t} actif={j.genre === id} onPress={() => j.setGenre(id)} />)}</View>
-    {!!j.genre && <><T v="libelle">Valable jusqu'au{AVEC_FIN.includes(j.genre) ? '' : ' (s\'il a une date)'}</T><Champ label="Valable jusqu'au" valeur={j.finDite} onChange={j.setFinDite} placeholder="31/12/2027" clavier="numbers-and-punctuation" maxLength={10} />
-      {j.finDite.trim().length >= 8 && !j.finBonne && <T v="petit" couleur={c.erreur}>Date périmée ou mal écrite. Exemple : 31/12/2027.</T>}</>}
+    {!!j.genre && <><T v="libelle">{AVEC_FIN.includes(j.genre) ? tx('village.valable_jusqu_au') : tx('village.valable_jusqu_au_si_date')}</T><Champ label={tx('village.valable_jusqu_au')} valeur={j.finDite} onChange={j.setFinDite} placeholder="31/12/2027" clavier="numbers-and-punctuation" maxLength={10} />
+      {j.finDite.trim().length >= 8 && !j.finBonne && <T v="petit" couleur={c.erreur}>{tx('village.date_perimee_ou_mal_ecrite_exemple')}</T>}</>}
     {j.photos.length > 0 && <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>{j.photos.map((p, i) => <View key={p.chemin}>
       <Visuel uri={p.uri} largeur={96} hauteur={128} rayon={10} />
-      <Pressable accessibilityRole="button" accessibilityLabel={`Retirer la photo ${i + 1}`} hitSlop={10} onPress={() => j.retirer(p.chemin)} style={{ position: 'absolute', top: 4, right: 4, backgroundColor: c.carte, borderRadius: 14, padding: 4 }}><Ic nom="supprimer" taille={18} couleur={c.erreur} /></Pressable>
+      <Pressable accessibilityRole="button" accessibilityLabel={tx('village.retirer_la_photo', { v1: i + 1 })} hitSlop={10} onPress={() => j.retirer(p.chemin)} style={{ position: 'absolute', top: 4, right: 4, backgroundColor: c.carte, borderRadius: 14, padding: 4 }}><Ic nom="supprimer" taille={18} couleur={c.erreur} /></Pressable>
     </View>)}</View>}
     {j.photos.length < PHOTOS_JUSTIFICATIF_MAX && <View style={{ flexDirection: 'row', gap: 10 }}>
-      <Bouton label="Scanner" icone="camera" petit onPress={() => j.prendre('camera')} style={{ flex: 1 }} />
-      <Bouton label="Galerie" icone="image" variante="fantome" petit onPress={() => j.prendre('galerie')} style={{ flex: 1 }} />
+      <Bouton label={tx('village.scanner')} icone="camera" petit onPress={() => j.prendre('camera')} style={{ flex: 1 }} />
+      <Bouton label={tx('village.galerie')} icone="image" variante="fantome" petit onPress={() => j.prendre('galerie')} style={{ flex: 1 }} />
     </View>}
-    {j.incomplet && <T v="petit" couleur={c.accent}>{j.genre ? 'Indiquez jusqu\'à quel jour le document est valable.' : 'Choisissez le type de document.'}</T>}
-    <T v="petit">Document à plat, entier et lisible. Jamais de pièce d'identité. Seuls les administrateurs l'ouvrent ; votre nom et la date sont gardés avec lui.</T>
+    {j.incomplet && <T v="petit" couleur={c.accent}>{j.genre ? tx('village.indiquez_jusqu_a_quel_jour_le') : tx('village.choisissez_le_type_de_document')}</T>}
+    <T v="petit">{tx('village.document_a_plat_entier_et_lisible')}</T>
   </>;
 }
 
 /** Sur la fiche, pour les agents : ce que contient le dossier, et de quoi le compléter. */
 export function DossierJustificatifs({ l, relire }: { l: Ligne; relire: () => void }) {
+  const tx = useTexte();
   const { c } = useTheme();
   const { profil } = useAuth();
   const toast = useToast();
@@ -78,26 +81,28 @@ export function DossierJustificatifs({ l, relire }: { l: Ligne; relire: () => vo
   const [occupe, setOccupe] = useState(false);
   const lire = useCallback(() => { justificatifsLieu(l.id).then(setListe).catch(() => setListe(null)); }, [l.id]);
   useEffect(lire, [lire]);
-  const envoyer = async () => { setOccupe(true); try { await j.envoyer(l.id); setOuvert(false); lire(); relire(); toast('Justificatif enregistré : la fiche est vérifiée.', 'succes'); } catch (e) { toast((e as Error).message, 'erreur'); } finally { setOccupe(false); } };
+  const envoyer = async () => { setOccupe(true); try { await j.envoyer(l.id); setOuvert(false); lire(); relire(); toast(tx('village.justificatif_enregistre_la_fiche_est_ver'), 'succes'); } catch (e) { toast((e as Error).message, 'erreur'); } finally { setOccupe(false); } };
   return <Carte plat><View style={{ padding: 14, gap: 10 }}>
-    <View style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}><Ic nom="bouclier" taille={20} couleur={c.accent} /><T v="carte" style={{ flex: 1 }}>Justificatifs</T></View>
-    {!!liste && !liste.length && <T v="corps">Aucun document : la fiche reste « Non vérifié ».</T>}
-    {liste?.map(x => <T key={x.id} v="petit">{GENRES_JUSTIFICATIF[x.genre]} · scan du {jour(x.ajoute_le)} · {x.perime ? `périmé le ${jour(x.fin!)}` : [x.fin && `valable jusqu'au ${jour(x.fin)}`, x.controle_le ? 'contrôlé' : 'à contrôler'].filter(Boolean).join(' · ')}</T>)}
-    {ouvert ? <><ChampJustificatifs j={j} /><Bouton label="Enregistrer le justificatif" icone="envoyer" charge={occupe} desactive={!j.pret} onPress={envoyer} /></> : <Bouton label="Ajouter un justificatif" petit variante="fantome" icone="camera" onPress={() => setOuvert(true)} />}
+    <View style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}><Ic nom="bouclier" taille={20} couleur={c.accent} /><T v="carte" style={{ flex: 1 }}>{tx('village.justificatifs')}</T></View>
+    {!!liste && !liste.length && <T v="corps">{tx('village.aucun_document_la_fiche_reste_non')}</T>}
+    {liste?.map(x => <T key={x.id} v="petit">{tx('village.scan_du_le', { genre: GENRES_JUSTIFICATIF[x.genre], date: jour(x.ajoute_le) })} · {x.perime ? tx('village.perime_le', { date: jour(x.fin!) }) : [x.fin && tx('village.valable_jusqu_au_date', { date: jour(x.fin) }), x.controle_le ? tx('village.controle_min') : tx('village.a_controler_min')].filter(Boolean).join(' · ')}</T>)}
+    {ouvert ? <><ChampJustificatifs j={j} /><Bouton label={tx('village.enregistrer_le_justificatif')} icone="envoyer" charge={occupe} desactive={!j.pret} onPress={envoyer} /></> : <Bouton label={tx('village.ajouter_un_justificatif')} petit variante="fantome" icone="camera" onPress={() => setOuvert(true)} />}
     {profil?.role === 'admin' && !!liste?.length && <DossierAdmin lieu={l.id} fait={() => { lire(); relire(); }} />}
   </View></Carte>;
 }
 
 function DossierAdmin({ lieu, fait }: { lieu: string; fait: () => void }) {
+  const tx = useTexte();
   const toast = useToast();
   const [liste, setListe] = useState<JustificatifAdmin[] | null>(null);
   const lire = () => { adminJustificatifs(lieu).then(setListe).catch(e => toast((e as Error).message, 'erreur')); };
-  if (!liste) return <Bouton label="Ouvrir le dossier (administrateur)" petit variante="fantome" onPress={lire} />;
+  if (!liste) return <Bouton label={tx('village.ouvrir_le_dossier_administrateur')} petit variante="fantome" onPress={lire} />;
   return <>{liste.map(x => <Controler key={x.id} j={x} fait={() => { lire(); fait(); }} />)}</>;
 }
 
 /** Un document à relire : l'ouvrir, le confirmer, ou le retirer avec un motif. */
 function Controler({ j, fait, avecLieu }: { j: JustificatifAdmin; fait: () => void; avecLieu?: boolean }) {
+  const tx = useTexte();
   const { c } = useTheme();
   const toast = useToast();
   const [vue, setVue] = useState<{ url: string; intact: boolean } | null>(null);
@@ -107,30 +112,31 @@ function Controler({ j, fait, avecLieu }: { j: JustificatifAdmin; fait: () => vo
   const agir = async (action: 'controler' | 'retirer') => { setOccupe(true); try { await adminDeciderJustificatif(j.id, { action, ...(motif ? { motif } : {}) }); toast(action === 'controler' ? 'Document confirmé.' : 'Document retiré.', 'succes'); setMotif(null); fait(); } catch (e) { toast((e as Error).message, 'erreur'); } finally { setOccupe(false); } };
   return <View style={{ gap: 8, borderTopWidth: avecLieu ? 0 : 1, borderColor: c.bord, paddingTop: avecLieu ? 0 : 10 }}>
     {avecLieu && <T v="carte">{j.nom}{j.ville ? ` · ${j.ville}` : ''}</T>}
-    <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}><T v="corps" fort style={{ flex: 1 }}>{GENRES_JUSTIFICATIF[j.genre]}</T><Pastille label={j.retire_le ? 'Retiré' : j.perime ? 'Périmé' : j.controle_le ? 'Contrôlé' : 'À contrôler'} couleur={j.retire_le || j.perime ? c.erreur : j.controle_le ? c.succes : c.accent} /></View>
-    <T v="petit">Ajouté par {j.ajoute_par}, le {jour(j.ajoute_le)}.{j.fin ? ` Valable jusqu'au ${jour(j.fin)}.` : ''}{j.controle_le ? ` Contrôlé par ${j.controle_par}, le ${jour(j.controle_le)}.` : ''}{j.retire_le ? ` Retiré par ${j.retire_par}, le ${jour(j.retire_le)} : ${j.motif}.` : ''}</T>
-    {j.ailleurs.length > 0 && <T v="petit" couleur={c.erreur}>Le même document sert aussi à : {j.ailleurs.join(', ')}.</T>}
+    <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}><T v="corps" fort style={{ flex: 1 }}>{GENRES_JUSTIFICATIF[j.genre]}</T><Pastille label={j.retire_le ? tx('village.retire') : j.perime ? tx('village.perime') : j.controle_le ? tx('village.controle') : tx('village.a_controler')} couleur={j.retire_le || j.perime ? c.erreur : j.controle_le ? c.succes : c.accent} /></View>
+    <T v="petit">{tx('village.ajoute_par_le', { nom: j.ajoute_par, date: jour(j.ajoute_le) })}{j.fin ? tx('village.valable_jusqu_au_2', { fin: jour(j.fin) }) : ''}{j.controle_le ? tx('village.controle_par_le', { controle_par: j.controle_par, controle_le: jour(j.controle_le) }) : ''}{j.retire_le ? tx('village.retire_par_le', { retire_par: j.retire_par, retire_le: jour(j.retire_le), motif: j.motif }) : ''}</T>
+    {j.ailleurs.length > 0 && <T v="petit" couleur={c.erreur}>{tx('village.le_meme_document_sert_aussi_a')} {j.ailleurs.join(', ')}.</T>}
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
-      <Bouton label="Voir" petit large={false} variante="fantome" onPress={ouvrir} />
-      {!j.controle_le && !j.retire_le && motif === null && <Bouton label="Confirmer" petit large={false} charge={occupe} onPress={() => agir('controler')} />}
-      {!j.retire_le && motif === null && <Bouton label="Retirer" petit large={false} variante="fantome" onPress={() => setMotif('')} />}
+      <Bouton label={tx('village.voir')} petit large={false} variante="fantome" onPress={ouvrir} />
+      {!j.controle_le && !j.retire_le && motif === null && <Bouton label={tx('village.confirmer')} petit large={false} charge={occupe} onPress={() => agir('controler')} />}
+      {!j.retire_le && motif === null && <Bouton label={tx('village.retirer_2')} petit large={false} variante="fantome" onPress={() => setMotif('')} />}
     </View>
-    {motif !== null && <><Champ label="Motif du retrait" valeur={motif} onChange={setMotif} placeholder="Document faux, périmé, illisible…" auto="sentences" maxLength={300} />
-      <View style={{ flexDirection: 'row', gap: 10 }}><Bouton label="Retirer" petit charge={occupe} desactive={motif.trim().length < 3} onPress={() => agir('retirer')} style={{ flex: 1 }} /><Bouton label="Annuler" petit variante="fantome" onPress={() => setMotif(null)} style={{ flex: 1 }} /></View></>}
+    {motif !== null && <><Champ label={tx('village.motif_du_retrait')} valeur={motif} onChange={setMotif} placeholder={tx('village.document_faux_perime_illisible')} auto="sentences" maxLength={300} />
+      <View style={{ flexDirection: 'row', gap: 10 }}><Bouton label={tx('village.retirer_2')} petit charge={occupe} desactive={motif.trim().length < 3} onPress={() => agir('retirer')} style={{ flex: 1 }} /><Bouton label={tx('village.annuler')} petit variante="fantome" onPress={() => setMotif(null)} style={{ flex: 1 }} /></View></>}
     <Feuille visible={!!vue} onClose={() => setVue(null)} titre={GENRES_JUSTIFICATIF[j.genre]}>
-      {vue && !vue.intact && <T v="corps" couleur={c.erreur}>Attention : ce fichier a changé depuis son envoi.</T>}
+      {vue && !vue.intact && <T v="corps" couleur={c.erreur}>{tx('village.attention_ce_fichier_a_change_depuis')}</T>}
       {vue && <Image source={{ uri: vue.url }} style={{ width: '100%', aspectRatio: 0.72 }} resizeMode="contain" accessibilityLabel={`${GENRES_JUSTIFICATIF[j.genre]} de ${j.nom}`} />}
-      <T v="petit">Votre lecture est inscrite au journal.</T>
+      <T v="petit">{tx('village.votre_lecture_est_inscrite_au_journal')}</T>
     </Feuille>
   </View>;
 }
 
 /** Console : documents pas encore relus, et ceux qui finissent dans le mois sans remplaçant. */
 export function JustificatifsAControler() {
+  const tx = useTexte();
   const toast = useToast();
   const [liste, setListe] = useState<JustificatifAdmin[]>([]);
   const lire = useCallback(() => { adminJustificatifs().then(setListe).catch(e => toast((e as Error).message, 'erreur')); }, [toast]);
   useEffect(lire, [lire]);
   if (!liste.length) return null;
-  return <><SectionTitre titre={`Justificatifs à contrôler ou à renouveler (${liste.length})`} />{liste.map(j => <Carte key={j.id} plat><View style={{ padding: 14 }}><Controler j={j} fait={lire} avecLieu /></View></Carte>)}</>;
+  return <><SectionTitre titre={tx('village.justificatifs_a_controler_ou_a_renouvele', { length: liste.length })} />{liste.map(j => <Carte key={j.id} plat><View style={{ padding: 14 }}><Controler j={j} fait={lire} avecLieu /></View></Carte>)}</>;
 }

@@ -7,6 +7,7 @@ import { BoutonIcone } from '../kit';
 import { useTheme } from '../Prefs';
 import { polices } from '../theme';
 import { encreSur } from '../iconesNkala';
+import { useTexte } from '../langues';
 
 interface Vue { x: number; y: number; z: number }
 export interface PlanVueProps {
@@ -21,6 +22,7 @@ const GLYPHES = { escalier: 'M-1.1 .9h.7v-.6h.7v-.6h.7v-.6h.7', escalator: 'M-1.
 const court = (t: string, n = 16) => (t.length > n ? `${t.slice(0, n - 1)}…` : t);
 
 export function PlanVue({ plan, niveau, nom, couleur, choisi, pos, chemin, onEmplacement, onNoeud, onPoint, noeuds, noeudChoisi, suivre, basBoutons = 12, haut = 0 }: PlanVueProps) {
+  const tx = useTexte();
   const { c } = useTheme();
   const cadre = useRef<View>(null), coin = useRef({ x: 0, y: 0 });
   const [t, setT] = useState({ w: 0, h: 0 });
@@ -97,7 +99,7 @@ export function PlanVue({ plan, niveau, nom, couleur, choisi, pos, chemin, onEmp
   const regle = v ? [2, 5, 10, 20, 50, 100, 200].find(m => m * v.z >= 44) ?? 200 : 10;
   return (
     <View ref={cadre} onLayout={e => setT({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })} style={{ flex: 1, overflow: 'hidden', backgroundColor: c.fond }}>
-      <View {...pan.panHandlers} accessibilityLabel="Plan de l'étage" style={[{ flex: 1 }, Platform.OS === 'web' ? ({ touchAction: 'none', cursor: 'grab', userSelect: 'none' } as object) : null]}>
+      <View {...pan.panHandlers} accessibilityLabel={tx('espaces.plan_de_l_etage')} style={[{ flex: 1 }, Platform.OS === 'web' ? ({ touchAction: 'none', cursor: 'grab', userSelect: 'none' } as object) : null]}>
         {v && t.w > 0 && <Svg width={t.w} height={t.h} pointerEvents="none">
           <G transform={`translate(${t.w / 2 - v.x * v.z} ${milieu + v.y * v.z}) scale(${v.z})`}>
             {dessin}
@@ -114,9 +116,9 @@ export function PlanVue({ plan, niveau, nom, couleur, choisi, pos, chemin, onEmp
         <Svg width={regle * v.z + 2} height={24}><SvgText x={1} y={12} fontSize={12} fontFamily={polices.corps} fill={c.texte}>{`${regle} m`}</SvgText><Path d={`M1 16v6h${regle * v.z}v-6`} stroke={c.texte} strokeWidth={1.5} fill="none" /></Svg>
       </View>}
       <View pointerEvents="box-none" style={{ position: 'absolute', right: 12, bottom: basBoutons, gap: 8 }}>
-        <BoutonIcone nom="ajouter" label="Agrandir le plan" rond onPress={() => zoomer(1.5)} />
-        <BoutonIcone nom="remove" label="Réduire le plan" rond onPress={() => zoomer(1 / 1.5)} />
-        <BoutonIcone nom={suivre && pos ? 'maPosition' : 'scan-outline'} label={suivre && pos ? 'Revenir à ma position' : 'Voir tout l\'étage'} rond actif={suivre && !!pos && !libre} onPress={() => { if (suivre && pos && libre) setLibre(false); else { setV(cadrer()); setLibre(true); } }} />
+        <BoutonIcone nom="ajouter" label={tx('espaces.agrandir_le_plan')} rond onPress={() => zoomer(1.5)} />
+        <BoutonIcone nom="remove" label={tx('espaces.reduire_le_plan')} rond onPress={() => zoomer(1 / 1.5)} />
+        <BoutonIcone nom={suivre && pos ? 'maPosition' : 'scan-outline'} label={suivre && pos ? tx('espaces.revenir_a_ma_position') : tx('espaces.voir_tout_l_etage')} rond actif={suivre && !!pos && !libre} onPress={() => { if (suivre && pos && libre) setLibre(false); else { setV(cadrer()); setLibre(true); } }} />
       </View>
     </View>
   );

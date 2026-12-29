@@ -3,6 +3,7 @@ import { Pressable, View } from 'react-native';
 import { CATALOGUE_LOGEMENT, equipementsGroupes, type ItemEquipement } from '@nkala/noyau';
 import { Carte, Ic, Puce, T } from '../kit';
 import { useTheme } from '../Prefs';
+import { useTexte } from '../langues';
 
 type Valeurs = Record<string, true | number | string>;
 
@@ -62,9 +63,10 @@ export function SaisieEquipements({ valeurs, onChange }: { valeurs: Valeurs; onC
 
 /** Seulement ce qui est coché, groupé comme le catalogue (« Climatisation · 3 », « Compteur : Prépayé »). */
 export function AffichageEquipements({ valeurs }: { valeurs?: Valeurs }) {
+  const t = useTexte();
   const { c } = useTheme();
   const groupes = equipementsGroupes(valeurs);
-  if (!groupes.length) return <T v="petit">Aucun équipement indiqué.</T>;
+  if (!groupes.length) return <T v="petit">{t('logement.aucun_equipement_indique')}</T>;
   return (
     <View style={{ gap: 12 }}>
       {groupes.map(g => (

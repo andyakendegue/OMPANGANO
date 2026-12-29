@@ -4,10 +4,12 @@ import { View } from 'react-native';
 import { deciderDemandeBoutique, type DemandeBoutique } from '@nkala/noyau';
 import { Bouton, Carte, Champ, Pastille, T, useToast } from '../kit';
 import { useTheme } from '../Prefs';
+import { useTexte } from '../langues';
 
 const date = (d: string) => new Date(d).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' });
 const ETAPES = { code: 'À vérifier', paiement: 'Paiement attendu', validation: 'À valider' } as const;
 export function Reprise({ d, admin, fait, onLieu, children }: { d: DemandeBoutique; admin: boolean; fait: () => void; onLieu?: (id: string) => void; /** Console : abonnement payé en liquide. */ children?: React.ReactNode }) {
+  const t = useTexte();
   const { c } = useTheme();
   const toast = useToast();
   const [motif, setMotif] = useState<string | null>(null);
@@ -19,22 +21,22 @@ export function Reprise({ d, admin, fait, onLieu, children }: { d: DemandeBoutiq
     <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}><T v="carte" style={{ flex: 1 }}>{d.nom}</T><Pastille label={ETAPES[d.etape]} couleur={d.etape === 'validation' ? c.succes : c.accent} /></View>
     <T v="petit">{[d.ville, `demande de ${d.demandeur}`, `le ${date(d.cree)}`].filter(Boolean).join(' · ')}</T>
     {!!d.message && <T v="corps">{d.message}</T>}
-    {d.etape === 'code' ? <T v="petit">Vérifiez sur place{d.telephone_lieu ? ` ou en appelant le numéro de la fiche (${d.telephone_lieu})` : ''} que cette personne tient ce commerce, scannez son justificatif, puis remettez-lui un code en main propre depuis « Tenir la boutique », « Commerçant ».</T> : <>
-      <T v="petit">Code reçu le {date(d.code_le!)}{d.code_par ? `, remis par ${d.code_par}` : ''}.</T>
-      <T v="petit">{d.fin ? `Abonnement payé jusqu'au ${date(d.fin)}.` : d.etape === 'validation' ? 'Période d\'essai : aucun paiement demandé.' : 'Abonnement pas encore payé.'}</T>
-      <T v="petit" couleur={d.justificatifs ? undefined : c.erreur}>{d.justificatifs ? `${d.justificatifs} justificatif${d.justificatifs > 1 ? 's' : ''} au dossier.` : 'Aucun justificatif au dossier.'}</T>
-      {!admin && <T v="petit">{d.etape === 'validation' ? 'Un administrateur doit maintenant valider.' : 'Après le paiement, un administrateur valide.'}</T>}
+    {d.etape === 'code' ? <T v="petit">{d.telephone_lieu ? t('boutiques.verifiez_reprise_tel', { telephone: d.telephone_lieu }) : t('boutiques.verifiez_reprise')}</T> : <>
+      <T v="petit">{d.code_par ? t('boutiques.code_recu_le_par', { date: date(d.code_le!), nom: d.code_par }) : t('boutiques.code_recu_le_date', { date: date(d.code_le!) })}</T>
+      <T v="petit">{d.fin ? t('boutiques.abonnement_paye_jusqu_au', { fin: date(d.fin) }) : d.etape === 'validation' ? t('boutiques.periode_d_essai_aucun_paiement_demande') : t('boutiques.abonnement_pas_encore_paye')}</T>
+      <T v="petit" couleur={d.justificatifs ? undefined : c.erreur}>{d.justificatifs ? t('boutiques.justificatifs_au_dossier', { count: d.justificatifs }) : t('boutiques.aucun_justificatif_au_dossier')}</T>
+      {!admin && <T v="petit">{d.etape === 'validation' ? t('boutiques.un_administrateur_doit_maintenant_valide') : t('boutiques.apres_le_paiement_un_administrateur_vali')}</T>}
     </>}
     {motif === null ? <View style={{ flexDirection: 'row', gap: 10 }}>
-      {admin && d.etape === 'validation' && <Bouton label="Valider la reprise" petit charge={occupe} onPress={() => decider(true)} style={{ flex: 1 }} />}
-      {peutRefuser && <Bouton label="Refuser" petit variante="fantome" onPress={() => setMotif('')} style={{ flex: 1 }} />}
+      {admin && d.etape === 'validation' && <Bouton label={t('boutiques.valider_la_reprise')} petit charge={occupe} onPress={() => decider(true)} style={{ flex: 1 }} />}
+      {peutRefuser && <Bouton label={t('boutiques.refuser')} petit variante="fantome" onPress={() => setMotif('')} style={{ flex: 1 }} />}
     </View> : <>
-      <Champ label="Motif du refus" valeur={motif} onChange={setMotif} placeholder="Pourquoi refuser ? La personne le lira." auto="sentences" maxLength={300} />
-      {!!d.fin && (d.magasin ? <T v="petit">Abonnement pris dans un magasin d'applications : la personne l'arrête et demande son remboursement là-bas.</T>
-        : <Bouton label={arreter ? 'Abonnement arrêté, à rembourser' : 'Abonnement gardé pour un autre commerce'} icone={arreter ? 'ok' : undefined} petit variante="fantome" onPress={() => setArreter(!arreter)} />)}
-      <View style={{ flexDirection: 'row', gap: 10 }}><Bouton label="Confirmer le refus" petit charge={occupe} desactive={motif.trim().length < 3} onPress={() => decider(false)} style={{ flex: 1 }} /><Bouton label="Annuler" petit variante="fantome" onPress={() => setMotif(null)} style={{ flex: 1 }} /></View>
+      <Champ label={t('boutiques.motif_du_refus')} valeur={motif} onChange={setMotif} placeholder={t('boutiques.pourquoi_refuser_la_personne_le_lira')} auto="sentences" maxLength={300} />
+      {!!d.fin && (d.magasin ? <T v="petit">{t('boutiques.abonnement_pris_dans_un_magasin_d')}</T>
+        : <Bouton label={arreter ? t('boutiques.abonnement_arrete_a_rembourser') : t('boutiques.abonnement_garde_pour_un_autre_commerce')} icone={arreter ? 'ok' : undefined} petit variante="fantome" onPress={() => setArreter(!arreter)} />)}
+      <View style={{ flexDirection: 'row', gap: 10 }}><Bouton label={t('boutiques.confirmer_le_refus')} petit charge={occupe} desactive={motif.trim().length < 3} onPress={() => decider(false)} style={{ flex: 1 }} /><Bouton label={t('boutiques.annuler')} petit variante="fantome" onPress={() => setMotif(null)} style={{ flex: 1 }} /></View>
     </>}
     {children}
-    {onLieu && <Bouton label="Voir la fiche" petit variante="fantome" onPress={() => onLieu(d.lieu_id)} />}
+    {onLieu && <Bouton label={t('boutiques.voir_la_fiche')} petit variante="fantome" onPress={() => onLieu(d.lieu_id)} />}
   </View></Carte>;
 }

@@ -17,6 +17,7 @@ import { BarreCarte, Panneau, RienSurLaCarte } from './PanneauCarte';
 import { useTheme } from './Prefs';
 import { BarreTrajet, basTrajet, BoutonItineraire, TexteTrajet } from './annonces/LigneTrajet';
 import { useTrajet } from './annonces/useTrajet';
+import { useTexte } from './langues';
 
 const num = (v: unknown) => Number(v) || 0;
 const GARDE = 'garde';
@@ -33,6 +34,7 @@ export function CarteVillage({ cat, site, vers, D, cats, P, retour, onFiche, onE
   cat?: string; /** Lieu dont le chemin se trace à l'ouverture (« Itinéraire » dans l'explorateur). */ vers?: string; /** Marché exploré : seulement lui et ses commerces. */ site?: Ligne; D: { cats: Ligne[]; types: Ligne[]; lieux: Ligne[]; deGarde: Map<string, { fin: string }> }; cats: Ligne[];
   P: { pos: { latitude: number; longitude: number } | null; noter: (p: { lat: number; lng: number }) => void }; retour: () => void; onFiche: (id: string) => void; onExplorer: () => void;
 }) {
+  const tx = useTexte();
   const { c } = useTheme();
   useCacherAssistant();
   const [q, setQ] = useState('');
@@ -61,16 +63,16 @@ export function CarteVillage({ cat, site, vers, D, cats, P, retour, onFiche, onE
     <View style={{ flex: 1, backgroundColor: c.fond, overflow: 'hidden' }}>
       <CarteOSM plein points={points} choisi={l ? choisi : t.trajet?.cle ?? null} fiche={!!l} couvertBas={bas} moi={P.pos ? { lat: P.pos.latitude, lng: P.pos.longitude } : null} trajet={t.trajet} onMoi={P.noter}
         onChoix={id => { setFiltre(false); setChoisi(id); }} onVide={fermer} />
-      <BarreCarte q={q} onQ={t => { setQ(t); if (t) setChoisi(null); }} placeholder={site ? `Chercher : ${site.nom}` : 'Gaz, pharmacie, café…'} retour={() => { t.effacer(); retour(); }} filtre={filtre} actif={actifs > 0} onFiltre={() => { setChoisi(null); setFiltre(!filtre); }} />
+      <BarreCarte q={q} onQ={t => { setQ(t); if (t) setChoisi(null); }} placeholder={site ? tx('village.chercher', { nom: site.nom }) : tx('village.gaz_pharmacie_cafe')} retour={() => { t.effacer(); retour(); }} filtre={filtre} actif={actifs > 0} onFiltre={() => { setChoisi(null); setFiltre(!filtre); }} />
       {!filtre && <BoutonExplorer bas={basBouton({ plein: true, couvertBas: bas, points })} onPress={onExplorer} />}
-      {!points.length && !filtre && <RienSurLaCarte texte="Aucun lieu ne correspond ici." />}
+      {!points.length && !filtre && <RienSurLaCarte texte={tx('village.aucun_lieu_ne_correspond_ici')} />}
 
       {!l && !filtre && <BarreTrajet t={t} onOuvrir={id => { setQ(''); setK0(undefined); setOuverts(false); setChoisi(id); }} />}
 
       {filtre && <Panneau key="filtre" onFermer={fermer}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><T v="carte" style={{ flex: 1 }}>{`${points.length} lieu${points.length > 1 ? 'x' : ''} sur la carte`}</T>{actifs > 0 && <Puce label="Tout voir" onPress={() => { setK0(undefined); setOuverts(false); }} />}<BoutonIcone nom="fermer" label="Masquer le filtre" rond taille={40} onPress={fermer} /></View>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><T v="carte" style={{ flex: 1 }}>{tx('village.lieux_sur_la_carte', { count: points.length })}</T>{actifs > 0 && <Puce label={tx('village.tout_voir')} onPress={() => { setK0(undefined); setOuverts(false); }} />}<BoutonIcone nom="fermer" label={tx('village.masquer_le_filtre')} rond taille={40} onPress={fermer} /></View>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-          <Puce label="Ouvert maintenant" icone="horloge" actif={ouverts} onPress={() => setOuverts(!ouverts)} />
+          <Puce label={tx('village.ouvert')} icone="horloge" actif={ouverts} onPress={() => setOuverts(!ouverts)} />
         </View>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{cats.map(x => <Puce key={x.id} label={x.titre} icone={x.icone} actif={k0 === x.id} onPress={() => setK0(k0 === x.id ? undefined : x.id)} />)}</View>
       </Panneau>}
@@ -83,15 +85,15 @@ export function CarteVillage({ cat, site, vers, D, cats, P, retour, onFiche, onE
             <T v="petit" couleur={c.accent} numberOfLines={2}>{l.metiers || k?.titre}</T>
             <T v="petit" numberOfLines={2}>{[l.adresse, l.quartier, l.ville, km !== null && `${km.toFixed(1)} km`].filter(Boolean).join(' · ')}</T>
           </View>
-          <BoutonIcone nom="fermer" label="Fermer" rond taille={40} onPress={fermer} />
+          <BoutonIcone nom="fermer" label={tx('village.fermer')} rond taille={40} onPress={fermer} />
         </View>
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}><PastilleVerifie l={l} />{ouvert !== null && <Pastille label={garde ? 'De garde, jour et nuit' : ouvert ? 'Ouvert' : 'Fermé'} couleur={ouvert ? c.succes : c.erreur} fond={c.carte} />}{!!l.horaires && !garde && <T v="petit">{l.horaires}</T>}</View>
-        {aEviter(l) && <T v="petit" couleur={c.fort}>Pour éviter les arnaques, préférez un commerce vérifié et ne payez jamais d'avance.</T>}
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}><PastilleVerifie l={l} />{ouvert !== null && <Pastille label={garde ? tx('village.de_garde_jour_et_nuit') : ouvert ? tx('village.ouvert_2') : tx('village.ferme')} couleur={ouvert ? c.succes : c.erreur} fond={c.carte} />}{!!l.horaires && !garde && <T v="petit">{l.horaires}</T>}</View>
+        {aEviter(l) && <T v="petit" couleur={c.fort}>{tx('village.pour_eviter_les_arnaques_preferez_un')}</T>}
         <TexteTrajet t={t} cle={l.id} />
         <View style={{ flexDirection: 'row', gap: 10 }}>
-          <Bouton label="Voir la fiche" petit onPress={() => onFiche(l.id)} style={{ flex: 1 }} />
+          <Bouton label={tx('village.voir_la_fiche')} petit onPress={() => onFiche(l.id)} style={{ flex: 1 }} />
           <BoutonItineraire t={t} vers={cible(l)} flex />
-          {!!l.telephone && <BoutonIcone nom="telephone" label="Appeler" rond taille={44} onPress={() => { Linking.openURL(`tel:${l.telephone}`).catch(() => {}); }} />}
+          {!!l.telephone && <BoutonIcone nom="telephone" label={tx('village.appeler')} rond taille={44} onPress={() => { Linking.openURL(`tel:${l.telephone}`).catch(() => {}); }} />}
         </View>
       </Panneau>}
     </View>

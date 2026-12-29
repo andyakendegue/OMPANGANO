@@ -22,6 +22,7 @@ import {
 import { VueAnnonce } from './DetailAnnonce';
 import { PaiementAnnonce } from './PaiementAnnonce';
 import { ChampNombre, ListeErreurs } from './Saisies';
+import { useTexte } from '../langues';
 
 const ETAPES = ['Type', 'Caractéristiques', 'Médias', 'Prix', 'Emplacement', 'Contact et aperçu'];
 const entier = (t: string) => { const n = Number(t.replace(/[^\d]/g, '')); return t.trim() === '' || !Number.isFinite(n) ? undefined : n; };
@@ -29,15 +30,17 @@ type FicheBrouillon = Partial<FicheAnnonce> & { champs: Record<string, ValeurCha
 
 /** Saisie d'un champ du catalogue selon son type. */
 function SaisieChamp({ ch, v, set }: { ch: ChampAnnonce; v: ValeurChamp | undefined; set: (x: ValeurChamp | undefined) => void }) {
+  const tx = useTexte();
   const titre = <T v="libelle">{ch.label}{ch.unite ? ` (${ch.unite})` : ''}{ch.obligatoire ? ' *' : ''}</T>;
   if (ch.type === 'choix') return <View style={{ gap: 6 }}>{titre}<View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{ch.options!.map(o => <Puce key={o.id} label={o.label} actif={v === o.id} onPress={() => set(v === o.id ? undefined : o.id)} />)}</View></View>;
   if (ch.type === 'multi') { const l = Array.isArray(v) ? v : []; return <View style={{ gap: 6 }}>{titre}<View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{ch.options!.map(o => <Puce key={o.id} label={o.label} actif={l.includes(o.id)} onPress={() => { const n = l.includes(o.id) ? l.filter(x => x !== o.id) : [...l, o.id]; set(n.length ? n : undefined); }} />)}</View></View>; }
-  if (ch.type === 'bool') return <View style={{ gap: 6 }}>{titre}<Rangee><Puce label="Oui" actif={v === true} onPress={() => set(v === true ? undefined : true)} /><Puce label="Non" actif={v === false} onPress={() => set(v === false ? undefined : false)} /></Rangee></View>;
+  if (ch.type === 'bool') return <View style={{ gap: 6 }}>{titre}<Rangee><Puce label={tx('annonces.oui')} actif={v === true} onPress={() => set(v === true ? undefined : true)} /><Puce label={tx('annonces.non')} actif={v === false} onPress={() => set(v === false ? undefined : false)} /></Rangee></View>;
   if (ch.type === 'nombre' || ch.type === 'annee') return <View style={{ gap: 4 }}>{titre}<ChampNombre valeur={typeof v === 'number' ? v : undefined} onChange={set} decimales={ch.type === 'nombre'} placeholder={ch.type === 'annee' ? '2018' : '—'} /></View>;
   return <View style={{ gap: 4 }}>{titre}<Champ valeur={typeof v === 'string' ? v : ''} onChange={t => set(t || undefined)} auto="sentences" maxLength={200} /></View>;
 }
 
 export function PublierAnnonce({ categorie, retour, aModifier }: { categorie: string; retour: () => void; aModifier?: BrouillonLogement }) {
+  const tx = useTexte();
   const { c } = useTheme();
   const { profil } = useAuth();
   const toast = useToast();
@@ -63,7 +66,7 @@ export function PublierAnnonce({ categorie, retour, aModifier }: { categorie: st
       await reprendreAncienBrouillon(categorie);
       const ancien = await lireBrouillon();
       const garde = ancien && (ancien.fiche as FicheBrouillon).categorie === categorie ? ancien : null;
-      if (garde) toast('Brouillon retrouvé : vous reprenez où vous en étiez.', 'succes');
+      if (garde) toast(tx('annonces.brouillon_retrouve_vous_reprenez_ou_vous'), 'succes');
       const n = garde ?? { ...nouveauBrouillon(), fiche: { version: 1, categorie, champs: {} } as never };
       if (!garde) await ecrireBrouillon(n);
       setB(n); setProg(p => ({ ...p, ...progressionDe(n) }));
@@ -95,9 +98,9 @@ export function PublierAnnonce({ categorie, retour, aModifier }: { categorie: st
   // Écran quitté juste après la frappe : la dernière saisie est enregistrée aussi
   useEffect(() => () => { vider(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  if (!cat) return <Ecran tirer={false}><Entete titre="Publier" retour={retour} /><EtatVide icone="alerte" titre="Catégorie inconnue" /></Ecran>;
-  if (!profil || !uid) return <Ecran tirer={false}><Entete titre={`Publier : ${cat.label}`} retour={retour} /><EtatVide icone="verrou" titre="Un compte est nécessaire" texte="Connectez-vous pour publier. Votre brouillon est gardé sur ce téléphone." /></Ecran>;
-  if (!b) return <Ecran tirer={false}><Entete titre={`Publier : ${cat.label}`} retour={retour} /></Ecran>;
+  if (!cat) return <Ecran tirer={false}><Entete titre={tx('annonces.publier')} retour={retour} /><EtatVide icone="alerte" titre={tx('annonces.categorie_inconnue')} /></Ecran>;
+  if (!profil || !uid) return <Ecran tirer={false}><Entete titre={tx('annonces.publier_2', { label: cat.label })} retour={retour} /><EtatVide icone="verrou" titre={tx('annonces.un_compte_est_necessaire')} texte={tx('annonces.connectez_vous_pour_publier_votre_brouil')} /></Ecran>;
+  if (!b) return <Ecran tirer={false}><Entete titre={tx('annonces.publier_2', { label: cat.label })} retour={retour} /></Ecran>;
 
   const f = b.fiche as unknown as FicheBrouillon;
   const setFiche = (p: Partial<FicheBrouillon>) => maj(x => ({ ...x, fiche: { ...x.fiche, ...p } as never }));
@@ -158,30 +161,30 @@ export function PublierAnnonce({ categorie, retour, aModifier }: { categorie: st
       if (corps?.absents?.length) lancerEnvoi(corps.absents);
     } finally { setOccupe(false); }
   };
-  const abandonner = () => confirmer({ titre: 'Abandonner ce brouillon ?', texte: 'Les informations et médias saisis seront effacés de ce téléphone.', action: 'Abandonner', onOk: async () => { oublier(); await effacerBrouillon(b); retour(); } });
+  const abandonner = () => confirmer({ titre: tx('annonces.abandonner_ce_brouillon'), texte: tx('annonces.les_informations_et_medias_saisis_seront'), action: tx('annonces.abandonner'), onOk: async () => { oublier(); await effacerBrouillon(b); retour(); } });
 
   const e = b.etape;
   return (
     <Ecran tirer={false} bas={40}>
-      <Entete titre={`${b.annonceId ? 'Modifier' : 'Publier'} : ${cat.label}`} sous={`Étape ${e + 1} / ${ETAPES.length} · ${ETAPES[e]}`} retour={retour} />
+      <Entete titre={`${b.annonceId ? tx('annonces.modifier') : tx('annonces.publier')} : ${cat.label}`} sous={tx('annonces.etape', { v1: e + 1, length: ETAPES.length, v3: ETAPES[e] })} retour={retour} />
       <Barre valeur={(e + 1) / ETAPES.length} />
       <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-        <T v="petit">Complétude : <T v="petit" fort couleur={completude >= 70 ? c.succes : c.accent}>{completude} / 100</T></T>
-        {quota && <T v="petit" couleur={gratuitRestant ? c.discret : c.accent}>{gratuitRestant ? `${gratuitRestant} annonce${gratuitRestant > 1 ? 's' : ''} disponible${gratuitRestant > 1 ? 's' : ''}` : `Annonce payante : ${quota.prix_fcfa ?? 500} F`}</T>}
+        <T v="petit">{tx('annonces.completude')} <T v="petit" fort couleur={completude >= 70 ? c.succes : c.accent}>{completude} / 100</T></T>
+        {quota && <T v="petit" couleur={gratuitRestant ? c.discret : c.accent}>{gratuitRestant ? tx('annonces.annonces_disponibles', { count: gratuitRestant }) : tx('annonces.annonce_payante_f', { v1: quota.prix_fcfa ?? 500 })}</T>}
       </View>
 
       {e === 0 && <>
-        <T v="libelle">Type d'annonce</T>
+        <T v="libelle">{tx('annonces.type_d_annonce')}</T>
         <Rangee>{cat.transactions.map(t => <Puce key={t.id} label={t.label} actif={f.transaction === t.id} onPress={() => setFiche({ transaction: t.id })} />)}</Rangee>
-        <T v="libelle">Catégorie</T>
+        <T v="libelle">{tx('annonces.categorie')}</T>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{cat.sousCategories.map(s => <Puce key={s.id} label={s.label} actif={f.sousCategorie === s.id} onPress={() => setFiche({ sousCategorie: s.id })} />)}</View>
-        <Champ label="Titre" valeur={b.base.titre} onChange={t => setBase({ titre: t })} placeholder={categorie === 'auto' ? 'Ex. Toyota RAV4 2015 diesel' : categorie === 'emploi' ? 'Ex. Vendeuse en boutique, Akanda' : 'Titre de l\'annonce'} auto="sentences" maxLength={100} />
-        <Champ label="Description" valeur={b.base.description} onChange={t => setBase({ description: t })} placeholder="Détails, état, conditions…" auto="sentences" lignes={5} maxLength={3000} />
+        <Champ label={tx('annonces.titre')} valeur={b.base.titre} onChange={t => setBase({ titre: t })} placeholder={categorie === 'auto' ? tx('annonces.ex_toyota_rav4_2015_diesel') : categorie === 'emploi' ? tx('annonces.ex_vendeuse_en_boutique_akanda') : tx('annonces.titre_de_l_annonce')} auto="sentences" maxLength={100} />
+        <Champ label={tx('annonces.description')} valeur={b.base.description} onChange={t => setBase({ description: t })} placeholder={tx('annonces.details_etat_conditions')} auto="sentences" lignes={5} maxLength={3000} />
       </>}
 
-      {e === 1 && (!f.sousCategorie ? <T v="corps">Choisissez d'abord la catégorie à l'étape 1.</T> : <Carte plat><View style={{ padding: 14, gap: 14 }}>
+      {e === 1 && (!f.sousCategorie ? <T v="corps">{tx('annonces.choisissez_d_abord_la_categorie_a')}</T> : <Carte plat><View style={{ padding: 14, gap: 14 }}>
         {champs.map(ch => <SaisieChamp key={ch.id} ch={ch} v={f.champs[ch.id]} set={v => setChamp(ch.id, v)} />)}
-        {champs.length === 0 && <T v="petit">Pas de caractéristique particulière pour cette catégorie.</T>}
+        {champs.length === 0 && <T v="petit">{tx('annonces.pas_de_caracteristique_particuliere_pour')}</T>}
       </View></Carte>)}
 
       {e === 2 && <EtapeMedias medias={b.medias} ajouter={ajouterMedias} progression={prog} onRelancer={() => lancerEnvoi()} limites={cat.medias} pieces={false}
@@ -189,39 +192,39 @@ export function PublierAnnonce({ categorie, retour, aModifier }: { categorie: st
         retirer={id => maj(x => ({ ...x, medias: x.medias.filter(m => m.id !== id) }), true)} deplacer={deplacer} />}
 
       {e === 3 && <>
-        <View style={{ gap: 4 }}><T v="libelle">{cat.prixLabel ?? 'Prix'} (FCFA)</T><Champ valeur={b.base.prix} onChange={t => setBase({ prix: t.replace(/\D/g, '') })} clavier="number-pad" placeholder="Laisser vide si à discuter" /></View>
-        <Puce label="Prix négociable" icone="pricetag" actif={!!f.negociable} onPress={() => setFiche({ negociable: !f.negociable })} />
-        <T v="petit">Le prix est affiché en FCFA. Ne versez jamais d'argent avant d'avoir vu le bien ou rencontré la personne.</T>
+        <View style={{ gap: 4 }}><T v="libelle">{cat.prixLabel ?? tx('annonces.prix')} (FCFA)</T><Champ valeur={b.base.prix} onChange={t => setBase({ prix: t.replace(/\D/g, '') })} clavier="number-pad" placeholder={tx('annonces.laisser_vide_si_a_discuter')} /></View>
+        <Puce label={tx('annonces.prix_negociable')} icone="pricetag" actif={!!f.negociable} onPress={() => setFiche({ negociable: !f.negociable })} />
+        <T v="petit">{tx('annonces.le_prix_est_affiche_en_fcfa')}</T>
       </>}
 
       {e === 4 && <>
         <ChoixPosition position={f.position} onChange={pos => setFiche({ position: pos })} />
-        <Champ label="Ville" valeur={b.base.ville} onChange={t => setBase({ ville: t })} placeholder="Libreville, Port-Gentil…" auto="words" />
-        <Champ label="Quartier" valeur={f.quartier ?? ''} onChange={t => setFiche({ quartier: t })} auto="words" maxLength={120} />
-        <Champ label="Repère" valeur={f.repere ?? ''} onChange={t => setFiche({ repere: t })} placeholder="Ex. en face de la station" auto="sentences" maxLength={300} />
-        {b.approche ? <T v="petit">L'auteur a masqué l'emplacement exact : le repère est approché. Laissez-le en place pour garder le vrai emplacement ; déplacez-le seulement s'il est faux.</T>
-          : <Puce label="Masquer l'emplacement exact" icone="eye-off-outline" actif={!!f.masquee} onPress={() => setFiche({ masquee: !f.masquee })} />}
+        <Champ label={tx('annonces.ville')} valeur={b.base.ville} onChange={t => setBase({ ville: t })} placeholder={tx('annonces.libreville_port_gentil')} auto="words" />
+        <Champ label={tx('annonces.quartier')} valeur={f.quartier ?? ''} onChange={t => setFiche({ quartier: t })} auto="words" maxLength={120} />
+        <Champ label={tx('annonces.repere')} valeur={f.repere ?? ''} onChange={t => setFiche({ repere: t })} placeholder={tx('annonces.ex_en_face_de_la_station')} auto="sentences" maxLength={300} />
+        {b.approche ? <T v="petit">{tx('annonces.l_auteur_a_masque_l_emplacement')}</T>
+          : <Puce label={tx('annonces.masquer_l_emplacement_exact')} icone="eye-off-outline" actif={!!f.masquee} onPress={() => setFiche({ masquee: !f.masquee })} />}
       </>}
 
       {e === 5 && <>
-        <Champ label="Téléphone" valeur={b.base.telephone} onChange={t => setBase({ telephone: t })} placeholder="+241 06 12 34 56" clavier="phone-pad" />
-        <Puce label="WhatsApp : même numéro" icone="logo-whatsapp" actif={b.base.whatsappIdentique} onPress={() => setBase({ whatsappIdentique: !b.base.whatsappIdentique })} />
-        {!b.base.whatsappIdentique && <Champ label="WhatsApp" valeur={f.whatsapp ?? ''} onChange={t => setFiche({ whatsapp: t })} clavier="phone-pad" />}
-        <SectionTitre titre="Aperçu" />
-        <T v="carte">{b.base.titre || 'Titre de l\'annonce'}</T>
+        <Champ label={tx('annonces.telephone')} valeur={b.base.telephone} onChange={t => setBase({ telephone: t })} placeholder="+241 06 12 34 56" clavier="phone-pad" />
+        <Puce label={tx('annonces.whatsapp_meme_numero')} icone="logo-whatsapp" actif={b.base.whatsappIdentique} onPress={() => setBase({ whatsappIdentique: !b.base.whatsappIdentique })} />
+        {!b.base.whatsappIdentique && <Champ label={tx('annonces.whatsapp')} valeur={f.whatsapp ?? ''} onChange={t => setFiche({ whatsapp: t })} clavier="phone-pad" />}
+        <SectionTitre titre={tx('annonces.apercu')} />
+        <T v="carte">{b.base.titre || tx('annonces.titre_de_l_annonce')}</T>
         <VueAnnonce a={{ titre: b.base.titre, description: b.base.description, prix, ville: b.base.ville, categorie_id: categorie, fiche: { ...f, medias: b.medias, positionPublique: f.position } as never }} />
       </>}
 
       <ListeErreurs erreurs={erreurs} etapeDe={etapeDe} etapes={ETAPES} onAller={k => { maj(x => ({ ...x, etape: k }), true); }} />
       <View style={{ flexDirection: 'row', gap: 10, marginTop: 6 }}>
-        {e > 0 && <Bouton label="Retour" variante="fantome" icone="retour" onPress={() => aller(e - 1)} style={{ flex: 1 }} />}
+        {e > 0 && <Bouton label={tx('annonces.retour')} variante="fantome" icone="retour" onPress={() => aller(e - 1)} style={{ flex: 1 }} />}
         {e < ETAPES.length - 1
-          ? <Bouton label="Suivant" onPress={() => aller(e + 1)} desactive={e === 0 && (!f.sousCategorie || !f.transaction || !b.base.titre.trim())} style={{ flex: 1 }} />
-          : <Bouton label={b.agent ? 'Enregistrer' : 'Envoyer pour relecture'} icone="envoyer" charge={occupe} onPress={envoyer} style={{ flex: 1 }} />}
+          ? <Bouton label={tx('annonces.suivant')} onPress={() => aller(e + 1)} desactive={e === 0 && (!f.sousCategorie || !f.transaction || !b.base.titre.trim())} style={{ flex: 1 }} />
+          : <Bouton label={b.agent ? tx('annonces.enregistrer') : tx('annonces.envoyer_pour_relecture')} icone="envoyer" charge={occupe} onPress={envoyer} style={{ flex: 1 }} />}
       </View>
-      {e === 0 && (!f.sousCategorie || !f.transaction || !b.base.titre.trim()) && <T v="petit">Choisissez le type, la catégorie et donnez un titre pour continuer.</T>}
+      {e === 0 && (!f.sousCategorie || !f.transaction || !b.base.titre.trim()) && <T v="petit">{tx('annonces.choisissez_le_type_la_categorie_et')}</T>}
       <Rangee>{ETAPES.map((l, i) => <Puce key={l} label={`${i + 1}. ${l}`} actif={i === e} onPress={() => aller(i)} />)}</Rangee>
-      <Bouton label={b.annonceId ? 'Annuler les modifications' : 'Abandonner le brouillon'} variante="fantome" petit onPress={abandonner} />
+      <Bouton label={b.annonceId ? tx('annonces.annuler_les_modifications') : tx('annonces.abandonner_le_brouillon')} variante="fantome" petit onPress={abandonner} />
       <PaiementAnnonce quota={quota} visible={payer} onClose={() => setPayer(false)} onPaye={() => { setPayer(false); chargerQuotaAnnonces().then(setQuota).catch(() => {}); envoyer(); }} />
       {dialogue}
     </Ecran>

@@ -4,20 +4,22 @@ import { View } from 'react-native';
 import { Bouton, T, useToast } from '../kit';
 import { positionActuelle } from '../logement/medias';
 import { CarteOSM } from './CarteOSM';
+import { useTexte } from '../langues';
 
 type Position = { lat: number; lng: number };
 export function ChoixPosition({ position, onChange }: { position?: Position; onChange: (p: Position) => void }) {
+  const t = useTexte();
   const toast = useToast();
   const [occupe, setOccupe] = useState(false);
   const placer = useCallback((p: Position) => onChange(p), [onChange]);
   return (
     <View style={{ gap: 10 }}>
-      <Bouton label={position ? 'Mettre à jour : je suis sur place' : 'Je suis sur place'} icone="itineraire" variante="ambre" charge={occupe} onPress={async () => {
+      <Bouton label={position ? t('annonces.mettre_a_jour_je_suis_sur') : t('annonces.je_suis_sur_place')} icone="itineraire" variante="ambre" charge={occupe} onPress={async () => {
         setOccupe(true);
         const p = await positionActuelle().finally(() => setOccupe(false));
-        if (p) { onChange(p); toast('Position enregistrée.', 'succes'); } else toast('Position indisponible : autorisez la localisation, ou posez le repère sur la carte.', 'erreur');
+        if (p) { onChange(p); toast(t('annonces.position_enregistree'), 'succes'); } else toast(t('annonces.position_indisponible_autorisez_la_local_2'), 'erreur');
       }} />
-      <T v="petit">{position ? 'Faites glisser le repère, ou touchez la carte, pour corriger l\'emplacement.' : 'Vous n\'êtes pas sur place ? Touchez la carte à l\'endroit exact.'}</T>
+      <T v="petit">{position ? t('annonces.faites_glisser_le_repere_ou_touchez') : t('annonces.vous_n_etes_pas_sur_place')}</T>
       <CarteOSM points={[]} placer={position ?? null} onPlace={placer} hauteur={320} />
     </View>
   );

@@ -22,15 +22,17 @@ import {
   attribuerChemins, copierDurable, effacerBrouillon, ecrireBrouillon, envoyerMedias, lireBrouillon, nouveauBrouillon, progressionDe,
   motifArret, relancerAuRetourDuReseau, remettreEnFile, tousEnvoyes, utiliserBrouillon, type BrouillonLogement, type Progression,
 } from './fileMediasAnnonce';
+import { useTexte } from '../langues';
 
 const ETAPES = ['Le bien', 'Pièces', 'Équipements', 'Conditions', 'Médias', 'Emplacement', 'Contact et aperçu'];
 const entier = (t: string) => { const n = Number(t.replace(/[^\d]/g, '')); return t.trim() === '' || !Number.isFinite(n) ? undefined : n; };
 
 function Compteur({ label, valeur, onChange, max = 20 }: { label: string; valeur?: number; onChange: (n: number | undefined) => void; max?: number }) {
+  const tx = useTexte();
   const { c } = useTheme();
   const v = valeur ?? 0;
   const b = (t: string, d: number) => (
-    <Pressable accessibilityRole="button" accessibilityLabel={`${d > 0 ? 'Plus' : 'Moins'} : ${label}`} onPress={() => { const n = Math.min(max, Math.max(0, v + d)); onChange(n || undefined); }} hitSlop={6}
+    <Pressable accessibilityRole="button" accessibilityLabel={`${d > 0 ? tx('logement.plus') : tx('logement.moins')} : ${label}`} onPress={() => { const n = Math.min(max, Math.max(0, v + d)); onChange(n || undefined); }} hitSlop={6}
       style={{ width: 40, height: 40, borderRadius: 20, borderWidth: 1, borderColor: c.bord, backgroundColor: c.carte, alignItems: 'center', justifyContent: 'center' }}><T v="carte">{t}</T></Pressable>
   );
   return <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 4 }}><T v="corps" style={{ flex: 1 }}>{label}</T>{b('−', -1)}<T v="carte" style={{ minWidth: 26, textAlign: 'center' }}>{v}</T>{b('+', 1)}</View>;
@@ -53,6 +55,7 @@ function ficheDe(b: BrouillonLogement): Record<string, unknown> {
 }
 
 export function PublierLogement({ retour, aModifier }: { retour: () => void; aModifier?: BrouillonLogement }) {
+  const tx = useTexte();
   const { c } = useTheme();
   const { profil } = useAuth();
   const toast = useToast();
@@ -76,7 +79,7 @@ export function PublierLogement({ retour, aModifier }: { retour: () => void; aMo
       // Une modification a son propre brouillon : une nouvelle annonce commencée n'est pas écrasée
       utiliserBrouillon(aModifier ? 'nkala_brouillon_modification' : 'nkala_brouillon_logement');
       const ancien = aModifier ?? (await lireBrouillon());
-      if (ancien && !aModifier) toast('Brouillon retrouvé : vous reprenez où vous en étiez.', 'succes');
+      if (ancien && !aModifier) toast(tx('logement.brouillon_retrouve_vous_reprenez_ou_vous'), 'succes');
       const n = ancien ?? nouveauBrouillon();
       if (aModifier) await ecrireBrouillon(n);
       setB(n); setProg(p => ({ ...p, ...progressionDe(n) }));
@@ -114,8 +117,8 @@ export function PublierLogement({ retour, aModifier }: { retour: () => void; aMo
   const setCond = (p: Partial<ConditionsLogement>) => maj(x => ({ ...x, fiche: { ...x.fiche, conditions: { ...x.fiche.conditions, ...p } } }));
   const aller = (e: number) => { maj(x => ({ ...x, etape: Math.max(0, Math.min(ETAPES.length - 1, e)) }), true); setErreurs([]); };
 
-  if (!profil || !uid) return <Ecran tirer={false}><Entete titre="Publier un logement" retour={retour} /><EtatVide icone="verrou" titre="Un compte est nécessaire" texte="Connectez-vous pour publier. Votre brouillon est gardé sur ce téléphone." /></Ecran>;
-  if (!b) return <Ecran tirer={false}><Entete titre="Publier un logement" retour={retour} /></Ecran>;
+  if (!profil || !uid) return <Ecran tirer={false}><Entete titre={tx('logement.publier_un_logement')} retour={retour} /><EtatVide icone="verrou" titre={tx('logement.un_compte_est_necessaire')} texte={tx('logement.connectez_vous_pour_publier_votre_brouil')} /></Ecran>;
+  if (!b) return <Ecran tirer={false}><Entete titre={tx('logement.publier_un_logement')} retour={retour} /></Ecran>;
 
   const f = b.fiche, p = f.pieces ?? {}, co = f.conditions ?? {};
   const prix = entier(b.base.prix) ?? 0;
@@ -167,76 +170,76 @@ export function PublierLogement({ retour, aModifier }: { retour: () => void; aMo
     } finally { setOccupe(false); }
   };
 
-  const abandonner = () => confirmer({ titre: b.annonceId ? 'Annuler les modifications ?' : 'Abandonner ce brouillon ?', texte: b.annonceId ? 'L\'annonce restera telle qu\'elle est.' : 'Les informations et médias saisis seront effacés de ce téléphone.', action: b.annonceId ? 'Annuler les modifications' : 'Abandonner', onOk: async () => { oublier(); await effacerBrouillon(b); retour(); } });
+  const abandonner = () => confirmer({ titre: b.annonceId ? tx('logement.annuler_les_modifications') : tx('logement.abandonner_ce_brouillon'), texte: b.annonceId ? tx('logement.l_annonce_restera_telle_qu_elle') : tx('logement.les_informations_et_medias_saisis_seront'), action: b.annonceId ? tx('logement.annuler_les_modifications_2') : tx('logement.abandonner'), onOk: async () => { oublier(); await effacerBrouillon(b); retour(); } });
 
   const e = b.etape;
   return (
     <Ecran tirer={false} bas={40}>
-      <Entete titre={b.annonceId ? 'Modifier le logement' : 'Publier un logement'} sous={`Étape ${e + 1} / ${ETAPES.length} · ${ETAPES[e]}`} retour={retour} />
+      <Entete titre={b.annonceId ? tx('logement.modifier_le_logement') : tx('logement.publier_un_logement')} sous={tx('logement.etape', { v1: e + 1, length: ETAPES.length, v3: ETAPES[e] })} retour={retour} />
       <Barre valeur={(e + 1) / ETAPES.length} />
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-        <T v="petit">Complétude : <T v="petit" fort couleur={completude >= 70 ? c.succes : c.accent}>{completude} / 100</T></T>
-        {!b.annonceId && quota && <T v="petit" couleur={disponibles ? c.discret : c.accent}>{disponibles ? `${disponibles} annonce${disponibles > 1 ? 's' : ''} disponible${disponibles > 1 ? 's' : ''}` : `Annonce payante : ${quota.prix_fcfa ?? 500} F`}</T>}
+        <T v="petit">{tx('logement.completude')} <T v="petit" fort couleur={completude >= 70 ? c.succes : c.accent}>{completude} / 100</T></T>
+        {!b.annonceId && quota && <T v="petit" couleur={disponibles ? c.discret : c.accent}>{disponibles ? tx('logement.annonces_disponibles', { count: disponibles }) : tx('logement.annonce_payante_f', { v1: quota.prix_fcfa ?? 500 })}</T>}
       </View>
 
       {e === 0 && <>
-        <T v="libelle">Transaction</T>
+        <T v="libelle">{tx('logement.transaction')}</T>
         <Rangee>{TRANSACTIONS.map(t => <Puce key={t.id} label={t.label} actif={f.transaction === t.id} onPress={() => setFiche({ transaction: t.id as Transaction, periode: t.periode })} />)}</Rangee>
-        <T v="libelle">Type de bien</T>
+        <T v="libelle">{tx('logement.type_de_bien')}</T>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{CATALOGUE_LOGEMENT.typesDeBien.map(t => <Puce key={t.id} label={t.label} icone={t.icon} actif={f.typeBien === t.id} onPress={() => setFiche({ typeBien: t.id })} />)}</View>
-        <Champ label="Titre" valeur={b.base.titre} onChange={t => setBase({ titre: t })} placeholder="Ex. Chambre-salon propre à Batterie IV" auto="sentences" maxLength={100} />
-        <Champ label="Description" valeur={b.base.description} onChange={t => setBase({ description: t })} placeholder="État, environnement, ce qui est compris…" auto="sentences" lignes={5} maxLength={3000} />
+        <Champ label={tx('logement.titre')} valeur={b.base.titre} onChange={t => setBase({ titre: t })} placeholder={tx('logement.ex_chambre_salon_propre_a_batterie')} auto="sentences" maxLength={100} />
+        <Champ label={tx('logement.description')} valeur={b.base.description} onChange={t => setBase({ description: t })} placeholder={tx('logement.etat_environnement_ce_qui_est_compris')} auto="sentences" lignes={5} maxLength={3000} />
       </>}
 
       {e === 1 && <>
         <Carte plat><View style={{ padding: 14, gap: 4 }}>
-          <Compteur label="Chambres" valeur={p.chambres} onChange={n => setPieces({ chambres: n })} />
-          <Compteur label="Salons" valeur={p.salons} onChange={n => setPieces({ salons: n })} />
-          <Compteur label="Salles de bain" valeur={p.sallesDeBain} onChange={n => setPieces({ sallesDeBain: n })} />
-          <Compteur label="WC intérieurs" valeur={p.wcInterieurs} onChange={n => setPieces({ wcInterieurs: n })} />
-          <Compteur label="WC extérieurs" valeur={p.wcExterieurs} onChange={n => setPieces({ wcExterieurs: n })} />
+          <Compteur label={tx('logement.chambres')} valeur={p.chambres} onChange={n => setPieces({ chambres: n })} />
+          <Compteur label={tx('logement.salons')} valeur={p.salons} onChange={n => setPieces({ salons: n })} />
+          <Compteur label={tx('logement.salles_de_bain')} valeur={p.sallesDeBain} onChange={n => setPieces({ sallesDeBain: n })} />
+          <Compteur label={tx('logement.wc_interieurs')} valeur={p.wcInterieurs} onChange={n => setPieces({ wcInterieurs: n })} />
+          <Compteur label={tx('logement.wc_exterieurs')} valeur={p.wcExterieurs} onChange={n => setPieces({ wcExterieurs: n })} />
         </View></Carte>
-        <T v="libelle">Cuisine</T>
+        <T v="libelle">{tx('logement.cuisine')}</T>
         <Rangee>{([['interieure', 'Intérieure'], ['exterieure', 'Extérieure'], ['americaine', 'Américaine'], ['aucune', 'Aucune']] as const).map(([id, l]) => <Puce key={id} label={l} actif={p.cuisine === id} onPress={() => setPieces({ cuisine: p.cuisine === id ? undefined : id })} />)}</Rangee>
-        <T v="libelle">Meublé</T>
+        <T v="libelle">{tx('logement.meuble')}</T>
         <Rangee>{([['non', 'Non'], ['partiel', 'Partiellement'], ['oui', 'Oui']] as const).map(([id, l]) => <Puce key={id} label={l} actif={p.meuble === id} onPress={() => setPieces({ meuble: p.meuble === id ? undefined : id })} />)}</Rangee>
         <View style={{ flexDirection: 'row', gap: 10 }}>
-          <View style={{ flex: 1 }}><ChampNombre label="Surface habitable" unite="m²" decimales valeur={p.surfaceHabitable} onChange={n => setPieces({ surfaceHabitable: n })} /></View>
-          <View style={{ flex: 1 }}><ChampNombre label="Terrain" unite="m²" decimales valeur={p.surfaceTerrain} onChange={n => setPieces({ surfaceTerrain: n })} /></View>
+          <View style={{ flex: 1 }}><ChampNombre label={tx('logement.surface_habitable')} unite="m²" decimales valeur={p.surfaceHabitable} onChange={n => setPieces({ surfaceHabitable: n })} /></View>
+          <View style={{ flex: 1 }}><ChampNombre label={tx('logement.terrain')} unite="m²" decimales valeur={p.surfaceTerrain} onChange={n => setPieces({ surfaceTerrain: n })} /></View>
         </View>
         <View style={{ flexDirection: 'row', gap: 10 }}>
-          <View style={{ flex: 1 }}><ChampNombre label="Étage (0 = rez-de-chaussée)" negatif valeur={p.etage} onChange={n => setPieces({ etage: n })} /></View>
-          <View style={{ flex: 1 }}><ChampNombre label="Nombre de niveaux" valeur={p.niveaux} onChange={n => setPieces({ niveaux: n })} /></View>
+          <View style={{ flex: 1 }}><ChampNombre label={tx('logement.etage_0_rez_de_chaussee')} negatif valeur={p.etage} onChange={n => setPieces({ etage: n })} /></View>
+          <View style={{ flex: 1 }}><ChampNombre label={tx('logement.nombre_de_niveaux')} valeur={p.niveaux} onChange={n => setPieces({ niveaux: n })} /></View>
         </View>
       </>}
 
       {e === 2 && <>
-        <T v="petit">Cochez ce qui existe vraiment : les personnes filtrent sur ces critères (groupe électrogène, forage, gardien…).</T>
+        <T v="petit">{tx('logement.cochez_ce_qui_existe_vraiment_les')}</T>
         <SaisieEquipements valeurs={f.equipements ?? {}} onChange={v => setFiche({ equipements: v })} />
       </>}
 
       {e === 3 && <>
-        <View style={{ gap: 4 }}><T v="libelle">{f.transaction === 'vente' ? 'Prix de vente (FCFA)' : 'Loyer (FCFA)'}</T>
-          <Champ valeur={b.base.prix} onChange={t => setBase({ prix: t.replace(/\D/g, '') })} clavier="number-pad" placeholder="Ex. 150000" /></View>
+        <View style={{ gap: 4 }}><T v="libelle">{f.transaction === 'vente' ? tx('logement.prix_de_vente_fcfa') : tx('logement.loyer_fcfa')}</T>
+          <Champ valeur={b.base.prix} onChange={t => setBase({ prix: t.replace(/\D/g, '') })} clavier="number-pad" placeholder={tx('logement.ex_150000')} /></View>
         <Rangee>{PERIODES.map(x => <Puce key={x.id} label={x.label} actif={f.periode === x.id} onPress={() => setFiche({ periode: x.id })} />)}</Rangee>
-        <Puce label="Prix négociable" icone="pricetag" actif={!!f.negociable} onPress={() => setFiche({ negociable: !f.negociable })} />
+        <Puce label={tx('logement.prix_negociable')} icone="pricetag" actif={!!f.negociable} onPress={() => setFiche({ negociable: !f.negociable })} />
         {f.transaction !== 'vente' && <View style={{ flexDirection: 'row', gap: 10 }}>
-          <View style={{ flex: 1 }}><ChampNombre label="Caution" unite="mois" valeur={co.cautionMois} onChange={n => setCond({ cautionMois: n })} /></View>
-          <View style={{ flex: 1 }}><ChampNombre label="Avance" unite="mois" valeur={co.avanceMois} onChange={n => setCond({ avanceMois: n })} /></View>
+          <View style={{ flex: 1 }}><ChampNombre label={tx('logement.caution')} unite="mois" valeur={co.cautionMois} onChange={n => setCond({ cautionMois: n })} /></View>
+          <View style={{ flex: 1 }}><ChampNombre label={tx('logement.avance')} unite="mois" valeur={co.avanceMois} onChange={n => setCond({ avanceMois: n })} /></View>
         </View>}
         <View style={{ flexDirection: 'row', gap: 10 }}>
-          <View style={{ flex: 1 }}><ChampNombre label="Frais d'agence" unite="FCFA" valeur={co.fraisAgence} onChange={n => setCond({ fraisAgence: n })} /></View>
-          <View style={{ flex: 1 }}><ChampNombre label="Frais de visite" unite="FCFA" valeur={co.fraisVisite} onChange={n => setCond({ fraisVisite: n })} /></View>
+          <View style={{ flex: 1 }}><ChampNombre label={tx('logement.frais_d_agence')} unite="FCFA" valeur={co.fraisAgence} onChange={n => setCond({ fraisAgence: n })} /></View>
+          <View style={{ flex: 1 }}><ChampNombre label={tx('logement.frais_de_visite')} unite="FCFA" valeur={co.fraisVisite} onChange={n => setCond({ fraisVisite: n })} /></View>
         </View>
         {f.transaction !== 'vente' && <>
-          <ChampNombre label="Charges mensuelles" unite="FCFA" valeur={co.charges} onChange={n => setCond({ charges: n })} />
-          <T v="libelle">Charges comprises</T>
+          <ChampNombre label={tx('logement.charges_mensuelles')} unite="FCFA" valeur={co.charges} onChange={n => setCond({ charges: n })} />
+          <T v="libelle">{tx('logement.charges_comprises')}</T>
           <Rangee>{CHARGES_COMPRISES.map(k => <Puce key={k.id} label={k.label} actif={!!co.chargesComprises?.includes(k.id)} onPress={() => setCond({ chargesComprises: co.chargesComprises?.includes(k.id) ? co.chargesComprises.filter(x => x !== k.id) : [...(co.chargesComprises ?? []), k.id] })} />)}</Rangee>
-          <ChampNombre label="Durée minimale" unite="mois" valeur={co.dureeMinMois} onChange={n => setCond({ dureeMinMois: n })} />
-          <T v="libelle">Animaux acceptés</T>
-          <Rangee><Puce label="Oui" actif={co.animaux === true} onPress={() => setCond({ animaux: co.animaux === true ? undefined : true })} /><Puce label="Non" actif={co.animaux === false} onPress={() => setCond({ animaux: co.animaux === false ? undefined : false })} /></Rangee>
+          <ChampNombre label={tx('logement.duree_minimale')} unite="mois" valeur={co.dureeMinMois} onChange={n => setCond({ dureeMinMois: n })} />
+          <T v="libelle">{tx('logement.animaux_acceptes')}</T>
+          <Rangee><Puce label={tx('logement.oui')} actif={co.animaux === true} onPress={() => setCond({ animaux: co.animaux === true ? undefined : true })} /><Puce label={tx('logement.non')} actif={co.animaux === false} onPress={() => setCond({ animaux: co.animaux === false ? undefined : false })} /></Rangee>
         </>}
-        <ChampDate label="Disponible à partir du (jour/mois/année)" valeur={co.disponibleLe} onChange={d => setCond({ disponibleLe: d })} />
+        <ChampDate label={tx('logement.disponible_a_partir_du_jour_mois')} valeur={co.disponibleLe} onChange={d => setCond({ disponibleLe: d })} />
       </>}
 
       {e === 4 && <EtapeMedias medias={b.medias} ajouter={ajouterMedias} progression={prog} onRelancer={() => lancerEnvoi()}
@@ -246,40 +249,40 @@ export function PublierLogement({ retour, aModifier }: { retour: () => void; aMo
 
       {e === 5 && <>
         <ChoixPosition position={f.position} onChange={pos => setFiche({ position: pos })} />
-        <T v="petit">« Je suis sur place », fait devant le logement, permet aussi le badge « Visite certifiée ».</T>
-        <Champ label="Ville" valeur={b.base.ville} onChange={t => setBase({ ville: t })} placeholder="Libreville, Port-Gentil…" auto="words" />
-        <Champ label="Quartier" valeur={f.quartier ?? ''} onChange={t => setFiche({ quartier: t })} placeholder="Ex. Batterie IV" auto="words" maxLength={120} />
-        <Champ label="Repère" valeur={f.repere ?? ''} onChange={t => setFiche({ repere: t })} placeholder="Ex. derrière la pharmacie X, portail bleu" auto="sentences" maxLength={300} />
-        {b.approche ? <T v="petit">L'auteur a masqué l'emplacement exact : le repère est approché. Laissez-le en place pour garder le vrai emplacement ; déplacez-le seulement s'il est faux.</T>
-          : <Puce label="Masquer l'emplacement exact" icone="eye-off-outline" actif={!!f.masquee} onPress={() => setFiche({ masquee: !f.masquee })} />}
-        <T v="petit">{f.masquee ? 'Le public verra une zone approximative (à 300 m près). La position exacte reste visible des modérateurs seulement.' : 'La position exacte sera visible du public.'}</T>
+        <T v="petit">{tx('logement.je_suis_sur_place_fait_devant')}</T>
+        <Champ label={tx('logement.ville')} valeur={b.base.ville} onChange={t => setBase({ ville: t })} placeholder={tx('logement.libreville_port_gentil')} auto="words" />
+        <Champ label={tx('logement.quartier')} valeur={f.quartier ?? ''} onChange={t => setFiche({ quartier: t })} placeholder={tx('logement.ex_batterie_iv')} auto="words" maxLength={120} />
+        <Champ label={tx('logement.repere')} valeur={f.repere ?? ''} onChange={t => setFiche({ repere: t })} placeholder={tx('logement.ex_derriere_la_pharmacie_x_portail')} auto="sentences" maxLength={300} />
+        {b.approche ? <T v="petit">{tx('logement.l_auteur_a_masque_l_emplacement')}</T>
+          : <Puce label={tx('logement.masquer_l_emplacement_exact')} icone="eye-off-outline" actif={!!f.masquee} onPress={() => setFiche({ masquee: !f.masquee })} />}
+        <T v="petit">{f.masquee ? tx('logement.le_public_verra_une_zone_approximative') : tx('logement.la_position_exacte_sera_visible_du')}</T>
       </>}
 
       {e === 6 && <>
-        <Champ label="Téléphone" valeur={b.base.telephone} onChange={t => setBase({ telephone: t })} placeholder="+241 06 12 34 56" clavier="phone-pad" />
-        <Puce label="WhatsApp : même numéro" icone="logo-whatsapp" actif={b.base.whatsappIdentique} onPress={() => setBase({ whatsappIdentique: !b.base.whatsappIdentique })} />
-        {!b.base.whatsappIdentique && <Champ label="WhatsApp" valeur={f.whatsapp ?? ''} onChange={t => setFiche({ whatsapp: t })} placeholder="+241 07 …" clavier="phone-pad" />}
+        <Champ label={tx('logement.telephone')} valeur={b.base.telephone} onChange={t => setBase({ telephone: t })} placeholder="+241 06 12 34 56" clavier="phone-pad" />
+        <Puce label={tx('logement.whatsapp_meme_numero')} icone="logo-whatsapp" actif={b.base.whatsappIdentique} onPress={() => setBase({ whatsappIdentique: !b.base.whatsappIdentique })} />
+        {!b.base.whatsappIdentique && <Champ label={tx('logement.whatsapp')} valeur={f.whatsapp ?? ''} onChange={t => setFiche({ whatsapp: t })} placeholder="+241 07 …" clavier="phone-pad" />}
         <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: f.consentementOccupants === true }} onPress={() => setFiche({ consentementOccupants: f.consentementOccupants === true ? undefined : true } as never)}
           style={{ flexDirection: 'row', gap: 12, alignItems: 'flex-start', padding: 14, borderRadius: 16, borderWidth: 1, borderColor: f.consentementOccupants ? c.succes : c.bord, backgroundColor: c.carte }}>
           <Ic nom={f.consentementOccupants ? 'checkbox' : 'square-outline'} taille={24} couleur={f.consentementOccupants ? c.succes : c.discret} />
-          <T v="corps" style={{ flex: 1 }}>Les occupants actuels ont accepté que ces photos et vidéos soient publiées ; on n'y reconnaît personne sans son accord (loi n°025/2023 sur la protection des données personnelles).</T>
+          <T v="corps" style={{ flex: 1 }}>{tx('logement.les_occupants_actuels_ont_accepte_que')}</T>
         </Pressable>
-        <SectionTitre titre="Aperçu" />
-        <T v="carte">{b.base.titre || 'Titre de l\'annonce'}</T>
+        <SectionTitre titre={tx('logement.apercu')} />
+        <T v="carte">{b.base.titre || tx('logement.titre_de_l_annonce')}</T>
         <VueLogement a={{ titre: b.base.titre, description: b.base.description, prix, ville: b.base.ville, telephone: b.base.telephone,
           logement: { ...(f as Partial<FicheLogement>), medias: b.medias, positionPublique: f.position, completude, certifiee: f.position ? calculerCertification({ position: f.position, medias: b.medias }) : false } }} />
       </>}
 
       <ListeErreurs erreurs={erreurs} etapeDe={etapeDe} etapes={ETAPES} onAller={k => { maj(x => ({ ...x, etape: k }), true); }} />
       <View style={{ flexDirection: 'row', gap: 10, marginTop: 6 }}>
-        {e > 0 && <Bouton label="Retour" variante="fantome" icone="retour" onPress={() => aller(e - 1)} style={{ flex: 1 }} />}
+        {e > 0 && <Bouton label={tx('logement.retour')} variante="fantome" icone="retour" onPress={() => aller(e - 1)} style={{ flex: 1 }} />}
         {e < ETAPES.length - 1
-          ? <Bouton label="Suivant" onPress={() => aller(e + 1)} desactive={e === 0 && (!f.typeBien || !b.base.titre.trim())} style={{ flex: 1 }} />
-          : <Bouton label={b.agent ? 'Enregistrer' : 'Envoyer pour relecture'} icone="envoyer" charge={occupe} desactive={f.consentementOccupants !== true} onPress={envoyer} style={{ flex: 1 }} />}
+          ? <Bouton label={tx('logement.suivant')} onPress={() => aller(e + 1)} desactive={e === 0 && (!f.typeBien || !b.base.titre.trim())} style={{ flex: 1 }} />
+          : <Bouton label={b.agent ? tx('logement.enregistrer') : tx('logement.envoyer_pour_relecture')} icone="envoyer" charge={occupe} desactive={f.consentementOccupants !== true} onPress={envoyer} style={{ flex: 1 }} />}
       </View>
-      {e === 0 && (!f.typeBien || !b.base.titre.trim()) && <T v="petit">Choisissez le type de bien et donnez un titre pour continuer.</T>}
+      {e === 0 && (!f.typeBien || !b.base.titre.trim()) && <T v="petit">{tx('logement.choisissez_le_type_de_bien_et')}</T>}
       <Rangee>{ETAPES.map((l, i) => <Puce key={l} label={`${i + 1}. ${l}`} actif={i === e} onPress={() => aller(i)} />)}</Rangee>
-      <Bouton label={b.annonceId ? 'Annuler les modifications' : 'Abandonner le brouillon'} variante="fantome" petit onPress={abandonner} />
+      <Bouton label={b.annonceId ? tx('logement.annuler_les_modifications_2') : tx('logement.abandonner_le_brouillon')} variante="fantome" petit onPress={abandonner} />
       <PaiementAnnonce quota={quota} visible={payer} onClose={() => setPayer(false)} onPaye={() => { setPayer(false); chargerQuotaAnnonces().then(setQuota).catch(() => {}); envoyer(); }} />
       {dialogue}
     </Ecran>
