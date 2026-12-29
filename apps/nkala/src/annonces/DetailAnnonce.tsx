@@ -65,12 +65,13 @@ export function VueAnnonce({ a, pos }: { a: AnnonceGeneriqueVue; pos?: { lat: nu
   );
 }
 
-export function DetailAnnonceGenerique({ a, retour }: { a: AnnonceGeneriqueVue & { id: string }; retour: () => void }) {
+export function DetailAnnonceGenerique({ a, retour, modifier }: { a: AnnonceGeneriqueVue & { id: string }; retour: () => void; modifier?: React.ReactNode }) {
   // Les actions (alerte de proximité, appeler, WhatsApp, itinéraire, partager, signaler) sont celles du logement.
   const pourActions = { ...a, logement: { ...a.fiche, periode: undefined } } as never;
   return (
     <Ecran bas={40}>
       <Entete titre={a.titre ?? 'Annonce'} sous={a.auteur ? `Par ${a.auteur}` : undefined} retour={retour} />
+      {modifier}
       <VueAnnonce a={a} />
       <ActionsLogement a={pourActions} onSignale={retour} />
     </Ecran>

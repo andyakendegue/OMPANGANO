@@ -62,6 +62,7 @@ export * from './evolution';
 export * from './jeux100Types';
 export * from './ouvertureJeux';
 export * from './vedettes';
+export * from './accueil';
 export * from './proximite';
 export * from './rechercheAnnonces';
 export * from './usage';

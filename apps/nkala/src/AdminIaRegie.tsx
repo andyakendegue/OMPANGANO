@@ -18,6 +18,7 @@ import { Bouton, Carte, Champ, Chargement, EtatVide, Pastille, Puce, Rangee, Sec
 import { useTheme } from './Prefs';
 import { useAuth } from './AuthProvider';
 import { useProgres } from './Progres';
+import { useRecharge } from './rafraichir';
 
 const Ligne = ({ a, b }: { a: string; b: string }) => <View style={{ flexDirection: 'row', gap: 8 }}><T v="petit" style={{ width: 110 }}>{a}</T><T v="corps" style={{ flex: 1 }}>{b}</T></View>;
 const erreur = (toast: ReturnType<typeof useToast>) => (e: unknown) => toast((e as Error).message, 'erreur');
@@ -37,7 +38,7 @@ function CoutsChats() {
     setR({ inclus: String(x.regles.inclus), max: String(x.regles.max), politique: x.regles.politique });
     setT({ devise: x.tarif.devise, entreeParMillion: String(x.tarif.entreeParMillion), sortieParMillion: String(x.tarif.sortieParMillion), cacheParMillion: String(x.tarif.cacheParMillion), excesParMillier: String(x.tarif.excesParMillier) });
   }).catch(ko), []); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { charger(); }, [charger]);
+  useRecharge(charger, [charger]);
   if (!d) return <Chargement lignes={2} />;
   const n = (v: string) => Number(v.replace(',', '.'));
   const dev = d.tarif.devise;
@@ -104,7 +105,7 @@ function DiagnosticQwen() {
   const [sonde, setSonde] = useState<SondeIa | null>(null);
   const [attente, setAttente] = useState<string | null>(null);
   const charger = useCallback(() => adminIaDiagnostic().then(setD).catch(ko), []); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { charger(); }, [charger]);
+  useRecharge(charger, [charger]);
   const sonder = async (n: number) => {
     setSonde(null); setAttente('envoi…');
     try { setSonde(await adminIaSonde(n, (s, e) => setAttente(`${s} s · ${e ?? '…'}`))); } catch (e) { ko(e); } finally { setAttente(null); charger(); }
@@ -173,7 +174,7 @@ export function IaAdmin() {
     adminIaEtat().then(e => { setEtat(e); setCfg({ modele: e.config.modele, temperature: String(e.config.temperature), maxTokens: String(e.config.maxTokens), topK: String(e.config.topK), seuil: String(e.config.seuil), chunkTaille: String(e.config.chunkTaille), chunkChevauchement: String(e.config.chunkChevauchement) }); }).catch(ko);
     adminIaPrompts().then(setPrompts).catch(() => {}); adminIaDocuments().then(setDocs).catch(() => {}); adminIaDossier().then(setDossier).catch(() => {}); adminRadioEtat().then(setRadio).catch(() => {}); adminBibliothequeEtat().then(setBiblio).catch(() => {}); adminRunpodEtat().then(setRp).catch(() => {});
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { charger(); }, [charger]);
+  useRecharge(charger, [charger]);
   if (!etat) return <Sombre><Chargement /></Sombre>;
   const num = (v: string) => (v.trim() === '' || Number.isNaN(Number(v.replace(',', '.'))) ? undefined : Number(v.replace(',', '.')));
   return (
@@ -299,7 +300,7 @@ function CorrectionsAdmin({ ko }: { ko: (e: unknown) => void }) {
   const [reponse, setReponse] = useState('');
   const [note, setNote] = useState('');
   const charger = useCallback(() => { adminIaCorrections().then(setCorrections).catch(() => {}); }, []);
-  useEffect(() => { charger(); }, [charger]);
+  useRecharge(charger, [charger]);
   return (
     <>
       <SectionTitre titre="Corrections validées (rang 0)" action="Actualiser" onAction={charger} />
@@ -337,7 +338,7 @@ function MemoireAdmin({ ko }: { ko: (e: unknown) => void }) {
   const toast = useToast();
   const [memoires, setMemoires] = useState<MemoireUtilisateurAdmin[]>([]);
   const charger = useCallback(() => { adminIaMemoire().then(setMemoires).catch(() => {}); }, []);
-  useEffect(() => { charger(); }, [charger]);
+  useRecharge(charger, [charger]);
   return (
     <>
       <SectionTitre titre="Mémoire des utilisateurs" action="Actualiser" onAction={charger} />
@@ -435,7 +436,7 @@ export function RegieAdmin() {
   const [f, setF] = useState({ annonceur_id: '', nom: '', debut: '', fin: '', plafond_jour: '' });
   const [cr, setCr] = useState({ campagne_id: '', zone: 'annonce_dans_liste', titre: '', annonceur: '', image: '', lien: '', cta: 'Découvrir', texte_alt: '' });
   const charger = useCallback(() => { adminRegieEtat().then(setEtat).catch(ko); adminRegieAnnonceurs().then(setAn).catch(() => {}); adminRegieCampagnes().then(setCa).catch(() => {}); adminRegieStats(7).then(setSt).catch(() => {}); }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { charger(); }, [charger]);
+  useRecharge(charger, [charger]);
   const ZONES = ['annonce_dans_liste', 'annonce_en_tete', 'bandeau_accueil', 'bandeau_apprendre', 'bandeau_catalogue', 'bandeau_resultats', 'bandeau_lecteur', 'carte_partenaire', 'recompense_coeur'];
   return (
     <Sombre>
@@ -470,7 +471,7 @@ export function PushAdmin() {
   const [hist, setHist] = useState<any[]>([]);
   const [titre, setTitre] = useState(''), [corps, setCorps] = useState(''), [cible, setCible] = useState<'tous' | 'tribu' | 'role'>('tous'), [valeur, setValeur] = useState('');
   const charger = useCallback(() => { adminPushEtat().then(setEtat).catch(ko); adminPushHistorique().then(setHist).catch(() => {}); }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { charger(); }, [charger]);
+  useRecharge(charger, [charger]);
   return (
     <Sombre>
       <T v="petit">Fournisseur : {etat?.fournisseur ?? '…'} · {etat?.jetons ?? 0} appareil(s) enregistré(s). Un jeton n'existe qu'après autorisation sur l'appareil, avec un compte et un projet EAS.</T>

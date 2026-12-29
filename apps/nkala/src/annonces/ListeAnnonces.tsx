@@ -21,6 +21,7 @@ import { PropositionAlerte } from './PropositionAlerte';
 import { prixAnnonceGenerique, type AnnonceGeneriqueVue } from './DetailAnnonce';
 import { LigneTrajet } from './LigneTrajet';
 import { useTrajet } from './useTrajet';
+import { useRafraichir, useRecharge } from '../rafraichir';
 
 export type Affichage = 'liste' | 'grille' | 'carte';
 type Annonce = AnnonceGeneriqueVue & { id: string; cree?: string; statut?: string; remonte_le?: string; motif_refus?: string };
@@ -124,6 +125,7 @@ export function ListeAnnonces({ categorie, onOuvrir, onPublier, onMesAnnonces }:
     const t = setTimeout(() => chargerAnnoncesFiltrees({ categorie, ...f, q: q.trim() || undefined }).then(l => setListe(l as Annonce[])).catch(() => setErr(true)), q ? 350 : 0);
     return () => clearTimeout(t);
   }, [categorie, JSON.stringify(f), q]); // eslint-disable-line react-hooks/exhaustive-deps
+  useRafraichir(() => chargerAnnoncesFiltrees({ categorie, ...f, q: q.trim() || undefined }).then(l => { setListe(l as Annonce[]); setErr(false); }).catch(() => {}));
   if (!cat) return null;
   const set = (k: string, v: string | number | undefined) => setF(x => { const n = { ...x }; if (v === undefined) delete n[k]; else n[k] = v; return n; });
   const rayon = async (km?: number) => {
@@ -201,7 +203,7 @@ export function MesAnnonces({ retour, onOuvrir, onModifier, onMettreEnAvant }: {
   const [liste, setListe] = useState<Annonce[] | null>(null);
   const supprimer = (a: Annonce) => confirmer({ titre: 'Supprimer cette annonce ?', texte: `« ${a.titre} » ne sera plus visible. Ses photos et vidéos seront effacées après 30 jours.`, action: 'Supprimer', onOk: async () => { try { await supprimerContenu('annonces', a.id); toast('Annonce supprimée.', 'succes'); charger(); } catch (e) { toast((e as Error).message, 'erreur'); } } });
   const charger = () => mesContenus('annonces').then(l => setListe(l as Annonce[])).catch(() => setListe([]));
-  useEffect(() => { charger(); }, []);
+  useRecharge(charger, []);
   return (
     <Ecran bas={40}>
       <Entete titre="Mes annonces" retour={retour} />

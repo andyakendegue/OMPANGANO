@@ -24,6 +24,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useTempsOnglet } from './Mesure';
 import { usePartie } from './Usage';
 import type { PartieUsage } from '@nkala/noyau';
+import { useRecharge } from './rafraichir';
 
 type E =
   | { t: 'hall' } | { t: 'salle'; id: string } | { t: 'niveaux'; jeu: Ligne } | { t: 'jeu'; jeu: Ligne; niveau: number; defiId?: string; decouverte?: boolean }
@@ -100,7 +101,7 @@ function Hall({ D, pile, etat, dialecte, setDialecte }: { D: Donnees; pile: Pile
   const { c } = useTheme();
   const { donnees } = useProgres();
   const [defi, setDefi] = useState<{ id: string; titre: string; jeu_id?: string; xp?: number } | null>(null);
-  useEffect(() => { chargerDefiDuJour().then(r => setDefi(r.defi)).catch(() => {}); }, []);
+  useRecharge(() => chargerDefiDuJour().then(r => setDefi(r.defi)).catch(() => {}), []);
   const attente = attenteCoeur(etat);
   const jaune = c.modules.azeva;
   const jeuDefi = D.jeux.find(j => j.id === defi?.jeu_id) ?? D.jeux[0];
@@ -305,7 +306,7 @@ function DefiJour({ pile, D }: { pile: Pile; D: Donnees }) {
   const { c } = useTheme();
   const [defi, setDefi] = useState<{ id: string; titre: string; jeu_id?: string; xp?: number } | null>(null);
   const [reste, setReste] = useState('');
-  useEffect(() => { chargerDefiDuJour().then(r => setDefi(r.defi)).catch(() => {}); }, []);
+  useRecharge(() => chargerDefiDuJour().then(r => setDefi(r.defi)).catch(() => {}), []);
   useEffect(() => {
     const maj = () => { const n = new Date(), f = new Date(n); f.setHours(24, 0, 0, 0); const s = Math.floor((+f - +n) / 1000); setReste(`${String(Math.floor(s / 3600)).padStart(2, '0')}:${String(Math.floor((s % 3600) / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`); };
     maj(); const t = setInterval(maj, 1000); return () => clearInterval(t);

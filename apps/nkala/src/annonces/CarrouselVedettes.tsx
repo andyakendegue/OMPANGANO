@@ -4,7 +4,7 @@ import { Pressable, ScrollView, View } from 'react-native';
 import { Ic, Pastille, T, Visuel } from '../kit';
 import { usePrefs, useTheme } from '../Prefs';
 
-export interface Diapo { id: string; titre: string; sous?: string; prix?: string; image?: string | null; couleur: string; icone: string }
+export interface Diapo { id: string; titre: string; sous?: string; prix?: string; image?: string | null; couleur: string; icone: string; /** Nature du contenu, sur les sélections non payées. */ etiquette?: string }
 const HAUTEUR = 190, ECART = 12;
 
 export function CarrouselVedettes({ diapos, sponsorise = true, onOuvrir }: { diapos: Diapo[]; /** Faux pour une sélection non payée. */ sponsorise?: boolean; onOuvrir: (id: string) => void }) {
@@ -30,12 +30,13 @@ export function CarrouselVedettes({ diapos, sponsorise = true, onOuvrir }: { dia
         {diapos.map((d, n) => (
           <Pressable key={d.id} accessibilityRole="button" accessibilityLabel={`${sponsorise ? 'Sponsorisé, ' : ''}${n + 1} sur ${diapos.length} : ${d.titre}`} onPress={() => onOuvrir(d.id)}
             style={{ width: largeur, height: HAUTEUR, borderRadius: 20, overflow: 'hidden', backgroundColor: d.couleur }}>
-            <Visuel uri={d.image} couleur={d.couleur} largeur="100%" hauteur={HAUTEUR} rayon={0} icone={d.icone} />
+            <Visuel uri={d.image} couleur={d.couleur} largeur="100%" hauteur={d.image ? HAUTEUR : HAUTEUR - 62} rayon={0} icone={d.icone} />
             {sponsorise && <View style={{ position: 'absolute', top: 12, left: 12 }}><Pastille label="Sponsorisé" couleur="#FDFAF7" fond="rgba(23,13,8,0.78)" /></View>}
+            {!sponsorise && !!d.etiquette && <View style={{ position: 'absolute', top: 12, left: 12 }}><Pastille label={d.etiquette} couleur="#FDFAF7" fond="rgba(23,13,8,0.78)" /></View>}
             {!!d.prix && <View style={{ position: 'absolute', top: 12, right: 12, maxWidth: '55%' }}><Pastille label={d.prix} couleur="#FDFAF7" fond="rgba(23,13,8,0.78)" /></View>}
             <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 14, paddingVertical: 10, flexDirection: 'row', gap: 10, alignItems: 'center', backgroundColor: 'rgba(23,13,8,0.82)' }}>
               <Ic nom={d.icone} taille={22} couleur="#F59E0B" />
-              <View style={{ flex: 1, minWidth: 0 }}><T v="carte" couleur="#FDFAF7" numberOfLines={1}>{d.titre}</T>{!!d.sous && <T v="petit" couleur="#F2E4D8" numberOfLines={1}>{d.sous}</T>}</View>
+              <View style={{ flex: 1, minWidth: 0 }}><T v="carte" couleur="#FDFAF7" numberOfLines={1}>{d.titre}</T>{!!d.sous && <T v="petit" couleur="#F2E4D8" numberOfLines={2}>{d.sous}</T>}</View>
             </View>
           </Pressable>
         ))}

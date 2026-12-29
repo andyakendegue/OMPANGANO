@@ -12,6 +12,7 @@ import { usePile } from './Pile';
 import { useTheme } from './Prefs';
 import { EmplacementPub, FilAvecPubs } from './Pub';
 import { programmerAlerteGarde } from './Notifications';
+import { useRecharge } from './rafraichir';
 import { useContenus } from './useContenu';
 import { Verrou } from './Verrou';
 import { ListeLogements } from './logement/ListeLogements';
@@ -93,6 +94,7 @@ export function Village({ voulue }: { voulue?: { section?: string; n?: string } 
   const { res, demo, chargement, relire } = useContenus(['categories_lieux', 'types_commerces', 'lieux', 'gardes', 'actualites', 'magazine', 'services', 'categories_annonces', 'sondages']);
   const P = usePosition();
   const toast = useToast();
+  const agent = peutAjouterLieu(useAuth().profil);
   // Ouvert depuis l'accueil (« Les annonces ») : la bonne partie, même si une fiche était restée ouverte
   useEffect(() => { if (voulue?.section === 'annonces') { setSection('annonces'); pile.racine(); } }, [voulue?.section, voulue?.n]); // eslint-disable-line react-hooks/exhaustive-deps
   // Notification « Vous êtes à proximité » touchée : ouvrir l'annonce de logement
@@ -135,7 +137,7 @@ export function Village({ voulue }: { voulue?: { section?: string; n?: string } 
     case 'boutiques': return <MesBoutiques lieux={D.lieux} retour={pile.retour} onGerer={id => pile.pousser({ t: 'gerer', id })} onLieu={id => pile.pousser({ t: 'lieu', id })} />;
     case 'nouvelles': return <Nouvelles {...ctx} />;
     case 'garde': return <Garde {...ctx} />;
-    case 'ajouterLieu': return <ProposerLieu retour={pile.retour} corriger={e.corriger} type={e.type} cat={e.cat} site={e.site} onPublie={id => { relire(['lieux', 'types_commerces']).catch(() => {}).finally(() => (e.corriger ? pile.retour() : pile.remplacer({ t: 'lieu', id }))); }} />;
+    case 'ajouterLieu': return <ProposerLieu retour={pile.retour} corriger={e.corriger} type={e.type} cat={e.cat} site={e.site} onPublie={id => (e.corriger ? pile.retour() : pile.remplacer({ t: 'lieu', id }))} />;
     case 'annonce': return <DetailAnnonce a={e.a} pile={pile} />;
     case 'annoncesCat': return <AnnoncesCategorie cat={e.cat} {...ctx} />;
     case 'annoncesTrouvees': return <ResultatsAnnonces q={e.q} cats={D.catAnn} retour={pile.retour} onOuvrir={ouvrirAnnonce} onCarte={(q, cat) => pile.pousser({ t: 'carteAnnonces', q, cat })} />;
@@ -147,7 +149,7 @@ export function Village({ voulue }: { voulue?: { section?: string; n?: string } 
     case 'modifierAnnonce': return e.b.fiche && (e.b.fiche as { categorie?: string }).categorie
       ? <PublierAnnonce categorie={(e.b.fiche as unknown as { categorie: string }).categorie} aModifier={e.b} retour={pile.retour} />
       : <PublierLogement aModifier={e.b} retour={pile.retour} />;
-    case 'mesAnnonces': return <MesAnnonces retour={pile.retour} onModifier={a => { pile.pousser({ t: 'modifierAnnonce', b: brouillonDepuisAnnonce(a as unknown as AnnonceAModifier) }); }} onOuvrir={a => pile.pousser({ t: 'annonce', a: a as unknown as Ligne })} onMettreEnAvant={a => pile.pousser({ t: 'mettreEnAvant', a: a as unknown as Ligne })} />;
+    case 'mesAnnonces': return <MesAnnonces retour={pile.retour} onModifier={a => { pile.pousser({ t: 'modifierAnnonce', b: brouillonDepuisAnnonce(a as unknown as AnnonceAModifier, agent) }); }} onOuvrir={a => pile.pousser({ t: 'annonce', a: a as unknown as Ligne })} onMettreEnAvant={a => pile.pousser({ t: 'mettreEnAvant', a: a as unknown as Ligne })} />;
     case 'alertes': return <Ecran bas={40}><Entete titre="Mes alertes" sous="Prévenu en passant à côté" retour={pile.retour} /><MesAlertes onOuvrir={ouvrirAnnonce} /></Ecran>;
     case 'actu': return <DetailTexte l={D.actus.find(x => x.id === e.id)} pile={pile} />;
     case 'article': return <DetailTexte l={D.mag.find(x => x.id === e.id)} pile={pile} verrou />;
@@ -187,7 +189,7 @@ function Chercher({ D, pile, nouvelles }: Ctx) {
   useEffect(() => { AsyncStorage.getItem('nkala_village_recents').then(v => v && setRecents(JSON.parse(v))).catch(() => {}); }, []);
   const lancer = (texte: string, cat?: string, type?: string) => { const t = texte.trim(); if (t) { const n = [t, ...recents.filter(x => x !== t)].slice(0, 6); setRecents(n); AsyncStorage.setItem('nkala_village_recents', JSON.stringify(n)).catch(() => {}); } pile.pousser({ t: 'resultats', q: t, cat, type }); };
   const [une, setUne] = useState<string[]>([]);
-  useEffect(() => { chargerVedettes('lieu').then(l => setUne(l.map(x => x.id))).catch(() => {}); }, []);
+  useRecharge(() => chargerVedettes('lieu').then(l => setUne(l.map(x => x.id))).catch(() => {}), []);
   const vedettes = une.flatMap(id => D.lieux.filter(l => l.id === id));
   const sugg = q.trim().length >= 2 ? D.lieux.filter(l => contientMots(l.cherche, q)).slice(0, 5) : [];
   const metiers = rechercherTypes(q, D.types, 8);
@@ -299,6 +301,7 @@ function Fiche({ id, D, pile, P, relire }: Ctx & { id: string; relire: () => voi
   return (
     <Ecran bas={40}>
       <Entete titre={l.nom} sous={cat?.titre} retour={pile.retour} />
+      {ajout && <Bouton label="Modifier cette fiche" variante="ambre" petit icone="modifier" onPress={() => pile.pousser({ t: 'ajouterLieu', corriger: l })} />}
       <Visuel uri={imageLieu(l.photo)} couleur={cat?.couleur} hauteur={190} largeur="100%" icone={cat?.icone || 'batiment'} />
       <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}><OuvertPastille h={garde ? '24h/24' : l.horaires} />{garde && <Pastille label={`De garde jusqu'au ${jusquAu(garde.fin)}`} couleur={c.succes} fond={c.carte} />}<PastilleVerifie l={l} />{num(l.note) > 0 && <Pastille label={`★ ${num(l.note).toFixed(1)}`} couleur={c.accent} fond={c.carte} />}{km !== null && <Pastille label={`${km.toFixed(1)} km`} fond={c.carte} />}</View>
       <MiseEnGarde l={l} />
@@ -317,7 +320,6 @@ function Fiche({ id, D, pile, P, relire }: Ctx & { id: string; relire: () => voi
       </View>
       {!!l.whatsapp && <Bouton label="WhatsApp" variante="fantome" icone="envoyer" onPress={() => Linking.openURL(`https://wa.me/${String(l.whatsapp).replace(/\D/g, '')}`).catch(() => {})} />}
       {l.categorie_id === 'marches' && <Bouton label="Entrer : commerces, plan et guide" icone="storefront" onPress={() => pile.pousser({ t: 'explorer', id: l.id })} />}
-      {ajout && <Bouton label="Corriger cette fiche" variante="fantome" petit icone="create-outline" onPress={() => pile.pousser({ t: 'ajouterLieu', corriger: l })} />}
       {ajout && l.exemple !== true && <DossierJustificatifs l={l} relire={relire} />}
       <SignalerFraude l={l} />
     </Ecran>
@@ -372,16 +374,22 @@ function AnnoncesCategorie({ cat, D, pile }: Ctx & { cat: string }) {
 function ListeSimple({ cat, D, onOuvrir }: { cat: string; D: Ctx['D']; onOuvrir: (a: Ligne) => void }) {
   const [liste, setListe] = useState<Ligne[] | null>(null);
   const [err, setErr] = useState(false);
-  useEffect(() => { chargerAnnonces(cat).then(l => setListe(l as Ligne[])).catch(() => setErr(true)); }, [cat]);
+  useRecharge(() => chargerAnnonces(cat).then(l => { setListe(l as Ligne[]); setErr(false); }).catch(() => setErr(true)), [cat]);
   return err ? <EtatVide icone="alerte" titre="Annonces indisponibles" texte="Réessayez quand vous aurez du réseau." /> : !liste ? <Chargement lignes={2} /> : liste.length === 0 ? <EtatVide icone="etiquette" titre="Aucune annonce ici" texte="Soyez le premier à publier." />
     : <FilAvecPubs items={liste} zone="annonce_dans_liste" cle={a => a.id} rendu={a => <LigneAnnonce a={a} cats={D.catAnn} onPress={() => onOuvrir(a)} />} />;
 }
-function DetailAnnonce({ a, pile }: { a: Ligne; pile: Pile }) {
+function DetailAnnonce({ a: recue, pile }: { a: Ligne; pile: Pile }) {
   const { c } = useTheme();
-  if (a.fiche) return <DetailAnnonceGenerique a={a as unknown as AnnonceGeneriqueVue & { id: string }} retour={pile.retour} />;
+  const agent = peutAjouterLieu(useAuth().profil);
+  const [a, setA] = useState(recue);
+  // Relue à l'ouverture : après une modification, la fiche montre aussitôt la nouvelle version. Une annonce non publiée garde ce qu'on a reçu.
+  useRecharge(() => chargerAnnonce(recue.id).then(x => setA({ ...x, ...(recue.prive ? { prive: recue.prive } : {}) } as Ligne)).catch(() => {}), [recue.id]);
+  const modifier = agent ? <Bouton label="Modifier cette annonce" icone="modifier" variante="ambre" petit onPress={() => pile.pousser({ t: 'modifierAnnonce', b: brouillonDepuisAnnonce(a as unknown as AnnonceAModifier, true) })} /> : null;
+  if (a.fiche) return <DetailAnnonceGenerique a={a as unknown as AnnonceGeneriqueVue & { id: string }} retour={pile.retour} modifier={modifier} />;
   if (a.logement) return (
     <Ecran bas={40}>
       <Entete titre={a.titre} sous={a.auteur ? `Par ${a.auteur}` : undefined} retour={pile.retour} />
+      {modifier}
       <VueLogement a={a as unknown as AnnonceVue} />
       <ActionsLogement a={a as unknown as AnnonceVue & { id: string }} onSignale={pile.retour} />
     </Ecran>
@@ -389,6 +397,7 @@ function DetailAnnonce({ a, pile }: { a: Ligne; pile: Pile }) {
   return (
     <Ecran bas={40}>
       <Entete titre={a.titre} retour={pile.retour} />
+      {modifier}
       {num(a.prix) > 0 && <T v="titre" couleur={c.accent}>{num(a.prix).toLocaleString('fr-FR')} FCFA</T>}
       <T v="corps">{a.description}</T>
       <T v="petit">{[a.ville, `Par ${a.auteur ?? 'un habitant'}`].filter(Boolean).join(' · ')}</T>

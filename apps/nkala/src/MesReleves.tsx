@@ -9,6 +9,7 @@ import { mesReleves, type ReleveApi } from '@nkala/noyau';
 import { useAuth } from './AuthProvider';
 import { Carte, SectionTitre, T } from './kit';
 import { useTheme } from './Prefs';
+import { useRecharge } from './rafraichir';
 
 const F = (n: number) => `${Math.round(Number(n) || 0).toLocaleString('fr-FR')} F`;
 
@@ -16,7 +17,7 @@ export function MesReleves() {
   const { c } = useTheme();
   const { profil } = useAuth();
   const [liste, setListe] = useState<ReleveApi[]>([]);
-  useEffect(() => { if (profil) mesReleves().then(setListe).catch(() => setListe([])); }, [profil?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  useRecharge(() => profil && mesReleves().then(setListe).catch(() => setListe([])), [profil?.id]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!liste.length) return null;
   return (
     <View style={{ gap: 8 }}>

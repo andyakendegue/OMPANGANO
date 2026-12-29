@@ -39,6 +39,7 @@ import { registerMedia } from './media.ts';
 import { registerRegie } from './regie.ts';
 import { registerItineraire } from './itineraire.ts';
 import { registerVedettes } from './vedettes.ts';
+import { registerAccueil } from './accueil.ts';
 import { estContributeur } from './contributeurs.ts';
 import { registerRadio } from './radio.ts';
 import { registerLivres } from './livres.ts';
@@ -1296,6 +1297,7 @@ export async function buildApp(deps: Deps): Promise<FastifyInstance> {
   registerCinematiquesVideo(nk, storage);
   registerRegie(nk);
   registerVedettes(nk, storage);
+  registerAccueil(nk, storage);
   registerItineraire(nk);
   registerRadio(nk);
   registerLivres(nk);

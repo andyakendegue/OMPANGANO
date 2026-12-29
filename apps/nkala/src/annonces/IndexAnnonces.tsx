@@ -12,6 +12,7 @@ import { CarrouselVedettes } from './CarrouselVedettes';
 import { couleurAnnonce, iconeAnnonce, imageAnnonce, prixDe, quartierAnnonce, titreCategorieAnnonce } from './categoriesAnnonces';
 import { CarteExplorateur } from '../explorateur/Explorateur';
 import { PropositionAlerte } from './PropositionAlerte';
+import { useRafraichir, useRecharge } from '../rafraichir';
 
 const CLE_RECENTS = 'nkala_annonces_recents';
 const lieuDe = (a: Ligne) => [quartierAnnonce(a), a.ville].filter(Boolean).join(', ');
@@ -41,14 +42,12 @@ export function IndexAnnonces({ cats, onChercher, onCategorie, onCarte, onExplor
   const [recents, setRecents] = useState<string[]>([]);
   const [une, setUne] = useState<Ligne[]>([]);
   const [payees, setPayees] = useState(true);
-  useEffect(() => {
-    AsyncStorage.getItem(CLE_RECENTS).then(v => v && setRecents(JSON.parse(v))).catch(() => {});
-    // Sans mise en avant payée, on montre les dernières annonces publiées
-    chargerVedettes('annonce').then(l => l.map(x => x.annonce as Ligne).filter(Boolean)).catch(() => [] as Ligne[]).then(async l => {
-      if (l.length) { setPayees(true); setUne(l); return; }
-      const r = await chargerAnnoncesFiltrees({}); setPayees(false); setUne((r as Ligne[]).slice(0, 5));
-    }).catch(() => {});
-  }, []);
+  useEffect(() => { AsyncStorage.getItem(CLE_RECENTS).then(v => v && setRecents(JSON.parse(v))).catch(() => {}); }, []);
+  // Sans mise en avant payée, on montre les dernières annonces publiées
+  useRecharge(() => chargerVedettes('annonce').then(l => l.map(x => x.annonce as Ligne).filter(Boolean)).catch(() => [] as Ligne[]).then(async l => {
+    if (l.length) { setPayees(true); setUne(l); return; }
+    const r = await chargerAnnoncesFiltrees({}); setPayees(false); setUne((r as Ligne[]).slice(0, 5));
+  }).catch(() => {}), []);
   const lancer = (texte: string) => { const t = texte.trim(); if (t.length < 2) return; const n = [t, ...recents.filter(x => x !== t)].slice(0, 6); setRecents(n); AsyncStorage.setItem(CLE_RECENTS, JSON.stringify(n)).catch(() => {}); onChercher(t); };
   return (
     <>
@@ -86,6 +85,7 @@ export function ResultatsAnnonces({ q, cats, retour, onOuvrir, onCarte }: { q: s
     const t = setTimeout(() => chargerAnnoncesFiltrees({ q: texte.trim() }).then(l => { if (!annule) setListe(l as Ligne[]); }).catch(() => { if (!annule) setErr(true); }), texte === q ? 0 : 350);
     return () => { annule = true; clearTimeout(t); };
   }, [texte]); // eslint-disable-line react-hooks/exhaustive-deps
+  useRafraichir(() => (texte.trim().length < 2 ? undefined : chargerAnnoncesFiltrees({ q: texte.trim() }).then(l => { setListe(l as Ligne[]); setErr(false); }).catch(() => {})));
   const presentes = cats.filter(k => liste?.some(a => a.categorie_id === k.id)), vues = (liste ?? []).filter(a => !cat || a.categorie_id === cat);
   return (
     <Ecran bas={90}>

@@ -21,6 +21,7 @@ import { useContenus } from './useContenu';
 import { Verrou } from './Verrou';
 import { usePartie } from './Usage';
 import type { PartieUsage } from '@nkala/noyau';
+import { useRecharge } from './rafraichir';
 
 type E = { t: 'etagere' } | { t: 'livre'; id: string } | { t: 'lire'; livreId: string; idx: number } | { t: 'mots' } | { t: 'dico' };
 interface Mot { mot: string; sens: string; livre: string; le: number }
@@ -153,7 +154,7 @@ function Etagere({ opp, pile, r, retour, entete }: { opp: Ligne[]; pile: Pile; r
   const lectures = donnees.lectures;
   const lus = Object.keys(lectures ?? {}).length;
   const ordonnes = useMemo(() => [...(rayons?.rayons ?? [])].sort((a, b) => Number(RAYONS_OFFICIELS.test(sansAccent(a.rayon))) - Number(RAYONS_OFFICIELS.test(sansAccent(b.rayon))) || b.n - a.n), [rayons]);
-  useEffect(() => { rayonsBibliotheque().then(setRayons).catch(() => setErreur(true)); }, []);
+  useRecharge(() => rayonsBibliotheque().then(r => { setRayons(r); setErreur(false); }).catch(() => setErreur(true)), []);
   // Étagères par défaut : les six premiers rayons (littérature d'abord), 12 livres chacun.
   useEffect(() => {
     let ok = true;

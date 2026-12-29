@@ -2,10 +2,11 @@ import { useEffect } from 'react';
 import { AppState } from 'react-native';
 import NetInfo from '@react-native-community/netinfo';
 import { fetch as fetchFlux } from 'expo/fetch';
-import { chargerModules, ecouterModifications } from '@nkala/noyau';
+import { chargerModules, ecouterModifications, veillerContenus } from '@nkala/noyau';
 import { useAuth } from './AuthProvider';
 import { donneesChangees } from './donnees';
 import { rejouerFile } from './fileAttente';
+import { useRafraichir } from './rafraichir';
 import { lancerSynchro } from './synchro';
 
 /**
@@ -15,6 +16,14 @@ import { lancerSynchro } from './synchro';
 export function TempsReel() {
   const { profil, recharger } = useAuth();
   const connecte = !!profil?.id;
+  useRafraichir(() => (connecte ? recharger() : undefined));
+
+  // Contenus publiés (annuaire, gardes, accueil…) : même sans compte, au retour dans l'application et toutes les minutes
+  useEffect(() => {
+    const veiller = () => { if (AppState.currentState === 'active') void veillerContenus(); };
+    const s = AppState.addEventListener('change', veiller), t = setInterval(veiller, 60_000);
+    return () => { s.remove(); clearInterval(t); };
+  }, []);
 
   useEffect(() => {
     if (!connecte) return;
@@ -30,6 +39,7 @@ export function TempsReel() {
       fetchFlux as never,
       (collection) => {
         if (collection === 'modules') void chargerModules(); // interrupteurs changés dans la console : onglets mis à jour aussitôt
+        else if (collection === 'contenus') void veillerContenus().then(donneesChangees);
         else if (collection === 'items') lancerSynchro();
         else if (collection === 'users' || collection === 'contributions') recharger().then(donneesChangees);
         else donneesChangees(); // thèmes, clans, villages, défis, badges

@@ -17,6 +17,7 @@ import { VedettesAdmin } from '../../src/AdminVedettes';
 import { EspacesAdmin } from '../../src/AdminEspaces';
 import { BoutiquesAdmin } from '../../src/AdminBoutiques';
 import { UsageAdmin } from '../../src/AdminUsage';
+import { AccueilAdmin } from '../../src/AdminAccueil';
 import { NkorounaAdmin, PaiementsAdmin, ContenusAdmin, InterrupteursAdmin, JournalAdmin, ModerationHabitants, SupervisionAdmin } from '../../src/AdminNkala';
 
 // Quatre groupes comme AdminDashboard.tsx. Les droits sont vérifiés par le serveur ; l'onglet n'est visible que des administrateurs.
@@ -34,7 +35,8 @@ export default function Administration() {
       { id: 'audio', label: 'Atelier audio', contenu: <AtelierAudioAdmin /> },
       { id: 'cinematiques', label: 'Cinématiques', contenu: <CinematiquesAdmin /> },
       { id: 'regie', label: 'Régie pub', contenu: <RegieAdmin /> },
-      { id: 'vedettes', label: 'À la une', contenu: <VedettesAdmin /> },
+      { id: 'une', label: 'Page d\'accueil', contenu: <AccueilAdmin /> },
+      { id: 'vedettes', label: 'À la une du Village', contenu: <VedettesAdmin /> },
       { id: 'boutiques', label: 'Boutiques', contenu: <BoutiquesAdmin /> },
       { id: 'espaces', label: 'Plans des marchés', contenu: <EspacesAdmin /> },
       { id: 'push', label: 'Notifications', contenu: <PushAdmin /> },

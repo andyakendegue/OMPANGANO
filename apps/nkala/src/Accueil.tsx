@@ -1,85 +1,82 @@
 /** Accueil, série, profil, réglages, espace parents, recherche globale (écrans 11 à 20, 60, 15). */
 import { CarteNkorounaProfil } from './Nkorouna';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Pressable, View } from 'react-native';
-import { useRouter } from 'expo-router';
-import { chargerDefiDuJour, chargerMotDuJour, envoyerCodeLien, verifierCodeLien, normaliserTelephone, fonctionActive, jourLocal, moduleActif, type ModuleId, RANGS, rangPourXp, type Ligne } from '@nkala/noyau';
+import { useFocusEffect, useRouter } from 'expo-router';
+import { chargerAccueil, composerAccueil, ecouterContenus, INFOS_UNE, envoyerCodeLien, verifierCodeLien, normaliserTelephone, jourLocal, moduleActif, type Accueil, type CarteUne, type ModuleId, RANGS, rangPourXp, type Ligne } from '@nkala/noyau';
 import { useAuth } from './AuthProvider';
 import { catalogue } from './catalogue';
 import { emettre } from './evenements';
 import { useGlobale } from './Globale';
-import { useConfirmer, Anneau, Avatar, Bouton, BoutonIcone, BoutonRecherche, Carte, Champ, Ecran, Entete, EtatVide, Flamme, Ic, Mascotte, Pastille, Puce, Rangee, SectionTitre, T, Barre, useToast, BandeauHorsLigne } from './kit';
-import { Son } from './OnenjiLecon';
+import { useConfirmer, Anneau, Avatar, Bouton, BoutonIcone, BoutonRecherche, Carte, Champ, Chargement, Visuel, Ecran, Entete, EtatVide, Flamme, Ic, Mascotte, Pastille, Puce, Rangee, SectionTitre, T, Barre, useToast, BandeauHorsLigne } from './kit';
 import { usePrefs, useTheme, type NiveauAnim } from './Prefs';
 import { useProgres } from './Progres';
 import { EmplacementPub } from './Pub';
 import { useContenus } from './useContenu';
-import { ouvrirAssistant } from './Assistant';
 import { usePartie } from './Usage';
-import { useApprendreOuJouer } from './useModules';
+import { useModules } from './useModules';
+import { useRafraichir } from './rafraichir';
+import { ouvrirCarte } from './ouvrir';
+import { imageLieu } from './imageLieu';
+import { iconeAnnonce } from './annonces/categoriesAnnonces';
+import { couleurAnnonce, iconeCategorie } from './iconesNkala';
+import { CarrouselVedettes } from './annonces/CarrouselVedettes';
 
 const prenom = (n?: string) => (n ?? '').trim().split(/\s+/)[0] || '';
 
+/** Contenus mis en avant, et rien d'autre (NKALA_LIGNE_EDITORIALE_ACCUEIL.md). */
 export function AccueilEcran() {
   usePartie('accueil');
+  useModules();
   const { c } = useTheme();
   const { profil, invite } = useAuth();
   const { prefs } = usePrefs();
   const routeur = useRouter();
-  const { donnees, xp, rang } = useProgres();
-  const { res } = useContenus(['actualites', 'albums', 'messages']);
-  const [defi, setDefi] = useState<{ titre: string } | null>(null);
-  useEffect(() => { chargerDefiDuJour().then(r => setDefi(r.defi)).catch(() => {}); }, []);
-  // « mots_jeux » est privée (403 en bloc) : le serveur ne donne que le mot du jour.
-  const [mot, setMot] = useState<{ myene: string; francais: string; audio?: string | null } | null>(null);
-  useEffect(() => { chargerMotDuJour().then(r => setMot(r.mot)).catch(() => {}); }, []);
-  const aujourdhui = donnees.jours?.includes(jourLocal());
+  const [a, setA] = useState<Accueil | null>(null), [erreur, setErreur] = useState(false);
+  const lire = useCallback(() => chargerAccueil().then(x => { setA(x); setErreur(false); }).catch(() => setErreur(true)), []);
+  useFocusEffect(useCallback(() => { void lire(); }, [lire]));
+  useRafraichir(lire);
+  useEffect(() => ecouterContenus(k => { if (k === 'lieux') void lire(); }), [lire]);
   const enfant = prefs.mode === 'enfant';
-  const apprendre = useApprendreOuJouer();
   const nom = prenom(profil?.displayName || profil?.fullName);
-  const retour = apprendre && donnees.serie > 1 && !aujourdhui;
+  const { une, rubriques } = a ? composerAccueil(enfant ? { ...a, choisis: a.choisis.filter(x => x.genre !== 'annonce'), nouveautes: [] } : a, moduleActif) : { une: [], rubriques: [] };
+  const { res } = useContenus(['categories_lieux']);
+  const couleur = (k: CarteUne) => k.couleur || (k.genre === 'annonce' ? couleurAnnonce(k.categorie_id) : String(res.categories_lieux?.find(x => x.id === k.categorie_id)?.couleur ?? '') || c.modules[INFOS_UNE[k.genre].module]);
+  const vide = !!a && !une.length && !rubriques.length;
   return (
     <Ecran bas={100}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-        <View style={{ flex: 1 }}>
-          <T v="titre">{retour ? 'Bon retour' : 'Mbolo'}{nom ? `, ${nom}` : ''} !</T>
-          <T v="petit">{apprendre ? `${rang.rang.nom} · ${xp} XP` : 'Le village dans ta poche'}</T>
-        </View>
+        <View style={{ flex: 1 }}><T v="titre">{nom ? `Mbolo, ${nom} !` : 'Mbolo !'}</T><T v="petit">Le village dans ta poche</T></View>
         <BoutonRecherche />
       </View>
       <BandeauHorsLigne />
-      {invite && !profil && <Carte accent={c.accent}><View style={{ padding: 16, gap: 8 }}><T v="carte">Tu essaies sans compte</T><T v="petit">{apprendre ? 'Ta progression reste sur ce téléphone. Crée un compte pour la garder, contribuer et apparaître dans les classements.' : 'Crée un compte pour publier une annonce et parler à Kak\'Igonjo.'}</T><Bouton label="Créer un compte" petit large={false} onPress={() => routeur.push('/connexion' as never)} /></View></Carte>}
-      {!enfant && moduleActif('nkala') && <>
-        <Porte icone="village" couleur={c.modules.nkala} titre="Le village" texte="Commerces, marchés, services et pharmacies de garde" onPress={() => routeur.push('/village' as never)} />
-        <Porte icone="etiquette" couleur={c.accent} titre="Les annonces" texte="Louer, vendre, trouver un logement" onPress={() => routeur.push(`/village?section=annonces&n=${Date.now()}` as never)} />
-      </>}
-      {!enfant && fonctionActive('assistantIA') && <Porte icone="etoile" couleur={c.modules.ompangano} titre="Parler à Kak'Igonjo" texte="L'IA qui parle myènè" onPress={ouvrirAssistant} />}
-      {apprendre && <Carte onPress={() => routeur.push('/serie' as never)} label="Ma série"><View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, padding: 16 }}>
-        <Flamme taille={40} eteinte={!donnees.serie} />
-        <View style={{ flex: 1 }}><T v="sousTitre">{donnees.serie ?? 0} jour{(donnees.serie ?? 0) > 1 ? 's' : ''} de suite</T><T v="petit">{aujourdhui ? 'Objectif du jour atteint, bravo !' : 'Une leçon ou une partie suffit pour continuer.'}</T></View>
-        <Anneau valeur={aujourdhui ? 1 : 0} taille={52} epaisseur={6}><Ic nom={aujourdhui ? 'ok' : 'etoile'} taille={20} couleur={aujourdhui ? c.succes : c.discret} /></Anneau>
-      </View></Carte>}
-      {moduleActif('onenji') && <Carte accent={c.modules.onenji} onPress={() => routeur.push('/apprendre' as never)} label="Commencer ou reprendre une leçon"><View style={{ padding: 18, gap: 8 }}><T v="libelle">{Object.keys(donnees.leconsTerminees ?? {}).length ? 'Reprendre là où tu en étais' : 'Ta première leçon'}</T><T v="sousTitre">{Object.keys(donnees.leconsTerminees ?? {}).length ? 'Continue ton parcours' : 'Commencer ma première leçon'}</T><Bouton label="C'est parti" variante="ambre" petit large={false} icone="lecture" onPress={() => routeur.push('/apprendre' as never)} /></View></Carte>}
-      {moduleActif('azeva') && defi && <Carte accent={c.modules.azeva} onPress={() => routeur.push('/azeva' as never)} label="Défi du jour"><View style={{ flexDirection: 'row', gap: 14, alignItems: 'center', padding: 16 }}><Ic nom="jouer" taille={30} couleur={c.modules.azeva} /><View style={{ flex: 1 }}><T v="libelle">Défi du jour</T><T v="carte">{defi.titre}</T></View><Ic nom="suivant" taille={18} couleur={c.discret} /></View></Carte>}
-      {mot && !enfant && <Carte><View style={{ padding: 16, flexDirection: 'row', alignItems: 'center', gap: 14 }}><View style={{ flex: 1 }}><T v="libelle">Mot du jour</T><T v="titre" style={{ fontStyle: 'italic' }}>{mot.myene}</T><T v="corps">{mot.francais}</T></View><Son audio={mot.audio} /></View></Carte>}
+      {!a && !erreur && <Chargement />}
+      {!a && erreur && <EtatVide icone="reseau" titre="L'accueil n'a pas pu se charger" texte="Vérifie ta connexion, puis réessaie." action="Réessayer" onAction={() => { void lire(); }} />}
+      {une.length > 0 && <><SectionTitre titre="À la une" />
+        <CarrouselVedettes sponsorise={false} onOuvrir={id => { const k = une.find(x => x.cle === id); if (k) ouvrirCarte(k); }}
+          diapos={une.map(k => ({ id: k.cle, titre: k.titre, sous: k.accroche || k.sous, image: imageLieu(k.image), couleur: couleur(k), icone: iconeUne(k), etiquette: INFOS_UNE[k.genre].titre }))} /></>}
       {!enfant && <EmplacementPub zone="bandeau_accueil" />}
-      {!enfant && (res.actualites ?? []).length > 0 && <><SectionTitre titre="Dans le village" action="Tout voir" onAction={() => routeur.push('/village' as never)} />{(res.actualites ?? []).slice(0, 2).map(a => <Carte key={a.id} plat onPress={() => routeur.push('/village' as never)} label={a.titre}><View style={{ padding: 14 }}><T v="carte">{a.titre}</T><T v="petit">{a.resume}</T></View></Carte>)}</>}
+      {rubriques.map(r => <View key={r.genre} style={{ gap: 12 }}><SectionTitre titre={r.titre} />
+        <Rangee>{r.cartes.map(k => <CarteAccueil key={k.cle} k={k} couleur={couleur(k)} />)}</Rangee></View>)}
+      {vide && !enfant && <EtatVide mascotte titre="Rien à la une aujourd'hui" texte="Les lieux et les annonces du village t'attendent." action={moduleActif('nkala') ? 'Voir le village' : undefined} onAction={() => routeur.push('/village' as never)} />}
       {enfant && <View style={{ flexDirection: 'row', gap: 14 }}>
-        {[['apprendre', 'Apprendre', '/apprendre', 'onenji'], ['jouer', 'Jouer', '/azeva', 'azeva'], ['village', 'Village', '/village', 'nkala']].filter(x => (x[3] === 'nkala' ? !apprendre : true) && moduleActif(x[3] as ModuleId)).map(([i, l, r]) => <Pressable key={l} accessibilityRole="button" accessibilityLabel={l} onPress={() => routeur.push(r as never)} style={{ flex: 1, height: 150, borderRadius: 28, backgroundColor: c.carte, borderWidth: 2, borderColor: c.accent, alignItems: 'center', justifyContent: 'center', gap: 10 }}><Ic nom={i} taille={56} couleur={c.accent} /><T v="sousTitre">{l}</T></Pressable>)}
+        {[['apprendre', 'Apprendre', '/apprendre', 'onenji'], ['jouer', 'Jouer', '/azeva', 'azeva'], ['village', 'Village', '/village', 'nkala']].filter(x => moduleActif(x[3] as ModuleId)).slice(0, 2).map(([i, l, r]) => <Pressable key={l} accessibilityRole="button" accessibilityLabel={l} onPress={() => routeur.push(r as never)} style={{ flex: 1, height: 150, borderRadius: 28, backgroundColor: c.carte, borderWidth: 2, borderColor: c.accent, alignItems: 'center', justifyContent: 'center', gap: 10 }}><Ic nom={i} taille={56} couleur={c.accent} /><T v="sousTitre">{l}</T></Pressable>)}
       </View>}
+      {invite && !profil && <Carte accent={c.accent}><View style={{ padding: 16, gap: 8 }}><T v="carte">Tu essaies sans compte</T><T v="petit">Crée un compte pour publier une annonce et garder tes réglages.</T><Bouton label="Créer un compte" petit large={false} onPress={() => routeur.push('/connexion' as never)} /></View></Carte>}
     </Ecran>
   );
 }
 
-/** Grande entrée de l'accueil : une icône, un titre, une ligne. */
-function Porte({ icone, couleur, titre, texte, onPress }: { icone: string; couleur: string; titre: string; texte: string; onPress: () => void }) {
-  const { c } = useTheme();
+const iconeUne = (k: CarteUne) => (k.genre === 'annonce' ? iconeAnnonce(k.categorie_id) : k.categorie_id && iconeCategorie(k.categorie_id)) || INFOS_UNE[k.genre].icone;
+
+function CarteAccueil({ k, couleur }: { k: CarteUne; couleur: string }) {
+  const sous = k.accroche || k.sous;
   return (
-    <Carte accent={couleur} onPress={onPress} label={titre}><View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, padding: 16 }}>
-      <View style={{ width: 48, height: 48, borderRadius: 16, backgroundColor: `${couleur}2E`, alignItems: 'center', justifyContent: 'center' }}><Ic nom={icone} taille={26} couleur={couleur} /></View>
-      <View style={{ flex: 1 }}><T v="carte">{titre}</T><T v="petit">{texte}</T></View><Ic nom="suivant" taille={18} couleur={c.discret} />
-    </View></Carte>
+    <Carte plat onPress={() => ouvrirCarte(k)} label={k.titre} style={{ width: 200 }}>
+      <Visuel uri={imageLieu(k.image)} couleur={couleur} largeur="100%" hauteur={112} rayon={0} icone={iconeUne(k)} />
+      <View style={{ padding: 12, gap: 2 }}><T v="carte" numberOfLines={2}>{k.titre}</T>{!!sous && <T v="petit" numberOfLines={2}>{sous}</T>}</View>
+    </Carte>
   );
 }
 

@@ -387,7 +387,7 @@ export function LeconRunner({ titre, exercices, onFin, onQuitter, notes }: { tit
   const [pub, setPub] = useState(false);
   const enfant = prefs.mode === 'enfant';
   const ex = exercices[etat.index];
-  if (!ex) { return (<Ecran><T v="corps">Cette leçon n'a pas encore d'exercices.</T><Bouton label="Retour" onPress={onQuitter} /></Ecran>); }
+  if (!ex) { return (<Ecran tirer={false}><T v="corps">Cette leçon n'a pas encore d'exercices.</T><Bouton label="Retour" onPress={onQuitter} /></Ecran>); }
   const suite = (juste: boolean) => {
     const note = exerciceNote(ex) ? juste : null;
     if (note !== null) { noterReponse(ex.id, note).catch(() => {}); setDerniereErreur(note ? null : ex); }
@@ -398,7 +398,7 @@ export function LeconRunner({ titre, exercices, onFin, onQuitter, notes }: { tit
     else if (corrige.index > 0 && corrige.index % PUB_LECON_TOUTES_LES === 0) setPub(true);
   };
   return (
-    <Ecran>
+    <Ecran tirer={false}>
       {pub && <PubObligatoire onFin={() => setPub(false)} onQuitter={() => { setPub(false); onQuitter(); }} />}
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
         <Pressable accessibilityRole="button" accessibilityLabel="Quitter la leçon" onPress={onQuitter} hitSlop={10}><Ic nom="fermer" taille={26} /></Pressable>
@@ -436,7 +436,7 @@ export function FinLecon({ lecon, resultat, xpGagne, onSuite, exercices = [] }: 
   const { donnees } = useProgres();
   const j = justesse(resultat);
   return (
-    <Ecran contenu={{ alignItems: 'center' }}>
+    <Ecran tirer={false} contenu={{ alignItems: 'center' }}>
       {!prefs.animations.startsWith('a') && <Confettis declencheur nombre={prefs.animations === 'legeres' ? mouvement.confettisModeste : 40} />}
       <Mascotte taille={140} humeur="content" />
       <T v="titre" style={{ textAlign: 'center' }}>Leçon terminée !</T>
@@ -458,7 +458,7 @@ export function FinLecon({ lecon, resultat, xpGagne, onSuite, exercices = [] }: 
 /** Contrôle de fin d'unité : 5 questions tirées des exercices de l'unité ; 4 bonnes réponses valident. */
 export function ControleUnite({ unite, exercices, onFin, onQuitter }: { unite: Unite; exercices: Exercice[]; onFin: (bonnes: number, sur: number) => void; onQuitter: () => void }) {
   const notes = useMemo(() => melanger(exercices.filter(e => (TYPES_NOTES as readonly string[]).includes(e.type))).slice(0, SEUIL_UNITE.sur), [unite.id]); // eslint-disable-line react-hooks/exhaustive-deps
-  if (notes.length === 0) return (<Ecran><T v="corps">Il n'y a pas encore de questions de contrôle pour cette unité.</T><Bouton label="Retour" onPress={onQuitter} /></Ecran>);
+  if (notes.length === 0) return (<Ecran tirer={false}><T v="corps">Il n'y a pas encore de questions de contrôle pour cette unité.</T><Bouton label="Retour" onPress={onQuitter} /></Ecran>);
   return <LeconRunner titre={`Contrôle · ${unite.titre}`} exercices={notes} notes onQuitter={onQuitter} onFin={e => onFin(e.bonnes, notes.length)} />;
 }
 
@@ -489,7 +489,7 @@ export function TestNiveau({ parcours, unites, lecons, exercices, onFini, onQuit
     const p = parcours.find(x => x.etape_vie === etape || x.id === etape) ?? parcours[0];
     const u = p ? [...unites.filter(x => x.parcours_id === p.id)].sort((a, b) => (a.ordre ?? 0) - (b.ordre ?? 0))[0] : undefined;
     return (
-      <Ecran contenu={{ alignItems: 'center' }}>
+      <Ecran tirer={false} contenu={{ alignItems: 'center' }}>
         <Mascotte taille={130} humeur="content" />
         <T v="titre" style={{ textAlign: 'center' }}>On commence par {p?.titre ?? 'Ntina'} !</T>
         <Bouton label="C'est parti" variante="ambre" onPress={() => onFini({ parcoursId: p?.id ?? '', uniteId: u?.id ?? null, bonnes: 0, sur: 0, parAge: true })} />
@@ -497,7 +497,7 @@ export function TestNiveau({ parcours, unites, lecons, exercices, onFini, onQuit
     );
   }
   if (!demarre && locuteur === null) return (
-    <Ecran>
+    <Ecran tirer={false}>
       <View style={{ alignItems: 'center', gap: 12 }}>
         <Mascotte taille={120} humeur="parle" />
         <T v="titre" style={{ textAlign: 'center' }}>Parles-tu déjà {langue} ?</T>
@@ -509,7 +509,7 @@ export function TestNiveau({ parcours, unites, lecons, exercices, onFini, onQuit
     </Ecran>
   );
   if (!demarre) return (
-    <Ecran>
+    <Ecran tirer={false}>
       <View style={{ alignItems: 'center', gap: 12 }}>
         <Mascotte taille={120} humeur="parle" />
         <T v="titre" style={{ textAlign: 'center' }}>Le test de niveau</T>
@@ -529,10 +529,10 @@ export function TestNiveau({ parcours, unites, lecons, exercices, onFini, onQuit
     setReponses(r);
     if (testTermine(r, questions.length)) { const pl = placementTest(questions, r, parcours, unites); onFini({ ...pl, bonnes: r.filter(Boolean).length, sur: r.length, locuteur: !!locuteur }); }
   };
-  if (!q) return <Ecran><Chargement /></Ecran>;
+  if (!q) return <Ecran tirer={false}><Chargement /></Ecran>;
   const p = parcours.find(x => x.id === q.parcoursId);
   return (
-    <Ecran>
+    <Ecran tirer={false}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
         <Pressable accessibilityRole="button" accessibilityLabel="Quitter le test" onPress={onQuitter} hitSlop={10}><Ic nom="fermer" taille={26} /></Pressable>
         <View style={{ flex: 1 }}><Barre valeur={i / questions.length} /></View>

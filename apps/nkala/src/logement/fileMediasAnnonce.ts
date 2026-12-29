@@ -26,6 +26,7 @@ export async function reprendreAncienBrouillon(categorie: string) {
 
 export interface BaseBrouillon { titre: string; description: string; prix: string; ville: string; telephone: string; whatsappIdentique: boolean }
 export interface BrouillonLogement {
+  /** Fichiers déjà dans l'annonce modifiée, même envoyés par quelqu'un d'autre. */ connus?: string[]; /** Emplacement masqué, vu par un agent : repère approché. */ approche?: boolean; /** Modifiée par un contributeur ou un administrateur : pas de nouvelle relecture. */ agent?: boolean;
   brouillonId: string;
   /** Annonce existante modifiée (sinon nouvelle). */
   annonceId?: string;
@@ -52,13 +53,15 @@ export interface AnnonceAModifier {
   prive?: { position?: { lat: number; lng: number }; positionsMedias?: Record<string, { lat: number; lng: number }> };
 }
 /** Rouvre une annonce envoyée : ses médias sont déjà dans le stockage, seuls ceux qu'on ajoute seront envoyés. */
-export function brouillonDepuisAnnonce(a: AnnonceAModifier): BrouillonLogement {
+export function brouillonDepuisAnnonce(a: AnnonceAModifier, agent = false): BrouillonLogement {
+  // Un agent n'a que l'annonce publique : le serveur remet la vraie position si le repère approché n'a pas bougé
+  const approche = agent && !a.prive?.position && !!(a.logement ?? a.fiche)?.masquee;
   const f = a.logement ?? a.fiche;
   // Ancienne annonce sans fiche (titre et prix seulement) : on part d'une fiche vide, avec ce qui est connu
   if (!f?.brouillonId) {
     const n = nouveauBrouillon();
     return {
-      ...n, annonceId: a.id,
+      ...n, annonceId: a.id, agent,
       base: { ...n.base, titre: a.titre ?? '', description: a.description ?? '', prix: a.prix ? String(a.prix) : '', ville: a.ville ?? '', telephone: a.telephone ?? '' },
       ...(a.categorie_id === 'logement' ? {} : { fiche: { version: 1, categorie: a.categorie_id, champs: {} } as never }),
     };
@@ -68,7 +71,8 @@ export function brouillonDepuisAnnonce(a: AnnonceAModifier): BrouillonLogement {
   return {
     brouillonId: f.brouillonId, annonceId: a.id, etape: 0, maj: Date.now(),
     base: { titre: a.titre ?? '', description: a.description ?? '', prix: a.prix ? String(a.prix) : '', ville: a.ville ?? '', telephone: a.telephone ?? '', whatsappIdentique: memeNumero },
-    fiche: { ...reste, position: a.prive?.position ?? position ?? (f.masquee ? undefined : positionPublique) },
+    fiche: { ...reste, position: a.prive?.position ?? position ?? (f.masquee && !approche ? undefined : positionPublique) },
+    connus: ((medias ?? []) as MediaLocal[]).flatMap(m => [m.chemin, m.cheminVignette, m.cheminHd].filter((x): x is string => !!x)), approche, agent,
     medias: ((medias ?? []) as (MediaLocal & { url?: string; urlVignette?: string; urlHd?: string })[]).map(({ url, urlVignette, urlHd: _h, ...m }) => {
       const p = a.prive?.positionsMedias?.[m.id];
       return {

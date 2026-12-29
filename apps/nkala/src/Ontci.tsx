@@ -20,6 +20,8 @@ import { Verrou } from './Verrou';
 import { useDroits } from './Droits';
 import { aAvantage } from '@nkala/noyau';
 import type { PartieUsage } from '@nkala/noyau';
+import { useRecharge } from './rafraichir';
+import { useOuvertureDemandee } from './ouvrir';
 
 type E = { t: 'accueil' } | { t: 'album'; id: string } | { t: 'chercher' } | { t: 'ma' } | { t: 'radio' } | { t: 'tv' } | { t: 'chaine'; id: string } | { t: 'playlist'; id: string };
 type Pile = ReturnType<typeof usePile<E>>;
@@ -30,6 +32,7 @@ const CLE_FAV = 'nkala_ontci_favoris', CLE_REC = 'nkala_ontci_recents';
 export function Ontci() {
   const pile = usePile<E>({ t: 'accueil' });
   useTempsOnglet('ontci');
+  useOuvertureDemandee('ontci', x => pile.pousser(x.collection === 'chaines_tv' ? { t: 'chaine', id: x.id } : { t: 'radio' }));
   usePartie(PARTIE[pile.ecran.t]);
   const { res, chargement } = useContenus(['artistes', 'albums', 'titres', 'radios', 'chaines_tv', 'playlists', 'genres']);
   const L = useLecteur();
@@ -240,7 +243,7 @@ function Telecharges({ jouer, D }: { jouer: Ctx['jouer']; D: Ctx['D'] }) {
   const toast = useToast();
   const [l, setL] = useState<Telecharge[] | null>(null);
   const charger = useCallback(() => { listerTelechargements().then(setL); }, []);
-  useEffect(() => { charger(); }, [charger]);
+  useRecharge(charger, [charger]);
   if (!l) return <Chargement lignes={2} />;
   if (l.length === 0) return <EtatVide icone="telecharger" titre="Rien de téléchargé" texte="Touche la flèche d'un titre en accès libre pour l'écouter sans réseau. Les titres réservés aux abonnés ne se téléchargent pas encore." />;
   const pistes: Piste[] = l.map(t => D.pistes.find(p => p.id === t.id) ?? { id: t.id, titre: t.titre, artiste: t.artiste, pochette: t.pochette, couleur: t.couleur, niveau_acces: 'libre' });

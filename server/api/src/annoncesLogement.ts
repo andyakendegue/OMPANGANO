@@ -21,9 +21,9 @@ export function cheminsDe(l: { medias?: MediaAnnonce[] } | undefined | null): st
  * Valide la fiche, vérifie que chaque fichier est bien dans le stockage, recalcule complétude et certification.
  * Renvoie ce qu'il faut écrire (data.logement, data_privee, lat, lng) ou la liste des erreurs.
  */
-export async function preparerAnnonceLogement(storage: MediaStorage, uid: string, id: string, brut: unknown, base: { titre?: string; description?: string; prix?: number; telephone?: string }):
+export async function preparerAnnonceLogement(storage: MediaStorage, uid: string, id: string, brut: unknown, base: { titre?: string; description?: string; prix?: number; telephone?: string }, connus: readonly string[] = []):
   Promise<{ ok: true; logement: LogementPublic; privee: LogementPrive | null; lat: number; lng: number } | { ok: false; erreurs: string[]; absents?: string[] }> {
-  const v = validerFicheLogement(brut, uid);
+  const v = validerFicheLogement(brut, uid, connus);
   if (!v.ok) return v;
   const fiche: FicheLogement = v.fiche;
   const absents: string[] = [];
@@ -58,6 +58,21 @@ export async function ligneCarte(storage: MediaStorage | undefined, r: { id: str
   const chemin = couv && (couv.type === 'video' ? couv.cheminVignette : couv.cheminVignette ?? couv.chemin);
   const leger = X && { ...X, medias: undefined, couvertureUrl: chemin && storage ? await storage.presignGet(chemin, TTL_MEDIAS_ANNONCE_S) : undefined };
   return { id: r.id, titre, prix, ville, auteur, categorie_id, cree: r.created_at, ...(logement ? { logement: leger } : fiche ? { fiche: leger } : {}) };
+}
+
+/**
+ * Fiche renvoyée par une personne qui n'a vu que l'annonce publique. Ce que l'auteur garde privé est remis ici, sans jamais lui être montré :
+ * la vraie position si le repère approché n'a pas bougé, et le lieu de prise de vue des photos. Un autre que l'auteur ne démasque pas un emplacement.
+ */
+export function completerFichePrivee(brut: any, actuelle: any, privee: LogementPrive | null | undefined, auteur: boolean): Record<string, unknown> {
+  const f = { ...brut }, pub = actuelle?.positionPublique, connus = new Set(cheminsDe(actuelle));
+  if (actuelle?.masquee && !auteur) f.masquee = true;
+  if (actuelle?.masquee && privee?.position && pub && f.position?.lat === pub.lat && f.position?.lng === pub.lng) f.position = privee.position;
+  if (Array.isArray(f.medias)) f.medias = f.medias.map((m: any) => {
+    const p = m && connus.has(m.chemin) ? privee?.positionsMedias?.[m.id] : undefined;
+    return p && m.capturedLat === undefined ? { ...m, capturedLat: p.lat, capturedLng: p.lng } : m;
+  });
+  return f;
 }
 
 /** Marque des fichiers pour effacement (après 30 jours, par scripts/purger_medias_annonces.ts). */

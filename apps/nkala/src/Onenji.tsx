@@ -35,6 +35,7 @@ import { useContenus } from './useContenu';
 import { useSurchargeModule, useTempsOnglet } from './Mesure';
 import { usePartie } from './Usage';
 import { Verrou } from './Verrou';
+import { useOuvertureDemandee } from './ouvrir';
 import { useMomentCinematique, VeilleesDeLEtape } from './Cinematique';
 import type { PartieUsage } from '@nkala/noyau';
 
@@ -51,6 +52,7 @@ const tri = <T extends Ligne>(l: T[]) => [...l].sort((a, b) => num(a.ordre) - nu
 export function Onenji() {
   const pile = usePile<E>({ t: 'hub' });
   useTempsOnglet('onenji');
+  useOuvertureDemandee('onenji', x => pile.pousser(x.collection === 'cours_artisans' ? { t: 'cours', id: x.id } : { t: 'parcours', id: x.id }));
   usePartie(PARTIE[pile.ecran.t]);
   const { res: base, chargement: chargeBase } = useContenus(['parcours', 'unites', 'lecons', 'cours_artisans', 'chapitres', 'opportunites', 'grammaire']);
   // Exercices : collection privée, servie selon les droits du compte (14 nov. 2026) ; rechargée quand le compte ou ses droits changent.

@@ -13,6 +13,7 @@ import { Bouton, Carte, Champ, Ecran, Entete, EtatVide, Feuille, Ic, Puce, T, us
 import { useTheme } from './Prefs';
 import { useSansPublicite } from './Pub';
 import { candidat, description, fluxLocal, nouvellePair, retournementPossible, retournerCamera, rtcAbsent, rtcDisponible, VueVideo, type Flux } from './rtc';
+import { useRafraichir } from './rafraichir';
 
 type Signal = { type: 'offre' | 'reponse'; sdp: { type: string; sdp: string } } | { type: 'ice'; candidat: unknown } | { type: 'bonjour' };
 interface Pair { pc: any; flux: Flux | null; enAttente: unknown[]; distante: boolean }
@@ -264,6 +265,7 @@ function Planning({ entrer, droits }: { entrer: (s: { id: string; titre: string 
   const [prixChoisi, setPrixChoisi] = useState('');
   const prix = ouverte && prixChoisi ? Number(prixChoisi) : prixSeance(droits?.tarif, duree);
   const charger = useCallback(() => { mesCoursPrevus().then(setListe).catch(() => setListe([])); }, []);
+  useRafraichir(charger);
   useEffect(() => { charger(); ecouteursPlanning.add(charger); const t = setInterval(charger, 60_000); return () => { ecouteursPlanning.delete(charger); clearInterval(t); }; }, [charger]);
   const creer = async () => {
     const debut = lireDateHeure(jour, heure);

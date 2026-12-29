@@ -12,6 +12,7 @@ import { AVANTAGES, QUALITES_VIDEO, adminBasculerOffre, adminEcrireParametre, ad
 import { Bouton, Carte, Champ, Pastille, Puce, SectionTitre, T, useConfirmer, useToast } from './kit';
 import { oublierDroits } from './Droits';
 import { useTheme } from './Prefs';
+import { useRecharge } from './rafraichir';
 
 const MODULES_PUB = ['tout', 'commun', 'onenji', 'azeva', 'ontci', 'nkala'];
 type Formule = ReglagesFormule & { publie?: boolean; rang_min?: number };
@@ -27,7 +28,7 @@ export function FormulesAdmin() {
       setProduits((await adminLignes('produits')).items as ProduitLigne[]);
     } catch (e) { toast((e as Error).message, 'erreur'); }
   }, [toast]);
-  useEffect(() => { charger(); }, [charger]);
+  useRecharge(charger, [charger]);
   const initialiser = async () => {
     try { const r = await api<{ crees: string[] }>('POST', '/v1/admin/formules/initialiser'); toast(r.crees.length ? `Créé : ${r.crees.join(', ')}` : 'Les trois formules existent déjà.', 'succes'); charger(); }
     catch (e) { toast((e as Error).message, 'erreur'); }
@@ -128,7 +129,7 @@ function ModeCommercial() {
   const [o, setO] = useState<Awaited<ReturnType<typeof adminOffre>> | null>(null);
   const [paliers, setPaliers] = useState<number[]>([1, 2]);
   const charger = useCallback(() => adminOffre().then(r => { setO(r); setPaliers(r.gratuit.find(g => g.etape === 'ntina')?.paliers ?? []); }).catch(e => toast((e as Error).message, 'erreur')), [toast]);
-  useEffect(() => { charger(); }, [charger]);
+  useRecharge(charger, [charger]);
   if (!o) return null;
   const enTest = o.mode === 'test';
   const gratuit = [...o.gratuit.filter(g => g.etape !== 'ntina'), { etape: 'ntina', paliers }];

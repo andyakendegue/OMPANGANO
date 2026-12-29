@@ -12,7 +12,7 @@ import type { Queryable } from './db.ts';
 import { profilAcces } from './profil_acces.ts';
 import { journaliser, parametre, str, type Ctx } from './ctx.ts';
 import type { MediaStorage } from './storage.ts';
-import { cheminsDe, ligneCarte, lignePublique, marquerAEffacer, preparerAnnonceLogement, requeteAnnonces, signerLogement } from './annoncesLogement.ts';
+import { cheminsDe, completerFichePrivee, ligneCarte, lignePublique, marquerAEffacer, preparerAnnonceLogement, requeteAnnonces, signerLogement } from './annoncesLogement.ts';
 import { alertesConcernees, etatQuota, filtresAlerte, preparerAnnonceGenerique, reglageAnnonces, reserverPublication } from './annoncesGeneriques.ts';
 import { envoyerPush } from './push.ts';
 import { FONCTIONS_ESSAI } from '../../../packages/noyau/src/fonctionsEssai.ts';
@@ -338,25 +338,31 @@ export function registerContenus({ app, db, fail, acteur, notify, env }: Ctx, st
     return reply.status(201).send({ ...data, id, statut: cfg.statut });
   });
 
-  /** Modification d'une annonce de logement par son auteur : elle repasse en relecture. */
+  /**
+   * Modification d'une annonce. Par son auteur : elle repasse en relecture. Par un agent (contributeur ou administrateur), sur n'importe quelle
+   * annonce : elle reste en ligne, garde son auteur, et le passage est inscrit au journal (décision de Capp, 29 déc. 2026).
+   */
   app.put('/v1/utilisateur/annonces/:id', async (req, reply) => {
     const { id } = req.params as { id: string };
     const a = await acteur(req);
     if (a.status === 'suspended') return fail(403, 'Compte suspendu.');
-    const cur = (await db.query<any>(`SELECT data FROM contenus WHERE collection = 'annonces' AND id = $1 AND owner_id = $2 AND deleted_at IS NULL`, [id, a.auth.uid]))[0];
-    if (!cur) return fail(404, 'Annonce introuvable.');
+    const cur = (await db.query<any>(`SELECT data, data_privee, owner_id, publie, statut FROM contenus WHERE collection = 'annonces' AND id = $1 AND deleted_at IS NULL`, [id]))[0];
+    const auteur = !!cur && cur.owner_id === a.auth.uid, agent = !!cur && (a.isAdmin || (await estContributeur(db, a.auth.uid)));
+    if (!auteur && !agent) return fail(404, 'Annonce introuvable.');
     const corps = (req.body || {}) as Record<string, unknown>;
     const data: Record<string, unknown> = { ...cur.data };
     // Un champ vidé par l'auteur doit vraiment disparaître ; le titre et le téléphone, eux, ne peuvent pas être vides
     for (const k of ['titre', 'description', 'ville', 'telephone']) if (typeof corps[k] === 'string' && ((corps[k] as string).trim() || k === 'description' || k === 'ville')) data[k] = (corps[k] as string).trim().slice(0, 4000);
     if (typeof corps.prix === 'number' && Number.isFinite(corps.prix) && corps.prix >= 0) data.prix = corps.prix;
     if (!str(data.titre) || !(data.titre as string).trim()) return fail(400, 'Un titre est obligatoire.');
+    const actuelle = cur.data.logement ?? cur.data.fiche, connus = cheminsDe(actuelle);
+    const recue = (f: unknown) => (agent ? completerFichePrivee(f, actuelle, cur.data_privee, auteur) : f);
     let privee: unknown = null, lat: number | null = null, lng: number | null = null;
     if (corps.fiche && typeof corps.fiche === 'object' && data.categorie_id !== 'logement') {
       if (!storage) return fail(503, 'Stockage indisponible.');
       if ((corps.fiche as any).categorie !== data.categorie_id) return fail(400, 'La fiche ne correspond pas à la catégorie.');
-      if (!(await photos360Permises(a, corps.fiche))) return reply.status(402).send({ error: MESSAGE_360, code: 'formule', avantage: 'photos_360' });
-      const r = await preparerAnnonceGenerique(storage, a.auth.uid, id, corps.fiche, data as any);
+      if (!agent && !(await photos360Permises(a, corps.fiche))) return reply.status(402).send({ error: MESSAGE_360, code: 'formule', avantage: 'photos_360' });
+      const r = await preparerAnnonceGenerique(storage, a.auth.uid, id, recue(corps.fiche), data as any, connus);
       if (!r.ok) return reply.status(400).send({ error: r.erreurs.join(' '), erreurs: r.erreurs, absents: r.absents });
       const anciens = new Set(cheminsDe(cur.data.fiche)), gardes = new Set(cheminsDe(r.fiche));
       await marquerAEffacer(db, id, [...anciens].filter(c => !gardes.has(c)), 'remplace');
@@ -364,8 +370,8 @@ export function registerContenus({ app, db, fail, acteur, notify, env }: Ctx, st
     } else if (corps.logement && typeof corps.logement === 'object') {
       if (data.categorie_id !== 'logement') return fail(400, 'Seules les annonces de logement ont une fiche.');
       if (!storage) return fail(503, 'Stockage indisponible.');
-      if (!(await photos360Permises(a, corps.logement))) return reply.status(402).send({ error: MESSAGE_360, code: 'formule', avantage: 'photos_360' });
-      const r = await preparerAnnonceLogement(storage, a.auth.uid, id, corps.logement, data as any);
+      if (!agent && !(await photos360Permises(a, corps.logement))) return reply.status(402).send({ error: MESSAGE_360, code: 'formule', avantage: 'photos_360' });
+      const r = await preparerAnnonceLogement(storage, a.auth.uid, id, recue(corps.logement), data as any, connus);
       if (!r.ok) return reply.status(400).send({ error: r.erreurs.join(' '), erreurs: r.erreurs, absents: r.absents });
       const anciens = new Set(cheminsDe(cur.data.logement)), gardes = new Set(cheminsDe(r.logement));
       await marquerAEffacer(db, id, [...anciens].filter(c => !gardes.has(c)), 'remplace');
@@ -373,13 +379,18 @@ export function registerContenus({ app, db, fail, acteur, notify, env }: Ctx, st
     } else if (cur.data.logement || cur.data.fiche) {
       const X = cur.data.logement ?? cur.data.fiche;
       lat = X.positionPublique?.lat ?? null; lng = X.positionPublique?.lng ?? null;
-      privee = (await db.query<any>(`SELECT data_privee FROM contenus WHERE collection = 'annonces' AND id = $1`, [id]))[0]?.data_privee ?? null;
+      privee = cur.data_privee ?? null;
     }
     delete data.motif_refus;
-    await db.query(`UPDATE contenus SET data = $3, data_privee = $4, lat = $5, lng = $6, publie = false, statut = 'en_attente', updated_at = clock_timestamp() WHERE collection = 'annonces' AND id = $1 AND owner_id = $2`,
-      [id, a.auth.uid, JSON.stringify(data), privee ? JSON.stringify(privee) : null, lat, lng]);
+    // Une annonce refusée ne reparaît que par la modération
+    const statut = agent && cur.statut !== 'refuse' ? cur.statut : 'en_attente';
+    await db.tx(async q => {
+      await q.query(`UPDATE contenus SET data = $2, data_privee = $3, lat = $4, lng = $5, publie = $6, statut = $7, updated_at = clock_timestamp() WHERE collection = 'annonces' AND id = $1 AND deleted_at IS NULL`,
+        [id, JSON.stringify(data), privee ? JSON.stringify(privee) : null, lat, lng, agent && cur.publie && statut === 'publie', statut]);
+      if (!auteur) await journaliser(q, a.auth.uid, 'annonce_modifiee', `annonces/${id}`, { champs: ['titre', 'description', 'prix', 'ville', 'telephone', 'fiche', 'logement'].filter(k => JSON.stringify(data[k]) !== JSON.stringify(cur.data[k])) });
+    });
     notify('contenus');
-    return { ...data, id, statut: 'en_attente' };
+    return { ...data, id, statut };
   });
 
   app.get('/v1/utilisateur/:collection', async (req) => {

@@ -2,6 +2,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useCallback, useEffect, useState } from 'react';
 import { chargerEspace, isPermanentApiError, type EspaceMarchand } from '@nkala/noyau';
+import { useRafraichir } from '../rafraichir';
 
 const cle = (id: string) => `nkala_espace_${id}`;
 export function useEspace(site?: string | null) {
@@ -24,5 +25,6 @@ export function useEspace(site?: string | null) {
     if (site) AsyncStorage.getItem(cle(site)).then(v => { if (v && !fini) setE(y => (y.espace ? y : { ...y, espace: JSON.parse(v), chargement: false })); }).catch(() => {}).finally(() => { if (!fini) charger(); });
     return () => { fini = true; };
   }, [site, charger]);
+  useRafraichir(charger);
   return { ...e, recharger: charger };
 }

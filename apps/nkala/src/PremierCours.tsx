@@ -28,7 +28,7 @@ export function AvantCours({ retour, children }: { retour: () => void; children:
   const connue = repondu ? ethnieMyene(profil.tribe) : undefined;
   const aReprendre = connue && !prefs.varianteChoisie ? varieteDeLEthnie(connue) : null;
   useEffect(() => { if (aReprendre) regler({ variante: aReprendre, varianteChoisie: true }); }, [aReprendre, regler]);
-  if (aReprendre) return <Ecran><Chargement /></Ecran>;
+  if (aReprendre) return <Ecran tirer={false}><Chargement /></Ecran>;
   if (profil && !repondu) return <Questions retour={retour} />;
   return prefs.varianteChoisie ? <>{children}</> : <VarieteInvite retour={retour} />;
 }
@@ -114,9 +114,9 @@ function Questions({ retour }: { retour: () => void }) {
     return (duClan.length ? duClan : l).slice(0, 60).map(v => v.name);
   }, [villages, myene, pere.clan]);
 
-  if (!pret) return <Ecran><Chargement /></Ecran>;
+  if (!pret) return <Ecran tirer={false}><Chargement /></Ecran>;
   if (accordParentRequis(profil)) return (
-    <Ecran><Entete titre="Avant ton premier cours" retour={retour} recherche={false} /><T v="corps">Un parent doit d'abord donner son accord : Moi, puis Compte et données, puis « Revoir mes accords ».</T></Ecran>
+    <Ecran tirer={false}><Entete titre="Avant ton premier cours" retour={retour} recherche={false} /><T v="corps">Un parent doit d'abord donner son accord : Moi, puis Compte et données, puis « Revoir mes accords ».</T></Ecran>
   );
 
   const valider = async () => {

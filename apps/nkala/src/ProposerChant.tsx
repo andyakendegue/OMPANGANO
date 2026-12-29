@@ -35,7 +35,7 @@ export function ProposerChant({ retour }: { retour: () => void }) {
   const [nomChanteur, setNomChanteur] = useState('');
   const [accordChanteur, setAccordChanteur] = useState(false);
 
-  if (!profil) return <Ecran><Entete titre="Les chants de notre enfance" retour={retour} /><EtatVide mascotte titre="Un compte est nécessaire" texte="Crée un compte pour partager un chant." /></Ecran>;
+  if (!profil) return <Ecran tirer={false}><Entete titre="Les chants de notre enfance" retour={retour} /><EtatVide mascotte titre="Un compte est nécessaire" texte="Crée un compte pour partager un chant." /></Ecran>;
   const voixOk = consentementDonne(profil) && voixAutorisee(profil);
 
   const commencer = async () => {
@@ -67,7 +67,7 @@ export function ProposerChant({ retour }: { retour: () => void }) {
   };
 
   if (envoi === 'envoye' || envoi === 'en_attente') return (
-    <Ecran contenu={{ alignItems: 'center' }}>
+    <Ecran tirer={false} contenu={{ alignItems: 'center' }}>
       <Entete titre="Les chants de notre enfance" retour={retour} />
       <Mascotte taille={110} humeur="content" />
       <T v="sousTitre" style={{ textAlign: 'center' }}>Akewa mpolo !</T>
@@ -78,7 +78,7 @@ export function ProposerChant({ retour }: { retour: () => void }) {
   );
 
   return (
-    <Ecran bas={100}>
+    <Ecran tirer={false} bas={100}>
       <Entete titre="Les chants de notre enfance" retour={retour} />
       <Carte accent={c.modules.ompangano}><View style={{ padding: 18, gap: 8 }}>
         <T v="carte">Une comptine, une berceuse, un chant de jeu ?</T>

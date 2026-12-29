@@ -10,6 +10,7 @@ import { mesCertificats, obtenirCertificat, urlApi, type CertificatOnenji, type 
 import { useAuth } from './AuthProvider';
 import { Bouton, Carte, Chargement, Ecran, Entete, EtatVide, Mascotte, T, useToast } from './kit';
 import { useTheme } from './Prefs';
+import { useRecharge } from './rafraichir';
 
 const dateFr = (iso?: string) => new Date(iso ?? Date.now()).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
 export const lienVerification = (numero: string) => `${urlApi()}/pub/certificats/${encodeURIComponent(numero)}?format=html`;
@@ -78,7 +79,7 @@ export function Certificat({ parcours, onFermer }: { parcours: Parcours; onFerme
 export function MesCertificats({ retour, ouvrir }: { retour: () => void; ouvrir: (parcoursId: string) => void }) {
   const { profil } = useAuth();
   const [liste, setListe] = useState<CertificatOnenji[] | null>(null);
-  useEffect(() => { if (profil) mesCertificats().then(setListe).catch(() => setListe([])); else setListe([]); }, [profil?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  useRecharge(() => (profil ? mesCertificats().then(setListe).catch(() => setListe([])) : setListe([])), [profil?.id]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <Ecran bas={40}>
       <Entete titre="Mes certificats" retour={retour} recherche={false} />

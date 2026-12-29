@@ -11,6 +11,7 @@ import { ThemeSombre, useTheme } from './Prefs';
 import { sombre } from './theme';
 import { VueLogement, type AnnonceVue } from './logement/DetailLogement';
 import { VueAnnonce, type AnnonceGeneriqueVue } from './annonces/DetailAnnonce';
+import { useRafraichir, useRecharge } from './rafraichir';
 
 export const Sombre = ({ children }: { children: React.ReactNode }) => <ThemeSombre><View style={{ gap: 14 }}>{children}</View></ThemeSombre>;
 
@@ -36,7 +37,7 @@ function Collection({ info, retour }: { info: InfoCollection; retour: () => void
   const [recherche, setRecherche] = useState('');
   const [voirChamps, setVoirChamps] = useState(false);
   const charger = useCallback(() => adminLignes(info.collection, page, recherche).then(setLignes).catch(e => toast((e as Error).message, 'erreur')), [info.collection, page, recherche, toast]);
-  useEffect(() => { charger(); }, [charger]);
+  useRecharge(charger, [charger]);
 
   const choisir = async () => {
     try {
@@ -110,7 +111,7 @@ export function ContenusAdmin() {
   const [ex, setEx] = useState<{ presents: number; disponibles: boolean } | null>(null);
   const [dialogueEx, confirmerEx] = useConfirmer();
   const charger = useCallback(() => { adminCollections().then(setListe).catch(e => toast((e as Error).message, 'erreur')); adminImports().then(setHistorique).catch(() => {}); adminExemples().then(setEx).catch(() => {}); }, [toast]);
-  useEffect(() => { charger(); }, [charger]);
+  useRecharge(charger, [charger]);
   if (sel) return <Collection info={liste?.find(x => x.collection === sel.collection) ?? sel} retour={() => { setSel(null); charger(); }} />;
   const modules = ['tous', ...new Set(SCHEMAS.map(s => s.module))];
   return (
@@ -150,6 +151,7 @@ export function SupervisionAdmin() {
   const [err, setErr] = useState<string | null>(null);
   const charger = useCallback(() => { setErr(null); adminSupervision().then(setS).catch(e => setErr((e as Error).message)); adminSeries(14).then(setSeries).catch(() => {}); }, []);
   useEffect(() => { charger(); const t = setInterval(charger, 60_000); return () => clearInterval(t); }, [charger]);
+  useRafraichir(charger);
   if (err) return <Sombre><EtatVide icone="alerte" titre="Supervision indisponible" texte={err} action="Réessayer" onAction={charger} /></Sombre>;
   if (!s) return <Sombre><Chargement /></Sombre>;
   const b = s.branchements ?? {};
@@ -190,7 +192,7 @@ export function InterrupteursAdmin() {
   const [q, setQ] = useState({ parJour: '', parMois: '', parConversation: '', questionsGratuitesSemaine: '' });
   const [pl, setPl] = useState({ recompensesParJour: '', parCreationJour: '' });
   const charger = useCallback(() => adminParametres().then(r => { setEff(r.effectif); setP(r.parametres); setQ({ parJour: String(r.parametres.ia_quotas?.parJour ?? ''), parMois: String(r.parametres.ia_quotas?.parMois ?? ''), parConversation: String(r.parametres.ia_quotas?.parConversation ?? ''), questionsGratuitesSemaine: String(r.parametres.ia_quotas?.questionsGratuitesSemaine ?? '') }); setPl({ recompensesParJour: String(r.parametres.pub_plafonds?.recompensesParJour ?? ''), parCreationJour: String(r.parametres.pub_plafonds?.parCreationJour ?? '') }); }).catch(e => toast((e as Error).message, 'erreur')), [toast]);
-  useEffect(() => { charger(); }, [charger]);
+  useRecharge(charger, [charger]);
   const basculer = async (cle: 'modules' | 'fonctions', id: string, v: boolean) => { try { await adminEcrireParametre(cle, { ...(p[cle] ?? {}), ...(eff?.[cle] ?? {}), [id]: v }); toast('Enregistré.', 'succes'); charger(); void chargerModules(); } catch (e) { toast((e as Error).message, 'erreur'); } };
   const nombres = (o: Record<string, string>) => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== '' && Number(v) >= 0).map(([k, v]) => [k, Number(v)]));
   if (!eff) return <Sombre><Chargement /></Sombre>;
@@ -252,7 +254,7 @@ export function ModerationHabitants() {
   const toast = useToast();
   const [liste, setListe] = useState<Record<string, any>[] | null>(null);
   const charger = useCallback(() => adminModeration().then(setListe).catch(e => toast((e as Error).message, 'erreur')), [toast]);
-  useEffect(() => { charger(); }, [charger]);
+  useRecharge(charger, [charger]);
   const [ouvert, setOuvert] = useState<string | null>(null);
   const [motif, setMotif] = useState('');
   const decider = async (x: Record<string, any>, d: 'publier' | 'refuser', plus?: { retirer?: boolean }) => { try { await adminDecider(x.collection, x.id, d, d === 'refuser' && motif.trim() ? motif.trim() : undefined, plus); setMotif(''); charger(); } catch (e) { toast((e as Error).message, 'erreur'); } };
@@ -310,7 +312,7 @@ export function DroitsAdmin() {
   const [contenu, setContenu] = useState('');
   const [liste, setListe] = useState<Record<string, any>[]>([]);
   const charger = useCallback(() => adminDroits(userId.trim() || undefined).then(setListe).catch(() => {}), [userId]);
-  useEffect(() => { charger(); }, [charger]);
+  useRecharge(charger, [charger]);
   return (
     <Sombre>
       <T v="petit">En attendant les achats intégrés des magasins, tu peux accorder un abonnement, un achat, un essai ou une location à un compte (par exemple un numéro : tel_241…).</T>
@@ -327,7 +329,7 @@ export function DroitsAdmin() {
 // ------------------------------------------------------------------ journal
 export function JournalAdmin() {
   const [l, setL] = useState<Awaited<ReturnType<typeof adminJournal>> | null>(null);
-  useEffect(() => { adminJournal().then(setL).catch(() => setL([])); }, []);
+  useRecharge(() => adminJournal().then(setL).catch(() => setL([])), []);
   return <Sombre>{!l ? <Chargement /> : l.length === 0 ? <EtatVide icone="fichier" titre="Journal vide" /> : l.map(x => <T key={x.id} v="petit">{new Date(x.at).toLocaleString('fr-FR')} · {x.par.slice(0, 14)} · {x.action}{x.cible ? ` · ${x.cible}` : ''}</T>)}</Sombre>;
 }
 
@@ -338,7 +340,7 @@ export function PaiementsAdmin() {
   const [statut, setStatut] = useState<string>('declare');
   const [liste, setListe] = useState<Awaited<ReturnType<typeof adminPaiements>> | null>(null);
   const charger = useCallback(() => adminPaiements(statut === 'tous' ? undefined : statut).then(setListe).catch(e => toast((e as Error).message, 'erreur')), [statut, toast]);
-  useEffect(() => { charger(); }, [charger]);
+  useRecharge(charger, [charger]);
   return (
     <Sombre>
       <T v="petit">Paiements Airtel Money et Moov Money. En mode manuel, vérifie sur le compte marchand que la transaction et le montant correspondent, puis valide : l'abonnement ou l'achat est accordé aussitôt.</T>
@@ -360,7 +362,7 @@ export function NkorounaAdmin() {
   const [d, setD] = useState<Awaited<ReturnType<typeof adminNkorouna>> | null>(null);
   const [uid, setUid] = useState(''), [montant, setMontant] = useState(''), [motif, setMotif] = useState('');
   const charger = useCallback(() => adminNkorouna().then(setD).catch(e => toast((e as Error).message, 'erreur')), [toast]);
-  useEffect(() => { charger(); }, [charger]);
+  useRecharge(charger, [charger]);
   const err = (e: unknown) => toast((e as Error).message, 'erreur');
   const ajuster = () => {
     const n = Number(montant);

@@ -150,3 +150,35 @@ test('API : supprimer une annonce avec fiche programme l\'effacement de ses méd
   const n = await db.query<any>(`SELECT count(*)::int AS n FROM medias_annonces_a_effacer WHERE annonce_id = $1 AND raison = 'supprime'`, [a.body.id]);
   assert.ok(n[0].n >= 1, 'médias marqués');
 });
+
+test('API : un contributeur ou un administrateur modifie l\'annonce d\'un autre, qui reste en ligne', async () => {
+  await call('PUT', '/v1/admin/parametres/annonces', ADMIN, { valeur: { gratuites_mois: 100 } });
+  const auteur = await user('ma1'), agent = await user('ma2'), passant = await user('ma3');
+  await call('POST', '/v1/admin/contributeurs', ADMIN, { userId: 'ma2' });
+  const f = voiture('ma1', { masquee: true });
+  Object.assign(f.medias[0], { capturedInApp: true, capturedLat: LBV.lat, capturedLng: LBV.lng });
+  const cree = await call('POST', '/v1/utilisateur/annonces', auteur, { ...base, fiche: f }), id = cree.body.id, url = `/v1/utilisateur/annonces/${id}`;
+  await call('POST', `/v1/admin/moderation/annonces/${id}`, ADMIN, { decision: 'publier' });
+  const vue = (await call('GET', `/pub/annonces/${id}`)).body;
+  assert.equal(vue.fiche.position, undefined); assert.ok(!JSON.stringify(vue).includes(String(LBV.lat)), 'vraie position jamais publique');
+  // Ce que l'application d'un agent renvoie : l'annonce publique, le repère approché, une photo de plus
+  const nouvelle = { id: 'photoagent1', type: 'photo', chemin: 'annonces/ma2/brouillonA1/n1.jpg', ordre: 1, octets: 1000 };
+  const envoi = { titre: 'Toyota RAV4, bien suivie', fiche: { ...vue.fiche, masquee: false, position: vue.fiche.positionPublique, medias: [...vue.fiche.medias, nouvelle] } };
+  assert.equal((await call('PUT', url, undefined, envoi)).status, 401);
+  assert.equal((await call('PUT', url, passant, envoi)).status, 404);
+  assert.equal((await call('PUT', url, agent, { fiche: { ...envoi.fiche, medias: [...vue.fiche.medias, { ...nouvelle, chemin: 'annonces/ma3/brouillonA1/vole.jpg' }] } })).status, 400, 'fichier d\'un tiers refusé');
+  const r = await call('PUT', url, agent, envoi);
+  assert.equal(r.status, 200, JSON.stringify(r.body)); assert.equal(r.body.statut, 'publie');
+  const apres = (await call('GET', `/pub/annonces/${id}`)).body;
+  assert.deepEqual([apres.titre, apres.auteur, apres.fiche.medias.length, apres.fiche.masquee], ['Toyota RAV4, bien suivie', 'ma1', 2, true], 'en ligne, même auteur, emplacement toujours masqué');
+  assert.ok(!JSON.stringify([r.body, apres]).includes(String(LBV.lat)));
+  const l = (await db.query<any>(`SELECT owner_id, data_privee FROM contenus WHERE collection = 'annonces' AND id = $1`, [id]))[0];
+  assert.equal(l.owner_id, 'ma1'); assert.deepEqual(l.data_privee.position, LBV); assert.deepEqual(l.data_privee.positionsMedias.photoauto1, LBV);
+  assert.deepEqual((await db.query<any>(`SELECT 1 FROM journal_admin WHERE action = 'annonce_modifiee' AND cible = $1`, [`annonces/${id}`])).length, 1);
+  // Un administrateur aussi ; l'auteur garde les photos de l'agent, et sa propre modification repasse en relecture
+  assert.equal((await call('PUT', url, ADMIN, { prix: 9_000_000 })).body.statut, 'publie');
+  const mien = (await call('GET', '/v1/utilisateur/annonces', auteur)).body.find((x: any) => x.id === id);
+  const parAuteur = await call('PUT', url, auteur, { fiche: { ...mien.fiche, position: mien.prive.position } });
+  assert.equal(parAuteur.status, 200, JSON.stringify(parAuteur.body)); assert.equal(parAuteur.body.statut, 'en_attente'); assert.equal(parAuteur.body.fiche.medias.length, 2);
+  assert.equal((await call('PUT', url, agent, { prix: 8_000_000 })).body.statut, 'en_attente', 'pas encore publiée : l\'agent ne court-circuite pas la relecture');
+});

@@ -10,6 +10,7 @@ import {
 import { useAuth } from './AuthProvider';
 import { catalogue } from './catalogue';
 import { couleursSombres as couleurs } from './theme';
+import { useRecharge } from './rafraichir';
 
 const avertir = (t: string, m: string) => (Platform.OS === 'web' ? (globalThis as any).alert?.(`${t}\n${m}`) : Alert.alert(t, m));
 const confirmer = (titre: string, msg: string, ok: () => void) => {
@@ -151,7 +152,7 @@ function Themes() {
   const [nom, setNom] = useState('');
   const [motsCles, setMotsCles] = useState('');
   const charger = useCallback(() => lireCollection<ThemeDefinition>('themes').then(setListe).catch(e => avertir('Thèmes indisponibles', (e as Error).message)), []);
-  useEffect(() => { charger(); }, [charger]);
+  useRecharge(charger, [charger]);
 
   const ajouter = async () => {
     const n = nom.trim(); if (!n) return;
@@ -202,7 +203,7 @@ function ClansVillages() {
     try { setClans(await lireCollection<ClanRegistry>('clans')); setVillages(await lireCollection<VillageRegistry>('villages')); }
     catch (e) { avertir('Registre indisponible', (e as Error).message); }
   }, []);
-  useEffect(() => { charger(); }, [charger]);
+  useRecharge(charger, [charger]);
 
   const ajouterClan = async () => {
     const n = nomClan.trim(); if (!n) return;

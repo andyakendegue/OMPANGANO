@@ -1,7 +1,7 @@
 /** Carte OpenStreetMap des annonces sur le web : même page dans une iframe. */
 import { createElement, useEffect, useMemo, useRef } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import { basBouton, BoutonPosition } from './BoutonPosition';
+import { basBouton, BoutonActualiser, BoutonPosition } from './BoutonPosition';
 import { htmlCarte, type ConfigCarte } from './leafletHtml';
 import { usePositionCarte } from './usePositionCarte';
 
@@ -31,6 +31,7 @@ export function CarteOSM({ hauteur = 380, onChoix, onPlace, onVide, onAgrandir, 
     <View style={cfg.plein ? { flex: 1 } : { height: hauteur }}>
       {carte}
       {onAgrandir && <Pressable accessibilityRole="button" accessibilityLabel="Agrandir la carte" onPress={onAgrandir} style={StyleSheet.absoluteFill} />}
+      {cfg.plein && cfg.placer === undefined && !cfg.couvertBas && <BoutonActualiser bas={basBouton(cfg)} />}
       <BoutonPosition bas={basBouton(cfg)} onPosition={p => cadre.current?.contentWindow?.postMessage(JSON.stringify({ source: 'nkala-app', t: 'centrer', p }), '*')} />
     </View>
   );

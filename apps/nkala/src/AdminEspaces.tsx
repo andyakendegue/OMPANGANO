@@ -7,6 +7,7 @@ import { Sombre } from './AdminNkala';
 import { PlanVue } from './espaces/PlanVue';
 import { useTheme } from './Prefs';
 import { useContenus } from './useContenu';
+import { useRafraichir } from './rafraichir';
 
 const STATUTS = { brouillon: 'Brouillon', relecture: 'À relire', publie: 'En ligne', refuse: 'Renvoyé' } as const;
 export function EspacesAdmin() {
@@ -17,6 +18,7 @@ export function EspacesAdmin() {
   const { res } = useContenus(['lieux']);
   const ko = useCallback((e: unknown) => toast((e as Error).message, 'erreur'), [toast]);
   const charger = useCallback(() => { adminEspaces().then(setListe).catch(ko); }, [ko]);
+  useRafraichir(charger);
   useEffect(charger, [charger]);
   const decider = (id: string, b: Parameters<typeof adminDeciderPlan>[1], ok: string) => adminDeciderPlan(id, b).then(() => { toast(ok, 'succes'); setOuvert(null); charger(); }).catch(e => { ko(e); charger(); });
   if (!liste) return <Sombre><Chargement /></Sombre>;

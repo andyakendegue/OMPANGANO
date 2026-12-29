@@ -58,10 +58,13 @@ const RE_FICHIER = /^[A-Za-z0-9._-]{1,120}$/;
 const RE_ID = /^[A-Za-z0-9_-]{6,64}$/;
 const ANNEE_MAX = () => new Date().getFullYear() + 1;
 
-/** Valide une liste de médias d'annonce (chemins dans annonces/{uid}/{brouillonId}/, types, tailles, limites). */
-export function validerMediasAnnonce(brut: unknown, uid: string, brouillonId: string, limites: Record<TypeMedia, number>, e: string[]): MediaAnnonce[] {
+/**
+ * Valide une liste de médias d'annonce (chemins dans annonces/{uid}/{brouillonId}/, types, tailles, limites).
+ * `connus` : fichiers déjà dans l'annonce qu'on modifie, même envoyés par quelqu'un d'autre (auteur ou agent).
+ */
+export function validerMediasAnnonce(brut: unknown, uid: string, brouillonId: string, limites: Record<TypeMedia, number>, e: string[], connus: readonly string[] = []): MediaAnnonce[] {
   const prefixe = brouillonId ? prefixeMediasAnnonce(uid, brouillonId) : '\0';
-  const cheminOk = (c: unknown) => typeof c === 'string' && c.length <= 300 && c.startsWith(prefixe) && RE_FICHIER.test(c.slice(prefixe.length));
+  const cheminOk = (c: unknown) => typeof c === 'string' && c.length <= 300 && (connus.includes(c) || (c.startsWith(prefixe) && RE_FICHIER.test(c.slice(prefixe.length))));
   const liste: unknown[] = Array.isArray(brut) ? brut : [];
   const total = limites.photo + limites.video + limites.pano360;
   if (liste.length > total) e.push('Trop de médias.');
@@ -117,7 +120,7 @@ function validerChamp(ch: ChampAnnonce, v: unknown, e: string[]): ValeurChamp | 
 type Resultat = { ok: true; fiche: FicheAnnonce } | { ok: false; erreurs: string[] };
 
 /** Vérifie une fiche d'annonce (hors logement) et renvoie une copie propre. Les champs inconnus de la catégorie sont ignorés. */
-export function validerFicheAnnonce(x: unknown, uid: string): Resultat {
+export function validerFicheAnnonce(x: unknown, uid: string, connus: readonly string[] = []): Resultat {
   const e: string[] = [];
   if (!x || typeof x !== 'object' || Array.isArray(x)) return { ok: false, erreurs: ['Fiche d\'annonce absente ou mal formée.'] };
   const o = x as Record<string, any>;
@@ -143,7 +146,7 @@ export function validerFicheAnnonce(x: unknown, uid: string): Resultat {
   if (!pos || !estNombre(pos.lat) || !estNombre(pos.lng) || Math.abs(pos.lat) > 90 || Math.abs(pos.lng) > 180) e.push('Position invalide ou absente.');
   else position = { lat: pos.lat, lng: pos.lng };
 
-  const medias = validerMediasAnnonce(o.medias, uid, brouillonId, cat.medias, e);
+  const medias = validerMediasAnnonce(o.medias, uid, brouillonId, cat.medias, e, connus);
   if (!cat.photoFacultative && !medias.some(m => m.type === 'photo')) e.push('Au moins une photo est obligatoire.');
 
   // Un numéro WhatsApp trop court était retiré sans rien dire : l'auteur est maintenant prévenu

@@ -16,6 +16,7 @@ import { pointsAnnonces } from '../annonces/categoriesAnnonces';
 import { ChoixAffichage, RAYONS_KM, useAffichage } from '../annonces/ListeAnnonces';
 import { LigneTrajet } from '../annonces/LigneTrajet';
 import { useTrajet } from '../annonces/useTrajet';
+import { useRafraichir } from '../rafraichir';
 
 type Annonce = AnnonceVue & { id: string; cree?: string };
 const CLE_FILTRES = 'nkala_filtres_logement';
@@ -78,6 +79,7 @@ export function ListeLogements({ onOuvrir, onPublier, onAlertes, onMesAnnonces }
     // La position n'est jamais gardée sur l'appareil avec les filtres
     const { lat: _a, lng: _b, rayon_km: _c, ...garde } = f; AsyncStorage.setItem(CLE_FILTRES, JSON.stringify(garde)).catch(() => {});
   }, [f]);
+  useRafraichir(() => chargerLogements(f).then(l => { setListe(l as Annonce[]); setErr(false); }).catch(() => {}));
   const autourDeMoi = async (rayon?: number) => {
     setLocalise(true);
     const p = await positionActuelle();

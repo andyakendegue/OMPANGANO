@@ -75,7 +75,7 @@
   "overrides": {
     "@grpc/grpc-js": "^1.14.7",
     "postcss": "^8.5.33",
-    "node-forge": "^1.4.4",
+    "node-forge": "^1.4.7",
     "decode-uri-component": "$decode-uri-component",
     "minimatch@^9": "^11.0.10",
     "minimatch@^10": "^11.0.10",

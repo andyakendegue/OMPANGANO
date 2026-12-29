@@ -8,7 +8,7 @@ import type { WebView as WebViewT } from 'react-native-webview';
 import Constants from 'expo-constants';
 import { moduleRnPresent } from '../natif';
 import { T } from '../kit';
-import { basBouton, BoutonPosition } from './BoutonPosition';
+import { basBouton, BoutonActualiser, BoutonPosition } from './BoutonPosition';
 import { htmlCarte, type ConfigCarte } from './leafletHtml';
 import { usePositionCarte } from './usePositionCarte';
 
@@ -44,6 +44,7 @@ export function CarteOSM({ hauteur = 380, onChoix, onPlace, onVide, onAgrandir, 
         style={{ flex: 1 }} nestedScrollEnabled
         onMessage={e => { try { const m = JSON.parse(e.nativeEvent.data); if (m.t === 'choix') onChoix?.(m.id); else if (m.t === 'vide') onVide?.(); else if (m.t === 'place') onPlace?.({ lat: m.lat, lng: m.lng }); } catch { /* étranger */ } }} />
       {onAgrandir && <Pressable accessibilityRole="button" accessibilityLabel="Agrandir la carte" onPress={onAgrandir} style={StyleSheet.absoluteFill} />}
+      {cfg.plein && cfg.placer === undefined && !cfg.couvertBas && <BoutonActualiser bas={basBouton(cfg)} />}
       <BoutonPosition bas={basBouton(cfg)} onPosition={p => vue.current?.injectJavaScript(`window.nkalaCarte&&window.nkalaCarte.centrer(${JSON.stringify(p)});true;`)} />
     </View>
   );

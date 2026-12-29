@@ -6,7 +6,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useEffect, useRef, useState } from 'react';
 import { Pressable, View } from 'react-native';
-import { enListe, lieuProche, lieuxRessemblants, mesContenus, peutAjouterLieu, villeProche, prefixeMediasAnnonce, publierContenu, supprimerContenu, validerPropositionLieu, type Ligne } from '@nkala/noyau';
+import { chargerContenu, enListe, lieuProche, lieuxRessemblants, mesContenus, peutAjouterLieu, villeProche, prefixeMediasAnnonce, publierContenu, supprimerContenu, validerPropositionLieu, type Ligne } from '@nkala/noyau';
 import { useAuth } from './AuthProvider';
 import { ChoixMetiers } from './ChoixMetiers';
 import { ChoixPosition } from './annonces/ChoixPosition';
@@ -104,9 +104,9 @@ export function ProposerLieu({ retour, corriger, type, cat, site, onPublie }: { 
   }, [pret]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const titre = corriger ? 'Corriger cette fiche' : 'Ajouter un lieu';
-  if (!uid) return <Ecran><Entete titre={titre} retour={retour} /><EtatVide icone="verrou" titre="Un compte est nécessaire" texte="Connectez-vous pour ajouter un commerce ou un lieu." /></Ecran>;
-  if (!peutAjouterLieu(profil)) return <Ecran><Entete titre={titre} retour={retour} /><EtatVide icone="verrou" titre="Réservé aux contributeurs" texte="Les lieux sont ajoutés par les contributeurs choisis par l'équipe." /></Ecran>;
-  if (!b || chargement) return <Ecran><Entete titre={titre} retour={retour} /><Chargement /></Ecran>;
+  if (!uid) return <Ecran tirer={false}><Entete titre={titre} retour={retour} /><EtatVide icone="verrou" titre="Un compte est nécessaire" texte="Connectez-vous pour ajouter un commerce ou un lieu." /></Ecran>;
+  if (!peutAjouterLieu(profil)) return <Ecran tirer={false}><Entete titre={titre} retour={retour} /><EtatVide icone="verrou" titre="Réservé aux contributeurs" texte="Les lieux sont ajoutés par les contributeurs choisis par l'équipe." /></Ecran>;
+  if (!b || chargement) return <Ecran tirer={false}><Entete titre={titre} retour={retour} /><Chargement /></Ecran>;
   const set = (p: Partial<Brouillon>) => { setB(x => (x ? { ...x, ...p } : x)); setErreurs(e => (e.length ? [] : e)); };
   const cats = familles(res.categories_lieux ?? [], !!demo.types_commerces), types = res.types_commerces ?? [];
   const marche = lieux.find(l => l.id === b.siteId);
@@ -146,6 +146,8 @@ export function ProposerLieu({ retour, corriger, type, cat, site, onPublie }: { 
       if (perdues) toast('Fiche enregistrée, mais des photos ne sont pas arrivées. Ajoutez-les depuis la fiche.', 'erreur');
       if (manque) toast('Fiche enregistrée, mais le justificatif n\'est pas arrivé. Ajoutez-le depuis la fiche.', 'erreur');
       else if (!perdues) toast(corriger ? 'Fiche corrigée, merci.' : 'Lieu ajouté à l\'annuaire, merci.', 'succes');
+      // Annuaire et carte à jour avant de quitter l'écran, quel que soit l'onglet d'où l'on vient
+      await Promise.all(['lieux', 'types_commerces'].map(k => chargerContenu(k, true)));
       if (r.lieu_id) onPublie(r.lieu_id); else retour();
     } catch (e) {
       if (b.photo) set({ photo: { ...b.photo, envoyee: false } });
@@ -154,7 +156,7 @@ export function ProposerLieu({ retour, corriger, type, cat, site, onPublie }: { 
   };
 
   return (
-    <Ecran bas={40}>
+    <Ecran tirer={false} bas={40}>
       <Entete titre={titre} sous="En ligne dès l'envoi" retour={retour} />
       <ChoixMetiers b={b} set={set} types={types} cats={cats} />
       <Champ label="Nom *" valeur={b.nom} onChange={t => set({ nom: t })} placeholder="Nom du commerce ou du lieu" auto="words" maxLength={120} />

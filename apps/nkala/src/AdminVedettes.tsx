@@ -6,6 +6,7 @@ import { Bouton, Carte, Champ, Chargement, Pastille, Puce, Rangee, SectionTitre,
 import { Sombre } from './AdminNkala';
 import { useTheme } from './Prefs';
 import { useContenus } from './useContenu';
+import { useRafraichir } from './rafraichir';
 
 const chiffres = (t: string) => t.replace(/\D/g, '');
 const ETATS: Record<Vedette['statut'], string> = { a_payer: 'À payer', verification: 'Paiement à valider', a_venir: 'À venir', en_cours: 'En ligne', terminee: 'Terminée', annulee: 'Annulée', expiree: 'Expirée' };
@@ -25,6 +26,7 @@ export function VedettesAdmin() {
   const [f, setF] = useState({ place: 1, debut: jourGabon(), fin: plusJours(jourGabon(), 6) });
   const ko = useCallback((e: unknown) => toast((e as Error).message, 'erreur'), [toast]);
   const charger = useCallback(() => { adminVedettes().then(setListe).catch(ko); }, [ko]);
+  useRafraichir(charger);
   useEffect(() => { charger(); adminParametres().then(p => { const r = { ...VEDETTES_FERMEES, ...(p.parametres.vedettes ?? {}) } as ReglageVedettes; setOuvert(r.ouvert); setS(versSaisie(r)); }).catch(ko); }, [charger, ko]);
   if (!s) return <Sombre><Chargement /></Sombre>;
   const enregistrer = (ouvrir: boolean) => adminEcrireParametre('vedettes', {

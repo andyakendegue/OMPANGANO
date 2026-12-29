@@ -19,6 +19,7 @@ import { useProgres } from './Progres';
 import { useSurchargeModule } from './Mesure';
 import { usePartie } from './Usage';
 import type { PartieUsage } from '@nkala/noyau';
+import { useRecharge } from './rafraichir';
 
 type E = { t: 'accueil' } | { t: 'collecte' } | { t: 'valider' } | { t: 'classement' } | { t: 'rangs' } | { t: 'defis' } | { t: 'ezango' } | { t: 'mes' } | { t: 'chant' } | { t: 'lieu' };
 type Pile = ReturnType<typeof usePile<E>>;
@@ -61,7 +62,7 @@ function Accueil({ pile, retour }: { pile: Pile; retour: () => void }) {
   const { profil } = useAuth();
   const { xp, rang } = useProgres();
   const [defis, setDefis] = useState<Awaited<ReturnType<typeof chargerDefis>> | null>(null);
-  useEffect(() => { chargerDefis().then(d => setDefis(defisEnCours(d))).catch(() => setDefis([])); }, []);
+  useRecharge(() => chargerDefis().then(d => setDefis(defisEnCours(d))).catch(() => setDefis([])), []);
   const valide = profil?.role === 'validator' || profil?.role === 'admin';
   return (
     <Ecran bas={100}>
@@ -100,7 +101,7 @@ function Podium({ pile }: { pile: Pile }) {
   const { profil } = useAuth();
   const [l, setL] = useState<LigneClassement[] | null>(null);
   const [err, setErr] = useState(false);
-  useEffect(() => { chargerClassement().then(x => setL([...x].sort((a, b) => b.xp - a.xp))).catch(() => setErr(true)); }, []);
+  useRecharge(() => chargerClassement().then(x => { setL([...x].sort((a, b) => b.xp - a.xp)); setErr(false); }).catch(() => setErr(true)), []);
   const top = l?.slice(0, 3) ?? [], moi = l?.findIndex(x => x.id === profil?.id) ?? -1;
   return (
     <Ecran bas={100}>
@@ -122,7 +123,7 @@ function Rangs({ pile }: { pile: Pile }) {
   const { xp, rang } = useProgres();
   const [badges, setBadges] = useState<Awaited<ReturnType<typeof chargerBadges>> | null>(null);
   const { profil } = useAuth();
-  useEffect(() => { chargerBadges().then(setBadges).catch(() => setBadges([])); }, []);
+  useRecharge(() => chargerBadges().then(setBadges).catch(() => setBadges([])), []);
   const mes = new Set((profil?.badges ?? []).map((b: unknown) => (typeof b === 'string' ? b : (b as { id: string }).id)));
   return (
     <Ecran bas={100}>
@@ -139,7 +140,7 @@ function Rangs({ pile }: { pile: Pile }) {
 function Defis({ pile }: { pile: Pile }) {
   const { profil } = useAuth();
   const [d, setD] = useState<Awaited<ReturnType<typeof chargerDefis>> | null>(null);
-  useEffect(() => { chargerDefis().then(x => setD(defisEnCours(x))).catch(() => setD([])); }, []);
+  useRecharge(() => chargerDefis().then(x => setD(defisEnCours(x))).catch(() => setD([])), []);
   return (
     <Ecran bas={100}>
       <Entete titre="Défis" retour={pile.retour} />

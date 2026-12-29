@@ -211,9 +211,10 @@ type Resultat = { ok: true; fiche: FicheLogement } | { ok: false; erreurs: strin
 
 /**
  * Vérifie une fiche reçue (du client ou d'un brouillon) et renvoie une copie propre : clés inconnues ignorées,
- * textes tronqués, nombres bornés. `uid` : les médias doivent être dans annonces/{uid}/{brouillonId}/.
+ * textes tronqués, nombres bornés. `uid` : les médias doivent être dans annonces/{uid}/{brouillonId}/, ou déjà dans l'annonce
+ * qu'on modifie (`connus`).
  */
-export function validerFicheLogement(x: unknown, uid: string): Resultat {
+export function validerFicheLogement(x: unknown, uid: string, connus: readonly string[] = []): Resultat {
   const e: string[] = [];
   if (!x || typeof x !== 'object' || Array.isArray(x)) return { ok: false, erreurs: ['Fiche logement absente ou mal formée.'] };
   const o = x as Record<string, any>;
@@ -289,7 +290,7 @@ export function validerFicheLogement(x: unknown, uid: string): Resultat {
 
   // Médias
   const prefixe = brouillonId ? prefixeMediasAnnonce(uid, brouillonId) : '\0';
-  const cheminOk = (c: unknown) => typeof c === 'string' && c.length <= 300 && c.startsWith(prefixe) && RE_FICHIER.test(c.slice(prefixe.length));
+  const cheminOk = (c: unknown) => typeof c === 'string' && c.length <= 300 && (connus.includes(c) || (c.startsWith(prefixe) && RE_FICHIER.test(c.slice(prefixe.length))));
   const brut: unknown[] = Array.isArray(o.medias) ? o.medias : [];
   const medias: MediaAnnonce[] = [];
   const compte: Record<TypeMedia, number> = { photo: 0, video: 0, pano360: 0 };

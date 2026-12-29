@@ -114,8 +114,8 @@ export function PublierLogement({ retour, aModifier }: { retour: () => void; aMo
   const setCond = (p: Partial<ConditionsLogement>) => maj(x => ({ ...x, fiche: { ...x.fiche, conditions: { ...x.fiche.conditions, ...p } } }));
   const aller = (e: number) => { maj(x => ({ ...x, etape: Math.max(0, Math.min(ETAPES.length - 1, e)) }), true); setErreurs([]); };
 
-  if (!profil || !uid) return <Ecran><Entete titre="Publier un logement" retour={retour} /><EtatVide icone="verrou" titre="Un compte est nécessaire" texte="Connectez-vous pour publier. Votre brouillon est gardé sur ce téléphone." /></Ecran>;
-  if (!b) return <Ecran><Entete titre="Publier un logement" retour={retour} /></Ecran>;
+  if (!profil || !uid) return <Ecran tirer={false}><Entete titre="Publier un logement" retour={retour} /><EtatVide icone="verrou" titre="Un compte est nécessaire" texte="Connectez-vous pour publier. Votre brouillon est gardé sur ce téléphone." /></Ecran>;
+  if (!b) return <Ecran tirer={false}><Entete titre="Publier un logement" retour={retour} /></Ecran>;
 
   const f = b.fiche, p = f.pieces ?? {}, co = f.conditions ?? {};
   const prix = entier(b.base.prix) ?? 0;
@@ -138,7 +138,7 @@ export function PublierLogement({ retour, aModifier }: { retour: () => void; aMo
 
   const envoyer = async () => {
     const fiche = ficheDe(b);
-    const v = validerFicheLogement(fiche, uid);
+    const v = validerFicheLogement(fiche, uid, b.connus);
     const manque: string[] = [];
     if (!b.base.titre.trim()) manque.push('Titre : obligatoire.');
     if (!prix) manque.push('Prix ou loyer : obligatoire.');
@@ -154,9 +154,9 @@ export function PublierLogement({ retour, aModifier }: { retour: () => void; aMo
         return;
       }
       const base = { titre: b.base.titre.trim(), description: b.base.description.trim(), prix, ville: b.base.ville.trim(), telephone: b.base.telephone.trim() };
-      if (b.annonceId) await modifierLogement(b.annonceId, base, fiche); else await publierLogement(base, fiche);
+      const recu = b.annonceId ? await modifierLogement(b.annonceId, base, fiche) : await publierLogement(base, fiche);
       oublier(); await effacerBrouillon(b);
-      toast(b.annonceId ? 'Modification envoyée : l\'annonce sera de nouveau visible après relecture.' : 'Annonce envoyée : elle sera visible après relecture.', 'succes');
+      toast(b.annonceId && recu.statut === 'publie' ? 'Annonce mise à jour : elle est en ligne.' : b.annonceId ? 'Modification envoyée : l\'annonce sera de nouveau visible après relecture.' : 'Annonce envoyée : elle sera visible après relecture.', 'succes');
       retour();
     } catch (e) {
       const corps = (e as { corps?: { code?: string; erreurs?: string[]; absents?: string[]; quota?: QuotaAnnonces } }).corps;
@@ -171,7 +171,7 @@ export function PublierLogement({ retour, aModifier }: { retour: () => void; aMo
 
   const e = b.etape;
   return (
-    <Ecran bas={40}>
+    <Ecran tirer={false} bas={40}>
       <Entete titre={b.annonceId ? 'Modifier le logement' : 'Publier un logement'} sous={`Étape ${e + 1} / ${ETAPES.length} · ${ETAPES[e]}`} retour={retour} />
       <Barre valeur={(e + 1) / ETAPES.length} />
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -250,7 +250,8 @@ export function PublierLogement({ retour, aModifier }: { retour: () => void; aMo
         <Champ label="Ville" valeur={b.base.ville} onChange={t => setBase({ ville: t })} placeholder="Libreville, Port-Gentil…" auto="words" />
         <Champ label="Quartier" valeur={f.quartier ?? ''} onChange={t => setFiche({ quartier: t })} placeholder="Ex. Batterie IV" auto="words" maxLength={120} />
         <Champ label="Repère" valeur={f.repere ?? ''} onChange={t => setFiche({ repere: t })} placeholder="Ex. derrière la pharmacie X, portail bleu" auto="sentences" maxLength={300} />
-        <Puce label="Masquer l'emplacement exact" icone="eye-off-outline" actif={!!f.masquee} onPress={() => setFiche({ masquee: !f.masquee })} />
+        {b.approche ? <T v="petit">L'auteur a masqué l'emplacement exact : le repère est approché. Laissez-le en place pour garder le vrai emplacement ; déplacez-le seulement s'il est faux.</T>
+          : <Puce label="Masquer l'emplacement exact" icone="eye-off-outline" actif={!!f.masquee} onPress={() => setFiche({ masquee: !f.masquee })} />}
         <T v="petit">{f.masquee ? 'Le public verra une zone approximative (à 300 m près). La position exacte reste visible des modérateurs seulement.' : 'La position exacte sera visible du public.'}</T>
       </>}
 
@@ -274,7 +275,7 @@ export function PublierLogement({ retour, aModifier }: { retour: () => void; aMo
         {e > 0 && <Bouton label="Retour" variante="fantome" icone="retour" onPress={() => aller(e - 1)} style={{ flex: 1 }} />}
         {e < ETAPES.length - 1
           ? <Bouton label="Suivant" onPress={() => aller(e + 1)} desactive={e === 0 && (!f.typeBien || !b.base.titre.trim())} style={{ flex: 1 }} />
-          : <Bouton label="Envoyer pour relecture" icone="envoyer" charge={occupe} desactive={f.consentementOccupants !== true} onPress={envoyer} style={{ flex: 1 }} />}
+          : <Bouton label={b.agent ? 'Enregistrer' : 'Envoyer pour relecture'} icone="envoyer" charge={occupe} desactive={f.consentementOccupants !== true} onPress={envoyer} style={{ flex: 1 }} />}
       </View>
       {e === 0 && (!f.typeBien || !b.base.titre.trim()) && <T v="petit">Choisissez le type de bien et donnez un titre pour continuer.</T>}
       <Rangee>{ETAPES.map((l, i) => <Puce key={l} label={`${i + 1}. ${l}`} actif={i === e} onPress={() => aller(i)} />)}</Rangee>

@@ -43,7 +43,7 @@ export function Cadre({ titre, niveau, avancement, onQuitter, reste, children }:
   const { c } = useTheme();
   const aide = useContext(AideCtx);
   return (
-    <Ecran bas={30}>
+    <Ecran tirer={false} bas={30}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
         <Pressable accessibilityRole="button" accessibilityLabel="Quitter la partie" hitSlop={10} onPress={onQuitter}><Ic nom="fermer" taille={26} /></Pressable>
         <View style={{ flex: 1 }}><Barre valeur={avancement} couleur={c.modules.azeva} /></View>
@@ -63,7 +63,7 @@ export const Retour = ({ ok, texte, onSuite, libelle = 'Suivant' }: { ok: boolea
 
 /** Écran affiché quand la manche servie ne contient pas de quoi jouer (contenu non importé ou non publié sur le serveur). */
 export function SansContenu({ titre, onQuitter, texte }: { titre: string; onQuitter: () => void; texte?: string }) {
-  return <Ecran><Entete titre={titre} retour={onQuitter} /><EtatVide mascotte titre="Ce jeu attend son contenu" texte={texte ?? 'Le serveur n\'a pas encore de contenu publié pour ce jeu à ce niveau. Reviens bientôt.'} /></Ecran>;
+  return <Ecran tirer={false}><Entete titre={titre} retour={onQuitter} /><EtatVide mascotte titre="Ce jeu attend son contenu" texte={texte ?? 'Le serveur n\'a pas encore de contenu publié pour ce jeu à ce niveau. Reviens bientôt.'} /></Ecran>;
 }
 
 /** Bouton de réponse à choix, avec les couleurs de correction. */

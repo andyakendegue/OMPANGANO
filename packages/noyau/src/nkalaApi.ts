@@ -148,7 +148,7 @@ export function chargerLogements(f: FiltresLogement = {}) {
   }
   return api<Record<string, any>[]>('GET', `/pub/annonces?${q}`);
 }
-export const chargerAnnonce = (id: string) => api<Record<string, any>>('GET', `/pub/annonces/${encodeURIComponent(id)}`);
+export const chargerAnnonce = (id: string) => api<Record<string, any>>('GET', `/pub/annonces/${encodeURIComponent(id)}?t=${Date.now()}`);
 // ------------------------------------------------------------------ annonces de tous types (auto, équipement, emploi, services…)
 export interface BaseAnnonceEnvoi { titre: string; description?: string; prix?: number; ville?: string; telephone: string; categorie_id: string }
 export const publierAnnonceFiche = (base: BaseAnnonceEnvoi, fiche: unknown) => api<Record<string, any>>('POST', '/v1/utilisateur/annonces', { ...base, fiche });
@@ -494,3 +494,7 @@ export const adminDeciderJustificatif = (id: string, b: { action: 'controler' | 
 export interface PlanAdmin { site_id: string; nom: string; ville: string | null; statut: import('./espaces').StatutPlan; revision: number; version: number; en_ligne: boolean; modifie_le: string; publie_le: string | null }
 export const adminEspaces = () => api<PlanAdmin[]>('GET', '/v1/admin/espaces');
 export const adminDeciderPlan = (site: string, b: { action: 'publier' | 'refuser' | 'retirer'; revision?: number; motif?: string }) => api<{ ok: true }>('POST', `/v1/admin/espaces/${encodeURIComponent(site)}/decision`, b);
+
+// ------------------------------------------------------------------ page d'accueil (29 déc. 2026)
+/** Mises en avant du jour ; sans réseau, la dernière version reçue. */
+export const chargerAccueil = () => avecCache('accueil', () => api<import('./accueil').Accueil>('GET', `/pub/accueil?t=${Date.now()}`));

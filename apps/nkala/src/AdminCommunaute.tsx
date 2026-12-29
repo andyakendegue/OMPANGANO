@@ -7,6 +7,7 @@ import {
 import { Utilisateurs } from './Admin';
 import { NiveauxXp } from './AdminFraude';
 import { couleursSombres as couleurs } from './theme';
+import { useRecharge } from './rafraichir';
 
 const avertir = (t: string, m: string) => (Platform.OS === 'web' ? (globalThis as any).alert?.(`${t}\n${m}`) : Alert.alert(t, m));
 const confirmer = (titre: string, msg: string, ok: () => void) => {
@@ -48,7 +49,7 @@ function Defis() {
     try { setListe(await chargerDefis()); setBadges(await chargerBadges()); }
     catch (e) { avertir('Défis indisponibles', (e as Error).message); }
   }, []);
-  useEffect(() => { charger(); }, [charger]);
+  useRecharge(charger, [charger]);
 
   const sauver = async (d: WeeklyChallenge) => {
     try { await enregistrerDefi(d); setEdition(null); charger(); }
@@ -147,7 +148,7 @@ function Badges() {
   const [liste, setListe] = useState<Badge[] | null>(null);
   const [edition, setEdition] = useState<Badge | 'nouveau' | null>(null);
   const charger = useCallback(() => chargerBadges().then(setListe).catch(e => avertir('Badges indisponibles', (e as Error).message)), []);
-  useEffect(() => { charger(); }, [charger]);
+  useRecharge(charger, [charger]);
 
   const sauver = async (b: Badge) => {
     try { await enregistrerBadge(b); setEdition(null); charger(); }

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { chargerContenu, type Ligne } from '@nkala/noyau';
+import { chargerContenu, ecouterContenus, type Ligne } from '@nkala/noyau';
 
 /** Charge une collection de contenus (serveur, copie locale ou démonstration). `demo` est vrai tant que le serveur n'a rien publié. */
 export function useContenu<T extends Ligne = Ligne>(collection: string) {
@@ -10,6 +10,7 @@ export function useContenu<T extends Ligne = Ligne>(collection: string) {
     catch { setEtat(e => ({ ...e, chargement: false, erreur: true })); }
   }, [collection]);
   useEffect(() => { charger(); }, [charger]);
+  useEffect(() => ecouterContenus((c, r) => { if (c === collection) setEtat({ lignes: r.lignes, demo: r.demo, chargement: false, erreur: false }); }), [collection]);
   return { ...etat, recharger: () => charger(true) };
 }
 
@@ -27,5 +28,7 @@ export function useContenus(collections: string[]) {
     Promise.all(collections.map(c => chargerContenu(c).then(r => [c, r.lignes, r.demo] as const))).then(r => { if (!annule) { setRes(Object.fromEntries(r.map(x => [x[0], x[1]]))); setDemo(Object.fromEntries(r.map(x => [x[0], x[2]]))); setChargement(false); } });
     return () => { annule = true; };
   }, [cle]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Contenu changé (lieu ajouté depuis un autre onglet, par un autre agent, ou écran tiré vers le bas) : la liste et la carte suivent
+  useEffect(() => ecouterContenus((c, r) => { if (cle.split(',').includes(c)) { setRes(x => ({ ...x, [c]: r.lignes })); setDemo(x => ({ ...x, [c]: r.demo })); } }), [cle]);
   return { res, demo, chargement, relire };
 }

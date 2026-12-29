@@ -6,11 +6,12 @@ import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import NetInfo from '@react-native-community/netinfo';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, Animated, Easing, Image, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type StyleProp, type TextProps, type TextStyle, type ViewStyle, type KeyboardTypeOptions } from 'react-native';
+import { ActivityIndicator, Animated, Easing, Image, Modal, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View, type StyleProp, type TextProps, type TextStyle, type ViewStyle, type KeyboardTypeOptions } from 'react-native';
 import { usePathname, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Ellipse, Path, Rect } from 'react-native-svg';
 import { usePrefs, useTheme } from './Prefs';
+import { rafraichirTout } from './rafraichir';
 import { degrades, marque, ombres, polices, rayons, texte as styles } from './theme';
 import { FAMILLES_API, FAMILLES_GRAPHIE, LETTRES_MYENE, SIGNES_LECTURE, insererSon, normaliserSaisieMyene, type FamilleSons } from '@nkala/noyau';
 import { VieilOrungu } from './KakIgonjo';
@@ -60,16 +61,42 @@ export function T({ v = 'corps', couleur, fort, children, style, ...rest }: Text
 const DefilementCtx = createContext<{ bloquer: (b: boolean) => void }>({ bloquer() {} });
 export const useBloquerDefilement = () => useContext(DefilementCtx).bloquer;
 
-export function Ecran({ children, defile = true, bas = 0, halo = true, style, contenu, onRafraichir, rafraichit }: {
-  children: React.ReactNode; defile?: boolean; bas?: number; halo?: boolean; style?: StyleProp<ViewStyle>; contenu?: StyleProp<ViewStyle>; onRafraichir?: () => void; rafraichit?: boolean;
+const SEUIL_TIRER = 64;
+/** Tirer vers le bas pour actualiser. Sur le web, où ce contrôle n'existe pas, le geste au doigt est suivi ici. */
+export function useTirer(actif = true) {
+  const { c } = useTheme();
+  const toast = useToast();
+  const ins = useSafeAreaInsets();
+  const [charge, setCharge] = useState(false), [tire, setTire] = useState(0);
+  const haut = useRef(0), depart = useRef<number | null>(null);
+  const lancer = async () => { setCharge(true); const ok = await rafraichirTout(); setCharge(false); if (!ok) toast('Pas de réseau : la dernière version connue reste affichée.', 'erreur'); };
+  if (!actif) return { props: {}, tete: null };
+  if (Platform.OS !== 'web') return { props: { refreshControl: <RefreshControl refreshing={charge} onRefresh={lancer} progressViewOffset={ins.top} tintColor={c.accent} colors={[c.accent]} progressBackgroundColor={c.fond2} /> }, tete: null };
+  const y = (e: { nativeEvent: { touches: ArrayLike<{ pageY: number }> } }) => (e.nativeEvent.touches.length === 1 ? e.nativeEvent.touches[0].pageY : null);
+  return {
+    props: {
+      scrollEventThrottle: 32, onScroll: (e: { nativeEvent: { contentOffset: { y: number } } }) => { haut.current = e.nativeEvent.contentOffset.y; },
+      onTouchStart: (e: any) => { depart.current = haut.current <= 0 && !charge ? y(e) : null; },
+      onTouchMove: (e: any) => { const p = y(e); if (depart.current === null || p === null) return; if (haut.current > 0) { depart.current = null; setTire(0); return; } setTire(Math.max(0, Math.min(90, (p - depart.current) / 2))); },
+      onTouchEnd: () => { depart.current = null; if (tire >= SEUIL_TIRER) void lancer(); setTire(0); },
+      onTouchCancel: () => { depart.current = null; setTire(0); },
+    },
+    tete: charge || tire > 0 ? <View accessibilityLabel="Actualisation" accessibilityLiveRegion="polite" style={{ height: charge ? 44 : tire, alignItems: 'center', justifyContent: 'center', overflow: 'hidden', opacity: charge ? 1 : Math.min(1, tire / SEUIL_TIRER) }}>
+      {charge ? <ActivityIndicator color={c.accent} /> : <Ic nom="fleche_bas" taille={22} couleur={c.accent} style={{ transform: [{ rotate: tire >= SEUIL_TIRER ? '180deg' : '0deg' }] }} />}</View> : null,
+  };
+}
+
+export function Ecran({ children, defile = true, bas = 0, halo = true, style, contenu, tirer = true }: {
+  children: React.ReactNode; defile?: boolean; bas?: number; halo?: boolean; style?: StyleProp<ViewStyle>; contenu?: StyleProp<ViewStyle>; /** Faux pour une leçon, un jeu ou une saisie : rien à actualiser. */ tirer?: boolean;
 }) {
   const { c, clair } = useTheme();
   const ins = useSafeAreaInsets();
   const [bloque, setBloque] = useState(false);
   const defilement = useMemo(() => ({ bloquer: setBloque }), []);
+  const t = useTirer(tirer && defile && !bloque);
   const motif = Platform.OS === 'web' && !clair ? ({ backgroundImage: 'radial-gradient(#c85a32 0.6px, transparent 0.6px)', backgroundSize: '30px 30px' } as unknown as ViewStyle) : null;
   const corps = defile
-    ? <ScrollView scrollEnabled={!bloque} style={{ flex: 1 }} contentContainerStyle={[{ paddingTop: ins.top + 12, paddingHorizontal: 20, paddingBottom: bas + 24, gap: 18, width: '100%', maxWidth: 640, alignSelf: 'center' }, contenu]} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>{children}</ScrollView>
+    ? <ScrollView {...t.props} scrollEnabled={!bloque} style={{ flex: 1, ...(Platform.OS === 'web' ? ({ overscrollBehaviorY: 'contain' } as object) : {}) }} contentContainerStyle={[{ paddingTop: ins.top + 12, paddingHorizontal: 20, paddingBottom: bas + 24, gap: 18, width: '100%', maxWidth: 640, alignSelf: 'center' }, contenu]} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>{t.tete}{children}</ScrollView>
     : <View style={[{ flex: 1, paddingTop: ins.top + 12, paddingHorizontal: 20, width: '100%', maxWidth: 640, alignSelf: 'center' }, contenu]}>{children}</View>;
   return (
     <View style={[{ flex: 1, backgroundColor: c.fond }, motif, style]}>

@@ -25,9 +25,9 @@ export async function reglageAnnonces(q: Queryable): Promise<ReglageAnnonces> {
 }
 
 /** Valide la fiche, vérifie la présence de chaque fichier, recalcule complétude et certification. */
-export async function preparerAnnonceGenerique(storage: MediaStorage, uid: string, id: string, brut: unknown, base: { titre?: string; description?: string; prix?: number; telephone?: string }):
+export async function preparerAnnonceGenerique(storage: MediaStorage, uid: string, id: string, brut: unknown, base: { titre?: string; description?: string; prix?: number; telephone?: string }, connus: readonly string[] = []):
   Promise<{ ok: true; fiche: AnnoncePublique; privee: LogementPrive | null; lat: number; lng: number } | { ok: false; erreurs: string[]; absents?: string[] }> {
-  const v = validerFicheAnnonce(brut, uid);
+  const v = validerFicheAnnonce(brut, uid, connus);
   if (!v.ok) return v;
   const absents: string[] = [];
   for (const c of cheminsDe(v.fiche)) if (!(await storage.exists(c))) absents.push(c);

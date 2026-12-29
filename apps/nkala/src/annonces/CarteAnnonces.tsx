@@ -12,6 +12,7 @@ import { CarteOSM } from './CarteOSM';
 import { couleurAnnonce, iconeAnnonce, imageAnnonce, pointDe, pointsAnnonces, prixDe, quartierAnnonce, titreCategorieAnnonce } from './categoriesAnnonces';
 import { BarreTrajet, basTrajet, BoutonItineraire, TexteTrajet } from './LigneTrajet';
 import { useTrajet } from './useTrajet';
+import { useRafraichir } from '../rafraichir';
 
 const RAYONS = [1, 3, 5, 10];
 export function CarteAnnonces({ cat, q: q0 = '', vers, cats, P, retour, onOuvrir, onExplorer }: {
@@ -35,6 +36,7 @@ export function CarteAnnonces({ cat, q: q0 = '', vers, cats, P, retour, onOuvrir
       .then(l => { if (!annule) { setListe(l as Ligne[]); setErr(false); } }).catch(() => { if (!annule) { setListe([]); setErr(true); } }), q || prixMax ? 350 : 0);
     return () => { annule = true; clearTimeout(t); };
   }, [k0, sc, q, prixMax]);
+  useRafraichir(() => chargerAnnoncesFiltrees({ carte: 1, categorie: k0, sc, q: q.trim().length > 1 ? q.trim() : undefined, prix_max: Number(prixMax) || undefined }).then(l => { setListe(l as Ligne[]); setErr(false); }).catch(() => {}));
   const moi = P.pos ? { lat: P.pos.latitude, lng: P.pos.longitude } : null;
   // Le rayon se calcule sur le téléphone : la position ne part pas au serveur
   const vues = (liste ?? []).filter(a => { const p = pointDe(a); return !!p && (!rayon || !moi || distanceM(moi, p) <= rayon * 1000); });

@@ -4,6 +4,7 @@ import { ActivityIndicator, Pressable } from 'react-native';
 import { Ic, useToast } from '../kit';
 import { positionActuelle } from '../logement/medias';
 import { useTheme } from '../Prefs';
+import { rafraichirTout } from '../rafraichir';
 import { useFonction } from '../useModules';
 
 export function BoutonPosition({ bas, onPosition }: { bas: number; onPosition: (p: { lat: number; lng: number }) => void }) {
@@ -20,6 +21,20 @@ export function BoutonPosition({ bas, onPosition }: { bas: number; onPosition: (
     <Pressable accessibilityRole="button" accessibilityLabel="Centrer la carte sur ma position" accessibilityState={{ busy: cherche }} hitSlop={6} onPress={centrer}
       style={({ pressed }) => ({ position: 'absolute', right: 12, bottom: bas, width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center', backgroundColor: c.fond2, borderWidth: 1, borderColor: c.bord, opacity: pressed ? 0.8 : 1, shadowColor: '#170D08', shadowOpacity: 0.35, shadowRadius: 8, shadowOffset: { width: 0, height: 3 }, elevation: 5 })}>
       {cherche ? <ActivityIndicator color={c.accent} /> : <Ic nom="maPosition" taille={24} couleur={c.accent} />}
+    </Pressable>
+  );
+}
+/** Actualiser la carte : le geste « tirer » y sert déjà à déplacer la vue. Au-dessus des autres boutons ; masqué quand une fiche monte. */
+export function BoutonActualiser({ bas }: { bas: number }) {
+  const { c } = useTheme();
+  const toast = useToast();
+  const explorateur = useFonction('realiteAugmentee').ouverte;
+  const [charge, setCharge] = useState(false);
+  const lancer = async () => { if (charge) return; setCharge(true); const ok = await rafraichirTout(); setCharge(false); toast(ok ? 'Carte à jour.' : 'Pas de réseau : la dernière version connue reste affichée.', ok ? 'succes' : 'erreur'); };
+  return (
+    <Pressable accessibilityRole="button" accessibilityLabel="Actualiser la carte" accessibilityState={{ busy: charge }} hitSlop={6} onPress={lancer}
+      style={({ pressed }) => ({ position: 'absolute', right: 12, bottom: bas + (explorateur ? 120 : 60), width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center', backgroundColor: c.fond2, borderWidth: 1, borderColor: c.bord, opacity: pressed ? 0.8 : 1 })}>
+      {charge ? <ActivityIndicator color={c.accent} /> : <Ic nom="refresh" taille={24} couleur={c.accent} />}
     </Pressable>
   );
 }

@@ -3,6 +3,8 @@
  * Un schéma décrit les colonnes attendues ; il sert à valider les imports (application, API, console
  * d'administration), à générer les modèles CSV et à documenter les formats (contenu/LISEZMOI.md).
  */
+import { ACCROCHE_MAX, GENRES_UNE } from '../accueil';
+
 export type TypeChamp = 'texte' | 'long' | 'entier' | 'nombre' | 'booleen' | 'liste' | 'date' | 'url' | 'choix' | 'json';
 
 export interface Champ {
@@ -261,6 +263,10 @@ export const SCHEMAS: SchemaContenu[] = [
     { nom: 'debut', type: 'date', aide: 'Début.' }, { nom: 'fin', type: 'date', aide: 'Fin.' }, { nom: 'commune', type: 'texte', aide: 'Commune.' }, publie] },
 
   // ---------------------------------------------------------------- commun
+  { id: 'une', module: 'commun', prive: true, titre: 'Page d\'accueil', description: 'Contenus mis en avant sur l\'accueil (console, « Page d\'accueil »). Collection privée : le serveur ne montre que ce qui est en ligne aujourd\'hui.', champs: [
+    id, { nom: 'genre', type: 'choix', requis: true, choix: [...GENRES_UNE], aide: 'Ce qui est mis en avant.' }, { nom: 'cible_id', type: 'texte', requis: true, aide: 'Identifiant du lieu, de l\'annonce, du cours, du jeu, de la vidéo ou du programme.' },
+    { nom: 'place', type: 'choix', requis: true, choix: ['une', 'rubrique'], aide: 'une : grand carrousel du haut ; rubrique : liste du même genre.' }, { nom: 'accroche', type: 'texte', aide: `Une phrase, ${ACCROCHE_MAX} caractères au plus.` },
+    { nom: 'debut', type: 'date', requis: true, aide: 'Premier jour (AAAA-MM-JJ, heure du Gabon).' }, { nom: 'fin', type: 'date', requis: true, aide: 'Dernier jour compris.' }, ordre, publie] },
   { id: 'rangs', module: 'commun', titre: 'Rangs', description: 'Classes d\'âge orungu : paliers d\'XP.', champs: [
     id, { nom: 'nom', type: 'texte', requis: true, aide: 'Nom du rang.' }, { nom: 'min_xp', type: 'entier', requis: true, aide: 'XP minimal.' },
     { nom: 'description', type: 'texte', aide: 'Définition.' }, { nom: 'source', type: 'texte', aide: 'Source.' }, ordre] },

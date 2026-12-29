@@ -95,9 +95,9 @@ export function PublierAnnonce({ categorie, retour, aModifier }: { categorie: st
   // Écran quitté juste après la frappe : la dernière saisie est enregistrée aussi
   useEffect(() => () => { vider(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  if (!cat) return <Ecran><Entete titre="Publier" retour={retour} /><EtatVide icone="alerte" titre="Catégorie inconnue" /></Ecran>;
-  if (!profil || !uid) return <Ecran><Entete titre={`Publier : ${cat.label}`} retour={retour} /><EtatVide icone="verrou" titre="Un compte est nécessaire" texte="Connectez-vous pour publier. Votre brouillon est gardé sur ce téléphone." /></Ecran>;
-  if (!b) return <Ecran><Entete titre={`Publier : ${cat.label}`} retour={retour} /></Ecran>;
+  if (!cat) return <Ecran tirer={false}><Entete titre="Publier" retour={retour} /><EtatVide icone="alerte" titre="Catégorie inconnue" /></Ecran>;
+  if (!profil || !uid) return <Ecran tirer={false}><Entete titre={`Publier : ${cat.label}`} retour={retour} /><EtatVide icone="verrou" titre="Un compte est nécessaire" texte="Connectez-vous pour publier. Votre brouillon est gardé sur ce téléphone." /></Ecran>;
+  if (!b) return <Ecran tirer={false}><Entete titre={`Publier : ${cat.label}`} retour={retour} /></Ecran>;
 
   const f = b.fiche as unknown as FicheBrouillon;
   const setFiche = (p: Partial<FicheBrouillon>) => maj(x => ({ ...x, fiche: { ...x.fiche, ...p } as never }));
@@ -131,7 +131,7 @@ export function PublierAnnonce({ categorie, retour, aModifier }: { categorie: st
   });
   const envoyer = async () => {
     const fiche = ficheEnvoi();
-    const v = validerFicheAnnonce(fiche, uid);
+    const v = validerFicheAnnonce(fiche, uid, b.connus);
     const manque: string[] = [];
     if (b.base.titre.trim().length < 3) manque.push('Titre : trois lettres au moins.');
     if (b.base.telephone.replace(/\D/g, '').length < 6) manque.push('Téléphone : numéro incomplet.');
@@ -146,9 +146,9 @@ export function PublierAnnonce({ categorie, retour, aModifier }: { categorie: st
         return;
       }
       const base = { titre: b.base.titre.trim(), description: b.base.description.trim(), prix, ville: b.base.ville.trim(), telephone: b.base.telephone.trim() };
-      if (b.annonceId) await modifierAnnonceFiche(b.annonceId, base, fiche); else await publierAnnonceFiche({ ...base, categorie_id: categorie }, fiche);
+      const recu = b.annonceId ? await modifierAnnonceFiche(b.annonceId, base, fiche) : await publierAnnonceFiche({ ...base, categorie_id: categorie }, fiche);
       oublier(); await effacerBrouillon(b);
-      toast(b.annonceId ? 'Modification envoyée : l\'annonce sera de nouveau visible après relecture.' : 'Annonce envoyée : elle sera visible après relecture.', 'succes');
+      toast(b.annonceId && recu.statut === 'publie' ? 'Annonce mise à jour : elle est en ligne.' : b.annonceId ? 'Modification envoyée : l\'annonce sera de nouveau visible après relecture.' : 'Annonce envoyée : elle sera visible après relecture.', 'succes');
       retour();
     } catch (e) {
       const corps = (e as { corps?: { code?: string; erreurs?: string[]; absents?: string[]; quota?: QuotaAnnonces } }).corps;
@@ -162,7 +162,7 @@ export function PublierAnnonce({ categorie, retour, aModifier }: { categorie: st
 
   const e = b.etape;
   return (
-    <Ecran bas={40}>
+    <Ecran tirer={false} bas={40}>
       <Entete titre={`${b.annonceId ? 'Modifier' : 'Publier'} : ${cat.label}`} sous={`Étape ${e + 1} / ${ETAPES.length} · ${ETAPES[e]}`} retour={retour} />
       <Barre valeur={(e + 1) / ETAPES.length} />
       <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
@@ -199,7 +199,8 @@ export function PublierAnnonce({ categorie, retour, aModifier }: { categorie: st
         <Champ label="Ville" valeur={b.base.ville} onChange={t => setBase({ ville: t })} placeholder="Libreville, Port-Gentil…" auto="words" />
         <Champ label="Quartier" valeur={f.quartier ?? ''} onChange={t => setFiche({ quartier: t })} auto="words" maxLength={120} />
         <Champ label="Repère" valeur={f.repere ?? ''} onChange={t => setFiche({ repere: t })} placeholder="Ex. en face de la station" auto="sentences" maxLength={300} />
-        <Puce label="Masquer l'emplacement exact" icone="eye-off-outline" actif={!!f.masquee} onPress={() => setFiche({ masquee: !f.masquee })} />
+        {b.approche ? <T v="petit">L'auteur a masqué l'emplacement exact : le repère est approché. Laissez-le en place pour garder le vrai emplacement ; déplacez-le seulement s'il est faux.</T>
+          : <Puce label="Masquer l'emplacement exact" icone="eye-off-outline" actif={!!f.masquee} onPress={() => setFiche({ masquee: !f.masquee })} />}
       </>}
 
       {e === 5 && <>
@@ -216,7 +217,7 @@ export function PublierAnnonce({ categorie, retour, aModifier }: { categorie: st
         {e > 0 && <Bouton label="Retour" variante="fantome" icone="retour" onPress={() => aller(e - 1)} style={{ flex: 1 }} />}
         {e < ETAPES.length - 1
           ? <Bouton label="Suivant" onPress={() => aller(e + 1)} desactive={e === 0 && (!f.sousCategorie || !f.transaction || !b.base.titre.trim())} style={{ flex: 1 }} />
-          : <Bouton label="Envoyer pour relecture" icone="envoyer" charge={occupe} onPress={envoyer} style={{ flex: 1 }} />}
+          : <Bouton label={b.agent ? 'Enregistrer' : 'Envoyer pour relecture'} icone="envoyer" charge={occupe} onPress={envoyer} style={{ flex: 1 }} />}
       </View>
       {e === 0 && (!f.sousCategorie || !f.transaction || !b.base.titre.trim()) && <T v="petit">Choisissez le type, la catégorie et donnez un titre pour continuer.</T>}
       <Rangee>{ETAPES.map((l, i) => <Puce key={l} label={`${i + 1}. ${l}`} actif={i === e} onPress={() => aller(i)} />)}</Rangee>

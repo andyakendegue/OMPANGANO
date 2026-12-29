@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { chargerBoutique, chargerBoutiques, maBoutique, type BoutiquePublique, type MaBoutique, type NouvelleBoutique } from '@nkala/noyau';
 import { useAuth } from '../AuthProvider';
+import { useRafraichir, useRecharge } from '../rafraichir';
 
 export function useBoutique(lieu?: string) {
   const { profil } = useAuth();
@@ -13,14 +14,15 @@ export function useBoutique(lieu?: string) {
     setE(x => ({ boutique: b.status === 'fulfilled' ? b.value : x.boutique, moi: m.status === 'fulfilled' ? m.value : x.moi, chargement: false, erreur: b.status === 'rejected' }));
   }, [lieu, uid]);
   useEffect(() => { setE({ boutique: null, moi: null, chargement: !!lieu, erreur: false }); recharger(); }, [lieu, recharger]);
+  useRafraichir(recharger);
   return { ...e, recharger };
 }
 
 /** Ce que les boutiques annoncent en ce moment. */
 export function useNouvelles() {
   const [e, setE] = useState<{ boutiques: string[]; nouvelles: NouvelleBoutique[] }>({ boutiques: [], nouvelles: [] });
-  const recharger = useCallback(() => { chargerBoutiques().then(setE).catch(() => {}); }, []);
-  useEffect(recharger, [recharger]);
+  const recharger = useCallback(() => chargerBoutiques().then(setE).catch(() => {}), []);
+  useRecharge(recharger, [recharger]);
   return { ...e, recharger };
 }
 

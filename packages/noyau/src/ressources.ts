@@ -2,15 +2,19 @@
  * Contenus pilotés par fichiers (JSON/CSV importés dans la console) : lecture avec copie locale hors ligne et
  * contenu de démonstration livré avec l'application tant que le serveur n'a rien publié.
  */
-import { api, ApiError } from './api';
+import { api } from './api';
 import { avecCache } from './cache';
 import { SEEDS } from './contenu/seeds';
 
 export type Ligne = Record<string, any> & { id: string };
 export interface Ressource<T = Ligne> { lignes: T[]; source: 'serveur' | 'cache' | 'demo'; demo: boolean }
 
-const memoire = new Map<string, { t: number; r: Ressource<any> }>();
+const memoire = new Map<string, { t: number; r: Ressource<any>; /** Version donnée par le serveur (nombre de lignes, dernière modification). */ v?: string }>();
 const DUREE_MEMOIRE_MS = 60_000;
+
+// Écrans qui montrent une collection : prévenus dès qu'une version plus récente arrive, d'où qu'elle vienne (ajout, geste « tirer », veille).
+const abonnesContenu = new Set<(collection: string, r: Ressource<any>) => void>();
+export function ecouterContenus(f: (collection: string, r: Ressource<any>) => void): () => void { abonnesContenu.add(f); return () => { abonnesContenu.delete(f); }; }
 
 const trier = <T extends Ligne>(l: T[]) => [...l].sort((a, b) => (Number(a.ordre) || 1e9) - (Number(b.ordre) || 1e9));
 
@@ -21,15 +25,18 @@ const trier = <T extends Ligne>(l: T[]) => [...l].sort((a, b) => (Number(a.ordre
 export async function chargerContenu<T extends Ligne = Ligne>(collection: string, force = false): Promise<Ressource<T>> {
   const m = memoire.get(collection);
   if (!force && m && Date.now() - m.t < DUREE_MEMOIRE_MS) return m.r;
-  let r: Ressource<T>;
+  let r: Ressource<T>, v: string | undefined;
   try {
-    const rep = await avecCache(`contenu:${collection}`, () => api<{ lignes: T[] }>('GET', `/pub/contenus/${encodeURIComponent(collection)}${force ? `?t=${Date.now()}` : ''}`));
+    const rep = await avecCache(`contenu:${collection}`, () => api<{ lignes: T[]; version?: number }>('GET', `/pub/contenus/${encodeURIComponent(collection)}${force ? `?t=${Date.now()}` : ''}`));
     // Le serveur répond : sa liste fait foi, même vide (les exemples se suppriment depuis la console). La démonstration intégrée ne sert que hors ligne sans copie locale.
     r = { lignes: trier(rep.lignes), source: 'serveur', demo: false };
-  } catch (e) {
-    if (e instanceof ApiError && e.status !== 0 && e.status < 500) r = demo<T>(collection); else r = demo<T>(collection);
+    v = `${rep.lignes.length}-${rep.version ?? 0}`;
+  } catch {
+    if (m && !m.r.demo) return m.r; // une relecture manquée ne remplace pas ce qui est déjà affiché
+    r = demo<T>(collection);
   }
-  memoire.set(collection, { t: Date.now(), r });
+  memoire.set(collection, { t: Date.now(), r, v });
+  if (m && m.v !== v) abonnesContenu.forEach(f => f(collection, r));
   return r;
 }
 
@@ -39,6 +46,19 @@ function demo<T extends Ligne>(collection: string): Ressource<T> {
 }
 
 export const oublierContenus = () => memoire.clear();
+
+/**
+ * Compare les collections déjà chargées à celles du serveur et ne relit que celles qui ont changé ; les écrans ouverts se mettent à jour
+ * seuls. Renvoie faux sans réseau.
+ */
+export async function veillerContenus(): Promise<boolean> {
+  try {
+    const { versions } = await api<{ versions: Record<string, { n: number; v: number }> }>('GET', `/pub/contenus?t=${Date.now()}`);
+    const changees = [...memoire].filter(([c, m]) => !c.includes(':') && m.v !== `${versions[c]?.n ?? 0}-${versions[c]?.v ?? 0}`).map(([c]) => c);
+    await Promise.all(changees.map(c => chargerContenu(c, true)));
+    return true;
+  } catch { return false; }
+}
 
 /** Valeur de liste « a|b|c » ou tableau déjà fait. */
 export const enListe = (v: unknown): string[] => Array.isArray(v) ? v.map(String) : typeof v === 'string' && v ? v.split('|').map(s => s.trim()).filter(Boolean) : [];

@@ -7,6 +7,7 @@ import { Bouton, Carte, Champ, Chargement, Ecran, Entete, EtatVide, Ic, Pastille
 import { useTheme } from '../Prefs';
 import { AbonnementBoutique } from './AbonnementBoutique';
 import { Reprise } from './Reprise';
+import { useRecharge } from '../rafraichir';
 
 export function MesBoutiques({ lieux, retour, onGerer, onLieu }: { lieux: Ligne[]; retour: () => void; onGerer: (id: string) => void; onLieu: (id: string) => void }) {
   const { c } = useTheme();
@@ -20,7 +21,7 @@ export function MesBoutiques({ lieux, retour, onGerer, onLieu }: { lieux: Ligne[
   const [occupe, setOccupe] = useState(false);
   const uid = profil?.id;
   const lire = useCallback(() => { if (!uid) return; setErreur(false); mesBoutiques().then(setM).catch(() => setErreur(true)); if (agent) demandesBoutiques().then(setDemandes).catch(() => {}); }, [uid, agent]);
-  useEffect(lire, [lire]);
+  useRecharge(lire, [lire]);
   const entete = <Entete titre="Mes boutiques" sous="Tenir et suivre" retour={retour} />;
   if (!uid) return <Ecran>{entete}<EtatVide icone="verrou" titre="Un compte est nécessaire" texte="Connectez-vous pour tenir ou suivre une boutique." /></Ecran>;
   if (erreur) return <Ecran>{entete}<EtatVide icone="alerte" titre="Boutiques indisponibles" texte="Vérifiez votre connexion, puis réessayez." action="Réessayer" onAction={lire} /></Ecran>;

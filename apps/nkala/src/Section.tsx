@@ -3,6 +3,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { BarreHaute } from './BarreHaute';
 import { ecouter, prendreOnglet } from './evenements';
 import { Marque, Page, useLarge } from './Fond';
+import { useTirer } from './kit';
 import { couleursSombres as couleurs } from './theme';
 
 export interface SousOnglet { id: string; label: string; contenu: React.ReactNode }
@@ -11,6 +12,7 @@ export interface SousOnglet { id: string; label: string; contenu: React.ReactNod
 export function Section({ titre, onglets }: { titre: string; onglets: SousOnglet[] }) {
   const [actif, setActif] = useState(onglets[0].id);
   const large = useLarge();
+  const tirer = useTirer();
   // Un autre écran peut demander l'ouverture d'un sous-onglet (ex. « Enregistrer ma voix » depuis Ikamba).
   useEffect(() => {
     const ids = onglets.map(o => o.id);
@@ -34,7 +36,7 @@ export function Section({ titre, onglets }: { titre: string; onglets: SousOnglet
           ))}
         </ScrollView>
       </View>
-      <ScrollView style={{ flex: 1 }} keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: large ? 24 : 16, paddingBottom: 48 }}>{onglets.find(o => o.id === actif)?.contenu}</ScrollView>
+      <ScrollView {...tirer.props} style={{ flex: 1 }} keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: large ? 24 : 16, paddingBottom: 48 }}>{tirer.tete}{onglets.find(o => o.id === actif)?.contenu}</ScrollView>
     </Page>
   );
 }

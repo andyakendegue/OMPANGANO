@@ -10,6 +10,7 @@ import { Share } from 'react-native';
 import { Bouton, Carte, Champ, EtatVide, Pastille, Puce, Rangee, SectionTitre, T, useConfirmer, useToast } from './kit';
 import { useTheme } from './Prefs';
 import { DroitsAdmin, Sombre } from './AdminNkala';
+import { useRecharge } from './rafraichir';
 
 const MOTIFS: { id: string; label: string }[] = [
   { id: 'liquide', label: 'Payé en liquide' }, { id: 'testeur', label: 'Testeur' }, { id: 'demo', label: 'Démonstration' },
@@ -141,7 +142,7 @@ function CartesNkala({ plans }: { plans: { id: string; titre: string; ecrans?: n
   const [codes, setCodes] = useState<string[] | null>(null);
   const [liste, setListe] = useState<CarteNkala[]>([]);
   const charger = useCallback(() => adminCartes().then(setListe).catch(() => {}), []);
-  useEffect(() => { charger(); }, [charger]);
+  useRecharge(charger, [charger]);
   useEffect(() => { if (!planId && plans[0]) setPlanId(plans[0].id); }, [plans, planId]);
   const creer = async () => {
     try { const r = await adminCreerCartes({ planId, jours: Number(jours), nombre: Number(nombre), lot: lot.trim() || undefined }); setCodes(r.codes); charger(); }
