@@ -1,5 +1,6 @@
 /** Kak'Igonjo (« Kaka Igonjo »), le vieux sage du village : mascotte de Nkala et assistant IA. Dessin seul, sans dépendance aux autres écrans. */
 import Svg, { Circle, Defs, Ellipse, Path, Pattern, Rect } from 'react-native-svg';
+import { t } from './langues';
 import { marque } from './theme';
 
 // ------------------------------------------------------------------ le vieil Orungu (dessin)
@@ -83,7 +84,7 @@ export function VieilOrungu({ taille = 120 }: { taille?: number }) {
  * prendre une à deux minutes la première fois. `secondes` : temps écoulé depuis l'envoi (null = pas encore de nouvelles du serveur).
  */
 export function texteAttenteKakIgonjo(secondes: number | null): string {
-  if (secondes === null || secondes < 8) return 'Kak\'Igonjo réfléchit…';
-  if (secondes < 90) return `Kak'Igonjo se réveille… La première réponse peut prendre une minute ou deux (${secondes} s).`;
-  return `Encore un instant, Kak'Igonjo arrive… (${Math.floor(secondes / 60)} min ${String(secondes % 60).padStart(2, '0')} s)`;
+  if (secondes === null || secondes < 8) return t('kakigonjo.reflechit');
+  if (secondes < 90) return t('kakigonjo.se_reveille', { s: secondes });
+  return t('kakigonjo.arrive', { min: Math.floor(secondes / 60), s: String(secondes % 60).padStart(2, '0') });
 }

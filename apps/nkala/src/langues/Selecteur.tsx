@@ -8,7 +8,7 @@ import { Animated, Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Champ, Feuille, Ic, T } from '../kit';
 import { usePrefs, useTheme } from '../Prefs';
-import { LANGUES_PUBLIEES, useLangue, useTexte } from './index';
+import { LANGUES_PUBLIEES, useEcranVisible, useLangue, useTexte } from './index';
 import type { DefLangue } from '@nkala/noyau';
 
 /** Code court affiché sur la pastille : FR, EN, ZH… ; ORU et NKO pour les langues du Gabon. */
@@ -110,17 +110,18 @@ export function BandeauLangue() {
   const { prefs, pret, regler } = usePrefs();
   const { def } = useLangue();
   const ins = useSafeAreaInsets();
+  const ecran = useEcranVisible();
   const [ouvert, setOuvert] = useState(false);
   const [visible, setVisible] = useState(false);
   const op = useRef(new Animated.Value(0)).current;
   useEffect(() => {
-    if (!pret || prefs.bandeauLangueVu) return;
+    if (!pret || !ecran || prefs.bandeauLangueVu) return;
     setVisible(true);
     regler({ bandeauLangueVu: true });
     Animated.timing(op, { toValue: 1, duration: 250, useNativeDriver: true }).start();
     const f = setTimeout(() => Animated.timing(op, { toValue: 0, duration: 300, useNativeDriver: true }).start(() => setVisible(false)), 5000);
     return () => clearTimeout(f);
-  }, [pret]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [pret, ecran]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!visible && !ouvert) return null;
   return (
     <>

@@ -1,1 +1,7 @@
-["src/langues/Selecteur.tsx", "src/langues/index.tsx"]
+[
+ "src/langues/Selecteur.tsx",
+ "src/langues/index.tsx",
+ "src/Assistant.tsx",
+ "src/ForfaitIa.tsx",
+ "src/KakIgonjo.tsx"
+]

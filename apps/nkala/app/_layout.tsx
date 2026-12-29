@@ -18,7 +18,7 @@ import { Notifications_ } from '../src/Notifications';
 import '../src/logement/alertesProximite';
 import { EcouteAlertesLogement } from '../src/logement/EcouteAlertes';
 import { PrefsProvider, usePrefs } from '../src/Prefs';
-import { LangueProvider } from '../src/langues';
+import { LangueProvider, signalerEcranVisible } from '../src/langues';
 import { ProgresProvider } from '../src/Progres';
 import { TempsReel } from '../src/TempsReel';
 import { SuiviUsage } from '../src/Usage';
@@ -66,7 +66,7 @@ function Pile({ auPret }: { auPret: () => void }) {
 export default function Racine() {
   const [polices] = useFonts({ Outfit_500Medium, Outfit_600SemiBold, Outfit_700Bold, PlusJakartaSans_400Regular, PlusJakartaSans_400Regular_Italic, PlusJakartaSans_500Medium, PlusJakartaSans_600SemiBold, PlusJakartaSans_700Bold });
   const [prete, setPrete] = useState(false);
-  const auPret = useCallback(() => setPrete(true), []);
+  const auPret = useCallback(() => { setPrete(true); signalerEcranVisible(); }, []);
   // Garde-fou : l'écran animé s'efface au plus tard au bout de 15 s.
   useEffect(() => { const t = setTimeout(auPret, 15_000); return () => clearTimeout(t); }, [auPret]);
   const splash = <SplashAnime visible={!(polices && prete)} auPremierAffichage={cacherSplashNatif} />;

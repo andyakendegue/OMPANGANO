@@ -15,7 +15,6 @@ import { AppState } from 'react-native';
 import { chaineRepli, choisirLangue, langueDe, type DefLangue, type Textes } from '@nkala/noyau';
 import { usePrefs } from '../Prefs';
 import LANGUES_BRUTES from '../../../../NKALA_LANGUES/langues.json';
-import { BandeauLangue } from './Selecteur';
 
 export const LANGUES = LANGUES_BRUTES as DefLangue[];
 export const LANGUES_PUBLIEES = LANGUES.filter(l => l.publie);
@@ -49,6 +48,16 @@ i18n.use(initReactI18next).init({
   initAsync: false,
 });
 
+// Le bandeau du premier lancement attend que l'écran de démarrage animé soit parti (sinon il serait caché dessous).
+let ecranVisible = false;
+const surEcranVisible = new Set<() => void>();
+export function signalerEcranVisible() { if (ecranVisible) return; ecranVisible = true; surEcranVisible.forEach(f => f()); }
+export function useEcranVisible() {
+  const [v, setV] = useState(ecranVisible);
+  useEffect(() => { if (ecranVisible) { setV(true); return; } const f = () => setV(true); surEcranVisible.add(f); return () => { surEcranVisible.delete(f); }; }, []);
+  return v;
+}
+
 interface EtatLangue {
   /** Langue affichée (code de langues.json). */
   langue: string;
@@ -79,9 +88,13 @@ export function LangueProvider({ children }: { children: React.ReactNode }) {
     if (!pret || i18n.language === langue) return;
     // Changement immédiat : les écrans se redessinent sans rien perdre (pas de rechargement de l'application).
     i18n.changeLanguage(langue).then(() => setVersion(v => v + 1)).catch(() => {});
+    // Web : langue et sens de la page, pour les lecteurs d'écran et le navigateur.
+    if (typeof document !== 'undefined') { document.documentElement.lang = localeIntl(langue); document.documentElement.dir = langueDe(langue, LANGUES)?.sens ?? 'ltr'; }
   }, [langue, pret]);
   const changer = useCallback((r: string) => regler({ langue: r }), [regler]);
   const valeur = useMemo(() => ({ langue, reglage, def: langueDe(langue, LANGUES), telephone, changer }), [langue, reglage, telephone, changer]);
+  // Chargé à l'usage : Selecteur dépend du kit, qui dépend de modules qui utilisent t() (pas de dépendance circulaire au démarrage).
+  const { BandeauLangue } = require('./Selecteur') as typeof import('./Selecteur');
   return <Ctx.Provider value={valeur}>{children}<BandeauLangue /></Ctx.Provider>;
 }
 

@@ -20,6 +20,7 @@ import { Barre, Ic, T } from './kit';
 import { useLecteur } from './Lecteur';
 import { usePrefs, useTheme } from './Prefs';
 import { degrades, marque, ombres, polices, rayons } from './theme';
+import { nombre, t as tr, useTexte } from './langues';
 
 // ------------------------------------------------------------------ ouverture depuis un autre écran
 const ecouteurs = new Set<() => void>();
@@ -92,7 +93,7 @@ export const NOM_ASSISTANT = "Kak'Igonjo";
 export const ACCUEIL_KAKIGONJO = "Mbolo {prénom} ! Myê no Kak'Igonjo. Wulinya myê, de quoi as-tu besoin ?";
 export function texteAccueil(modele: string | null | undefined, prenom?: string | null): string {
   const p = (prenom ?? '').trim().split(/\s+/)[0];
-  return (modele?.trim() || ACCUEIL_KAKIGONJO).replace(/\s*\{\s*pr[ée]nom\s*\}/gi, p ? ` ${p}` : '');
+  return (modele?.trim() || tr('kakigonjo.accueil')).replace(/\s*\{\s*pr[ée]nom\s*\}/gi, p ? ` ${p}` : '');
 }
 /** Modèle d'accueil publié sur le serveur (ou la formule par défaut tant qu'il n'est pas chargé). */
 export function useAccueilKakIgonjo(): string {
@@ -128,21 +129,22 @@ function TexteBulle({ texte, couleur }: { texte: string; couleur: string }) {
   return <T v="corps" couleur={couleur}>{sortie}</T>;
 }
 const S = 108, REPOS = 64, MARGE = 16;
-const nb = (n: number) => Math.round(n).toLocaleString('fr-FR');
-const argent = (n: number, devise: string) => `${n.toLocaleString('fr-FR', { maximumFractionDigits: n < 10 ? 2 : 0 })} ${devise}`;
+const nb = (n: number) => nombre(Math.round(n));
+const argent = (n: number, devise: string) => tr('kakigonjo.montant', { montant: nombre(n, { maximumFractionDigits: n < 10 ? 2 : 0 }), devise });
 
 /** Jauge de contexte d'un chat : jetons renvoyés au modèle à chaque message, par rapport à ce qui est inclus. */
 function JaugeContexte({ chat, admin }: { chat: FicheChat; admin: boolean }) {
   const { c } = useTheme();
+  const t = useTexte();
   const k = chat.contexte;
   const teinte: Record<NiveauContexte, string> = { ok: c.succes, alerte: c.accent, exces: c.erreur, plein: c.erreur };
-  const libelle = k.niveau === 'plein' ? 'Chat plein' : k.niveau === 'exces' ? `+ ${nb(k.exces)} en excès` : k.niveau === 'alerte' ? 'Bientôt plein' : '';
+  const libelle = k.niveau === 'plein' ? t('kakigonjo.chat_plein') : k.niveau === 'exces' ? t('kakigonjo.en_exces', { n: nb(k.exces) }) : k.niveau === 'alerte' ? t('kakigonjo.bientot_plein') : '';
   return (
-    <View style={{ gap: 4 }} accessible accessibilityLabel={`Contexte : ${nb(k.jetons)} jetons sur ${nb(k.inclus)} inclus. ${libelle}`}>
+    <View style={{ gap: 4 }} accessible accessibilityLabel={`${t('kakigonjo.contexte_a11y', { jetons: nb(k.jetons), inclus: nb(k.inclus) })} ${libelle}`}>
       <Barre valeur={k.inclus ? k.jetons / k.inclus : 0} couleur={teinte[k.niveau]} hauteur={5} />
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8 }}>
-        <T v="petit" numberOfLines={1} style={{ flexShrink: 1 }}>Contexte {nb(k.jetons)} / {nb(k.inclus)} jetons{libelle ? ` · ${libelle}` : ''}</T>
-        <T v="petit" numberOfLines={1} couleur={chat.frais > 0 ? c.erreur : undefined}>{chat.frais > 0 ? `Frais ${argent(chat.frais, chat.devise)}` : ''}{admin && chat.cout !== undefined ? `${chat.frais > 0 ? ' · ' : ''}Coût ${argent(chat.cout, chat.devise)}` : ''}</T>
+        <T v="petit" numberOfLines={1} style={{ flexShrink: 1 }}>{t('kakigonjo.contexte', { jetons: nb(k.jetons), inclus: nb(k.inclus) })}{libelle ? ` · ${libelle}` : ''}</T>
+        <T v="petit" numberOfLines={1} couleur={chat.frais > 0 ? c.erreur : undefined}>{chat.frais > 0 ? t('kakigonjo.frais', { montant: argent(chat.frais, chat.devise) }) : ''}{admin && chat.cout !== undefined ? `${chat.frais > 0 ? ' · ' : ''}${t('kakigonjo.cout', { montant: argent(chat.cout, chat.devise) })}` : ''}</T>
       </View>
     </View>
   );
@@ -150,6 +152,7 @@ function JaugeContexte({ chat, admin }: { chat: FicheChat; admin: boolean }) {
 
 export function AssistantFlottant() {
   const { c } = useTheme();
+  const t = useTexte();
   const { reduireAnim, vibrer, prefs, regler } = usePrefs();
   const routeur = useRouter();
   const { profil } = useAuth();
@@ -296,7 +299,7 @@ export function AssistantFlottant() {
   const appliquer = (iBulle: number, iAction: number, brut: ActionIa) => {
     const modules = Object.fromEntries((Object.keys(ECRANS_IA) as (keyof typeof ECRANS_IA)[]).map(k => (ECRANS_IA[k] as { module?: ModuleId }).module).filter((m): m is ModuleId => !!m).map(m => [m, moduleActif(m)]));
     const a = validerAction(brut, { enfant: prefs.mode === 'enfant', modules });
-    if (!a) { setErreur('Cette action n\'est pas possible ici.'); return; }
+    if (!a) { setErreur(t('kakigonjo.action_impossible')); return; }
     vibrer('leger');
     setBulles(b => b.map((x, i) => i === iBulle ? { ...x, faites: [...(x.faites ?? []), iAction] } : x));
     if (a.type === 'reglage') regler({ [a.cle]: a.valeur } as never);
@@ -335,7 +338,7 @@ export function AssistantFlottant() {
   return (
     <View pointerEvents="box-none" style={StyleSheet.absoluteFill}>
       {monte && <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: c.verre, opacity: g }]} pointerEvents={ouvert ? 'auto' : 'none'}>
-        <Pressable accessibilityLabel="Fermer l'assistant" accessibilityRole="button" style={{ flex: 1 }} onPress={() => basculer(false)} />
+        <Pressable accessibilityLabel={t('kakigonjo.fermer_assistant')} accessibilityRole="button" style={{ flex: 1 }} onPress={() => basculer(false)} />
       </Animated.View>}
 
       <View pointerEvents="box-none" style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: bas }}>
@@ -361,56 +364,56 @@ export function AssistantFlottant() {
           <View style={{ paddingLeft: 18, paddingRight: 8, paddingTop: 8, paddingBottom: 10, gap: 6, borderBottomWidth: 1, borderBottomColor: c.bord }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2 }}>
               <View style={{ flex: 1 }}>
-                <T v="carte" accessibilityRole="header" numberOfLines={1}>{vue === 'liste' ? 'Mes chats' : chat?.titre && chat.titre !== 'Nouveau chat' ? chat.titre : NOM_ASSISTANT}</T>
-                <T v="petit" numberOfLines={1}>{vue === 'liste' ? `${chats.length} chat${chats.length > 1 ? 's' : ''}` : chat ? `${NOM_ASSISTANT} · ${chat.messages} message${chat.messages > 1 ? 's' : ''}` : 'Le vieux sage du village'}</T>
+                <T v="carte" accessibilityRole="header" numberOfLines={1}>{vue === 'liste' ? t('kakigonjo.mes_chats') : chat?.titre && chat.titre !== 'Nouveau chat' ? chat.titre : NOM_ASSISTANT}</T>
+                <T v="petit" numberOfLines={1}>{vue === 'liste' ? t('kakigonjo.nb_chats', { count: chats.length }) : chat ? `${NOM_ASSISTANT} · ${t('kakigonjo.nb_messages', { count: chat.messages })}` : t('kakigonjo.sous_titre')}</T>
               </View>
-              {utilisable && bouton('ajouter', 'Nouveau chat', nouveauChat)}
-              {utilisable && bouton('liste', vue === 'liste' ? 'Revenir au chat' : 'Mes chats', () => { setASupprimer(null); if (vue === 'liste') setVue('chat'); else { setVue('liste'); void rafraichir(); } }, vue === 'liste')}
-              {bouton('fermer', 'Fermer', () => basculer(false))}
+              {utilisable && bouton('ajouter', t('kakigonjo.nouveau_chat'), nouveauChat)}
+              {utilisable && bouton('liste', vue === 'liste' ? t('kakigonjo.revenir_chat') : t('kakigonjo.mes_chats'), () => { setASupprimer(null); if (vue === 'liste') setVue('chat'); else { setVue('liste'); void rafraichir(); } }, vue === 'liste')}
+              {bouton('fermer', t('commun.fermer'), () => basculer(false))}
             </View>
             {vue === 'chat' && chat && utilisable && <JaugeContexte chat={chat} admin={admin} />}
           </View>
 
           {vue === 'liste' ? (
             <ScrollView style={{ flex: 1 }} contentContainerStyle={{ padding: 12, paddingBottom: 110, gap: 8 }} showsVerticalScrollIndicator={false}>
-              {chats.length === 0 && <T v="corps" style={{ textAlign: 'center', paddingTop: 24 }}>Aucun chat pour l'instant.</T>}
+              {chats.length === 0 && <T v="corps" style={{ textAlign: 'center', paddingTop: 24 }}>{t('kakigonjo.aucun_chat')}</T>}
               {chats.map(f => (
                 <View key={f.id} style={{ borderRadius: 16, borderWidth: 1, borderColor: f.id === chat?.id ? c.accent : c.bord, backgroundColor: c.carte, flexDirection: 'row', alignItems: 'center' }}>
-                  <Pressable accessibilityRole="button" accessibilityLabel={`Ouvrir le chat ${f.titre}`} onPress={() => ouvrirChat(f)} style={{ flex: 1, padding: 12, gap: 6 }}>
+                  <Pressable accessibilityRole="button" accessibilityLabel={t('kakigonjo.ouvrir_chat', { titre: f.titre })} onPress={() => ouvrirChat(f)} style={{ flex: 1, padding: 12, gap: 6 }}>
                     <T v="carte" numberOfLines={1}>{f.titre}</T>
                     <JaugeContexte chat={f} admin={admin} />
                   </Pressable>
                   {aSupprimer === f.id
-                    ? <View style={{ paddingRight: 8 }}>{pastille('Supprimer', () => supprimer(f.id), true)}</View>
-                    : <Pressable accessibilityRole="button" accessibilityLabel={`Supprimer le chat ${f.titre}`} hitSlop={6} onPress={() => setASupprimer(f.id)} style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}><Ic nom="supprimer" taille={19} couleur={c.discret} /></Pressable>}
+                    ? <View style={{ paddingRight: 8 }}>{pastille(t('kakigonjo.supprimer'), () => supprimer(f.id), true)}</View>
+                    : <Pressable accessibilityRole="button" accessibilityLabel={t('kakigonjo.supprimer_chat', { titre: f.titre })} hitSlop={6} onPress={() => setASupprimer(f.id)} style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}><Ic nom="supprimer" taille={19} couleur={c.discret} /></Pressable>}
                 </View>
               ))}
-              {chats.length > 0 && <T v="petit" style={{ paddingTop: 4 }}>Le contexte, c'est tout ce que Kak'Igonjo relit à chaque message. Plus un chat est long, plus il pèse : ouvre un nouveau chat quand tu changes de sujet.</T>}
+              {chats.length > 0 && <T v="petit" style={{ paddingTop: 4 }}>{t('kakigonjo.aide_contexte')}</T>}
             </ScrollView>
           ) : (
             <ScrollView ref={liste} style={{ flex: 1 }} contentContainerStyle={{ padding: 14, paddingBottom: 46, gap: 10 }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
-              {!actif ? <T v="corps" style={{ textAlign: 'center', paddingTop: 24 }}>Kak'Igonjo arrive bientôt.</T>
-                : !profil ? <T v="corps" style={{ textAlign: 'center', paddingTop: 24 }}>Connecte-toi pour parler à Kak'Igonjo.</T>
+              {!actif ? <T v="corps" style={{ textAlign: 'center', paddingTop: 24 }}>{t('kakigonjo.bientot')}</T>
+                : !profil ? <T v="corps" style={{ textAlign: 'center', paddingTop: 24 }}>{t('kakigonjo.connecte_toi')}</T>
                 : <>
                   {bulles.map((b, i) => (
                     <View key={i} style={{ alignSelf: b.role === 'user' ? 'flex-end' : 'flex-start', maxWidth: '86%', paddingVertical: 10, paddingHorizontal: 13, borderRadius: 18, borderBottomRightRadius: b.role === 'user' ? 6 : 18, borderTopLeftRadius: b.role === 'user' ? 18 : 6, backgroundColor: b.role === 'user' ? c.accent : c.carte, borderWidth: b.role === 'user' ? 0 : 1, borderColor: c.bord }}>
                       {b.role === 'assistant' ? <TexteBulle texte={b.accueil ? texteAccueil(modeleAccueil, nomProfil) : b.content} couleur={c.texte} /> : <T v="corps" couleur={c.surAccent}>{b.content}</T>}
                       {!!b.actions?.length && <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingTop: 10 }}>
                         {b.actions.map((x, j) => b.faites?.includes(j)
-                          ? <View key={j} accessibilityLabel={`${x.libelle} : fait`} style={{ minHeight: 44, paddingHorizontal: 14, borderRadius: 22, justifyContent: 'center', flexDirection: 'row', alignItems: 'center', gap: 6, borderWidth: 1, borderColor: c.bord }}><Ic nom="ok" taille={16} couleur={c.succes} /><T v="petit" fort>{x.libelle}</T></View>
+                          ? <View key={j} accessibilityLabel={t('kakigonjo.action_faite', { action: x.libelle })} style={{ minHeight: 44, paddingHorizontal: 14, borderRadius: 22, justifyContent: 'center', flexDirection: 'row', alignItems: 'center', gap: 6, borderWidth: 1, borderColor: c.bord }}><Ic nom="ok" taille={16} couleur={c.succes} /><T v="petit" fort>{x.libelle}</T></View>
                           : <View key={j}>{pastille(x.libelle, () => appliquer(i, j, x), true)}</View>)}
                       </View>}
                     </View>
                   ))}
-                  {charge && <T v="petit">Chargement du chat…</T>}
+                  {charge && <T v="petit">{t('kakigonjo.chargement')}</T>}
                   {occupe && <T v="petit" accessibilityLiveRegion="polite">{texteAttenteKakIgonjo(attente)}</T>}
                   {refus && (
                     <View accessibilityRole="alert" style={{ borderRadius: 16, borderWidth: 1, borderColor: c.erreur, backgroundColor: c.carte, padding: 12, gap: 10 }}>
-                      <T v="corps" fort>{refus.code === 'frais' ? 'Ce chat dépasse le contexte inclus' : refus.code === 'plein' ? 'Ce chat est plein' : 'Ce chat a dépassé le contexte inclus'}</T>
-                      <T v="petit">{nb(refus.contexte.jetons)} jetons de contexte pour {nb(refus.contexte.inclus)} inclus{refus.contexte.exces > 0 ? `, soit ${nb(refus.contexte.exces)} en excès` : ''}.{refus.code === 'frais' ? ` Envoyer ce message ajoute environ ${argent(refus.fraisEstimes, refus.devise)} de frais.` : ' Ouvre un nouveau chat pour continuer.'}</T>
+                      <T v="corps" fort>{refus.code === 'frais' ? t('kakigonjo.refus_frais') : refus.code === 'plein' ? t('kakigonjo.refus_plein') : t('kakigonjo.refus_exces')}</T>
+                      <T v="petit">{refus.contexte.exces > 0 ? t('kakigonjo.refus_detail_exces', { jetons: nb(refus.contexte.jetons), inclus: nb(refus.contexte.inclus), exces: nb(refus.contexte.exces) }) : t('kakigonjo.refus_detail', { jetons: nb(refus.contexte.jetons), inclus: nb(refus.contexte.inclus) })} {refus.code === 'frais' ? t('kakigonjo.refus_frais_estimes', { montant: argent(refus.fraisEstimes, refus.devise) }) : t('kakigonjo.refus_nouveau')}</T>
                       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-                        {pastille('Nouveau chat', repartir, refus.code !== 'frais')}
-                        {refus.code === 'frais' && pastille(`Continuer (${argent(refus.fraisEstimes, refus.devise)})`, () => envoyer({ message: refus.message, accepteFrais: true }), true)}
+                        {pastille(t('kakigonjo.nouveau_chat'), repartir, refus.code !== 'frais')}
+                        {refus.code === 'frais' && pastille(t('kakigonjo.continuer_frais', { montant: argent(refus.fraisEstimes, refus.devise) }), () => envoyer({ message: refus.message, accepteFrais: true }), true)}
                       </View>
                     </View>
                   )}
@@ -418,27 +421,27 @@ export function AssistantFlottant() {
                   {!!erreur && <T v="corps" couleur={c.erreur} accessibilityRole="alert">{erreur}</T>}
                   {!!dictee.erreur && <T v="petit" couleur={c.erreur} accessibilityRole="alert">{dictee.erreur}</T>}
                   {!!parole.erreur && <T v="petit" couleur={c.erreur} accessibilityRole="alert">{parole.erreur}</T>}
-                  {parole.etat === 'analyse' && <T v="petit" couleur={c.discret}>J'écoute ce que tu as dit en myènè…</T>}
-                  {langueMicro === 'myene' && parole.etat === 'repos' && !parole.erreur && <T v="petit" couleur={c.discret}>Micro en myènè : je propose l'écriture de ce que j'entends ; relis-la avant d'envoyer.</T>}
-                  {quota?.alerte && <T v="petit" couleur={c.accent}>Il te reste peu de messages aujourd'hui.</T>}
+                  {parole.etat === 'analyse' && <T v="petit" couleur={c.discret}>{t('kakigonjo.ecoute_myene')}</T>}
+                  {langueMicro === 'myene' && parole.etat === 'repos' && !parole.erreur && <T v="petit" couleur={c.discret}>{t('kakigonjo.micro_myene_aide')}</T>}
+                  {quota?.alerte && <T v="petit" couleur={c.accent}>{t('kakigonjo.peu_messages')}</T>}
                   {!forfait && !!texteQuestionsGratuites(quota?.gratuitesRestantes) && <T v="petit" couleur={c.accent}>{texteQuestionsGratuites(quota?.gratuitesRestantes)}</T>}
                 </>}
             </ScrollView>
           )}
 
-          <Pressable accessibilityRole="switch" accessibilityState={{ checked: reponsesMyene }} accessibilityLabel="Kak'Igonjo répond en myènè" onPress={basculerReponsesMyene}
+          <Pressable accessibilityRole="switch" accessibilityState={{ checked: reponsesMyene }} accessibilityLabel={t('kakigonjo.repond_myene')} onPress={basculerReponsesMyene}
             style={{ flexDirection: 'row', alignItems: 'center', gap: 8, alignSelf: 'flex-start', marginLeft: retrait, marginTop: 6, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 14, borderWidth: 1, borderColor: reponsesMyene ? c.accent : c.bord, backgroundColor: reponsesMyene ? c.accent : 'transparent' }}>
             <Ic nom={reponsesMyene ? 'checkmark-circle' : 'ellipse-outline'} taille={15} couleur={reponsesMyene ? c.surAccent : c.discret} />
-            <Text style={{ fontFamily: polices.corps, fontSize: 12, color: reponsesMyene ? c.surAccent : c.texte }}>Réponses en myènè</Text>
+            <Text style={{ fontFamily: polices.corps, fontSize: 12, color: reponsesMyene ? c.surAccent : c.texte }}>{t('kakigonjo.reponses_myene')}</Text>
           </Pressable>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingLeft: retrait, paddingRight: 10, paddingVertical: 10, borderTopWidth: 1, borderTopColor: c.bord }}>
-            <TextInput accessibilityLabel="Ta question à Kak'Igonjo" value={texte} onChangeText={setTexte} editable={utilisable && vue === 'chat'} placeholder="Ta question…" placeholderTextColor={c.discret} autoCapitalize="sentences" maxLength={2000} onSubmitEditing={() => envoyer()} returnKeyType="send"
+            <TextInput accessibilityLabel={t('kakigonjo.question_a11y')} value={texte} onChangeText={setTexte} editable={utilisable && vue === 'chat'} placeholder={t('kakigonjo.question')} placeholderTextColor={c.discret} autoCapitalize="sentences" maxLength={2000} onSubmitEditing={() => envoyer()} returnKeyType="send"
               style={[{ flex: 1, minWidth: 0, height: 44, borderRadius: 22, paddingHorizontal: 14, backgroundColor: c.carte, borderWidth: 1, borderColor: c.bord, fontFamily: polices.corps, fontSize: 15, color: c.fort }, Platform.OS === 'web' ? ({ outlineStyle: 'none' } as unknown as TextStyle) : null]} />
-            <Pressable accessibilityRole="button" accessibilityLabel={langueMicro === 'fr' ? 'Micro en français : toucher pour parler en myènè' : 'Micro en myènè : toucher pour parler en français'} disabled={microActif || parole.etat === 'analyse'}
+            <Pressable accessibilityRole="button" accessibilityLabel={langueMicro === 'fr' ? t('kakigonjo.micro_fr') : t('kakigonjo.micro_myene')} disabled={microActif || parole.etat === 'analyse'}
               onPress={() => setLangueMicro(l => (l === 'fr' ? 'myene' : 'fr'))}
               style={{ height: 44, paddingHorizontal: 8, borderRadius: 22, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: c.bord, backgroundColor: c.carte }}>
-              <Text style={{ fontFamily: polices.corps, fontSize: 12, color: c.accent }}>{langueMicro === 'fr' ? 'FR' : 'Myènè'}</Text></Pressable>
-            <Pressable accessibilityRole="button" accessibilityLabel={microActif ? 'Arrêter' : langueMicro === 'fr' ? 'Dicter ma question en français' : 'Parler en myènè'} accessibilityState={{ selected: microActif, busy: parole.etat === 'analyse' }} disabled={!utilisable || occupe || vue !== 'chat' || parole.etat === 'analyse'}
+              <Text style={{ fontFamily: polices.corps, fontSize: 12, color: c.accent }}>{langueMicro === 'fr' ? 'FR' : 'Myènè' /* langues-ok : nom de la langue */}</Text></Pressable>
+            <Pressable accessibilityRole="button" accessibilityLabel={microActif ? t('kakigonjo.arreter') : langueMicro === 'fr' ? t('kakigonjo.dicter_fr') : t('kakigonjo.parler_myene')} accessibilityState={{ selected: microActif, busy: parole.etat === 'analyse' }} disabled={!utilisable || occupe || vue !== 'chat' || parole.etat === 'analyse'}
               onPress={() => (langueMicro === 'fr' ? (dictee.ecoute ? dictee.arreter() : dictee.demarrer()) : (parole.etat === 'ecoute' ? parole.arreter() : parole.demarrer()))}
               style={{ width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: microActif ? c.erreur : c.carte, borderWidth: 1, borderColor: microActif ? c.erreur : c.bord, opacity: parole.etat === 'analyse' ? 0.5 : 1 }}>
               <Ic nom={microActif ? 'stop' : 'micro'} taille={19} couleur={microActif ? c.surAccent : c.accent} /></Pressable>
@@ -457,7 +460,7 @@ export function AssistantFlottant() {
             { rotate: a.interpolate({ inputRange: [0, 0.6, 1], outputRange: ['0deg', '-13deg', '-8deg'] }) },
           ],
         }}>
-          <Pressable accessibilityRole="button" accessibilityLabel={ouvert ? 'Fermer Kak\'Igonjo, l\'assistant' : 'Parler à Kak\'Igonjo, l\'assistant'} accessibilityState={{ expanded: ouvert }} onPress={() => basculer(!ouvert)} style={{ borderRadius: S / 2 }}>
+          <Pressable accessibilityRole="button" accessibilityLabel={ouvert ? t('kakigonjo.fermer_kak') : t('kakigonjo.parler_kak')} accessibilityState={{ expanded: ouvert }} onPress={() => basculer(!ouvert)} style={{ borderRadius: S / 2 }}>
             <Aureole taille={S} zoom={a} pulse={!ouvert} />
           </Pressable>
         </Animated.View>
