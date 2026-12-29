@@ -43,7 +43,7 @@ import { MiseEnGarde, PastilleVerifie, SignalerFraude, nonVerifie } from './NonV
 import { PageEspace } from './espaces/EspaceMarchand';
 import { GuideEspace } from './espaces/GuideEspace';
 import { EditeurPlan } from './espaces/EditeurPlan';
-import { SectionBoutique } from './boutiques/SectionBoutique';
+import { OutilsBoutique, SectionBoutique } from './boutiques/SectionBoutique';
 import { GererBoutique } from './boutiques/GererBoutique';
 import { MesBoutiques } from './boutiques/MesBoutiques';
 import { CarteNouvelle } from './boutiques/Nouvelles';
@@ -57,12 +57,12 @@ import { chercherProduitsPartout, GENRES_NOUVELLE, type GenreNouvelle, type Nouv
 
 type Section = 'chercher' | 'annonces' | 'actus' | 'commune' | 'magazine' | 'services';
 type E =
-  | { t: 'racine' } | { t: 'resultats'; q: string; cat?: string; type?: string } | { t: 'carte'; cat?: string; site?: string; vers?: string } | { t: 'lieu'; id: string } | { t: 'gerer'; id: string } | { t: 'boutiques' } | { t: 'nouvelles' } | { t: 'garde' } | { t: 'explorer'; id: string } | { t: 'guide'; id: string; vers?: string; camera?: boolean } | { t: 'plan'; id: string } | { t: 'explorateur'; genre: 'lieux' | 'annonces' } | { t: 'ajouterLieu'; corriger?: Ligne; type?: string; cat?: string; site?: Ligne }
+  | { t: 'racine' } | { t: 'resultats'; q: string; cat?: string; type?: string } | { t: 'carte'; cat?: string; site?: string; vers?: string } | { t: 'lieu'; id: string } | { t: 'gerer'; id: string } | { t: 'modifierLieu'; id: string } | { t: 'boutiques' } | { t: 'nouvelles' } | { t: 'garde' } | { t: 'explorer'; id: string } | { t: 'guide'; id: string; vers?: string; camera?: boolean } | { t: 'plan'; id: string } | { t: 'explorateur'; genre: 'lieux' | 'annonces' } | { t: 'ajouterLieu'; corriger?: Ligne; type?: string; cat?: string; site?: Ligne }
   | { t: 'annonce'; a: Ligne } | { t: 'annoncesCat'; cat: string } | { t: 'annoncesTrouvees'; q: string } | { t: 'carteAnnonces'; cat?: string; q?: string; vers?: string } | { t: 'mettreEnAvant'; a: Ligne } | { t: 'publier' } | { t: 'publierLogement' } | { t: 'alertes' } | { t: 'publierAnnonce'; categorie: string } | { t: 'mesAnnonces' } | { t: 'modifierAnnonce'; b: BrouillonLogement } | { t: 'actu'; id: string } | { t: 'article'; id: string } | { t: 'signaler' } | { t: 'taxi' } | { t: 'idee' };
 type Pile = ReturnType<typeof usePile<E>>;
 const PARTIE_SECTION: Record<Section, PartieUsage> = { chercher: 'village.annuaire', annonces: 'village.annonces', actus: 'village.actualites', commune: 'village.commune', magazine: 'village.magazine', services: 'village.services' };
 const PARTIE: Record<Exclude<E['t'], 'racine'>, PartieUsage> = {
-  resultats: 'village.annuaire', explorer: 'village.espace', guide: 'village.guide', plan: 'contribuer.plan', carte: 'village.carte', explorateur: 'village.explorateur', lieu: 'village.lieu', gerer: 'village.boutique', boutiques: 'village.boutique', nouvelles: 'village.nouvelles', garde: 'village.garde', ajouterLieu: 'contribuer.lieu',
+  resultats: 'village.annuaire', explorer: 'village.espace', guide: 'village.guide', plan: 'contribuer.plan', carte: 'village.carte', explorateur: 'village.explorateur', lieu: 'village.lieu', gerer: 'village.boutique', modifierLieu: 'contribuer.lieu', boutiques: 'village.boutique', nouvelles: 'village.nouvelles', garde: 'village.garde', ajouterLieu: 'contribuer.lieu',
   annonce: 'village.annonce', annoncesCat: 'village.annonces', annoncesTrouvees: 'village.annonces', carteAnnonces: 'village.carte_annonces', mettreEnAvant: 'village.publier', publier: 'village.publier',
   publierLogement: 'village.publier', publierAnnonce: 'village.publier', modifierAnnonce: 'village.publier', mesAnnonces: 'village.publier', alertes: 'village.alertes',
   actu: 'village.actualites', article: 'village.magazine', signaler: 'village.commune', taxi: 'village.services', idee: 'village.commune',
@@ -132,7 +132,8 @@ export function Village({ voulue }: { voulue?: { section?: string; n?: string } 
     case 'explorer': case 'guide': case 'plan': return <Explorer {...e} {...ctx} />;
     case 'carte': return <CarteVillage cat={e.cat} vers={e.vers} site={D.lieux.find(l => l.id === e.site)} D={D} cats={avecGarde(D.cats)} P={P} retour={pile.retour} onExplorer={() => pile.pousser({ t: 'explorateur', genre: 'lieux' })} onFiche={id => pile.pousser({ t: 'lieu', id })} />;
     case 'explorateur': return !ra ? <Ecran><Entete titre="Explorer autour de moi" retour={pile.retour} /><EtatVide icone="camera" titre="Pas encore ouvert" texte="L'explorateur n'est pas disponible pour le moment." /></Ecran> : <Explorateur genre={e.genre} D={D} retour={pile.retour} onCarte={() => pile.pousser({ t: e.genre === 'annonces' ? 'carteAnnonces' : 'carte' })} onItineraire={id => pile.pousser({ t: e.genre === 'annonces' ? 'carteAnnonces' : 'carte', vers: id })} onLieu={id => pile.pousser({ t: 'lieu', id })} onAnnonce={ouvrirAnnonce} />;
-    case 'lieu': return <Fiche id={e.id} {...ctx} relire={relireLieux} />;
+    case 'lieu': return <Fiche id={e.id} {...ctx} />;
+    case 'modifierLieu': return <ModifierLieu id={e.id} {...ctx} relire={relireLieux} />;
     case 'gerer': { const l = D.lieux.find(x => x.id === e.id); return l ? <GererBoutique l={l} retour={pile.retour} relire={relireLieux} /> : <Ecran><Entete titre="Lieu introuvable" retour={pile.retour} /></Ecran>; }
     case 'boutiques': return <MesBoutiques lieux={D.lieux} retour={pile.retour} onGerer={id => pile.pousser({ t: 'gerer', id })} onLieu={id => pile.pousser({ t: 'lieu', id })} />;
     case 'nouvelles': return <Nouvelles {...ctx} />;
@@ -289,7 +290,7 @@ function Explorer({ id, t, vers, camera, ...ctx }: Ctx & { id: string; t: 'explo
     </View>} />;
 }
 
-function Fiche({ id, D, pile, P, relire }: Ctx & { id: string; relire: () => void }) {
+function Fiche({ id, D, pile, P }: Ctx & { id: string }) {
   const ajout = peutAjouterLieu(useAuth().profil);
   const l = D.lieux.find(x => x.id === id);
   const { c } = useTheme();
@@ -301,11 +302,11 @@ function Fiche({ id, D, pile, P, relire }: Ctx & { id: string; relire: () => voi
   return (
     <Ecran bas={40}>
       <Entete titre={l.nom} sous={cat?.titre} retour={pile.retour} />
-      {ajout && <Bouton label="Modifier cette fiche" variante="ambre" petit icone="modifier" onPress={() => pile.pousser({ t: 'ajouterLieu', corriger: l })} />}
+      {ajout && <Bouton label="Modifier cette fiche" variante="ambre" petit icone="modifier" onPress={() => pile.pousser({ t: 'modifierLieu', id: l.id })} />}
       <Visuel uri={imageLieu(l.photo)} couleur={cat?.couleur} hauteur={190} largeur="100%" icone={cat?.icone || 'batiment'} />
       <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}><OuvertPastille h={garde ? '24h/24' : l.horaires} />{garde && <Pastille label={`De garde jusqu'au ${jusquAu(garde.fin)}`} couleur={c.succes} fond={c.carte} />}<PastilleVerifie l={l} />{num(l.note) > 0 && <Pastille label={`★ ${num(l.note).toFixed(1)}`} couleur={c.accent} fond={c.carte} />}{km !== null && <Pastille label={`${km.toFixed(1)} km`} fond={c.carte} />}</View>
       <MiseEnGarde l={l} />
-      <PhotosLieu lieu={l.id} modifiable={ajout && l.exemple !== true && !sansPhoto(l.categorie_id)} />
+      <PhotosLieu lieu={l.id} />
       {!!l.metiers && <T v="corps" couleur={c.accent}>{l.metiers}</T>}
       {!!l.description && <T v="corps">{l.description}</T>}
       <Carte plat><View style={{ padding: 14, gap: 8 }}>
@@ -320,8 +321,25 @@ function Fiche({ id, D, pile, P, relire }: Ctx & { id: string; relire: () => voi
       </View>
       {!!l.whatsapp && <Bouton label="WhatsApp" variante="fantome" icone="envoyer" onPress={() => Linking.openURL(`https://wa.me/${String(l.whatsapp).replace(/\D/g, '')}`).catch(() => {})} />}
       {l.categorie_id === 'marches' && <Bouton label="Entrer : commerces, plan et guide" icone="storefront" onPress={() => pile.pousser({ t: 'explorer', id: l.id })} />}
-      {ajout && l.exemple !== true && <DossierJustificatifs l={l} relire={relire} />}
       <SignalerFraude l={l} />
+    </Ecran>
+  );
+}
+
+/** Tout ce qu'un agent peut changer sur un lieu, réuni ici : la fiche, elle, ne fait que montrer (retour de Capp, 29 déc. 2026). */
+function ModifierLieu({ id, D, pile, relire }: Ctx & { id: string; relire: () => void }) {
+  const ajout = peutAjouterLieu(useAuth().profil);
+  const pano = useFonction('photo360Lieux').ouverte;
+  const l = D.lieux.find(x => x.id === id);
+  if (!l || !ajout) return <Ecran><Entete titre="Lieu introuvable" retour={pile.retour} /></Ecran>;
+  const reel = l.exemple !== true;
+  return (
+    <Ecran bas={40}>
+      <Entete titre="Modifier" sous={l.nom} retour={pile.retour} />
+      <Bouton label="Nom, adresse, horaires, contacts" icone="modifier" onPress={() => pile.pousser({ t: 'ajouterLieu', corriger: l })} />
+      {reel && !sansPhoto(l.categorie_id) && <><SectionTitre titre={pano ? 'Photos et vues à 360°' : 'Photos'} /><PhotosLieu lieu={l.id} modifiable ouvert /></>}
+      <OutilsBoutique l={l} onGerer={() => pile.pousser({ t: 'gerer', id: l.id })} />
+      {reel && <DossierJustificatifs l={l} relire={relire} />}
     </Ecran>
   );
 }

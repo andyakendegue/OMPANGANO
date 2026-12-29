@@ -37,12 +37,16 @@ export function CarteOSM({ hauteur = 380, onChoix, onPlace, onVide, onAgrandir, 
   const ou = cfg.moi ? `${cfg.moi.lat.toFixed(3)},${cfg.moi.lng.toFixed(3)}` : '', dernierOu = useRef(ou);
   const recadrer = () => { const r = dernier.current !== cadrage ? 'points' as const : dernierOu.current !== ou ? 'moi' as const : false; dernier.current = cadrage; dernierOu.current = ou; return r; };
   useEffect(() => { vue.current?.injectJavaScript(`window.nkalaCarte&&window.nkalaCarte.maj(${JSON.stringify({ ...cfg, recadrer: recadrer() }).replace(/</g, '\\u003c')});true;`); }, [cle]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Un changement arrivé pendant que la page se chargeait (chemin calculé, position) serait perdu : la page prête, on lui redonne l'état du moment
+  const voulu = useRef(cle), depart = useRef(cle);
+  voulu.current = cle;
+  const prete = () => { if (voulu.current !== depart.current) vue.current?.injectJavaScript(`window.nkalaCarte&&window.nkalaCarte.maj(${JSON.stringify({ ...JSON.parse(voulu.current), recadrer: 'moi' }).replace(/</g, '\\u003c')});true;`); };
   if (!WebView) return <View style={{ height: hauteur, alignItems: 'center', justifyContent: 'center' }}><T v="petit">Carte disponible dans la dernière version de l'application.</T></View>;
   return (
     <View style={cfg.plein ? { flex: 1 } : { height: hauteur, borderRadius: 20, overflow: 'hidden' }}>
       <WebView ref={vue} originWhitelist={['*']} source={{ html, baseUrl: 'https://nkala.essaka.engineering/' }} javaScriptEnabled domStorageEnabled applicationNameForUserAgent={NOM_APP}
         style={{ flex: 1 }} nestedScrollEnabled
-        onMessage={e => { try { const m = JSON.parse(e.nativeEvent.data); if (m.t === 'choix') onChoix?.(m.id); else if (m.t === 'vide') onVide?.(); else if (m.t === 'place') onPlace?.({ lat: m.lat, lng: m.lng }); } catch { /* étranger */ } }} />
+        onMessage={e => { try { const m = JSON.parse(e.nativeEvent.data); if (m.t === 'prete') prete(); else if (m.t === 'choix') onChoix?.(m.id); else if (m.t === 'vide') onVide?.(); else if (m.t === 'place') onPlace?.({ lat: m.lat, lng: m.lng }); } catch { /* étranger */ } }} />
       {onAgrandir && <Pressable accessibilityRole="button" accessibilityLabel="Agrandir la carte" onPress={onAgrandir} style={StyleSheet.absoluteFill} />}
       {cfg.plein && cfg.placer === undefined && !cfg.couvertBas && <BoutonActualiser bas={basBouton(cfg)} />}
       <BoutonPosition bas={basBouton(cfg)} onPosition={p => vue.current?.injectJavaScript(`window.nkalaCarte&&window.nkalaCarte.centrer(${JSON.stringify(p)});true;`)} />

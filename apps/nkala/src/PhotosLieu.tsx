@@ -93,12 +93,12 @@ export function ChampPhotosLieu({ g }: { g: ReturnType<typeof usePhotosLieu> }) 
 }
 
 /** Sur la fiche : les photos à toucher pour les agrandir ; pour qui tient le lieu, de quoi en ajouter et en retirer. */
-export function PhotosLieu({ lieu, modifiable }: { lieu: string; modifiable?: boolean }) {
+export function PhotosLieu({ lieu, modifiable, ouvert }: { lieu: string; modifiable?: boolean; /** Écran de modification : les boutons d'ajout sont là d'emblée. */ ouvert?: boolean }) {
   const toast = useToast();
   const [dialogue, confirmer] = useConfirmer();
   const pano = useFonction('photo360Lieux');
   const [liste, setListe] = useState<PhotoLieu[]>([]);
-  const [gerer, setGerer] = useState(false);
+  const [gerer, setGerer] = useState(!!ouvert);
   const [envoi, setEnvoi] = useState(false);
   const [plein, setPlein] = useState<number | null>(null);
   const [tour, setTour] = useState<number | null>(null);
@@ -111,11 +111,11 @@ export function PhotosLieu({ lieu, modifiable }: { lieu: string; modifiable?: bo
   const retirer = (p: PhotoLieu) => confirmer({ titre: 'Retirer cette photo ?', texte: 'Elle disparaît de la fiche et ne pourra pas être reprise.', action: 'Retirer', onOk: () => { retirerPhotoLieu(lieu, p.id).then(lire).catch(e => toast((e as Error).message, 'erreur')); } });
   if (!toutes.length && !modifiable) return null;
   return <View style={{ gap: 10 }}>
-    {(toutes.length > 0 || gerer) && <SectionTitre titre="Photos" />}
+    {(toutes.length > 0 || gerer) && !ouvert && <SectionTitre titre="Photos" />}
     {toutes.length > 0 && <Rangee espace={10}>{toutes.map(p => { const i = (p.type === 'photo' ? photos : panos).indexOf(p); return <Vignette key={p.id} uri={p.apercu} type={p.type} numero={i + 1} onPress={() => (p.type === 'photo' ? setPlein(i) : setTour(i))} onRetirer={gerer ? () => retirer(p) : undefined} />; })}</Rangee>}
     {modifiable && gerer && <ChampPhotosLieu g={{ ...g, occupe: g.occupe || envoi }} />}
     {modifiable && gerer && g.attente.length > 0 && !envoi && !g.occupe && <Bouton label="Réessayer l'envoi" petit icone="envoyer" onPress={() => envoyer()} />}
-    {modifiable && <Bouton label={gerer ? 'Terminé' : toutes.length ? 'Ajouter ou retirer des photos' : 'Ajouter des photos'} petit variante="fantome" icone={gerer ? 'ok' : 'camera'} onPress={() => setGerer(!gerer)} />}
+    {modifiable && !ouvert && <Bouton label={gerer ? 'Terminé' : toutes.length ? 'Ajouter ou retirer des photos' : 'Ajouter des photos'} petit variante="fantome" icone={gerer ? 'ok' : 'camera'} onPress={() => setGerer(!gerer)} />}
     <PleinEcranPhotos photos={photos as unknown as MediaVu[]} depart={plein ?? 0} visible={plein !== null} onClose={() => setPlein(null)} />
     {panos.length > 0 && <Visionneuse360 panos={panos} depart={tour ?? 0} visible={tour !== null} onClose={() => setTour(null)} />}
     {dialogue}

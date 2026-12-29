@@ -1,4 +1,4 @@
-/** Boutique sur la fiche d'un lieu : annonces en cours, « Suivre », produits et prix, puis l'entrée pour la tenir. */
+/** Boutique sur la fiche d'un lieu : annonces en cours, « Suivre », produits et prix. La fiche se consulte : les outils de l'agent sont dans l'écran de modification. */
 import { useState } from 'react';
 import { View } from 'react-native';
 import { estServicePublic, suivreBoutique, type Ligne, type ProduitCommerce } from '@nkala/noyau';
@@ -30,8 +30,19 @@ export function SectionBoutique({ l, secours, onGerer }: { l: Ligne; /** Prix ga
       <Bouton label={moi?.suivie ? 'Ne plus suivre' : 'Suivre cette boutique'} icone="cloche" variante={moi?.suivie ? 'fantome' : 'ambre'} petit charge={occupe} onPress={suivre} />
       {!moi?.suivie && <T v="petit">Pour être prévenu de ses promotions, déballages et événements. Le commerçant ne saura pas qui le suit.</T>}
     </>}
-    <ListeProduits lieu={l.id} produits={b?.produits ?? secours} modifiable={agent && !b?.ouverte} recharger={recharger} />
-    {moi && (moi.role ? <Bouton label={!b?.ouverte ? 'Transformer en boutique' : agent ? 'Tenir la boutique' : 'Tenir ma boutique'} icone="storefront" onPress={onGerer} />
+    <ListeProduits lieu={l.id} produits={b?.produits ?? secours} modifiable={false} recharger={recharger} />
+    {moi && !agent && (moi.role ? <Bouton label="Tenir ma boutique" icone="storefront" onPress={onGerer} />
       : !moi.tenue && <View><Bouton label="C'est mon commerce" icone="storefront" petit variante="fantome" onPress={onGerer} /></View>)}
+  </>;
+}
+
+/** Écran de modification, pour l'agent : produits et prix relevés, puis l'ouverture ou la tenue de la boutique. */
+export function OutilsBoutique({ l, onGerer }: { l: Ligne; onGerer: () => void }) {
+  const { boutique: b, moi, recharger } = useBoutique(l.id);
+  if (l.categorie_id === 'marches' || estServicePublic(l.categorie_id) || !b || moi?.role !== 'agent') return null;
+  return <>
+    {!b.ouverte && <ListeProduits lieu={l.id} produits={b.produits} modifiable recharger={recharger} />}
+    <SectionTitre titre="Boutique" />
+    <Bouton label={b.ouverte ? 'Tenir la boutique' : 'Transformer en boutique'} icone="storefront" onPress={onGerer} />
   </>;
 }

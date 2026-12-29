@@ -90,7 +90,7 @@ function tracer(cfg){var t=cfg.trajet;if(!t||!t.points||t.points.length<2){chemi
   L.polyline(t.points,{color:'#FDFAF7',weight:9,opacity:.9,interactive:false}).addTo(calque);var l=L.polyline(t.points,{color:'#2563EB',weight:5,lineCap:'round',lineJoin:'round',interactive:false}).addTo(calque);
   [[t.de,t.points[0]],[t.vers,t.points[t.points.length-1]]].forEach(function(x){if(x[0]&&carte.distance(x[0],x[1])>12)L.polyline([x[0],x[1]],{color:'#2563EB',weight:4,dashArray:'1 9',lineCap:'round',interactive:false}).addTo(calque);});
   var cle=t.points.length+':'+t.points[0]+':'+t.points[t.points.length-1];if(cle===cheminVu)return false;cheminVu=cle;
-  carte.fitBounds(l.getBounds(),cfg.plein?{paddingTopLeft:[40,130],paddingBottomRight:[40,(cfg.couvertBas||0)+30],maxZoom:17}:{padding:[30,30],maxZoom:17});return true;}
+  carte.fitBounds(l.getBounds(),cfg.plein?{paddingTopLeft:[40,130],paddingBottomRight:[84,(cfg.couvertBas||0)+30],maxZoom:17}:{padding:[30,30],maxZoom:17});return true;}
 /* Bouton « Ma position » : point bleu et recentrage, au milieu de la partie que la fiche ne couvre pas. */
 function centrer(p){if(!ici)ici=L.circleMarker(p,{radius:8,color:'#fff',weight:3,fillColor:'#2563EB',fillOpacity:1,interactive:false}).addTo(carte);else ici.setLatLng(p);
   var z=Math.max(carte.getZoom(),16),bas=(dernier&&dernier.couvertBas)||0;premier=false;carte.setView(carte.unproject(carte.project(p,z).add([0,bas/2]),z),z);if(dernier)maj(Object.assign({},dernier,{recadrer:false}));}
