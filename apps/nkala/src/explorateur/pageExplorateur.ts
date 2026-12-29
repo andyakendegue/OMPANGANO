@@ -9,6 +9,7 @@
  * { t: 'depl', e, n, cap } (espace marchand : mètres parcourus depuis l'ouverture, et direction du regard)
  */
 import { SCRIPT_SPHERE } from '../logement/sphere360';
+import { i18n, t as tr } from '../langues';
 
 export interface RepereRA {
   id: string; titre: string; sous: string; metres: string; azimut: number; etage: number; couleur: string;
@@ -93,7 +94,7 @@ function ouvrirCamera(){if(!navigator.mediaDevices||!navigator.mediaDevices.getU
 function demarrer(){$('debut').className='voile cache';$('attente').className='voile';
   var ok=window.DeviceOrientationEvent&&typeof DeviceOrientationEvent.requestPermission==='function'?DeviceOrientationEvent.requestPermission().catch(function(){}):Promise.resolve();
   ok.then(function(){window.addEventListener('deviceorientationabsolute',surOrientation);window.addEventListener('deviceorientation',surOrientation);return ouvrirCamera();})
-    .catch(function(e){if(e&&e.name==='NotAllowedError'){envoyer({t:'erreur',message:'L\'accès à l\'appareil photo est refusé. Autorisez-le dans les réglages du téléphone.'});}})
+    .catch(function(e){if(e&&e.name==='NotAllowedError'){envoyer({t:'erreur',message:T.refus});}})
     .then(function(){setTimeout(function(){if(!pose)aLaMain(0,0);ouvrirVue();},900);});}
 /** Aucun capteur : la personne tourne la vue au doigt ou à la souris. */
 function aLaMain(l,h){main={l:l,h:h};nord.ecart=0;var f=direction(l,h),r=[Math.cos(l*RAD),-Math.sin(l*RAD),0];pose=[r[0],r[1],0,r[1]*f[2],-r[0]*f[2],r[0]*f[1]-r[1]*f[0],f[0],f[1],f[2]];}
@@ -128,7 +129,7 @@ function dessiner(){requestAnimationFrame(dessiner);if(!pose)return;
   var W=innerWidth,H=innerHeight,s=NATIF?img:video,w=s&&(s.videoWidth||s.width)||W,h=s&&(s.videoHeight||s.height)||H,f=F*Math.max(w,h)*Math.max(W/w,H/h),liste=cfg.reperes||[],l=lacetCamera(pose);
   var dv=decalage();liste.forEach(function(x){if(typeof x.e==='number')x.azimut=(Math.atan2(x.e-dv.e,x.n-dv.n)/RAD+360)%360;});
   if(nord.ecart===null){liste.forEach(function(x){elements[x.id].style.visibility='hidden';});
-    dire(Date.now()-debut>9000?'La boussole ne répond pas. Éloignez le téléphone des objets métalliques et dessinez un huit avec lui.':'Tenez le téléphone debout devant vous…');return;}
+    dire(Date.now()-debut>9000?T.m1:T.m2);return;}
   dessinerSol(W,H,f);
   var vus=0,cible=null;
   liste.forEach(function(x){var e=elements[x.id],q=placerRA(pose,nord.ecart,x.azimut,-3+x.etage*6.5,W,H,f);if(cfg.choisi===x.id)cible={x:x,q:q};
@@ -136,15 +137,15 @@ function dessiner(){requestAnimationFrame(dessiner);if(!pose)return;
   var regard=l===null?null:tour(l+nord.ecart);if(regard!==null)direDeplacement(regard);if(regard!==null&&!cfg.couvertBas)radar(regard,2*Math.atan(W/2/f)/RAD);
   var but=cible&&(!cible.q||cible.q.x<0||cible.q.x>W)?cible.x:null;
   if(!but&&!vus&&!cible&&liste.length&&regard!==null)but=liste.slice().sort(function(a,b){return Math.abs(tour(a.azimut-regard))-Math.abs(tour(b.azimut-regard));})[0];
-  if(cfg.guide&&l!==null)dire(main&&Date.now()-debut<9000?'Pas de boussole sur cet appareil : glissez l\'image pour regarder autour.':'');
-  else if(but&&regard!==null)dire((tour(but.azimut-regard)>0?'Tournez à droite':'Tournez à gauche')+' : '+but.titre+', '+but.metres);
-  else if(l===null)dire('Redressez le téléphone devant vous.');
+  if(cfg.guide&&l!==null)dire(main&&Date.now()-debut<9000?T.m3:'');
+  else if(but&&regard!==null)dire((tour(but.azimut-regard)>0?T.m4:T.m5)+' : '+but.titre+', '+but.metres);
+  else if(l===null)dire(T.m6);
   else if(main&&!vus&&!liste.length)dire('');
-  else if(main&&Date.now()-debut<9000)dire('Pas de boussole sur cet appareil : glissez l\'image pour regarder autour.');
+  else if(main&&Date.now()-debut<9000)dire(T.m3);
   else dire('');}
 window.addEventListener('load',function(){video=$('v');
   if(NATIF){$('debut').className='voile cache';$('attente').className='voile';envoyer({t:'natif',action:'demarrer'});
-    var n=0;(function voir(){if(pret)return;if(n===10)$('attente').querySelector('p').textContent='Bougez doucement le téléphone de gauche à droite : il se repère.';if(n++>60)envoyer({t:'erreur',message:'La caméra ne répond pas. Fermez les autres applications qui l\'utilisent, puis recommencez.'});else setTimeout(voir,400);})();return;}
+    var n=0;(function voir(){if(pret)return;if(n===10)$('attente').querySelector('p').textContent=T.bougez;if(n++>60)envoyer({t:'erreur',message:T.camera});else setTimeout(voir,400);})();return;}
   $('ouvrir').onclick=demarrer;
   document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&flux&&(video.paused||flux.getVideoTracks()[0].readyState==='ended'))ouvrirCamera().catch(function(){});});
   // iPhone : l'accès aux capteurs demande un toucher dans la page
@@ -152,11 +153,15 @@ window.addEventListener('load',function(){video=$('v');
 `;
 
 const couleur = (c: string, defaut: string) => (/^#[0-9a-f]{3,8}$/i.test(c) ? c : defaut);
+// Textes de la page : langue de l'application au moment de l'ouverture (NKALA_LANGUES).
+const html = (x: string) => x.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const attr = (x: string) => html(x).replace(/"/g, '&quot;');
+
 export function htmlExplorateur(o: { accent: string; surAccent: string; natif: boolean }): string {
-  return `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+  return `<!doctype html><html lang="${attr(i18n.language || 'fr')}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <style>:root{--accent:${couleur(o.accent, '#F59E0B')};--sur:${couleur(o.surAccent, '#170D08')}}${STYLE}</style></head><body>
-${o.natif ? '<canvas id="img"></canvas>' : '<video id="v" playsinline muted autoplay></video>'}<canvas id="sol" aria-hidden="true"></canvas><div id="r"></div><canvas id="radar" role="img" aria-label="Radar : repères autour de vous"></canvas><div id="aide" role="status"><span></span></div>
-<div class="voile cache" id="attente"><p>Ouverture de l'appareil photo…</p></div>
-<div class="voile" id="debut"><p>Nkala a besoin de l'appareil photo et de la boussole du téléphone. L'image n'est ni gardée ni envoyée.</p><button id="ouvrir">Ouvrir l'appareil photo</button></div>
-<script>var NATIF=${o.natif};${SCRIPT_SPHERE}${SCRIPT_RA}${SCRIPT_PAGE}</script></body></html>`;
+${o.natif ? '<canvas id="img"></canvas>' : '<video id="v" playsinline muted autoplay></video>'}<canvas id="sol" aria-hidden="true"></canvas><div id="r"></div><canvas id="radar" role="img" aria-label="${attr(tr('explorateur.page_radar'))}"></canvas><div id="aide" role="status"><span></span></div>
+<div class="voile cache" id="attente"><p>${html(tr('explorateur.page_ouverture'))}</p></div>
+<div class="voile" id="debut"><p>${html(tr('explorateur.page_besoin'))}</p><button id="ouvrir">${html(tr('explorateur.page_ouvrir'))}</button></div>
+<script>var NATIF=${o.natif};var T=${JSON.stringify({ refus: tr('explorateur.page_refus'), bougez: tr('explorateur.page_bougez'), camera: tr('explorateur.page_camera'), m1: tr('explorateur.page_m1'), m2: tr('explorateur.page_m2'), m3: tr('explorateur.page_m3'), m4: tr('explorateur.page_m4'), m5: tr('explorateur.page_m5'), m6: tr('explorateur.page_m6') }).replace(/</g, '\\u003c')};${SCRIPT_SPHERE}${SCRIPT_RA}${SCRIPT_PAGE}</script></body></html>`;
 }

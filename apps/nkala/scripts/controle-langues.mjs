@@ -63,7 +63,7 @@ const enDur = f => {
   const trouves = [];
   readFileSync(f, 'utf8').split('\n').forEach((ligne, i) => {
     if (/langues-ok/.test(ligne) || /^\s*(\/\/|\*|\/\*)/.test(ligne) || /^\s*import\b/.test(ligne)) return;
-    for (const m of motifs) { const r = ligne.match(m); if (r && !/^\s*[\w.-]+\s*$/.test(r[1]) || r && /\s/.test(r[1].trim())) { trouves.push(`${rel(f)}:${i + 1} : « ${r[1].trim().slice(0, 60)} »`); break; } }
+    for (const m of motifs) { const r = ligne.match(m); if (r && /\btr?\((['"]|$)/.test(r[1])) continue; if (r && !/^\s*[\w.-]+\s*$/.test(r[1]) || r && /\s/.test(r[1].trim())) { trouves.push(`${rel(f)}:${i + 1} : « ${r[1].trim().slice(0, 60)} »`); break; } }
   });
   return trouves;
 };

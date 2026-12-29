@@ -9,6 +9,7 @@
  * Messages vers l'app : { t: 'pret' } · { t: 'vibrer', type } · { t: 'assemblage' } · { t: 'fini', data, largeur, hauteur, couverture, photos } · { t: 'erreur', message }
  */
 import { SCRIPT_SPHERE } from './sphere360';
+import { i18n, t as tr } from '../langues';
 
 export interface ResultatCapture { data: string; largeur: number; hauteur: number; /** Part de la sphère réellement photographiée (0 à 1). */ couverture: number; photos: number }
 export interface OptionsCapture { accent: string; surAccent: string; /** Largeur du résultat (la hauteur est la moitié). */ largeur?: number; /** Position et profondeur fournies par le module natif. */ natif?: { lidar: boolean }; /** Texte ajouté en tête de page (tests). */ prelude?: string }
@@ -64,7 +65,7 @@ function texture(w,h,boucle){var t=gl.createTexture();gl.bindTexture(gl.TEXTURE_
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,boucle?gl.REPEAT:gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);if(w)gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,null);return t;}
 /** Sphère à deux textures : on lit l'une pendant qu'on écrit l'autre. */
 function Sphere(w){this.w=w;this.h=w/2;this.t=[texture(w,w/2,true),texture(w,w/2,true)];this.f=this.t.map(function(t){var f=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);return f;});this.i=0;
-  if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE&&!gl.isContextLost())throw new Error('Mémoire graphique insuffisante.');this.vider();}
+  if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE&&!gl.isContextLost())throw new Error(T.m1);this.vider();}
 Sphere.prototype.vider=function(){var s=this;s.f.forEach(function(f){gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);});gl.bindFramebuffer(gl.FRAMEBUFFER,null);};
 function textureImage(img){var t=texture();gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img);return t;}
 /** Étire une photo selon sa grille : renvoie une texture w x h (ou ses pixels). */
@@ -95,9 +96,9 @@ function source(){return NATIF?direct:video;}
 function largS(){return NATIF?(direct?direct.width:0):video.videoWidth;}
 function hautS(){return NATIF?(direct?direct.height:0):video.videoHeight;}
 function ouvrirCamera(){
-  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return Promise.reject(new Error('La caméra n\'est pas accessible sur cet appareil.'));
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return Promise.reject(new Error(T.m2));
   return navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1440}}}).then(function(f){flux=f;video.srcObject=f;return video.play();}).then(function(){
-    return new Promise(function(ok,ko){var n=0;(function voir(){if(video.videoWidth)ok();else if(n++>100)ko(new Error('La caméra ne répond pas.'));else setTimeout(voir,50);})();});});}
+    return new Promise(function(ok,ko){var n=0;(function voir(){if(video.videoWidth)ok();else if(n++>100)ko(new Error(T.m3));else setTimeout(voir,50);})();});});}
 /* Module natif : position (mètres) et pose dans le même repère que la page */
 var ici=null,centre=null,suiviSur=false,demande=null,F_NATIVE=0;
 window.natifPose=function(e){capteurVu=true;brut=e.p;ici=e.o;suiviSur=!!e.q;noter();};
@@ -140,7 +141,7 @@ function prendre(pose){
   envoyer({t:'vibrer',type:'leger'});
   if(!recale)recale=rotation(0,0,Math.atan2(brut[6],brut[7]));
   if(!NATIF){var tf=taille(LONG_FINAL);ranger(toile(tf[0],tf[1],video),pose.slice(),cible,null);return;}
-  var fait=false;demande=function(e,im){if(fait)return;fait=true;if(!e){occupe=false;tenue=0;dire('Photo manquée : recommencez.',true);return;}
+  var fait=false;demande=function(e,im){if(fait)return;fait=true;if(!e){occupe=false;tenue=0;dire(T.m4,true);return;}
     var g=Math.min(1,LONG_FINAL/Math.max(im.width,im.height)),w=Math.round(im.width*g),h=Math.round(im.height*g);
     if(!centre)centre=e.o.slice();
     var t=e.q?deplacement(e.o,e.p):[0,0,0],d=null;if(e.z){var z=new Float32Array(e.z.length);for(var i=0;i<z.length;i++)z[i]=e.z[i]/1000;d=grilleProfondeur(z,e.dw,e.dh,t,w,h,e.f,e.c);}
@@ -164,7 +165,7 @@ function ranger(grande,capture,cible,d){
       if(p.length<5)p=apparier(ph,photos[j],F,NATIF?28:44,{tol:14,coins:60});if(p.length>=5){liens.push({a:i,b:j,pts:p});trouves+=p.length;}});
     if(trouves){F=ajuster(photos,liens,F,F0,8,SERRE);
       var e=ecartsVue(photos,liens,i,F);
-      if(!NATIF&&e.length>=12&&e[e.length>>1]>0.8)dire('Le téléphone s\'est déplacé. Gardez-le au même endroit et tournez autour de lui. « Annuler » reprend la photo.',true);
+      if(!NATIF&&e.length>=12&&e[e.length>>1]>0.8)dire(T.m5,true);
       // Les capteurs dérivent lentement : la suite est recalée sur les photos déjà placées
       else if(e.length>=12){var r=entrePoses(ph.pose,ph.capteur);if(angleEntre(ph.pose.slice(6),ph.capteur.slice(6))<6)recale=mulMat(r,recale);}}
     recomposer();occupe=false;tenue=0;majZones();
@@ -205,17 +206,17 @@ function dessiner(){
   if(tenue){x2.beginPath();x2.arc(W/2,H/2,R,-Math.PI/2,-Math.PI/2+2*Math.PI*Math.min(1,(Date.now()-tenue)/450));x2.lineWidth=7*dpr;x2.strokeStyle='#22C55E';x2.stroke();}
   var m,al=false;
   if(messageTemp&&Date.now()<messageTemp.fin){m=messageTemp.m;al=messageTemp.alerte;}
-  else if(NATIF&&!photos.length&&!suiviSur)m='Bougez doucement le téléphone : Nkala repère la pièce…';
+  else if(NATIF&&!photos.length&&!suiviSur)m=T.m6;
   else if(m0>LOIN){m=consigneRetour(ecartP);al=true;}
   else if(aligne)m='Ne bougez plus…';
   else if(m0>GENE)m=consigneRetour(ecartP);
-  else if(ecart<4.5&&penche)m='Redressez le téléphone.';
-  else if(!photos.length)m='Tenez le téléphone droit, à hauteur des yeux, et amenez le cercle sur le point.';
-  else if(active.hauteur===90)m='Visez le plafond, juste au-dessus de vous.';
-  else if(active.hauteur===-90)m='Visez le sol, juste sous le téléphone.';
-  else if(active.zone==='plafond')m='Levez le téléphone vers le plafond et suivez les points.';
-  else if(active.zone==='sol')m='Baissez le téléphone vers le sol et suivez les points.';
-  else m='Tournez doucement autour du téléphone jusqu\'au point suivant.';
+  else if(ecart<4.5&&penche)m=T.m7;
+  else if(!photos.length)m=T.m8;
+  else if(active.hauteur===90)m=T.m9;
+  else if(active.hauteur===-90)m=T.m10;
+  else if(active.zone==='plafond')m=T.m11;
+  else if(active.zone==='sol')m=T.m12;
+  else m=T.m13;
   if($('aide').textContent!==m)$('aide').textContent=m;$('aide').className=al?'alerte':'';
   if(tenue&&Date.now()-tenue>450&&visible0)prendre(p);}
 
@@ -249,34 +250,34 @@ function terminer(){
     return photos.reduce(function(s,p,i){return s.then(function(){return chargerBlob(p.blob);}).then(function(im){sp.poser(im,p.w,p.h,p.pose,F,p.gain,p.g);progres(.3+.5*(i+1)/photos.length);return pause();});},Promise.resolve());
   }).then(function(){
     var W=sp.w,H=sp.h,px=new Uint8Array(W*H*4);gl.bindFramebuffer(gl.FRAMEBUFFER,sp.f[sp.i]);gl.readPixels(0,0,W,H,gl.RGBA,gl.UNSIGNED_BYTE,px);
-    if(gl.isContextLost())throw new Error('La mémoire du téléphone est pleine.');sp.detruire();
+    if(gl.isContextLost())throw new Error(T.m14);sp.detruire();
     var couv=boucher(px,W,H);for(var i=3;i<px.length;i+=4)px[i]=255;
     var c=document.createElement('canvas');c.width=W;c.height=H;c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(px.buffer),W,H),0,0);progres(1);
-    var d=c.toDataURL('image/jpeg',0.9);if(d.length<1000)throw new Error('La mémoire du téléphone est pleine.');
+    var d=c.toDataURL('image/jpeg',0.9);if(d.length<1000)throw new Error(T.m14);
     etat='fini';envoyer({t:'fini',data:d,largeur:W,hauteur:H,couverture:couv,photos:photos.length});
-  }).catch(function(e){erreur('Assemblage impossible : '+(e&&e.message||e));});}
+  }).catch(function(e){erreur(T.assemblage_impossible+(e&&e.message||e));});}
 
 /* ---------- Démarrage ---------- */
 function commencerPrise(){var c=champs();cibles=ciblesSphere(c.h,c.v);active=cibles[0];majZones();$('attente').className='voile cache';etat='prise';envoyer({t:'pret'});dessiner();}
 function demarrerNatif(){$('debut').className='voile cache';$('attente').className='voile';envoyer({t:'natif',action:'demarrer'});
   // ARCore a besoin d'un petit mouvement pour se repérer
-  var n=0;(function voir(){if(n===50)$('attente').querySelector('p').textContent='Bougez doucement le téléphone de gauche à droite : il se repère dans la pièce.';if(direct&&capteurVu)commencerPrise();else if(n++>1200)erreur('La caméra ne répond pas.');else setTimeout(voir,50);})();}
+  var n=0;(function voir(){if(n===50)$('attente').querySelector('p').textContent=T.m15;if(direct&&capteurVu)commencerPrise();else if(n++>1200)erreur(T.m3);else setTimeout(voir,50);})();}
 function demarrer(){
   var auto=window.DeviceOrientationEvent&&typeof DeviceOrientationEvent.requestPermission==='function'?DeviceOrientationEvent.requestPermission().catch(function(){return 'denied';}):Promise.resolve('granted'),refus=false;
   $('debut').className='voile cache';$('attente').className='voile';
   // Certaines WebView répondent « refusé » alors que les mesures arrivent : seules les mesures reçues comptent
   auto.then(function(r){refus=r!=='granted';
     window.addEventListener('deviceorientation',surOrientation);return ouvrirCamera();}).then(function(){
-    return new Promise(function(ok,ko){var n=0;(function voir(){if(capteurVu)ok();else if(n++>40)ko(new Error(refus?'L\'accès aux capteurs de mouvement est refusé : sans eux, Nkala ne peut pas placer les photos. Fermez l\'application, rouvrez-la, puis acceptez.':'Cet appareil n\'a pas de capteur d\'orientation. Faites la capture avec un téléphone, ou choisissez une photo 360° dans la galerie.'));else setTimeout(voir,50);})();});
-  }).then(commencerPrise).catch(function(e){var m=e&&e.name==='NotAllowedError'?'L\'accès à l\'appareil photo ou aux capteurs est refusé. Autorisez-le dans les réglages du téléphone.':e&&e.name==='NotFoundError'?'Aucun appareil photo disponible sur cet appareil.':String(e&&e.message||e);erreur(m);});}
+    return new Promise(function(ok,ko){var n=0;(function voir(){if(capteurVu)ok();else if(n++>40)ko(new Error(refus?T.m16:T.m17));else setTimeout(voir,50);})();});
+  }).then(commencerPrise).catch(function(e){var m=e&&e.name==='NotAllowedError'?T.m18:e&&e.name==='NotFoundError'?'Aucun appareil photo disponible sur cet appareil.':String(e&&e.message||e);erreur(m);});}
 window.addEventListener('load',function(){
   video=$('v');cGL=$('gl');c2=$('dessin');x2=c2.getContext('2d');
-  try{gl=cGL.getContext('webgl',{alpha:false,antialias:false});if(!gl)throw new Error('WebGL indisponible.');preparerGL();}catch(e){erreur('Ce téléphone ne peut pas afficher la capture 360°. '+(e&&e.message||''));return;}
+  try{gl=cGL.getContext('webgl',{alpha:false,antialias:false});if(!gl)throw new Error('WebGL indisponible.');preparerGL();}catch(e){erreur(T.m19+(e&&e.message||''));return;}
   cGL.addEventListener('webglcontextlost',function(e){e.preventDefault();});
   cGL.addEventListener('webglcontextrestored',function(){if(etat==='prise'){preparerGL();recomposer();}});
-  document.addEventListener('visibilitychange',function(){if(!NATIF&&document.visibilityState==='visible'&&etat==='prise'&&(!flux||flux.getVideoTracks()[0].readyState==='ended'||video.paused)){arreterCamera();ouvrirCamera().catch(function(){erreur('La caméra s\'est arrêtée.');});}});
+  document.addEventListener('visibilitychange',function(){if(!NATIF&&document.visibilityState==='visible'&&etat==='prise'&&(!flux||flux.getVideoTracks()[0].readyState==='ended'||video.paused)){arreterCamera();ouvrirCamera().catch(function(){erreur(T.m20);});}});
   $('annuler').onclick=annuler;$('terminer').onclick=function(){if(occupe)return;if(reste()&&!this.sur){this.sur=true;var b=this;setTimeout(function(){b.sur=false;},5000);
-    dire(reste('plafond')?'Le plafond est incomplet : il sera flou. Touchez encore « Terminer » pour finir quand même.':'Le sol est incomplet : il sera flou. Touchez encore « Terminer » pour finir quand même.',true);return;}terminer();};
+    dire(reste('plafond')?T.m21:T.m22,true);return;}terminer();};
   $('ouvrir').onclick=demarrer;
   if(NATIF){demarrerNatif();return;}
   // iPhone : l'accès aux capteurs demande un toucher dans la page
@@ -286,15 +287,19 @@ window.addEventListener('load',function(){
 
 const couleur = (c: string, defaut: string) => (/^#[0-9a-f]{3,8}$/i.test(c) ? c : defaut);
 
+// Textes de la page : langue de l'application au moment de l'ouverture (NKALA_LANGUES).
+const html = (x: string) => x.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const attr = (x: string) => html(x).replace(/"/g, '&quot;');
+
 export function htmlCapture360(o: OptionsCapture): string {
   const accent = couleur(o.accent, '#F59E0B'), sur = couleur(o.surAccent, '#170D08');
-  return `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+  return `<!doctype html><html lang="${attr(i18n.language || 'fr')}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <style>:root{--accent:${accent};--sur:${sur}}${STYLE}</style>${o.prelude ?? ''}</head><body>
 <video id="v" playsinline muted autoplay></video><canvas id="gl"></canvas><canvas id="dessin"></canvas><div id="eclair"></div>
-<div class="boite" id="haut"><div class="zones"><div class="zone" id="z-murs"><b>Murs</b><span></span></div><div class="zone" id="z-plafond"><b>Plafond</b><span></span></div><div class="zone" id="z-sol"><b>Sol</b><span></span></div><div class="zone cache" id="z-position"><b>Position</b><span></span></div></div></div>
-<div class="boite" id="bas"><div id="aide" role="status"></div><div class="boutons"><button id="annuler" disabled>Annuler</button><button id="terminer" class="plein" disabled>Terminer</button></div></div>
-<div class="voile cache" id="attente"><p>Ouverture de l'appareil photo…</p></div>
-<div class="voile cache" id="fin"><p>Assemblage de la photo 360°…<br>Ne quittez pas l'application.</p><div id="barre"><i></i></div></div>
-<div class="voile" id="debut"><p>Nkala a besoin de l'appareil photo et des capteurs de mouvement du téléphone.</p><button class="plein" id="ouvrir">Ouvrir l'appareil photo</button></div>
-<script>var LARGEUR=${Math.round(o.largeur ?? 4096)},ACCENT='${accent}',NATIF=${!!o.natif},LIDAR=${!!o.natif?.lidar};${SCRIPT_SPHERE}${SCRIPT_PAGE}</script></body></html>`;
+<div class="boite" id="haut"><div class="zones"><div class="zone" id="z-murs"><b>${html(tr('logement.page_murs'))}</b><span></span></div><div class="zone" id="z-plafond"><b>${html(tr('logement.page_plafond'))}</b><span></span></div><div class="zone" id="z-sol"><b>${html(tr('logement.page_sol'))}</b><span></span></div><div class="zone cache" id="z-position"><b>${html(tr('logement.page_position'))}</b><span></span></div></div></div>
+<div class="boite" id="bas"><div id="aide" role="status"></div><div class="boutons"><button id="annuler" disabled>${html(tr('logement.page_annuler'))}</button><button id="terminer" class="plein" disabled>${html(tr('logement.page_terminer'))}</button></div></div>
+<div class="voile cache" id="attente"><p>${html(tr('logement.page_ouverture'))}</p></div>
+<div class="voile cache" id="fin"><p>${html(tr('logement.page_assemblage'))}<br>${html(tr('logement.page_ne_quittez_pas'))}</p><div id="barre"><i></i></div></div>
+<div class="voile" id="debut"><p>${html(tr('logement.page_besoin'))}</p><button class="plein" id="ouvrir">${html(tr('logement.page_ouvrir'))}</button></div>
+<script>var T=${JSON.stringify({ m1: tr('logement.page_m1'), m2: tr('logement.page_m2'), m3: tr('logement.page_m3'), m4: tr('logement.page_m4'), m5: tr('logement.page_m5'), m6: tr('logement.page_m6'), m7: tr('logement.page_m7'), m8: tr('logement.page_m8'), m9: tr('logement.page_m9'), m10: tr('logement.page_m10'), m11: tr('logement.page_m11'), m12: tr('logement.page_m12'), m13: tr('logement.page_m13'), m14: tr('logement.page_m14'), m15: tr('logement.page_m15'), m16: tr('logement.page_m16'), m17: tr('logement.page_m17'), m18: tr('logement.page_m18'), m19: tr('logement.page_m19'), m20: tr('logement.page_m20'), m21: tr('logement.page_m21'), m22: tr('logement.page_m22'), assemblage_impossible: tr('logement.page_assemblage_impossible'), retour: tr('logement.page_retour'), dir_droite: tr('logement.page_dir_droite'), dir_gauche: tr('logement.page_dir_gauche'), dir_haut: tr('logement.page_dir_haut'), dir_bas: tr('logement.page_dir_bas'), dir_avant: tr('logement.page_dir_avant'), dir_arriere: tr('logement.page_dir_arriere') }).replace(/</g, '\\u003c')};var LARGEUR=${Math.round(o.largeur ?? 4096)},ACCENT='${accent}',NATIF=${!!o.natif},LIDAR=${!!o.natif?.lidar};${SCRIPT_SPHERE}${SCRIPT_PAGE}</script></body></html>`;
 }

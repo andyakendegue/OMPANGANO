@@ -77,6 +77,7 @@
  "src/explorateur/Explorateur.tsx",
  "src/explorateur/VueRA.tsx",
  "src/explorateur/VueRA.web.tsx",
+ "src/explorateur/pageExplorateur.ts",
  "src/kit.tsx",
  "src/langues/Selecteur.tsx",
  "src/langues/index.tsx",
@@ -91,5 +92,6 @@
  "src/logement/Panorama.tsx",
  "src/logement/Panorama.web.tsx",
  "src/logement/PublierLogement.tsx",
- "src/logement/Visionneuse360.tsx"
+ "src/logement/Visionneuse360.tsx",
+ "src/logement/pageCapture360.ts"
 ]

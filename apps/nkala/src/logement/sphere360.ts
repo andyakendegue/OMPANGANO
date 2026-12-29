@@ -197,5 +197,7 @@ function grillesReperes(vues,liens,F){
   return g;}
 /** Où revenir : écart du téléphone (droite, haut, avant, en mètres) en une phrase. */
 function consigneRetour(t){var a=[Math.abs(t[0]),Math.abs(t[1]),Math.abs(t[2])],i=a[0]>=a[1]&&a[0]>=a[2]?0:a[1]>=a[2]?1:2;
-  return 'Le téléphone s\'est déplacé : ramenez-le de '+Math.round(a[i]*100)+' cm '+[['vers la droite','vers la gauche'],['vers le haut','vers le bas'],['en avant','en arrière']][i][t[i]>0?1:0]+'.';}
+  // Textes fournis par la page (objet T, langue de l'application).
+  var d=[['dir_droite','dir_gauche'],['dir_haut','dir_bas'],['dir_avant','dir_arriere']][i][t[i]>0?1:0];
+  return String(T.retour||'').replace('{n}',Math.round(a[i]*100)).replace('{dir}',T[d]||'');}
 `;
