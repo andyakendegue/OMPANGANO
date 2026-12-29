@@ -1,0 +1,73 @@
+{
+ "nav": {
+  "accueil": "ホーム",
+  "apprendre": "学ぶ",
+  "jouer": "遊ぶ",
+  "ecouter": "聴く",
+  "village": "村",
+  "contribuer": "協力する"
+ },
+ "commun": {
+  "rechercher": "検索",
+  "retour": "戻る",
+  "fermer": "閉じる",
+  "enregistrer": "保存",
+  "annuler": "キャンセル",
+  "continuer": "続ける",
+  "reessayer": "再試行",
+  "partager": "共有",
+  "voir_tout": "すべて表示",
+  "chargement": "読み込み中…",
+  "hors_ligne": "オフライン",
+  "oui": "はい",
+  "non": "いいえ"
+ },
+ "compte": {
+  "connexion": "ログイン",
+  "deconnexion": "ログアウト",
+  "creer": "アカウントを作成",
+  "profil": "マイプロフィール"
+ },
+ "reglages": {
+  "titre": "設定",
+  "affichage": "表示",
+  "langue": "言語"
+ },
+ "langue": {
+  "telephone": "端末の言語",
+  "chercher": "言語を検索",
+  "changer": "変更",
+  "gabon": "ガボンの言語",
+  "autres": "その他の言語"
+ },
+ "village": {
+  "annuaire": "ディレクトリ",
+  "annonces": "掲示板",
+  "actualites": "ニュース",
+  "services": "サービス",
+  "carte": "地図",
+  "gardes": "当番薬局",
+  "ouvert": "営業中",
+  "ferme": "営業時間外",
+  "pres": "現在地周辺",
+  "itineraire": "経路",
+  "appeler": "電話する",
+  "horaires": "営業時間",
+  "verifie": "確認済み",
+  "sponsorise": "スポンサー"
+ },
+ "circuits": {
+  "titre": "観光コース",
+  "commencer": "見学を始める",
+  "etape_suivante": "次の地点",
+  "duree": "所要時間",
+  "securite": "安全上の注意",
+  "guide": "ガイド同行のみ",
+  "termine": "見学終了"
+ },
+ "traduction": {
+  "traduire": "翻訳",
+  "original": "原文を表示",
+  "auto": "自動翻訳"
+ }
+}

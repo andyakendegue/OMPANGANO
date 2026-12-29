@@ -21,9 +21,13 @@ export interface Prefs {
   varianteChoisie: boolean;
   /** Signes de lecture (tréma, ‘ de l'indéfini) : affichés par défaut, l'apprenant peut les masquer (décision E6 de Capp, 3 déc. 2026). */
   signesLecture: boolean;
+  /** Langue de l'interface : « auto » (celle du téléphone, par défaut) ou un code de NKALA_LANGUES/langues.json ; un choix manuel prime. */
+  langue: string;
+  /** Le bandeau « changer de langue » du premier lancement a été montré (une seule fois). */
+  bandeauLangueVu: boolean;
 }
 
-const DEFAUT: Prefs = { theme: 'auto', sons: true, vibrations: true, animations: 'completes', mode: 'adulte', rappel: null, entreeVue: false, invite: false, parentsCode: null, limiteMinutes: null, variante: 'orungu', varianteChoisie: false, signesLecture: true };
+const DEFAUT: Prefs = { theme: 'auto', sons: true, vibrations: true, animations: 'completes', mode: 'adulte', rappel: null, entreeVue: false, invite: false, parentsCode: null, limiteMinutes: null, variante: 'orungu', varianteChoisie: false, signesLecture: true , langue: 'auto', bandeauLangueVu: false };
 const CLE = 'nkala_prefs_v1';
 
 interface Etat {

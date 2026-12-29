@@ -1,0 +1,73 @@
+{
+ "nav": {
+  "accueil": "Home",
+  "apprendre": "Impara",
+  "jouer": "Gioca",
+  "ecouter": "Ascolta",
+  "village": "Villaggio",
+  "contribuer": "Contribuisci"
+ },
+ "commun": {
+  "rechercher": "Cerca",
+  "retour": "Indietro",
+  "fermer": "Chiudi",
+  "enregistrer": "Salva",
+  "annuler": "Annulla",
+  "continuer": "Continua",
+  "reessayer": "Riprova",
+  "partager": "Condividi",
+  "voir_tout": "Vedi tutto",
+  "chargement": "Caricamento…",
+  "hors_ligne": "Offline",
+  "oui": "Sì",
+  "non": "No"
+ },
+ "compte": {
+  "connexion": "Accedi",
+  "deconnexion": "Esci",
+  "creer": "Crea un account",
+  "profil": "Il mio profilo"
+ },
+ "reglages": {
+  "titre": "Impostazioni",
+  "affichage": "Schermo",
+  "langue": "Lingua"
+ },
+ "langue": {
+  "telephone": "Lingua del telefono",
+  "chercher": "Cerca una lingua",
+  "changer": "Cambia",
+  "gabon": "Lingue del Gabon",
+  "autres": "Altre lingue"
+ },
+ "village": {
+  "annuaire": "Elenco",
+  "annonces": "Annunci",
+  "actualites": "Notizie",
+  "services": "Servizi",
+  "carte": "Mappa",
+  "gardes": "Farmacie di turno",
+  "ouvert": "Aperto ora",
+  "ferme": "Chiuso",
+  "pres": "Vicino a me",
+  "itineraire": "Indicazioni",
+  "appeler": "Chiama",
+  "horaires": "Orari",
+  "verifie": "Verificato",
+  "sponsorise": "Sponsorizzato"
+ },
+ "circuits": {
+  "titre": "Itinerari turistici",
+  "commencer": "Inizia la visita",
+  "etape_suivante": "Tappa successiva",
+  "duree": "Durata",
+  "securite": "Consigli di sicurezza",
+  "guide": "Solo con una guida",
+  "termine": "Visita completata"
+ },
+ "traduction": {
+  "traduire": "Traduci",
+  "original": "Vedi originale",
+  "auto": "Traduzione automatica"
+ }
+}

@@ -1,0 +1,73 @@
+{
+ "nav": {
+  "accueil": "",
+  "apprendre": "",
+  "jouer": "",
+  "ecouter": "",
+  "village": "",
+  "contribuer": ""
+ },
+ "commun": {
+  "rechercher": "",
+  "retour": "",
+  "fermer": "",
+  "enregistrer": "",
+  "annuler": "",
+  "continuer": "",
+  "reessayer": "",
+  "partager": "",
+  "voir_tout": "",
+  "chargement": "",
+  "hors_ligne": "",
+  "oui": "",
+  "non": ""
+ },
+ "compte": {
+  "connexion": "",
+  "deconnexion": "",
+  "creer": "",
+  "profil": ""
+ },
+ "reglages": {
+  "titre": "",
+  "affichage": "",
+  "langue": ""
+ },
+ "langue": {
+  "telephone": "",
+  "chercher": "",
+  "changer": "",
+  "gabon": "",
+  "autres": ""
+ },
+ "village": {
+  "annuaire": "",
+  "annonces": "",
+  "actualites": "",
+  "services": "",
+  "carte": "",
+  "gardes": "",
+  "ouvert": "",
+  "ferme": "",
+  "pres": "",
+  "itineraire": "",
+  "appeler": "",
+  "horaires": "",
+  "verifie": "",
+  "sponsorise": ""
+ },
+ "circuits": {
+  "titre": "",
+  "commencer": "",
+  "etape_suivante": "",
+  "duree": "",
+  "securite": "",
+  "guide": "",
+  "termine": ""
+ },
+ "traduction": {
+  "traduire": "",
+  "original": "",
+  "auto": ""
+ }
+}

@@ -1,0 +1,73 @@
+{
+ "nav": {
+  "accueil": "首页",
+  "apprendre": "学习",
+  "jouer": "游戏",
+  "ecouter": "收听",
+  "village": "村庄",
+  "contribuer": "贡献"
+ },
+ "commun": {
+  "rechercher": "搜索",
+  "retour": "返回",
+  "fermer": "关闭",
+  "enregistrer": "保存",
+  "annuler": "取消",
+  "continuer": "继续",
+  "reessayer": "重试",
+  "partager": "分享",
+  "voir_tout": "查看全部",
+  "chargement": "加载中…",
+  "hors_ligne": "离线",
+  "oui": "是",
+  "non": "否"
+ },
+ "compte": {
+  "connexion": "登录",
+  "deconnexion": "退出登录",
+  "creer": "创建账号",
+  "profil": "我的资料"
+ },
+ "reglages": {
+  "titre": "设置",
+  "affichage": "显示",
+  "langue": "语言"
+ },
+ "langue": {
+  "telephone": "手机语言",
+  "chercher": "搜索语言",
+  "changer": "更改",
+  "gabon": "加蓬的语言",
+  "autres": "其他语言"
+ },
+ "village": {
+  "annuaire": "名录",
+  "annonces": "信息发布",
+  "actualites": "新闻",
+  "services": "服务",
+  "carte": "地图",
+  "gardes": "值班药店",
+  "ouvert": "正在营业",
+  "ferme": "已关门",
+  "pres": "我附近",
+  "itineraire": "路线",
+  "appeler": "拨打电话",
+  "horaires": "营业时间",
+  "verifie": "已认证",
+  "sponsorise": "赞助内容"
+ },
+ "circuits": {
+  "titre": "旅游路线",
+  "commencer": "开始游览",
+  "etape_suivante": "下一站",
+  "duree": "时长",
+  "securite": "安全须知",
+  "guide": "仅限导游陪同",
+  "termine": "游览结束"
+ },
+ "traduction": {
+  "traduire": "翻译",
+  "original": "查看原文",
+  "auto": "自动翻译"
+ }
+}

@@ -9,5 +9,7 @@ config.watchFolders = [
   path.resolve(__dirname, '../../packages/noyau'),
   path.resolve(__dirname, '../../packages/decode-uri-component'),
   path.resolve(__dirname, '../../packages/image-size-compat'),
+  // Textes de l'interface dans toutes les langues (NKALA_LANGUES/textes/*.json), lus par src/langues.
+  path.resolve(__dirname, '../../NKALA_LANGUES'),
 ];
 module.exports = config;

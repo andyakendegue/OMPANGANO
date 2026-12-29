@@ -1,0 +1,73 @@
+{
+ "nav": {
+  "accueil": "होम",
+  "apprendre": "सीखें",
+  "jouer": "खेलें",
+  "ecouter": "सुनें",
+  "village": "गाँव",
+  "contribuer": "योगदान दें"
+ },
+ "commun": {
+  "rechercher": "खोजें",
+  "retour": "वापस",
+  "fermer": "बंद करें",
+  "enregistrer": "सहेजें",
+  "annuler": "रद्द करें",
+  "continuer": "जारी रखें",
+  "reessayer": "फिर कोशिश करें",
+  "partager": "साझा करें",
+  "voir_tout": "सभी देखें",
+  "chargement": "लोड हो रहा है…",
+  "hors_ligne": "ऑफ़लाइन",
+  "oui": "हाँ",
+  "non": "नहीं"
+ },
+ "compte": {
+  "connexion": "साइन इन करें",
+  "deconnexion": "साइन आउट करें",
+  "creer": "खाता बनाएँ",
+  "profil": "मेरी प्रोफ़ाइल"
+ },
+ "reglages": {
+  "titre": "सेटिंग",
+  "affichage": "डिस्प्ले",
+  "langue": "भाषा"
+ },
+ "langue": {
+  "telephone": "फ़ोन की भाषा",
+  "chercher": "भाषा खोजें",
+  "changer": "बदलें",
+  "gabon": "गैबॉन की भाषाएँ",
+  "autres": "अन्य भाषाएँ"
+ },
+ "village": {
+  "annuaire": "निर्देशिका",
+  "annonces": "विज्ञापन सूची",
+  "actualites": "समाचार",
+  "services": "सेवाएँ",
+  "carte": "नक्शा",
+  "gardes": "ड्यूटी पर दवा की दुकानें",
+  "ouvert": "अभी खुला है",
+  "ferme": "बंद है",
+  "pres": "मेरे आस-पास",
+  "itineraire": "रास्ता",
+  "appeler": "कॉल करें",
+  "horaires": "खुलने का समय",
+  "verifie": "सत्यापित",
+  "sponsorise": "प्रायोजित"
+ },
+ "circuits": {
+  "titre": "पर्यटन यात्राएँ",
+  "commencer": "यात्रा शुरू करें",
+  "etape_suivante": "अगला पड़ाव",
+  "duree": "अवधि",
+  "securite": "सुरक्षा निर्देश",
+  "guide": "केवल गाइड के साथ",
+  "termine": "यात्रा पूरी हुई"
+ },
+ "traduction": {
+  "traduire": "अनुवाद करें",
+  "original": "मूल पाठ देखें",
+  "auto": "स्वचालित अनुवाद"
+ }
+}

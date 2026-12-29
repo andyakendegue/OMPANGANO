@@ -1,0 +1,73 @@
+{
+ "nav": {
+  "accueil": "Accueil",
+  "apprendre": "Apprendre",
+  "jouer": "Jouer",
+  "ecouter": "Écouter",
+  "village": "Village",
+  "contribuer": "Contribuer"
+ },
+ "commun": {
+  "rechercher": "Rechercher",
+  "retour": "Retour",
+  "fermer": "Fermer",
+  "enregistrer": "Enregistrer",
+  "annuler": "Annuler",
+  "continuer": "Continuer",
+  "reessayer": "Réessayer",
+  "partager": "Partager",
+  "voir_tout": "Tout voir",
+  "chargement": "Chargement…",
+  "hors_ligne": "Hors ligne",
+  "oui": "Oui",
+  "non": "Non"
+ },
+ "compte": {
+  "connexion": "Se connecter",
+  "deconnexion": "Se déconnecter",
+  "creer": "Créer un compte",
+  "profil": "Mon profil"
+ },
+ "reglages": {
+  "titre": "Réglages",
+  "affichage": "Affichage",
+  "langue": "Langue"
+ },
+ "langue": {
+  "telephone": "Langue du téléphone",
+  "chercher": "Chercher une langue",
+  "changer": "Changer",
+  "gabon": "Langues du Gabon",
+  "autres": "Autres langues"
+ },
+ "village": {
+  "annuaire": "Annuaire",
+  "annonces": "Annonces",
+  "actualites": "Actualités",
+  "services": "Services",
+  "carte": "Carte",
+  "gardes": "Pharmacies de garde",
+  "ouvert": "Ouvert maintenant",
+  "ferme": "Fermé",
+  "pres": "Près de moi",
+  "itineraire": "Itinéraire",
+  "appeler": "Appeler",
+  "horaires": "Horaires",
+  "verifie": "Vérifié",
+  "sponsorise": "Sponsorisé"
+ },
+ "circuits": {
+  "titre": "Circuits touristiques",
+  "commencer": "Commencer la visite",
+  "etape_suivante": "Étape suivante",
+  "duree": "Durée",
+  "securite": "Consignes de sécurité",
+  "guide": "Avec un guide seulement",
+  "termine": "Visite terminée"
+ },
+ "traduction": {
+  "traduire": "Traduire",
+  "original": "Voir l'original",
+  "auto": "Traduction automatique"
+ }
+}

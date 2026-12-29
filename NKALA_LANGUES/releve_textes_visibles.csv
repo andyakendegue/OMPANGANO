@@ -1,0 +1,2046 @@
+﻿texte,fichier,zone
+Les paroles de ce titre ne sont pas encore disponibles.,apps/nkala/src/OntciLecteur.tsx,public
+Cet audio n'est pas encore disponible.,apps/nkala/src/OntciLecteur.tsx,public
+Ce titre est réservé aux abonnés.,apps/nkala/src/OntciLecteur.tsx,public
+"Téléchargez l’intégralité des expressions, images et prononciations dans la mémoire de votre appareil. Vous pourrez naviguer, ajouter des favoris, valider et enregistrer vos audios au village ou en mode avion.",apps/nkala/src/HorsLigne.tsx,public
+Vider le cache hors-ligne ?,apps/nkala/src/HorsLigne.tsx,public
+Confirmer,apps/nkala/src/HorsLigne.tsx,public
+Annuler,apps/nkala/src/HorsLigne.tsx,public
+Vider le cache hors-ligne,apps/nkala/src/HorsLigne.tsx,public
+"Aucune donnée en attente. Toutes vos contributions, favoris, validations et points XP sont synchronisés.",apps/nkala/src/HorsLigne.tsx,public
+Synchroniser automatiquement maintenant,apps/nkala/src/HorsLigne.tsx,public
+Une connexion internet active est requise pour télécharger le pack complet.,apps/nkala/src/HorsLigne.tsx,public
+Pack hors-ligne téléchargé et prêt pour le mode avion.,apps/nkala/src/HorsLigne.tsx,public
+Erreur lors du téléchargement du pack hors-ligne : connexion interrompue (la reprise se fera là où elle s’est arrêtée).,apps/nkala/src/HorsLigne.tsx,public
+Impossible de synchroniser sans connexion internet. Vos données restent en sécurité sur cet appareil.,apps/nkala/src/HorsLigne.tsx,public
+Synchronisation terminée avec succès !,apps/nkala/src/HorsLigne.tsx,public
+Certaines données restent en attente de réseau.,apps/nkala/src/HorsLigne.tsx,public
+Le pack hors-ligne a été vidé.,apps/nkala/src/HorsLigne.tsx,public
+Connexion active (Synchronisation automatique activée),apps/nkala/src/HorsLigne.tsx,public
+Mode Hors-ligne (Toutes vos actions sont sauvegardées localement),apps/nkala/src/HorsLigne.tsx,public
+Téléchargé & Actif,apps/nkala/src/HorsLigne.tsx,public
+Cache automatique actif,apps/nkala/src/HorsLigne.tsx,public
+Mettre à jour le pack hors-ligne,apps/nkala/src/HorsLigne.tsx,public
+Télécharger le pack complet (Phrases & Images),apps/nkala/src/HorsLigne.tsx,public
+Horaires,apps/nkala/src/ProposerLieu.tsx,public
+"Indiquez les deux heures, par exemple 8h00 et 18h00.",apps/nkala/src/ProposerLieu.tsx,public
+Déjà dans l'annuaire ?,apps/nkala/src/ProposerLieu.tsx,public
+"Si c'est le même lieu, ouvrez sa fiche et touchez « Corriger cette fiche ».",apps/nkala/src/ProposerLieu.tsx,public
+Remplie d'après le repère : corrigez-la si besoin.,apps/nkala/src/ProposerLieu.tsx,public
+"Ces numéros seront publics : n'indiquez que ceux du commerce, avec son accord.",apps/nkala/src/ProposerLieu.tsx,public
+Indiquez les horaires habituels. Les gardes viennent du planning publié par l'équipe.,apps/nkala/src/ProposerLieu.tsx,public
+: corriger?.photo ?,apps/nkala/src/ProposerLieu.tsx,public
+"Photographiez la façade, sans personne reconnaissable.",apps/nkala/src/ProposerLieu.tsx,public
+À compléter,apps/nkala/src/ProposerLieu.tsx,public
+Tous les jours,apps/nkala/src/ProposerLieu.tsx,public
+Lundi à vendredi,apps/nkala/src/ProposerLieu.tsx,public
+Lundi à samedi,apps/nkala/src/ProposerLieu.tsx,public
+Corriger cette fiche,apps/nkala/src/ProposerLieu.tsx,public
+Ajouter un lieu,apps/nkala/src/ProposerLieu.tsx,public
+"Justificatif : indiquez le type de document et sa date de fin, ou retirez les photos.",apps/nkala/src/ProposerLieu.tsx,public
+"Fiche enregistrée, mais le justificatif n'est pas arrivé. Ajoutez-le depuis la fiche.",apps/nkala/src/ProposerLieu.tsx,public
+"Fiche corrigée, merci.",apps/nkala/src/ProposerLieu.tsx,public
+"Lieu ajouté à l'annuaire, merci.",apps/nkala/src/ProposerLieu.tsx,public
+"Allée, numéro d'étal ou de boutique",apps/nkala/src/ProposerLieu.tsx,public
+Adresse ou repère,apps/nkala/src/ProposerLieu.tsx,public
+La fiche portera la mention « Vérifié ».,apps/nkala/src/ProposerLieu.tsx,public
+"Scannez la patente ou le reçu de la place payée. Sans document, la fiche porte la mention « Non vérifié ».",apps/nkala/src/ProposerLieu.tsx,public
+Enregistrer la correction,apps/nkala/src/ProposerLieu.tsx,public
+Mettre en ligne,apps/nkala/src/ProposerLieu.tsx,public
+Publié,apps/nkala/src/ProposerLieu.tsx,public
+Refusé,apps/nkala/src/ProposerLieu.tsx,public
+En relecture,apps/nkala/src/ProposerLieu.tsx,public
+Retirer cet envoi ?,apps/nkala/src/ProposerLieu.tsx,public
+La fiche publiée reste dans l'annuaire.,apps/nkala/src/ProposerLieu.tsx,public
+Votre proposition ne sera pas publiée.,apps/nkala/src/ProposerLieu.tsx,public
+Retirer,apps/nkala/src/ProposerLieu.tsx,public
+"Reprends les leçons de l'unité, puis retente le contrôle quand tu veux. Rien n'est perdu.",apps/nkala/src/Onenji.tsx,public
+Unité suivante,apps/nkala/src/Onenji.tsx,public
+Avant ton premier cours,apps/nkala/src/Onenji.tsx,public
+Revoir mes erreurs,apps/nkala/src/Onenji.tsx,public
+Repasser le test de niveau,apps/nkala/src/Onenji.tsx,public
+Rejoindre ou créer une salle,apps/nkala/src/Onenji.tsx,public
+"Avec un enseignant, 4 personnes au plus. Image et son d'appareil à appareil.",apps/nkala/src/Onenji.tsx,public
+"Les leçons montrent les mots de ta variante quand ils existent ; sinon la forme commune, puis l'orungu. Chaque mot affiche son dialecte et sa source.",apps/nkala/src/Onenji.tsx,public
+Signes de lecture,apps/nkala/src/Onenji.tsx,public
+Le tréma et l'apostrophe inversée ‘ aident à lire ; on les apprend à l'étape Ikôkô. Tu peux les masquer dans la barre de lettres.,apps/nkala/src/Onenji.tsx,public
+Ton point de départ,apps/nkala/src/Onenji.tsx,public
+"D'abord, le test de niveau",apps/nkala/src/Onenji.tsx,public
+Il est gratuit et ne prend que quelques minutes. Il te dit par où commencer.,apps/nkala/src/Onenji.tsx,public
+La suite est dans les formules qui ouvrent Igôlani,apps/nkala/src/Onenji.tsx,public
+Les vidéos se regardent en streaming avec une formule ; la formule Premium ouvre tous les cours.,apps/nkala/src/Onenji.tsx,public
+"(null); const [filigrane, setFiligrane] = useState((profil?.id ?? 'invité').slice(-8)); const [refus, setRefus] = useState",apps/nkala/src/Onenji.tsx,public
+Sous-titres omyènè et français : selon les fichiers fournis avec le cours.,apps/nkala/src/Onenji.tsx,public
+Il te reste peu de messages aujourd'hui.,apps/nkala/src/Onenji.tsx,public
+"Kak'Igonjo n'utilise que des mots myènè vérifiés. S'il ne connaît pas un mot, il te le dit.",apps/nkala/src/Onenji.tsx,public
+Unité validée !,apps/nkala/src/Onenji.tsx,public
+Pas encore,apps/nkala/src/Onenji.tsx,public
+Plus tard,apps/nkala/src/Onenji.tsx,public
+Revoir les leçons,apps/nkala/src/Onenji.tsx,public
+Inenga,apps/nkala/src/Onenji.tsx,public
+Cours,apps/nkala/src/Onenji.tsx,public
+Igôlani,apps/nkala/src/Onenji.tsx,public
+Vidéothèque,apps/nkala/src/Onenji.tsx,public
+Ezango,apps/nkala/src/Onenji.tsx,public
+Bibliothèque,apps/nkala/src/Onenji.tsx,public
+On choisit ton étape,apps/nkala/src/Onenji.tsx,public
+Passe le test de niveau,apps/nkala/src/Onenji.tsx,public
+Selon ton âge.,apps/nkala/src/Onenji.tsx,public
+"Gratuit, quelques minutes. Il te dit par où commencer.",apps/nkala/src/Onenji.tsx,public
+Reprendre là où tu en étais,apps/nkala/src/Onenji.tsx,public
+Orungu (par défaut),apps/nkala/src/Onenji.tsx,public
+Affichés,apps/nkala/src/Onenji.tsx,public
+Masqués,apps/nkala/src/Onenji.tsx,public
+Première étape,apps/nkala/src/Onenji.tsx,public
+Termine la leçon précédente.,apps/nkala/src/Onenji.tsx,public
+Refaire le contrôle,apps/nkala/src/Onenji.tsx,public
+Contrôle de fin d'unité,apps/nkala/src/Onenji.tsx,public
+Hors ligne ✓,apps/nkala/src/Onenji.tsx,public
+Télécharger,apps/nkala/src/Onenji.tsx,public
+Unité retirée du téléphone.,apps/nkala/src/Onenji.tsx,public
+Téléchargement impossible.,apps/nkala/src/Onenji.tsx,public
+Unité disponible hors ligne.,apps/nkala/src/Onenji.tsx,public
+"Gratuit, avec publicité.",apps/nkala/src/Onenji.tsx,public
+Le début est gratuit (avec publicité) ; la suite s'ouvre avec une formule qui inclut Igôlani.,apps/nkala/src/Onenji.tsx,public
+Regarder le cours,apps/nkala/src/Onenji.tsx,public
+Regarder le début gratuit,apps/nkala/src/Onenji.tsx,public
+Vidéo bientôt disponible,apps/nkala/src/Onenji.tsx,public
+Ce cours s'ouvre avec une formule qui inclut Igôlani.,apps/nkala/src/Onenji.tsx,public
+Connecte-toi pour regarder ce cours.,apps/nkala/src/Onenji.tsx,public
+La vidéo est indisponible pour le moment.,apps/nkala/src/Onenji.tsx,public
+Igonjo n,apps/nkala/src/Onenji.tsx,public
+"Le prix d'une séance vient de ce tarif, selon sa durée (arrondi aux 50 FCFA, jamais sous le minimum). Il est fixé à la création du cours. Si la fourchette des masterclass est ouverte, le professeur choisit son prix dedans. 0 = cours gratuits.",apps/nkala/src/AdminCours.tsx,administration
+Masterclass : fourchette dans laquelle le professeur choisit le prix de sa séance. 0 et 0 = fourchette fermée (le prix vient du tarif ci-dessus).,apps/nkala/src/AdminCours.tsx,administration
+Seuls les professeurs et les administrateurs créent des cours à distance. Un administrateur peut aussi planifier un cours en désignant le professeur.,apps/nkala/src/AdminCours.tsx,administration
+Tarif enregistré. Il s'applique aux cours créés désormais.,apps/nkala/src/AdminCours.tsx,administration
+Professeur nommé.,apps/nkala/src/AdminCours.tsx,administration
+Le feu de bois est éteint,apps/nkala/src/FeuDeBois.tsx,public
+Classes nominales,apps/nkala/src/OnenjiGrammaire.tsx,public
+La phrase,apps/nkala/src/OnenjiGrammaire.tsx,public
+Igonjo m,apps/nkala/src/OnenjiGrammaire.tsx,public
+Ce titre ne peut pas être téléchargé.,apps/nkala/src/Telechargements.ts,public
+Adresse du titre indisponible.,apps/nkala/src/Telechargements.ts,public
+Touche les syllabes dans l'ordre,apps/nkala/src/AzevaJeux2.tsx,public
+Où va ce mot ?,apps/nkala/src/AzevaJeux2.tsx,public
+Touche les éléments du premier au dernier,apps/nkala/src/AzevaJeux2.tsx,public
+: sceneUrl ?,apps/nkala/src/AzevaJeux2.tsx,public
+Arrivé à la maison !,apps/nkala/src/AzevaJeux2.tsx,public
+: but ?,apps/nkala/src/AzevaJeux2.tsx,public
+Touche maintenant ce qui va avec.,apps/nkala/src/AzevaJeux2.tsx,public
+Touche un élément de gauche.,apps/nkala/src/AzevaJeux2.tsx,public
+Tambour grave,apps/nkala/src/AzevaJeux2.tsx,public
+Tambour aigu,apps/nkala/src/AzevaJeux2.tsx,public
+Claquement de mains,apps/nkala/src/AzevaJeux2.tsx,public
+Bois frappé,apps/nkala/src/AzevaJeux2.tsx,public
+Ce n'était pas ce tambour. Réécoute bien l'ordre.,apps/nkala/src/AzevaJeux2.tsx,public
+Regarde et écoute…,apps/nkala/src/AzevaJeux2.tsx,public
+À toi : rejoue le rythme,apps/nkala/src/AzevaJeux2.tsx,public
+Tambour,apps/nkala/src/AzevaJeux2.tsx,public
+Touche le bon rond,apps/nkala/src/AzevaJeux2.tsx,public
+Touche la bonne image,apps/nkala/src/AzevaJeux3.tsx,public
+Quel est son nom ?,apps/nkala/src/AzevaJeux3.tsx,public
+"Compte, puis touche le nombre",apps/nkala/src/AzevaJeux3.tsx,public
+Nouvelle lettre,apps/nkala/src/AzevaJeux3.tsx,public
+Attrape les bulles,apps/nkala/src/AzevaJeux3.tsx,public
+Dans quel panier va-t-il ?,apps/nkala/src/AzevaJeux3.tsx,public
+Quel mot commence par,apps/nkala/src/AzevaJeux3.tsx,public
+Dans quel mot vois-tu,apps/nkala/src/AzevaJeux3.tsx,public
+Quelle lettre manque ?,apps/nkala/src/AzevaJeux3.tsx,public
+Akewa ! Toutes attrapées.,apps/nkala/src/AzevaJeux3.tsx,public
+Nouveau rang,apps/nkala/src/Fetes.tsx,public
+Succès débloqué,apps/nkala/src/Fetes.tsx,public
+Cette fonction demande la dernière version de Nkala : mettez l'application à jour depuis le magasin.,apps/nkala/src/natif.ts,public
+Chaque formule se règle ici ; la boutique décrit ce qu'elle donne d'après ces réglages. Modèle du 29 nov. 2026 : les trois formules ouvrent tout (« Tout ») et ne diffèrent que par le nombre d'écrans et la qualité vidéo. La bibliothèque et les jeux restent gratuits ; les options payées en Nkorouna restent à part.,apps/nkala/src/AdminFormules.tsx,administration
+Pourcentage retiré des recettes des prochains achats avant les reversements. Les relevés d'Apple et de Google font foi.,apps/nkala/src/AdminFormules.tsx,administration
+Qualité vidéo maximale,apps/nkala/src/AdminFormules.tsx,administration
+Cours vidéo d'Igôlani (streaming),apps/nkala/src/AdminFormules.tsx,administration
+Sans publicité,apps/nkala/src/AdminFormules.tsx,administration
+Avantages,apps/nkala/src/AdminFormules.tsx,administration
+Vente dans les applications,apps/nkala/src/AdminFormules.tsx,administration
+Le prix payé dans les applications est celui saisi chez Apple et Google. Le prix ci-dessus reste celui du site et des comptes.,apps/nkala/src/AdminFormules.tsx,administration
+Publiée (visible dans la boutique),apps/nkala/src/AdminFormules.tsx,administration
+Partie gratuite : paliers de Ntina ouverts à tous,apps/nkala/src/AdminFormules.tsx,administration
+Les trois formules existent déjà.,apps/nkala/src/AdminFormules.tsx,administration
+Commission enregistrée.,apps/nkala/src/AdminFormules.tsx,administration
+Limitée,apps/nkala/src/AdminFormules.tsx,administration
+Complète,apps/nkala/src/AdminFormules.tsx,administration
+Mode production activé : les formules s'appliquent.,apps/nkala/src/AdminFormules.tsx,administration
+Mode test activé : tout est ouvert.,apps/nkala/src/AdminFormules.tsx,administration
+TEST : tout est ouvert,apps/nkala/src/AdminFormules.tsx,administration
+PRODUCTION : formules actives,apps/nkala/src/AdminFormules.tsx,administration
+"Testeurs et démonstrations : chaque compte, et les cours même sans compte, accèdent à toutes les parties. Au lancement, passe en production.",apps/nkala/src/AdminFormules.tsx,administration
+"Les barrières des formules s'appliquent : sans abonnement, on ne voit que la partie gratuite. Les forfaits accordés à la main (onglet Abonnements) restent valables.",apps/nkala/src/AdminFormules.tsx,administration
+Passer en mode production ?,apps/nkala/src/AdminFormules.tsx,administration
+Revenir au mode test ?,apps/nkala/src/AdminFormules.tsx,administration
+"Tout le monde aura de nouveau accès à toutes les parties, sans abonnement.",apps/nkala/src/AdminFormules.tsx,administration
+"Oui, revenir au mode test",apps/nkala/src/AdminFormules.tsx,administration
+moi,apps/nkala/src/CoursDistance.tsx,public
+Entre le code reçu de ton professeur :,apps/nkala/src/CoursDistance.tsx,public
+"L'image et le son vont directement d'un appareil à l'autre, chiffrés par WebRTC (DTLS-SRTP). Le serveur met seulement les participants en relation ; il ne voit ni n'enregistre le cours.",apps/nkala/src/CoursDistance.tsx,public
+"Une salle se ferme quand tout le monde est parti, et au plus tard après 3 heures.",apps/nkala/src/CoursDistance.tsx,public
+Place libre,apps/nkala/src/CoursDistance.tsx,public
+Code de la salle,apps/nkala/src/CoursDistance.tsx,public
+Mes cours prévus,apps/nkala/src/CoursDistance.tsx,public
+Professeur du cours,apps/nkala/src/CoursDistance.tsx,public
+Aucun professeur nommé : Console › Cours à distance.,apps/nkala/src/CoursDistance.tsx,public
+La salle ouvre 15 minutes avant.,apps/nkala/src/CoursDistance.tsx,public
+: !pay ?,apps/nkala/src/CoursDistance.tsx,public
+Identifiant reçu : un administrateur vérifie le paiement.,apps/nkala/src/CoursDistance.tsx,public
+Caméra refusée ou absente : tu participes avec le son seulement.,apps/nkala/src/CoursDistance.tsx,public
+"Caméra et micro refusés : tu peux voir et entendre les autres, sans parler. Autorise-les dans les réglages du téléphone ou du navigateur.",apps/nkala/src/CoursDistance.tsx,public
+Tout de suite,apps/nkala/src/CoursDistance.tsx,public
+Rejoindre avec un code,apps/nkala/src/CoursDistance.tsx,public
+Couper le micro,apps/nkala/src/CoursDistance.tsx,public
+Rallumer le micro,apps/nkala/src/CoursDistance.tsx,public
+Couper la caméra,apps/nkala/src/CoursDistance.tsx,public
+Rallumer la caméra,apps/nkala/src/CoursDistance.tsx,public
+Date (JJ/MM/AAAA) ou heure (HH:MM) illisible.,apps/nkala/src/CoursDistance.tsx,public
+Cours à distance,apps/nkala/src/CoursDistance.tsx,public
+Aucun cours prévu. Planifie-en un et partage son code.,apps/nkala/src/CoursDistance.tsx,public
+Aucun cours prévu. Entre ci-dessous le code reçu de ton professeur.,apps/nkala/src/CoursDistance.tsx,public
+Annuler le cours,apps/nkala/src/CoursDistance.tsx,public
+Me désinscrire,apps/nkala/src/CoursDistance.tsx,public
+Paiement indisponible pour le moment.,apps/nkala/src/CoursDistance.tsx,public
+Place payée : tu es inscrit.,apps/nkala/src/CoursDistance.tsx,public
+Numéro invalide.,apps/nkala/src/CoursDistance.tsx,public
+Code de simulation (0000),apps/nkala/src/CoursDistance.tsx,public
+Identifiant de la transaction (SMS),apps/nkala/src/CoursDistance.tsx,public
+Aucun chat pour l'instant.,apps/nkala/src/Assistant.tsx,public
+"Le contexte, c'est tout ce que Kak'Igonjo relit à chaque message. Plus un chat est long, plus il pèse : ouvre un nouveau chat quand tu changes de sujet.",apps/nkala/src/Assistant.tsx,public
+Kak'Igonjo arrive bientôt.,apps/nkala/src/Assistant.tsx,public
+: !profil ?,apps/nkala/src/Assistant.tsx,public
+Connecte-toi pour parler à Kak'Igonjo.,apps/nkala/src/Assistant.tsx,public
+Chargement du chat…,apps/nkala/src/Assistant.tsx,public
+J'écoute ce que tu as dit en myènè…,apps/nkala/src/Assistant.tsx,public
+Micro en myènè : je propose l'écriture de ce que j'entends ; relis-la avant d'envoyer.,apps/nkala/src/Assistant.tsx,public
+Réponses en myènè,apps/nkala/src/Assistant.tsx,public
+Chat plein,apps/nkala/src/Assistant.tsx,public
+Bientôt plein,apps/nkala/src/Assistant.tsx,public
+Cette action n'est pas possible ici.,apps/nkala/src/Assistant.tsx,public
+Mes chats,apps/nkala/src/Assistant.tsx,public
+Nouveau chat,apps/nkala/src/Assistant.tsx,public
+Le vieux sage du village,apps/nkala/src/Assistant.tsx,public
+Revenir au chat,apps/nkala/src/Assistant.tsx,public
+Ce chat dépasse le contexte inclus,apps/nkala/src/Assistant.tsx,public
+Ce chat est plein,apps/nkala/src/Assistant.tsx,public
+Ce chat a dépassé le contexte inclus,apps/nkala/src/Assistant.tsx,public
+"Igonjo"" value={texte} onChangeText={setTexte} editable={utilisable && vue ===",apps/nkala/src/Assistant.tsx,public
+Micro en français : toucher pour parler en myènè,apps/nkala/src/Assistant.tsx,public
+Micro en myènè : toucher pour parler en français,apps/nkala/src/Assistant.tsx,public
+Myènè,apps/nkala/src/Assistant.tsx,public
+Arrêter,apps/nkala/src/Assistant.tsx,public
+Dicter ma question en français,apps/nkala/src/Assistant.tsx,public
+Parler en myènè,apps/nkala/src/Assistant.tsx,public
+"Fermer Kak'Igonjo, l'assistant",apps/nkala/src/Assistant.tsx,public
+"Parler à Kak'Igonjo, l'assistant",apps/nkala/src/Assistant.tsx,public
+Certificat sans numéro (obtenu sans compte).,apps/nkala/src/OnenjiCertificat.tsx,public
+Certificat de réussite,apps/nkala/src/OnenjiCertificat.tsx,public
+Onênji · Nkala,apps/nkala/src/OnenjiCertificat.tsx,public
+a terminé le parcours,apps/nkala/src/OnenjiCertificat.tsx,public
+Apprenant·e Nkala,apps/nkala/src/OnenjiCertificat.tsx,public
+Enregistrer ou imprimer le certificat,apps/nkala/src/OnenjiCertificat.tsx,public
+Numéro indisponible hors ligne : rouvre le certificat avec du réseau.,apps/nkala/src/OnenjiCertificat.tsx,public
+Connecte-toi pour obtenir un certificat numéroté et vérifiable.,apps/nkala/src/OnenjiCertificat.tsx,public
+Valide toutes les unités d'une étape pour obtenir son certificat.,apps/nkala/src/OnenjiCertificat.tsx,public
+Connecte-toi : les certificats numérotés sont liés à ton compte.,apps/nkala/src/OnenjiCertificat.tsx,public
+Commerce non vérifié,apps/nkala/src/NonVerifie.tsx,public
+"Pour éviter les arnaques, préférez un commerce vérifié. Ne payez jamais d'avance et ne donnez aucun code ni mot de passe.",apps/nkala/src/NonVerifie.tsx,public
+"L'équipe de Nkala n'a aucun justificatif (patente, reçu de place de marché) pour ce commerce. Nkala décline toute responsabilité en cas de fraude.",apps/nkala/src/NonVerifie.tsx,public
+"Seule l'équipe de Nkala lit ce message. Si vous avez perdu de l'argent, prévenez aussi la police ou la gendarmerie.",apps/nkala/src/NonVerifie.tsx,public
+Argent demandé sans livraison,apps/nkala/src/NonVerifie.tsx,public
+Faux commerce,apps/nkala/src/NonVerifie.tsx,public
+Produit faux ou dangereux,apps/nkala/src/NonVerifie.tsx,public
+Numéro qui n'est pas le sien,apps/nkala/src/NonVerifie.tsx,public
+"Signalement envoyé, merci. L'équipe va le lire.",apps/nkala/src/NonVerifie.tsx,public
+PUBLICITÉ,apps/nkala/src/Pub.tsx,public
+Quitter la leçon,apps/nkala/src/Pub.tsx,public
+Une formule sans publicité retire ces annonces.,apps/nkala/src/Pub.tsx,public
+Découvrir,apps/nkala/src/Pub.tsx,public
+Continuer la leçon,apps/nkala/src/Pub.tsx,public
+Akewa mpolo !,apps/nkala/src/ProposerChant.tsx,public
+"Une comptine, une berceuse, un chant de jeu ?",apps/nkala/src/ProposerChant.tsx,public
+Chante-le comme on te l'a appris. Les chants partagés aideront les enfants à apprendre la langue en chantant.,apps/nkala/src/ProposerChant.tsx,public
+Le micro est refusé. Tu peux l'autoriser dans les réglages du téléphone.,apps/nkala/src/ProposerChant.tsx,public
+Réécouter,apps/nkala/src/ProposerChant.tsx,public
+Recommencer,apps/nkala/src/ProposerChant.tsx,public
+Qui chante ?,apps/nkala/src/ProposerChant.tsx,public
+"Cette personne est d'accord pour que sa voix et son chant soient enregistrés, écoutés par un correcteur, utilisés dans Nkala et pour entraîner les modèles de la langue. Pour un enfant, son parent est d'accord.",apps/nkala/src/ProposerChant.tsx,public
+L'envoi n'a pas marché. Réessaie dans un instant.,apps/nkala/src/ProposerChant.tsx,public
+Ton chant est arrivé. Il sera écouté avant de rejoindre les leçons.,apps/nkala/src/ProposerChant.tsx,public
+Ton chant partira dès que le réseau revient.,apps/nkala/src/ProposerChant.tsx,public
+Partager ce chant,apps/nkala/src/ProposerChant.tsx,public
+"La fiche porte « Non vérifié » tant qu'aucun justificatif n'est scanné (sur la fiche du lieu, dans le Village).",apps/nkala/src/AdminNkala.tsx,administration
+"En attendant les achats intégrés des magasins, tu peux accorder un abonnement, un achat, un essai ou une location à un compte (par exemple un numéro : tel_241…).",apps/nkala/src/AdminNkala.tsx,administration
+"Paiements Airtel Money et Moov Money. En mode manuel, vérifie sur le compte marchand que la transaction et le montant correspondent, puis valide : l'abonnement ou l'achat est accordé aussitôt.",apps/nkala/src/AdminNkala.tsx,administration
+"Registre du Nkoruna : chaque mouvement est scellé au précédent ; la vérification relit tout le registre (chaîne, soldes, somme nulle, sceaux). Une erreur se corrige par une annulation, jamais en base.",apps/nkala/src/AdminNkala.tsx,administration
+Offrir ou retirer des Nkoruna,apps/nkala/src/AdminNkala.tsx,administration
+Comptes,apps/nkala/src/AdminNkala.tsx,administration
+Derniers mouvements,apps/nkala/src/AdminNkala.tsx,administration
+Masquer la fiche,apps/nkala/src/AdminNkala.tsx,administration
+Nouveau lieu,apps/nkala/src/AdminNkala.tsx,administration
+Fermer le motif,apps/nkala/src/AdminNkala.tsx,administration
+Écrire un motif de refus,apps/nkala/src/AdminNkala.tsx,administration
+Garder la fiche,apps/nkala/src/AdminNkala.tsx,administration
+Droit accordé.,apps/nkala/src/AdminNkala.tsx,administration
+"Paiement validé, droit accordé.",apps/nkala/src/AdminNkala.tsx,administration
+"Utilisateur, montant entier (négatif pour retirer) et motif attendus.",apps/nkala/src/AdminNkala.tsx,administration
+Rien de nouveau à sceller.,apps/nkala/src/AdminNkala.tsx,administration
+Dégeler,apps/nkala/src/AdminNkala.tsx,administration
+Annulé depuis la console,apps/nkala/src/AdminNkala.tsx,administration
+Mouvement annulé.,apps/nkala/src/AdminNkala.tsx,administration
+Mémoire & Vocabulaire Myènè,apps/nkala/src/Ezango.tsx,public
+Explorez les expressions du corpus classées par Ethnie Myènè et par Thème culturel,apps/nkala/src/Ezango.tsx,public
+Filtrer par Ethnie :,apps/nkala/src/Ezango.tsx,public
+Spécificités Orthographiques & Tonales,apps/nkala/src/Ezango.tsx,public
+Aire Géographique,apps/nkala/src/Ezango.tsx,public
+Toutes les ethnies,apps/nkala/src/Ezango.tsx,public
+"En langue Myènè, les différences orthographiques et tonales concernent uniquement les 6 Ethnies (Mpongwè, Adyumba, Enenga, Nkomi, Galoa, Orungu) et non les clans. Sélectionnez une ethnie pour explorer ses expressions et ses particularités linguistiques.",apps/nkala/src/Ezango.tsx,public
+Afficher tout le vocabulaire,apps/nkala/src/Ezango.tsx,public
+💡 Autre tournure / sens :,apps/nkala/src/Ezango.tsx,public
+🎙️ Enregistrer ma voix,apps/nkala/src/Ezango.tsx,public
+‹ Précédent,apps/nkala/src/Ezango.tsx,public
+Suivant ›,apps/nkala/src/Ezango.tsx,public
+Aucun vocabulaire favori pour ces critères,apps/nkala/src/Ezango.tsx,public
+Aucune expression trouvée pour ces critères,apps/nkala/src/Ezango.tsx,public
+Retirer des favoris,apps/nkala/src/Ezango.tsx,public
+Ajouter aux favoris,apps/nkala/src/Ezango.tsx,public
+"Ce navigateur ne permet pas les appels vidéo. Essaie avec Chrome, Firefox, Edge ou Safari récents, ou avec l'application.",apps/nkala/src/rtc.web.tsx,public
+Masquer le filtre,apps/nkala/src/PanneauCarte.tsx,public
+Afficher le filtre,apps/nkala/src/PanneauCarte.tsx,public
+Aucun titre dans cet album pour le moment.,apps/nkala/src/Ontci.tsx,public
+L'adresse du flux n'est pas encore renseignée.,apps/nkala/src/Ontci.tsx,public
+Retirer le téléchargement,apps/nkala/src/Ontci.tsx,public
+Télécharger pour écouter sans réseau,apps/nkala/src/Ontci.tsx,public
+Téléchargé : écoute possible sans réseau.,apps/nkala/src/Ontci.tsx,public
+Liste,apps/nkala/src/Ontci.tsx,public
+Récents,apps/nkala/src/Ontci.tsx,public
+Téléchargés,apps/nkala/src/Ontci.tsx,public
+Pas encore de favoris,apps/nkala/src/Ontci.tsx,public
+Rien écouté récemment,apps/nkala/src/Ontci.tsx,public
+Touche le cœur d'un titre pour le retrouver ici.,apps/nkala/src/Ontci.tsx,public
+Écouter le direct,apps/nkala/src/Ontci.tsx,public
+En direct,apps/nkala/src/Ontci.tsx,public
+Téléchargement retiré.,apps/nkala/src/Ontci.tsx,public
+Mes données et mon compte,apps/nkala/src/MonCompte.tsx,public
+Vous pouvez à tout moment récupérer une copie de vos données ou supprimer votre compte.,apps/nkala/src/MonCompte.tsx,public
+Supprimer mon compte,apps/nkala/src/MonCompte.tsx,public
+Supprimer définitivement mon compte,apps/nkala/src/MonCompte.tsx,public
+"Seront effacés : votre profil, votre e-mail et votre numéro, votre progression, vos scores, vos discussions avec Kak'Igonjo, vos certificats et vos accès payants en cours.",apps/nkala/src/MonCompte.tsx,public
+"Les phrases que vous avez proposées restent dans le corpus, sans votre nom. Les paiements sont gardés 10 ans (obligation comptable), sans lien avec un profil.",apps/nkala/src/MonCompte.tsx,public
+"Laisser mes enregistrements de voix au corpus, de façon anonyme (sinon ils sont effacés).",apps/nkala/src/MonCompte.tsx,public
+"Pour confirmer, écrivez SUPPRIMER :",apps/nkala/src/MonCompte.tsx,public
+Tous vos appareils sont déconnectés.,apps/nkala/src/MonCompte.tsx,public
+Votre compte et vos données ont été supprimés.,apps/nkala/src/MonCompte.tsx,public
+Le Programme Éducatif & Crowdsourcing Myènè,apps/nkala/src/Section.tsx,public
+Passer,apps/nkala/src/Cinematique.tsx,public
+Les veillées de Kak'Igonjo,apps/nkala/src/Cinematique.tsx,public
+"0,7× lent",apps/nkala/src/OnenjiLecon.tsx,public
+"Le micro est refusé. Tu peux l'autoriser dans les réglages du téléphone, ou passer cet exercice.",apps/nkala/src/OnenjiLecon.tsx,public
+"Écoute le modèle, puis dis-le à voix haute.",apps/nkala/src/OnenjiLecon.tsx,public
+Passer cet exercice,apps/nkala/src/OnenjiLecon.tsx,public
+Réécouter ma voix,apps/nkala/src/OnenjiLecon.tsx,public
+: ex.phonetique ?,apps/nkala/src/OnenjiLecon.tsx,public
+Les jeux sont gratuits. Tu reviens ici quand tu as fini.,apps/nkala/src/OnenjiLecon.tsx,public
+Touche les mots dans l'ordre,apps/nkala/src/OnenjiLecon.tsx,public
+Cette leçon n'a pas encore d'exercices.,apps/nkala/src/OnenjiLecon.tsx,public
+Aide,apps/nkala/src/OnenjiLecon.tsx,public
+Tu t'es trompé juste avant. Kak'Igonjo t'explique pourquoi ?,apps/nkala/src/OnenjiLecon.tsx,public
+Leçon terminée !,apps/nkala/src/OnenjiLecon.tsx,public
+Pratiquer avec Kak'Igonjo,apps/nkala/src/OnenjiLecon.tsx,public
+Une petite scène au village avec les mots de la leçon.,apps/nkala/src/OnenjiLecon.tsx,public
+Il n'y a pas encore de questions de contrôle pour cette unité.,apps/nkala/src/OnenjiLecon.tsx,public
+"Si tu le parles déjà, Kak'Igonjo regarde ce que tu sais écrire, puis tu apprends à écrire ce que tu dis.",apps/nkala/src/OnenjiLecon.tsx,public
+Le test de niveau,apps/nkala/src/OnenjiLecon.tsx,public
+"Avant ton premier cours, Kak'Igonjo veut savoir d'où tu pars. Les questions deviennent de plus en plus difficiles ; le test s'arrête quand tu fais 3 erreurs de suite. Il est gratuit.",apps/nkala/src/OnenjiLecon.tsx,public
+Connecte-toi pour écouter les voix.,apps/nkala/src/OnenjiLecon.tsx,public
+"Le son ne se lit pas. Vérifie ta connexion, puis touche à nouveau.",apps/nkala/src/OnenjiLecon.tsx,public
+Audio bientôt disponible,apps/nkala/src/OnenjiLecon.tsx,public
+Mpongwè,apps/nkala/src/OnenjiLecon.tsx,public
+"Onênji (${ex.id}) : prononciation à juger.`, dureeAudio: 0, mimeAudio:",apps/nkala/src/OnenjiLecon.tsx,public
+"En continuant, ta voix part chez un correcteur, qui te dira si c'est juste.",apps/nkala/src/OnenjiLecon.tsx,public
+Ta voix est chez un correcteur.,apps/nkala/src/OnenjiLecon.tsx,public
+Ta voix partira chez un correcteur dès que le réseau revient.,apps/nkala/src/OnenjiLecon.tsx,public
+J'ai répété,apps/nkala/src/OnenjiLecon.tsx,public
+À toi de jouer,apps/nkala/src/OnenjiLecon.tsx,public
+"Plus tard, continuer la leçon",apps/nkala/src/OnenjiLecon.tsx,public
+"Écoute autant de fois que tu veux, puis écris ce que tu entends.",apps/nkala/src/OnenjiLecon.tsx,public
+Écris le mot en myènè.,apps/nkala/src/OnenjiLecon.tsx,public
+Akewa ! C'est juste.,apps/nkala/src/OnenjiLecon.tsx,public
+Igonjo t,apps/nkala/src/OnenjiLecon.tsx,public
+"Aide-moi sur cet exercice, sans me donner la réponse.",apps/nkala/src/OnenjiLecon.tsx,public
+Pourquoi ?,apps/nkala/src/OnenjiLecon.tsx,public
+Série,apps/nkala/src/OnenjiLecon.tsx,public
+"Igonjo"" style={{ alignSelf:",apps/nkala/src/OnenjiLecon.tsx,public
+Ntina,apps/nkala/src/OnenjiLecon.tsx,public
+Igonjo veut savoir d,apps/nkala/src/OnenjiLecon.tsx,public
+Les questions arrivent avec les premières leçons : tu commenceras par la première étape.,apps/nkala/src/OnenjiLecon.tsx,public
+Commencer le test,apps/nkala/src/OnenjiLecon.tsx,public
+Commencer par la première étape,apps/nkala/src/OnenjiLecon.tsx,public
+Étape précédente,apps/nkala/src/Guide.tsx,public
+Étape suivante,apps/nkala/src/Guide.tsx,public
+"C'est compris, commencer !",apps/nkala/src/Guide.tsx,public
+1. Objectifs,apps/nkala/src/Guide.tsx,public
+2. Contribuer (3 étapes),apps/nkala/src/Guide.tsx,public
+3. Ethnies & Hors-ligne,apps/nkala/src/Guide.tsx,public
+4. Badges & Défis,apps/nkala/src/Guide.tsx,public
+Objectifs & Guide Visuel de la Plateforme Nkala,apps/nkala/src/Guide.tsx,public
+Guide Visuel Interactif & Objectifs Nkala,apps/nkala/src/Guide.tsx,public
+Cette version de Nkala ne contient pas encore la caméra et le micro des cours à distance. Mets l'application à jour depuis le magasin.,apps/nkala/src/rtc.tsx,public
+Classement Mondial des Contributeurs,apps/nkala/src/Classement.tsx,public
+En direct de l'Ogooué & de l'Estuaire • Transitions de rang dynamiques,apps/nkala/src/Classement.tsx,public
+Simuler montée en rang (+XP),apps/nkala/src/Classement.tsx,public
+Réinitialiser,apps/nkala/src/Classement.tsx,public
+Aucun contributeur trouvé.,apps/nkala/src/Classement.tsx,public
+Actualiser le classement,apps/nkala/src/Classement.tsx,public
+Contributeur Nkala,apps/nkala/src/Classement.tsx,public
+Niveau MAX,apps/nkala/src/Classement.tsx,public
+Maîtrise Suprême,apps/nkala/src/Classement.tsx,public
+Ogooué & de l,apps/nkala/src/Classement.tsx,public
+Tu essaies sans compte,apps/nkala/src/Accueil.tsx,public
+"Ta progression reste sur ce téléphone. Crée un compte pour la garder, contribuer et apparaître dans les classements.",apps/nkala/src/Accueil.tsx,public
+Défi du jour,apps/nkala/src/Accueil.tsx,public
+Mot du jour,apps/nkala/src/Accueil.tsx,public
+Un jour de repos est protégé : manquer un jour isolé ne casse pas ta série.,apps/nkala/src/Accueil.tsx,public
+Mon téléphone,apps/nkala/src/Accueil.tsx,public
+Espace parents,apps/nkala/src/Accueil.tsx,public
+Temps de jeu et limites,apps/nkala/src/Accueil.tsx,public
+Nkala · une application Essaka Engineering,apps/nkala/src/Accueil.tsx,public
+Entre le code à 4 chiffres pour continuer.,apps/nkala/src/Accueil.tsx,public
+Choisis un code parent,apps/nkala/src/Accueil.tsx,public
+4 chiffres : il protège le mode enfant et les limites.,apps/nkala/src/Accueil.tsx,public
+Code parent défini,apps/nkala/src/Accueil.tsx,public
+Temps de jeu de l'enfant,apps/nkala/src/Accueil.tsx,public
+En mode enfant,apps/nkala/src/Accueil.tsx,public
+"Pour quitter le mode enfant, il faudra ce code.",apps/nkala/src/Accueil.tsx,public
+Bon retour,apps/nkala/src/Accueil.tsx,public
+"Objectif du jour atteint, bravo !",apps/nkala/src/Accueil.tsx,public
+Une leçon ou une partie suffit pour continuer.,apps/nkala/src/Accueil.tsx,public
+Ta première leçon,apps/nkala/src/Accueil.tsx,public
+Continue ton parcours,apps/nkala/src/Accueil.tsx,public
+Commencer ma première leçon,apps/nkala/src/Accueil.tsx,public
+Onênji,apps/nkala/src/Accueil.tsx,public
+Invité,apps/nkala/src/Accueil.tsx,public
+Rang le plus haut atteint,apps/nkala/src/Accueil.tsx,public
+"Lie ton numéro : tu retrouveras le même compte, la même progression, en te connectant par SMS.",apps/nkala/src/Accueil.tsx,public
+Numéro lié.,apps/nkala/src/Accueil.tsx,public
+Comme le téléphone,apps/nkala/src/Accueil.tsx,public
+Clair (plein soleil),apps/nkala/src/Accueil.tsx,public
+Lecture facile,apps/nkala/src/Accueil.tsx,public
+Complètes,apps/nkala/src/Accueil.tsx,public
+Légères,apps/nkala/src/Accueil.tsx,public
+Sons activés,apps/nkala/src/Accueil.tsx,public
+Sons coupés,apps/nkala/src/Accueil.tsx,public
+Vibrations activées,apps/nkala/src/Accueil.tsx,public
+Vibrations coupées,apps/nkala/src/Accueil.tsx,public
+Me déconnecter,apps/nkala/src/Accueil.tsx,public
+Créer un compte ou me connecter,apps/nkala/src/Accueil.tsx,public
+Te déconnecter ?,apps/nkala/src/Accueil.tsx,public
+Tes contenus en attente d'envoi restent sur ce téléphone. Tu pourras te reconnecter avec ton numéro.,apps/nkala/src/Accueil.tsx,public
+Code incorrect.,apps/nkala/src/Accueil.tsx,public
+Code enregistré.,apps/nkala/src/Accueil.tsx,public
+Sans limite,apps/nkala/src/Accueil.tsx,public
+Quitter le mode enfant,apps/nkala/src/Accueil.tsx,public
+Passer en mode enfant,apps/nkala/src/Accueil.tsx,public
+Leçons,apps/nkala/src/Accueil.tsx,public
+Actualités,apps/nkala/src/Accueil.tsx,public
+Conditions générales,apps/nkala/src/Conditions.tsx,public
+"Badges, points et récompenses",apps/nkala/src/Conditions.tsx,public
+Acheter des Nkoruna,apps/nkala/src/Boutique.tsx,public
+: !offres ?,apps/nkala/src/Boutique.tsx,public
+"Les cours, la bibliothèque et les jeux restent gratuits pour tous.",apps/nkala/src/Boutique.tsx,public
+Aucun moyen de paiement n'est encore ouvert.,apps/nkala/src/Boutique.tsx,public
+Paiement confirmé.,apps/nkala/src/Boutique.tsx,public
+Identifiant reçu : un administrateur vérifie le paiement (quelques minutes).,apps/nkala/src/Boutique.tsx,public
+En attente de ta confirmation sur le téléphone…,apps/nkala/src/Boutique.tsx,public
+Mode simulation : aucun paiement réel.,apps/nkala/src/Boutique.tsx,public
+Tes achats se rechargent automatiquement quand tu te reconnectes.,apps/nkala/src/Boutique.tsx,public
+J'ai une carte Nkala,apps/nkala/src/Boutique.tsx,public
+"Saisis le code imprimé sur ta carte (NKALA-XXXXX-XXXXX) : ta formule s'ouvre aussitôt, sur le site et dans l'application.",apps/nkala/src/Boutique.tsx,public
+Prix à venir,apps/nkala/src/Boutique.tsx,public
+Connecte-toi pour acheter.,apps/nkala/src/Boutique.tsx,public
+"Paiement confirmé, merci !",apps/nkala/src/Boutique.tsx,public
+Connecte-toi pour payer en Nkoruna.,apps/nkala/src/Boutique.tsx,public
+Prix à venir.,apps/nkala/src/Boutique.tsx,public
+"Achat à l'unité, à vie.",apps/nkala/src/Boutique.tsx,public
+Pour publier au-delà de ton annonce gratuite du mois.,apps/nkala/src/Boutique.tsx,public
+Achat à l'unité.,apps/nkala/src/Boutique.tsx,public
+Payer en FCFA,apps/nkala/src/Boutique.tsx,public
+Aîné / Admin,apps/nkala/src/Profil.tsx,public
+Modifier mes informations,apps/nkala/src/Profil.tsx,public
+Mon identité,apps/nkala/src/Profil.tsx,public
+Conditions d'utilisation,apps/nkala/src/Profil.tsx,public
+Vos accords se lisent et se retirent dans « Compte & données ».,apps/nkala/src/Profil.tsx,public
+Relire les conditions,apps/nkala/src/Profil.tsx,public
+Progression des Contributions au Fil du Temps,apps/nkala/src/Profil.tsx,public
+Mon Vocabulaire Myènè Favori,apps/nkala/src/Profil.tsx,public
+Vos expressions sauvegardées depuis l'onglet Explorer (disponibles hors-ligne),apps/nkala/src/Profil.tsx,public
+Vous n'avez pas encore ajouté de vocabulaire Myènè à vos favoris. Cliquez sur le bouton ⭐ Favori sur n'importe quelle fiche de l'onglet Explorer pour la retrouver ici à tout moment.,apps/nkala/src/Profil.tsx,public
+Parcourir le Vocabulaire Myènè,apps/nkala/src/Profil.tsx,public
+Seules celles « en attente » peuvent être supprimées,apps/nkala/src/Profil.tsx,public
+Supprimer,apps/nkala/src/Profil.tsx,public
+Statut & Privilèges :,apps/nkala/src/Profil.tsx,public
+Attribué par l'administration Nkala,apps/nkala/src/Profil.tsx,public
+Gérer le pack,apps/nkala/src/Profil.tsx,public
+Supprimer cette contribution (et son enregistrement) ?,apps/nkala/src/Profil.tsx,public
+Suppression impossible,apps/nkala/src/Profil.tsx,public
+Sur l’appareil (envoi en attente),apps/nkala/src/Profil.tsx,public
+En attente de validation,apps/nkala/src/Profil.tsx,public
+Refusée,apps/nkala/src/Profil.tsx,public
+À revoir,apps/nkala/src/Profil.tsx,public
+Visiteur Nkala,apps/nkala/src/Profil.tsx,public
+Aperçu,apps/nkala/src/Profil.tsx,public
+Mon activité,apps/nkala/src/Profil.tsx,public
+Compte & données,apps/nkala/src/Profil.tsx,public
+Non spécifiée,apps/nkala/src/Profil.tsx,public
+Cumulé,apps/nkala/src/Profil.tsx,public
+Fais glisser le paysage,apps/nkala/src/OnenjiScenes.tsx,public
+"(null); // scène voisine ouverte const [vus, setVus] = useState",apps/nkala/src/OnenjiScenes.tsx,public
+Cette scène n'a pas encore d'éléments.,apps/nkala/src/OnenjiScenes.tsx,public
+Continuer sans jouer,apps/nkala/src/OnenjiScenes.tsx,public
+Tu es à la lagune.,apps/nkala/src/OnenjiScenes.tsx,public
+Tu es au bord de la mer.,apps/nkala/src/OnenjiScenes.tsx,public
+Tu es dans la forêt.,apps/nkala/src/OnenjiScenes.tsx,public
+Tu es au marché.,apps/nkala/src/OnenjiScenes.tsx,public
+Tu es au village.,apps/nkala/src/OnenjiScenes.tsx,public
+Tu es dans la maison.,apps/nkala/src/OnenjiScenes.tsx,public
+Tu regardes le ciel.,apps/nkala/src/OnenjiScenes.tsx,public
+Quelque chose se cache ici,apps/nkala/src/OnenjiScenes.tsx,public
+Tu es dans un autre lieu.,apps/nkala/src/OnenjiScenes.tsx,public
+Regarde bien la scène…,apps/nkala/src/OnenjiScenes.tsx,public
+Qu'est-ce qui manque ?,apps/nkala/src/OnenjiScenes.tsx,public
+Couper le son d'ambiance,apps/nkala/src/OnenjiScenes.tsx,public
+Remettre le son d'ambiance,apps/nkala/src/OnenjiScenes.tsx,public
+"Bravo, tu connais bien ce lieu !",apps/nkala/src/OnenjiScenes.tsx,public
+"Regarde encore la scène, puis rejoue.",apps/nkala/src/OnenjiScenes.tsx,public
+Écoute et montre,apps/nkala/src/OnenjiScenes.tsx,public
+Écoute et montre (les voix arrivent bientôt),apps/nkala/src/OnenjiScenes.tsx,public
+L'application est déjà mise en cache pour le Mode Avion. Pour l'ouvrir directement depuis votre écran d'accueil sans connexion :,apps/nkala/src/InstallerApp.tsx,public
+1. Appuyez sur le bouton Partager dans la barre d'outils de Safari.,apps/nkala/src/InstallerApp.tsx,public
+2. Faites défiler et choisissez Sur l'écran d'accueil.,apps/nkala/src/InstallerApp.tsx,public
+Compris,apps/nkala/src/InstallerApp.tsx,public
+App iOS / Hors-ligne,apps/nkala/src/InstallerApp.tsx,public
+🧭 Guide,apps/nkala/src/BarreHaute.tsx,public
+❓ FAQ,apps/nkala/src/BarreHaute.tsx,public
+Chargement…,apps/nkala/src/BarreHaute.tsx,public
+Nkala,apps/nkala/src/Fond.tsx,public
+Kak'Igonjo est inclus dans les formules,apps/nkala/src/ForfaitIa.tsx,public
+C'était ta dernière question gratuite de la semaine.,apps/nkala/src/ForfaitIa.tsx,public
+Lecture…,apps/nkala/src/AdminAudio.tsx,administration
+: e.echec ?,apps/nkala/src/AdminAudio.tsx,administration
+: !e.branche ?,apps/nkala/src/AdminAudio.tsx,administration
+: !e.joignable ?,apps/nkala/src/AdminAudio.tsx,administration
+Moteurs à essayer,apps/nkala/src/AdminAudio.tsx,administration
+Voix,apps/nkala/src/AdminAudio.tsx,administration
+Vitesse,apps/nkala/src/AdminAudio.tsx,administration
+Tons,apps/nkala/src/AdminAudio.tsx,administration
+En cours…,apps/nkala/src/AdminAudio.tsx,administration
+2. La voix cible,apps/nkala/src/AdminAudio.tsx,administration
+"J'ai l'accord écrit de cette personne pour utiliser sa voix (pour un mineur, celui d'un parent).",apps/nkala/src/AdminAudio.tsx,administration
+La conversion tourne sur le serveur : compte plusieurs minutes par voix.,apps/nkala/src/AdminAudio.tsx,administration
+En attente…,apps/nkala/src/AdminAudio.tsx,administration
+/ 100 · note indicative,apps/nkala/src/AdminAudio.tsx,administration
+Pour essayer les outils audio avant de les ouvrir à d'autres. Le son envoyé n'est pas gardé ; le son produit l'est 90 jours.,apps/nkala/src/AdminAudio.tsx,administration
+État des services,apps/nkala/src/AdminAudio.tsx,administration
+Banc de voix,apps/nkala/src/AdminAudio.tsx,administration
+Studio de voix,apps/nkala/src/AdminAudio.tsx,administration
+Prononciation,apps/nkala/src/AdminAudio.tsx,administration
+Historique,apps/nkala/src/AdminAudio.tsx,administration
+Synthèse,apps/nkala/src/AdminAudio.tsx,administration
+Conversion de voix,apps/nkala/src/AdminAudio.tsx,administration
+Réception,apps/nkala/src/AdminAudio.tsx,administration
+Femme âgée,apps/nkala/src/AdminAudio.tsx,administration
+Fillette,apps/nkala/src/AdminAudio.tsx,administration
+Garçon,apps/nkala/src/AdminAudio.tsx,administration
+Homme,apps/nkala/src/AdminAudio.tsx,administration
+Son trop long : 8 Mo au plus.,apps/nkala/src/AdminAudio.tsx,administration
+Son illisible.,apps/nkala/src/AdminAudio.tsx,administration
+Le micro sert à enregistrer le son à essayer : autorise-le dans les réglages.,apps/nkala/src/AdminAudio.tsx,administration
+Service de voix,apps/nkala/src/AdminAudio.tsx,administration
+Relais du modèle de langue,apps/nkala/src/AdminAudio.tsx,administration
+Par la hauteur,apps/nkala/src/AdminAudio.tsx,administration
+Flèches,apps/nkala/src/AdminAudio.tsx,administration
+Sans tons,apps/nkala/src/AdminAudio.tsx,administration
+Voix fournie,apps/nkala/src/AdminAudio.tsx,administration
+Supprimer cet essai ?,apps/nkala/src/AdminAudio.tsx,administration
+L'essai et son son sont effacés.,apps/nkala/src/AdminAudio.tsx,administration
+0 ? c.succes : evolution!,apps/nkala/src/AdminUsage.tsx,administration
+Ce que les gens ouvrent vraiment dans l'application. Ce sont des totaux : ils ne disent jamais qui a fait quoi.,apps/nkala/src/AdminUsage.tsx,administration
+Les visites de tous les écrans de la partie sont additionnées.,apps/nkala/src/AdminUsage.tsx,administration
+Pour chaque partie : son écran le plus fréquenté.,apps/nkala/src/AdminUsage.tsx,administration
+Rien d'utilisé ici sur la période.,apps/nkala/src/AdminUsage.tsx,administration
+"À mieux mettre en avant, ou modules encore fermés.",apps/nkala/src/AdminUsage.tsx,administration
+"Parties terminées avec un compte, sur tous les appareils, équipe comprise.",apps/nkala/src/AdminUsage.tsx,administration
+7 jours,apps/nkala/src/AdminUsage.tsx,administration
+30 jours,apps/nkala/src/AdminUsage.tsx,administration
+3 mois,apps/nkala/src/AdminUsage.tsx,administration
+"Une visite compte une fois par séance, même si la personne y revient plusieurs fois.",apps/nkala/src/AdminUsage.tsx,administration
+Temps passé,apps/nkala/src/AdminUsage.tsx,administration
+Temps d'affichage à l'écran. La musique et la radio écoutées écran éteint ne comptent pas.,apps/nkala/src/AdminUsage.tsx,administration
+Appareils par jour,apps/nkala/src/AdminUsage.tsx,administration
+"Nombre moyen de téléphones ou de navigateurs différents par jour, sur la période.",apps/nkala/src/AdminUsage.tsx,administration
+Les chiffres arrivent dès que l'application à jour est utilisée.,apps/nkala/src/AdminUsage.tsx,administration
+Les passages de l'équipe sont comptés à part : touche « Compter aussi l'équipe » pour les voir.,apps/nkala/src/AdminUsage.tsx,administration
+Voir les 10 premières,apps/nkala/src/AdminUsage.tsx,administration
+"Le pourcentage compare avec la période d'avant, de même durée.",apps/nkala/src/AdminUsage.tsx,administration
+La comparaison avec la période d'avant s'affichera quand il y aura assez de jours mesurés.,apps/nkala/src/AdminUsage.tsx,administration
+Temps passé par jour,apps/nkala/src/AdminUsage.tsx,administration
+Visites par jour,apps/nkala/src/AdminUsage.tsx,administration
+"Les questions arrivent, elles s'afficheront ici dans un instant. Merci de patienter.",apps/nkala/src/Chargement.tsx,public
+Les offres arrivent bientôt.,apps/nkala/src/Verrou.tsx,public
+Ce contenu est réservé aux abonnés.,apps/nkala/src/Verrou.tsx,public
+Ce contenu s'achète à l'unité.,apps/nkala/src/Verrou.tsx,public
+Ce contenu est réservé à certains profils.,apps/nkala/src/Verrou.tsx,public
+Ton accès à ce contenu a expiré.,apps/nkala/src/Verrou.tsx,public
+Réservé à une formule d'abonnement,apps/nkala/src/Verrou.tsx,public
+"Gagne de l'XP en apprenant, en jouant et en contribuer pour monter de rang.",apps/nkala/src/Verrou.tsx,public
+Choisis une formule qui débloque ce contenu.,apps/nkala/src/Verrou.tsx,public
+Voir les offres,apps/nkala/src/Verrou.tsx,public
+Bientôt disponible,apps/nkala/src/Verrou.tsx,public
+ADMIN,apps/nkala/src/Globale.tsx,public
+Moi,apps/nkala/src/Globale.tsx,public
+C'est fini pour aujourd'hui,apps/nkala/src/Globale.tsx,public
+Kak'Igonjo va dormir. À demain pour de nouveaux jeux !,apps/nkala/src/Globale.tsx,public
+Un parent peut ajouter 15 minutes avec son code.,apps/nkala/src/Globale.tsx,public
+Accueil,apps/nkala/src/Globale.tsx,public
+Apprendre,apps/nkala/src/Globale.tsx,public
+Jouer,apps/nkala/src/Globale.tsx,public
+Écouter,apps/nkala/src/Globale.tsx,public
+Village,apps/nkala/src/Globale.tsx,public
+Contribuer,apps/nkala/src/Globale.tsx,public
+Nkala Plus et achats,apps/nkala/src/Globale.tsx,public
+Abonnement sans publicité,apps/nkala/src/Globale.tsx,public
+Ma série,apps/nkala/src/Globale.tsx,public
+Calendrier et record,apps/nkala/src/Globale.tsx,public
+Notifications,apps/nkala/src/Globale.tsx,public
+Tout est lu,apps/nkala/src/Globale.tsx,public
+Recherche,apps/nkala/src/Globale.tsx,public
+"Mots, leçons, jeux, lieux",apps/nkala/src/Globale.tsx,public
+Hors ligne,apps/nkala/src/Globale.tsx,public
+Téléchargements et file d'envoi,apps/nkala/src/Globale.tsx,public
+Temps et limites,apps/nkala/src/Globale.tsx,public
+Réglages,apps/nkala/src/Globale.tsx,public
+"Affichage, sons, famille",apps/nkala/src/Globale.tsx,public
+Guide et FAQ,apps/nkala/src/Globale.tsx,public
+Validation,apps/nkala/src/Globale.tsx,public
+Administration,apps/nkala/src/Globale.tsx,public
+"Contenus, supervision, interrupteurs",apps/nkala/src/Globale.tsx,public
+Voir mon profil,apps/nkala/src/Globale.tsx,public
+Se connecter,apps/nkala/src/Globale.tsx,public
+Mon profil,apps/nkala/src/Globale.tsx,public
+Sans compte,apps/nkala/src/Globale.tsx,public
+Crée un compte pour garder ta progression,apps/nkala/src/Globale.tsx,public
+Ta série t'attend. Une leçon de trois minutes ?,apps/nkala/src/Notifications.tsx,public
+Pharmacies de garde,apps/nkala/src/Notifications.tsx,public
+Le planning de la semaine est dans Village.,apps/nkala/src/Notifications.tsx,public
+Promise,apps/nkala/src/AdminOutils.tsx,administration
+Réponses des contributeurs (CSV),apps/nkala/src/AdminOutils.tsx,administration
+Statut,apps/nkala/src/AdminOutils.tsx,administration
+Enregistrement vocal,apps/nkala/src/AdminOutils.tsx,administration
+Exporter les réponses,apps/nkala/src/AdminOutils.tsx,administration
+Données personnelles : à ne partager qu’avec les personnes habilitées.,apps/nkala/src/AdminOutils.tsx,administration
+Exporter les utilisateurs,apps/nkala/src/AdminOutils.tsx,administration
+État du serveur,apps/nkala/src/AdminOutils.tsx,administration
+Tester la connexion,apps/nkala/src/AdminOutils.tsx,administration
+Audit des doublons,apps/nkala/src/AdminOutils.tsx,administration
+Clans et villages de même ethnie et même nom ; fiches de même dialecte et même texte (dans la copie locale). Rien n’est modifié sans votre confirmation.,apps/nkala/src/AdminOutils.tsx,administration
+Lancer l’audit,apps/nkala/src/AdminOutils.tsx,administration
+Supprimer les doublons de clans,apps/nkala/src/AdminOutils.tsx,administration
+Supprimer les doublons de villages,apps/nkala/src/AdminOutils.tsx,administration
+"Les fiches en double se retirent depuis Contenu, rubrique Fiches (l’import ignore déjà les doublons).",apps/nkala/src/AdminOutils.tsx,administration
+Catalogue local,apps/nkala/src/AdminOutils.tsx,administration
+"Si les fiches paraissent incomplètes ou obsolètes sur cet appareil, reconstruisez la copie locale.",apps/nkala/src/AdminOutils.tsx,administration
+Retélécharger le catalogue,apps/nkala/src/AdminOutils.tsx,administration
+Vue d’ensemble,apps/nkala/src/AdminOutils.tsx,administration
+Outils base de données,apps/nkala/src/AdminOutils.tsx,administration
+Export impossible,apps/nkala/src/AdminOutils.tsx,administration
+Avec voix,apps/nkala/src/AdminOutils.tsx,administration
+Texte seul,apps/nkala/src/AdminOutils.tsx,administration
+Audit impossible,apps/nkala/src/AdminOutils.tsx,administration
+Le plus ancien de chaque groupe est conservé.,apps/nkala/src/AdminOutils.tsx,administration
+Retélécharger le catalogue ?,apps/nkala/src/AdminOutils.tsx,administration
+La copie locale est vidée puis reconstruite depuis le serveur (plusieurs Mo).,apps/nkala/src/AdminOutils.tsx,administration
+Téléchargement en cours…,apps/nkala/src/AdminOutils.tsx,administration
+Échec du téléchargement : réessayez avec une meilleure connexion.,apps/nkala/src/AdminOutils.tsx,administration
+Serveur injoignable,apps/nkala/src/AdminOutils.tsx,administration
+Ajouter une vidéo :,apps/nkala/src/AdminCinematiques.tsx,administration
+"Courtes veillées vidéo au début et à la fin des étapes, des unités et des leçons. Les vidéos sont servies par le serveur en streaming adaptatif (360p à 1080p selon le débit) ; l'élève peut toujours passer.",apps/nkala/src/AdminCinematiques.tsx,administration
+Interrupteur général,apps/nkala/src/AdminCinematiques.tsx,administration
+Vidéos,apps/nkala/src/AdminCinematiques.tsx,administration
+Pour quelle cinématique ?,apps/nkala/src/AdminCinematiques.tsx,administration
+Aucune vidéo pour l'instant.,apps/nkala/src/AdminCinematiques.tsx,administration
+Voir,apps/nkala/src/AdminCinematiques.tsx,administration
+Ouverture d'étape,apps/nkala/src/AdminCinematiques.tsx,administration
+Clôture d'étape,apps/nkala/src/AdminCinematiques.tsx,administration
+Ouverture d'unité,apps/nkala/src/AdminCinematiques.tsx,administration
+Clôture d'unité,apps/nkala/src/AdminCinematiques.tsx,administration
+Ouverture de leçon,apps/nkala/src/AdminCinematiques.tsx,administration
+Clôture de leçon,apps/nkala/src/AdminCinematiques.tsx,administration
+Désactivée,apps/nkala/src/AdminCinematiques.tsx,administration
+Vidéo désactivée.,apps/nkala/src/AdminCinematiques.tsx,administration
+Vidéo activée.,apps/nkala/src/AdminCinematiques.tsx,administration
+Ordre changé.,apps/nkala/src/AdminCinematiques.tsx,administration
+Vidéo retirée de cette cinématique.,apps/nkala/src/AdminCinematiques.tsx,administration
+Vidéo ajoutée.,apps/nkala/src/AdminCinematiques.tsx,administration
+Vidéo,apps/nkala/src/AdminCinematiques.tsx,administration
+Conditionnement lancé…,apps/nkala/src/AdminCinematiques.tsx,administration
+Vidéo reçue : elle s'ajoutera à la cinématique choisie dès qu'elle sera prête (quelques minutes).,apps/nkala/src/AdminCinematiques.tsx,administration
+Vidéo reçue : le serveur fabrique les 4 qualités (quelques minutes).,apps/nkala/src/AdminCinematiques.tsx,administration
+Cinématiques activées.,apps/nkala/src/AdminCinematiques.tsx,administration
+Couper toutes les cinématiques ?,apps/nkala/src/AdminCinematiques.tsx,administration
+"Plus aucune ne se jouera, dans aucun cours, jusqu'à ce que tu les réactives.",apps/nkala/src/AdminCinematiques.tsx,administration
+Couper,apps/nkala/src/AdminCinematiques.tsx,administration
+Cinématiques coupées.,apps/nkala/src/AdminCinematiques.tsx,administration
+Les cinématiques se rejoueront sur cet appareil.,apps/nkala/src/AdminCinematiques.tsx,administration
+"Envoyer une vidéo (MP4 ou MOV, 200 Mo au plus)",apps/nkala/src/AdminCinematiques.tsx,administration
+Conditionnement lancé.,apps/nkala/src/AdminCinematiques.tsx,administration
+Ajouter à toutes ?,apps/nkala/src/AdminCinematiques.tsx,administration
+Dépublier,apps/nkala/src/AdminCinematiques.tsx,administration
+App Store,apps/nkala/src/achatsNatifs.ts,public
+Google Play,apps/nkala/src/achatsNatifs.ts,public
+Cet achat a été annulé ou remboursé.,apps/nkala/src/achatsNatifs.ts,public
+Tu as déjà cet achat : touche « Restaurer mes achats ».,apps/nkala/src/achatsNatifs.ts,public
+"Avant 18 ans, la date de naissance ne se change pas ici. Pour la corriger, le parent contacte l'équipe Nkala.",apps/nkala/src/Inscription.tsx,public
+Son lien avec l'enfant,apps/nkala/src/Inscription.tsx,public
+"La date, l'heure et le texte de chaque accord sont gardés avec ton compte. Tu peux les relire et les retirer dans Moi, puis Compte et données.",apps/nkala/src/Inscription.tsx,public
+Mère,apps/nkala/src/Inscription.tsx,public
+Père,apps/nkala/src/Inscription.tsx,public
+Autre lien,apps/nkala/src/Inscription.tsx,public
+Enregistrement impossible. Vérifie ta connexion.,apps/nkala/src/Inscription.tsx,public
+On refait le point ?,apps/nkala/src/Inscription.tsx,public
+"Nkala explique mieux ce qui est fait de tes données. Vérifie tes réponses, puis choisis tes accords.",apps/nkala/src/Inscription.tsx,public
+Comment t'appelles-tu ?,apps/nkala/src/Inscription.tsx,public
+Écris ton nom complet.,apps/nkala/src/Inscription.tsx,public
+Ta date de naissance,apps/nkala/src/Inscription.tsx,public
+"Avant 18 ans, un parent continue avec toi.",apps/nkala/src/Inscription.tsx,public
+Comment te joindre ?,apps/nkala/src/Inscription.tsx,public
+"Un seul moyen suffit : téléphone, WhatsApp ou e-mail.",apps/nkala/src/Inscription.tsx,public
+Écris un téléphone ou un e-mail.,apps/nkala/src/Inscription.tsx,public
+Un parent avec toi,apps/nkala/src/Inscription.tsx,public
+Le parent ou le représentant légal remplit cette fenêtre et les suivantes.,apps/nkala/src/Inscription.tsx,public
+"Il manque le nom du parent, son lien avec l'enfant ou son contact.",apps/nkala/src/Inscription.tsx,public
+L'accord du parent,apps/nkala/src/Inscription.tsx,public
+L'accord du parent est nécessaire pour créer le compte.,apps/nkala/src/Inscription.tsx,public
+Les règles du village,apps/nkala/src/Inscription.tsx,public
+"Lis les conditions, puis coche la case si tu es d'accord.",apps/nkala/src/Inscription.tsx,public
+Coche la case pour continuer.,apps/nkala/src/Inscription.tsx,public
+Apprendre le myènè aux machines,apps/nkala/src/Inscription.tsx,public
+Seuls les textes qu'il propose sont utilisés.,apps/nkala/src/Inscription.tsx,public
+Seuls les textes que tu proposes sont utilisés.,apps/nkala/src/Inscription.tsx,public
+Rien n'est vendu. Voix et image : seulement avec un autre accord.,apps/nkala/src/Inscription.tsx,public
+"Tu peux changer d'avis dans Moi, puis Compte et données.",apps/nkala/src/Inscription.tsx,public
+"Cet accord est nécessaire pour créer un compte. Sans lui, Nkala reste utilisable comme invité.",apps/nkala/src/Inscription.tsx,public
+Sa voix et son image,apps/nkala/src/Inscription.tsx,public
+Ta voix et ton image,apps/nkala/src/Inscription.tsx,public
+Facultatif. Une case laissée vide met fin à l'accord donné avant.,apps/nkala/src/Inscription.tsx,public
+Facultatif : tu peux continuer sans rien cocher.,apps/nkala/src/Inscription.tsx,public
+Dernière étape : signe !,apps/nkala/src/Inscription.tsx,public
+Le parent écrit son nom.,apps/nkala/src/Inscription.tsx,public
+Écris ton nom pour confirmer tes accords.,apps/nkala/src/Inscription.tsx,public
+Signature : le parent écrit son nom,apps/nkala/src/Inscription.tsx,public
+Signature : écris ton nom,apps/nkala/src/Inscription.tsx,public
+Écris le nom pour signer.,apps/nkala/src/Inscription.tsx,public
+Enregistrer mes accords,apps/nkala/src/Inscription.tsx,public
+Créer mon compte,apps/nkala/src/Inscription.tsx,public
+Il a été pris sur un autre téléphone : il se gère depuis les abonnements de ce téléphone.,apps/nkala/src/OffreMagasin.tsx,public
+"C'est payé, merci !",apps/nkala/src/OffreMagasin.tsx,public
+C'est noté : ton nouvel abonnement commencera à la fin de la période en cours.,apps/nkala/src/OffreMagasin.tsx,public
+Paiement en attente de confirmation : l'accès s'ouvrira tout seul.,apps/nkala/src/OffreMagasin.tsx,public
+Connecte-toi pour restaurer tes achats.,apps/nkala/src/OffreMagasin.tsx,public
+Tes achats sont restaurés.,apps/nkala/src/OffreMagasin.tsx,public
+Abonnement,apps/nkala/src/OffreMagasin.tsx,public
+Le dernier paiement n'est pas passé : vérifie ton moyen de paiement.,apps/nkala/src/OffreMagasin.tsx,public
+Se renouvelle le,apps/nkala/src/OffreMagasin.tsx,public
+S'arrête le,apps/nkala/src/OffreMagasin.tsx,public
+→ La maison,apps/nkala/src/AzevaAide.tsx,public
+Bonjour,apps/nkala/src/AzevaAide.tsx,public
+Ogô,apps/nkala/src/AzevaAide.tsx,public
+Nago,apps/nkala/src/AzevaAide.tsx,public
+Ewonjo,apps/nkala/src/AzevaAide.tsx,public
+ekaga,apps/nkala/src/AzevaAide.tsx,public
+Comment jouer,apps/nkala/src/AzevaAide.tsx,public
+"Réponds, range ou relie selon la consigne.",apps/nkala/src/AzevaAide.tsx,public
+Lis la consigne et la situation.,apps/nkala/src/AzevaAide.tsx,public
+"Touche ta réponse (ou range les morceaux, ou relie les paires).",apps/nkala/src/AzevaAide.tsx,public
+Trois bonnes réponses rapides : la suite devient plus corsée. Deux erreurs : un indice apparaît.,apps/nkala/src/AzevaAide.tsx,public
+Trouve le mot avant que le feu s'éteigne.,apps/nkala/src/AzevaAide.tsx,public
+Lis l'indice en français.,apps/nkala/src/AzevaAide.tsx,public
+"Touche une lettre : si elle est dans le mot, elle s'affiche.",apps/nkala/src/AzevaAide.tsx,public
+Une lettre ratée fait tomber une bûche. Plus de bûches : le feu s'éteint.,apps/nkala/src/AzevaAide.tsx,public
+Une lettre ratée fait tomber une bûche.,apps/nkala/src/AzevaAide.tsx,public
+Remets les lettres du cercle dans l'ordre.,apps/nkala/src/AzevaAide.tsx,public
+Lis le sens du mot.,apps/nkala/src/AzevaAide.tsx,public
+"Touche les lettres une à une, dans l'ordre du mot.",apps/nkala/src/AzevaAide.tsx,public
+Tu t'es trompé ? « Effacer » et recommence avant la fin du temps.,apps/nkala/src/AzevaAide.tsx,public
+Retrouve les mots cachés dans la grille.,apps/nkala/src/AzevaAide.tsx,public
+Cherche un mot de la liste.,apps/nkala/src/AzevaAide.tsx,public
+"Touche sa première lettre, puis sa dernière lettre.",apps/nkala/src/AzevaAide.tsx,public
+Le mot trouvé se colore. Trouve-les tous.,apps/nkala/src/AzevaAide.tsx,public
+Remplis la grille à partir des définitions.,apps/nkala/src/AzevaAide.tsx,public
+Touche une définition : son mot s'allume dans la grille.,apps/nkala/src/AzevaAide.tsx,public
+Écris le mot avec les lettres du bas.,apps/nkala/src/AzevaAide.tsx,public
+Les lettres qui se croisent t'aident pour le mot suivant.,apps/nkala/src/AzevaAide.tsx,public
+"La définition est dans la case, le mot suit la flèche.",apps/nkala/src/AzevaAide.tsx,public
+Touche une case-flèche pour lire sa définition.,apps/nkala/src/AzevaAide.tsx,public
+"Écris le mot avec les lettres du bas, dans le sens de la flèche.",apps/nkala/src/AzevaAide.tsx,public
+Les lettres qui se croisent t'aident.,apps/nkala/src/AzevaAide.tsx,public
+Retrouve les paires : le mot et son sens.,apps/nkala/src/AzevaAide.tsx,public
+"Retourne une carte, puis une autre.",apps/nkala/src/AzevaAide.tsx,public
+"Si le mot et son sens vont ensemble, la paire reste ouverte.",apps/nkala/src/AzevaAide.tsx,public
+Sinon elles se referment : retiens leur place.,apps/nkala/src/AzevaAide.tsx,public
+Assemble les syllabes pour former le mot.,apps/nkala/src/AzevaAide.tsx,public
+Touche les syllabes dans l'ordre.,apps/nkala/src/AzevaAide.tsx,public
+Attention : il y a des syllabes en trop.,apps/nkala/src/AzevaAide.tsx,public
+"Écoute, puis écris ce que tu entends.",apps/nkala/src/AzevaAide.tsx,public
+Touche le haut-parleur pour écouter (autant de fois que tu veux).,apps/nkala/src/AzevaAide.tsx,public
+Écris le mot ou la phrase.,apps/nkala/src/AzevaAide.tsx,public
+Touche « Vérifier ». Les accents comptent.,apps/nkala/src/AzevaAide.tsx,public
+Choisis la bonne traduction.,apps/nkala/src/AzevaAide.tsx,public
+Lis la phrase en français.,apps/nkala/src/AzevaAide.tsx,public
+Touche la phrase myènè qui veut dire la même chose.,apps/nkala/src/AzevaAide.tsx,public
+Vert : c'est juste. Rouge : la bonne réponse s'affiche.,apps/nkala/src/AzevaAide.tsx,public
+Choisis la bonne réponse.,apps/nkala/src/AzevaAide.tsx,public
+Lis (ou écoute) la question.,apps/nkala/src/AzevaAide.tsx,public
+Touche la réponse que tu crois juste.,apps/nkala/src/AzevaAide.tsx,public
+Remets les mots dans l'ordre de la phrase.,apps/nkala/src/AzevaAide.tsx,public
+Touche les mots dans l'ordre : ils montent dans le cadre.,apps/nkala/src/AzevaAide.tsx,public
+"Touche un mot du cadre pour le retirer, puis « Vérifier ».",apps/nkala/src/AzevaAide.tsx,public
+Remets les éléments dans le bon ordre.,apps/nkala/src/AzevaAide.tsx,public
+Lis la consigne.,apps/nkala/src/AzevaAide.tsx,public
+Touche les éléments du premier au dernier.,apps/nkala/src/AzevaAide.tsx,public
+"Touche un élément placé pour le retirer, puis « Vérifier ».",apps/nkala/src/AzevaAide.tsx,public
+Avance jusqu'à la dernière case.,apps/nkala/src/AzevaAide.tsx,public
+Touche « Lancer le dé » : ton pion avance.,apps/nkala/src/AzevaAide.tsx,public
+Case « ? » : réponds à la question pour gagner des crédits de jeu.,apps/nkala/src/AzevaAide.tsx,public
+Case « + » : tu avances. Case « − » : tu recules.,apps/nkala/src/AzevaAide.tsx,public
+Relie chaque élément à celui qui va avec.,apps/nkala/src/AzevaAide.tsx,public
+Touche celui de droite qui lui correspond.,apps/nkala/src/AzevaAide.tsx,public
+Les paires justes se colorent. Relie-les toutes.,apps/nkala/src/AzevaAide.tsx,public
+Range chaque mot dans la bonne case.,apps/nkala/src/AzevaAide.tsx,public
+Lis le mot du haut.,apps/nkala/src/AzevaAide.tsx,public
+Touche la case où il va.,apps/nkala/src/AzevaAide.tsx,public
+Juste : il se range. Faux : tu vois où il allait.,apps/nkala/src/AzevaAide.tsx,public
+Trouve le mot qui manque.,apps/nkala/src/AzevaAide.tsx,public
+Lis la phrase : un mot est remplacé par un trait.,apps/nkala/src/AzevaAide.tsx,public
+Touche le mot qui va dans le trou.,apps/nkala/src/AzevaAide.tsx,public
+La phrase complète s'affiche avec son sens.,apps/nkala/src/AzevaAide.tsx,public
+"Compte, puis choisis le nombre.",apps/nkala/src/AzevaAide.tsx,public
+Compte les noisettes.,apps/nkala/src/AzevaAide.tsx,public
+Touche le nombre écrit en myènè.,apps/nkala/src/AzevaAide.tsx,public
+"Plus le niveau monte, plus il y a de noisettes.",apps/nkala/src/AzevaAide.tsx,public
+"Écoute le rythme, puis rejoue-le.",apps/nkala/src/AzevaAide.tsx,public
+Regarde et écoute : les tambours s'allument l'un après l'autre.,apps/nkala/src/AzevaAide.tsx,public
+Tape les tambours dans le même ordre.,apps/nkala/src/AzevaAide.tsx,public
+« Réécouter » rejoue le rythme.,apps/nkala/src/AzevaAide.tsx,public
+Touche la bonne partie du dessin.,apps/nkala/src/AzevaAide.tsx,public
+Lis le mot en myènè.,apps/nkala/src/AzevaAide.tsx,public
+Touche le rond placé sur la bonne partie.,apps/nkala/src/AzevaAide.tsx,public
+Vert : c'est juste. Rouge : le bon rond s'allume.,apps/nkala/src/AzevaAide.tsx,public
+Trouve la forme qui continue la suite.,apps/nkala/src/AzevaAide.tsx,public
+Regarde la suite : elle se répète.,apps/nkala/src/AzevaAide.tsx,public
+Touche la forme qui vient à la place du « ? ».,apps/nkala/src/AzevaAide.tsx,public
+"Regarde bien la forme, la couleur et la taille.",apps/nkala/src/AzevaAide.tsx,public
+Guide le personnage jusqu'à la maison.,apps/nkala/src/AzevaAide.tsx,public
+Lis le mot : il dit où aller.,apps/nkala/src/AzevaAide.tsx,public
+Touche la flèche qui correspond.,apps/nkala/src/AzevaAide.tsx,public
+Juste : le personnage avance d'une case.,apps/nkala/src/AzevaAide.tsx,public
+Trouve l'image du mot.,apps/nkala/src/AzevaAide.tsx,public
+Lis le mot (et écoute-le quand il a sa voix).,apps/nkala/src/AzevaAide.tsx,public
+Touche la bonne image.,apps/nkala/src/AzevaAide.tsx,public
+Juste : on passe seul au mot suivant.,apps/nkala/src/AzevaAide.tsx,public
+"Compte les images, puis choisis le nombre.",apps/nkala/src/AzevaAide.tsx,public
+Compte les images une à une.,apps/nkala/src/AzevaAide.tsx,public
+"Plus tu avances, plus il y a d'images.",apps/nkala/src/AzevaAide.tsx,public
+"Découvre une lettre, puis retrouve-la dans les mots.",apps/nkala/src/AzevaAide.tsx,public
+Regarde la nouvelle lettre et le mot qui la montre.,apps/nkala/src/AzevaAide.tsx,public
+Touche « Je joue ».,apps/nkala/src/AzevaAide.tsx,public
+Touche le mot qui commence par la lettre (ou qui la contient).,apps/nkala/src/AzevaAide.tsx,public
+Attrape les bulles qui portent la lettre.,apps/nkala/src/AzevaAide.tsx,public
+Regarde la lettre à attraper.,apps/nkala/src/AzevaAide.tsx,public
+Des bulles montent : touche seulement celles qui ont la lettre.,apps/nkala/src/AzevaAide.tsx,public
+Une bulle ratée s'envole ; une mauvaise bulle compte comme une erreur.,apps/nkala/src/AzevaAide.tsx,public
+Range chaque image dans son panier.,apps/nkala/src/AzevaAide.tsx,public
+Regarde l'image et lis son nom.,apps/nkala/src/AzevaAide.tsx,public
+Touche le panier où elle va.,apps/nkala/src/AzevaAide.tsx,public
+Juste : on passe seul à l'image suivante.,apps/nkala/src/AzevaAide.tsx,public
+Lance le dé,apps/nkala/src/AzevaAide.tsx,public
+Tu avances,apps/nkala/src/AzevaAide.tsx,public
+Réponds à la question,apps/nkala/src/AzevaAide.tsx,public
+Le chat,apps/nkala/src/AzevaAide.tsx,public
+Le chien,apps/nkala/src/AzevaAide.tsx,public
+Le corps,apps/nkala/src/AzevaAide.tsx,public
+La maison,apps/nkala/src/AzevaAide.tsx,public
+À toi !,apps/nkala/src/AzevaAide.tsx,public
+Tu rejoues,apps/nkala/src/AzevaAide.tsx,public
+À manger,apps/nkala/src/AzevaAide.tsx,public
+Défi Hebdomadaire Accompli !,apps/nkala/src/Recompenses.tsx,public
+Tu as brillamment relevé le défi ! Ton investissement pour préserver et enrichir la langue des ancêtres est récompensé.,apps/nkala/src/Recompenses.tsx,public
+Badge Obtenu,apps/nkala/src/Recompenses.tsx,public
+Bonus d’Expérience,apps/nkala/src/Recompenses.tsx,public
+Continuer le crowdsourcing,apps/nkala/src/Recompenses.tsx,public
+Date périmée ou mal écrite. Exemple : 31/12/2027.,apps/nkala/src/Justificatifs.tsx,public
+"Document à plat, entier et lisible. Jamais de pièce d'identité. Seuls les administrateurs l'ouvrent ; votre nom et la date sont gardés avec lui.",apps/nkala/src/Justificatifs.tsx,public
+Justificatifs,apps/nkala/src/Justificatifs.tsx,public
+Aucun document : la fiche reste « Non vérifié ».,apps/nkala/src/Justificatifs.tsx,public
+Attention : ce fichier a changé depuis son envoi.,apps/nkala/src/Justificatifs.tsx,public
+Votre lecture est inscrite au journal.,apps/nkala/src/Justificatifs.tsx,public
+Indiquez jusqu'à quel jour le document est valable.,apps/nkala/src/Justificatifs.tsx,public
+Choisissez le type de document.,apps/nkala/src/Justificatifs.tsx,public
+Justificatif enregistré : la fiche est vérifiée.,apps/nkala/src/Justificatifs.tsx,public
+controler,apps/nkala/src/Justificatifs.tsx,public
+Document confirmé.,apps/nkala/src/Justificatifs.tsx,public
+Document retiré.,apps/nkala/src/Justificatifs.tsx,public
+Retiré,apps/nkala/src/Justificatifs.tsx,public
+Périmé,apps/nkala/src/Justificatifs.tsx,public
+Contrôlé,apps/nkala/src/Justificatifs.tsx,public
+À contrôler,apps/nkala/src/Justificatifs.tsx,public
+Mes Nkoruna,apps/nkala/src/Nkorouna.tsx,public
+Solde indisponible (réseau).,apps/nkala/src/Nkorouna.tsx,public
+: !portefeuille ?,apps/nkala/src/Nkorouna.tsx,public
+Aucun mouvement pour l'instant.,apps/nkala/src/Nkorouna.tsx,public
+Registre public et vérifiable,apps/nkala/src/Nkorouna.tsx,public
+Achat de Nkoruna,apps/nkala/src/Nkorouna.tsx,public
+Dépense,apps/nkala/src/Nkorouna.tsx,public
+string,apps/nkala/src/Nkorouna.tsx,public
+Reçu,apps/nkala/src/Nkorouna.tsx,public
+"Achète des Nkoruna en FCFA (Mobile Money), puis paie ton forfait et les vidéos d'Igôlani en un toucher.",apps/nkala/src/Nkorouna.tsx,public
+"Paie ton forfait et les vidéos d'Igôlani en Nkoruna, en un toucher.",apps/nkala/src/Nkorouna.tsx,public
+Masquer l'historique,apps/nkala/src/Nkorouna.tsx,public
+Aucun sceau publié pour l'instant.,apps/nkala/src/Nkorouna.tsx,public
+Partial,apps/nkala/src/Bibliotheque.tsx,public
+Dictionnaire,apps/nkala/src/Bibliotheque.tsx,public
+"Myènè ⇄ français : écouter, garder dans Mes mots, demander à Kak'Igonjo",apps/nkala/src/Bibliotheque.tsx,public
+Reprendre ma lecture,apps/nkala/src/Bibliotheque.tsx,public
+Mes mots,apps/nkala/src/Bibliotheque.tsx,public
+: !rayons ?,apps/nkala/src/Bibliotheque.tsx,public
+Chapitre terminé !,apps/nkala/src/Bibliotheque.tsx,public
+Touche un mot pour le comprendre ou le garder. Les mots soulignés ont une explication.,apps/nkala/src/Bibliotheque.tsx,public
+Tout voir,apps/nkala/src/Bibliotheque.tsx,public
+"XP"" retour={retour} droite={<Pastille label={`${lus} chapitre${lus > 1 ?",apps/nkala/src/Bibliotheque.tsx,public
+Défi du jour réussi,apps/nkala/src/Bibliotheque.tsx,public
+Défi du jour : lis un chapitre,apps/nkala/src/Bibliotheque.tsx,public
+Ta série continue. Reviens demain !,apps/nkala/src/Bibliotheque.tsx,public
+Un chapitre terminé aujourd'hui entretient ta série et rapporte de l'XP.,apps/nkala/src/Bibliotheque.tsx,public
+Commencer la lecture,apps/nkala/src/Bibliotheque.tsx,public
+Relire depuis le début,apps/nkala/src/Bibliotheque.tsx,public
+Reprendre la lecture,apps/nkala/src/Bibliotheque.tsx,public
+Connecte-toi pour lire ce livre.,apps/nkala/src/Bibliotheque.tsx,public
+Ce chapitre ne se charge pas. Vérifie ta connexion.,apps/nkala/src/Bibliotheque.tsx,public
+Livre,apps/nkala/src/Bibliotheque.tsx,public
+Déjà dans Mes mots.,apps/nkala/src/Bibliotheque.tsx,public
+Ajouté à Mes mots.,apps/nkala/src/Bibliotheque.tsx,public
+Déjà lu : pas d'XP en plus,apps/nkala/src/Bibliotheque.tsx,public
+Chapitre suivant,apps/nkala/src/Bibliotheque.tsx,public
+Terminer le livre,apps/nkala/src/Bibliotheque.tsx,public
+Refaire le quiz,apps/nkala/src/Bibliotheque.tsx,public
+J'ai fini : le quiz,apps/nkala/src/Bibliotheque.tsx,public
+J'ai fini ce chapitre,apps/nkala/src/Bibliotheque.tsx,public
+Pas d'explication dans le glossaire de ce chapitre.,apps/nkala/src/Bibliotheque.tsx,public
+Bravo !,apps/nkala/src/Bibliotheque.tsx,public
+Question suivante,apps/nkala/src/Bibliotheque.tsx,public
+Voir mon résultat,apps/nkala/src/Bibliotheque.tsx,public
+L'achat dans l'application arrive bientôt.,apps/nkala/src/paiementLocal.ts,public
+Impossible de sauvegarder sur l’appareil (espace insuffisant ?),apps/nkala/src/fileAttente.ts,public
+Prête ta voix à la langue,apps/nkala/src/Contribuer.tsx,public
+"Lis une phrase, enregistre-la : chaque voix compte et rapporte des XP.",apps/nkala/src/Contribuer.tsx,public
+Défi de la semaine,apps/nkala/src/Contribuer.tsx,public
+Les chants de notre enfance,apps/nkala/src/Contribuer.tsx,public
+Chante une comptine ou un chant de jeu : il aidera les enfants à apprendre.,apps/nkala/src/Contribuer.tsx,public
+Ajouter un commerce ou un lieu,apps/nkala/src/Contribuer.tsx,public
+"Boutique, artisan, école, dispensaire : complète l'annuaire du village.",apps/nkala/src/Contribuer.tsx,public
+Classement,apps/nkala/src/Contribuer.tsx,public
+Rangs et badges,apps/nkala/src/Contribuer.tsx,public
+Ikamba,apps/nkala/src/Contribuer.tsx,public
+Parcourir les fiches,apps/nkala/src/Contribuer.tsx,public
+Mes enregistrements,apps/nkala/src/Contribuer.tsx,public
+Aucun badge défini pour le moment.,apps/nkala/src/Contribuer.tsx,public
+"Paiement en liquide, testeurs, démonstrations, presse, partenaires : choisis le compte, la formule et la période. Le forfait s'arrête seul le dernier jour à 23 h 59 (heure de Libreville) et reste valable après le passage en mode production.",apps/nkala/src/AdminForfaits.tsx,administration
+1. Le compte,apps/nkala/src/AdminForfaits.tsx,administration
+Aucun compte trouvé.,apps/nkala/src/AdminForfaits.tsx,administration
+2. La formule,apps/nkala/src/AdminForfaits.tsx,administration
+3. La période,apps/nkala/src/AdminForfaits.tsx,administration
+"Dates attendues au format AAAA-MM-JJ, la fin après le début.",apps/nkala/src/AdminForfaits.tsx,administration
+4. Le motif,apps/nkala/src/AdminForfaits.tsx,administration
+Des codes à imprimer pour les revendeurs ou à offrir. Le client saisit son code sur le site (Boutique) ; la formule s'ouvre aussitôt pour la durée choisie. Les codes ne sont montrés qu'une fois : copie-les ou partage-les tout de suite.,apps/nkala/src/AdminForfaits.tsx,administration
+Payé en liquide,apps/nkala/src/AdminForfaits.tsx,administration
+Testeur,apps/nkala/src/AdminForfaits.tsx,administration
+Démonstration,apps/nkala/src/AdminForfaits.tsx,administration
+Partenaire,apps/nkala/src/AdminForfaits.tsx,administration
+Presse,apps/nkala/src/AdminForfaits.tsx,administration
+Ambassadeur,apps/nkala/src/AdminForfaits.tsx,administration
+Autre,apps/nkala/src/AdminForfaits.tsx,administration
+1 mois,apps/nkala/src/AdminForfaits.tsx,administration
+6 mois,apps/nkala/src/AdminForfaits.tsx,administration
+1 an,apps/nkala/src/AdminForfaits.tsx,administration
+Au moins 3 caractères.,apps/nkala/src/AdminForfaits.tsx,administration
+Sans nom,apps/nkala/src/AdminForfaits.tsx,administration
+"Montant reçu (F), obligatoire",apps/nkala/src/AdminForfaits.tsx,administration
+"Montant reçu (F), facultatif",apps/nkala/src/AdminForfaits.tsx,administration
+Accorder ce forfait ?,apps/nkala/src/AdminForfaits.tsx,administration
+Accorder,apps/nkala/src/AdminForfaits.tsx,administration
+Annuler ce forfait ?,apps/nkala/src/AdminForfaits.tsx,administration
+Séparé des formules de Nkala : un commerçant peut avoir les deux. Rien n'est vendu tant que l'offre n'est pas publiée.,apps/nkala/src/AdminBoutiques.tsx,administration
+Nom,apps/nkala/src/AdminBoutiques.tsx,administration
+"Chez Apple, placez cet abonnement dans un groupe à part, sinon il remplacerait la formule de la personne.",apps/nkala/src/AdminBoutiques.tsx,administration
+Publiée (en vente),apps/nkala/src/AdminBoutiques.tsx,administration
+Nombre de mois,apps/nkala/src/AdminBoutiques.tsx,administration
+Montant reçu (F),apps/nkala/src/AdminBoutiques.tsx,administration
+Boutique,apps/nkala/src/AdminBoutiques.tsx,administration
+Ajouter une autre offre,apps/nkala/src/AdminBoutiques.tsx,administration
+Créer l'offre,apps/nkala/src/AdminBoutiques.tsx,administration
+Fermée,apps/nkala/src/AdminBoutiques.tsx,administration
+Tenue par l'équipe,apps/nkala/src/AdminBoutiques.tsx,administration
+Abonnée,apps/nkala/src/AdminBoutiques.tsx,administration
+Sans abonnement,apps/nkala/src/AdminBoutiques.tsx,administration
+Offre enregistrée.,apps/nkala/src/AdminBoutiques.tsx,administration
+Prix par mois (F),apps/nkala/src/AdminBoutiques.tsx,administration
+À fixer,apps/nkala/src/AdminBoutiques.tsx,administration
+Prix en Nkoruna,apps/nkala/src/AdminBoutiques.tsx,administration
+Alertes par mois,apps/nkala/src/AdminBoutiques.tsx,administration
+Fenêtre précédente,apps/nkala/src/Etapes.tsx,public
+Crowdsourcing & Sauvegarde de la Langue Myènè,apps/nkala/src/ConnexionClassique.tsx,public
+Mode Avion Prêt,apps/nkala/src/ConnexionClassique.tsx,public
+Accès Sécurisé Réservé,apps/nkala/src/ConnexionClassique.tsx,public
+Authentification Obligatoire,apps/nkala/src/ConnexionClassique.tsx,public
+Gardons Vivante la Parole de nos Aïeux,apps/nkala/src/ConnexionClassique.tsx,public
+"Pour garantir l'authenticité patrimoniale des enregistrements oraux, l'ancrage tribal et généalogique des locuteurs et l'intégrité du corpus linguistique, l'accès à l'application est strictement réservé aux membres identifiés.",apps/nkala/src/ConnexionClassique.tsx,public
+Continuer avec Google,apps/nkala/src/ConnexionClassique.tsx,public
+Identifiez-vous pour accéder au studio de contribution,apps/nkala/src/ConnexionClassique.tsx,public
+🔒 Authentification sécurisée par le protocole Nkala.,apps/nkala/src/ConnexionClassique.tsx,public
+Nkala • Sauvegarde et Vitalisation des Langues Myènè du Gabon,apps/nkala/src/ConnexionClassique.tsx,public
+"Un parent doit d'abord donner son accord : Moi, puis Compte et données, puis « Revoir mes accords ».",apps/nkala/src/PremierCours.tsx,public
+"La liste ne se charge pas. Réessaie, ou écris le nom.",apps/nkala/src/PremierCours.tsx,public
+Cette page est à remplir par le parent.,apps/nkala/src/PremierCours.tsx,public
+Ce que nous ne faisons pas,apps/nkala/src/PremierCours.tsx,public
+Pas de clan à choisir ici. Tu peux continuer.,apps/nkala/src/PremierCours.tsx,public
+Clan,apps/nkala/src/PremierCours.tsx,public
+Quel myènè veux-tu apprendre ?,apps/nkala/src/PremierCours.tsx,public
+Il a plusieurs variétés. Tu pourras changer dans « Ma variante ».,apps/nkala/src/PremierCours.tsx,public
+Choisis une variété.,apps/nkala/src/PremierCours.tsx,public
+C'est parti,apps/nkala/src/PremierCours.tsx,public
+Non rattaché,apps/nkala/src/PremierCours.tsx,public
+Tes anciennes réponses sont effacées.,apps/nkala/src/PremierCours.tsx,public
+Son myènè,apps/nkala/src/PremierCours.tsx,public
+Ton myènè à toi,apps/nkala/src/PremierCours.tsx,public
+"Voici tes réponses d'avant. Elles ne sont plus utilisées : vérifie-les, puis donne ton accord.",apps/nkala/src/PremierCours.tsx,public
+"Chaque famille a sa façon de parler. Quelques questions, et tes cours prennent la bonne variété.",apps/nkala/src/PremierCours.tsx,public
+Choisir la variété de tes cours,apps/nkala/src/PremierCours.tsx,public
+"Compter, en totaux seulement, ceux qui apprennent la langue",apps/nkala/src/PremierCours.tsx,public
+"Jamais transmis à l'État, ni vendu",apps/nkala/src/PremierCours.tsx,public
+Tu ne sais pas ? « Je ne sais pas » est une bonne réponse,apps/nkala/src/PremierCours.tsx,public
+Quelle est son ethnie ?,apps/nkala/src/PremierCours.tsx,public
+Quelle est ton ethnie ?,apps/nkala/src/PremierCours.tsx,public
+"Choisis une réponse, ou « Je ne sais pas ».",apps/nkala/src/PremierCours.tsx,public
+Le clan de son père,apps/nkala/src/PremierCours.tsx,public
+Le clan de ton père,apps/nkala/src/PremierCours.tsx,public
+Le clan de sa mère,apps/nkala/src/PremierCours.tsx,public
+Le clan de ta mère,apps/nkala/src/PremierCours.tsx,public
+Son village d'origine,apps/nkala/src/PremierCours.tsx,public
+Ton village d'origine,apps/nkala/src/PremierCours.tsx,public
+"Choisis un village, « Je ne sais pas », ou écris son nom.",apps/nkala/src/PremierCours.tsx,public
+Ton accord,apps/nkala/src/PremierCours.tsx,public
+"Jamais transmises à l'État, même en totaux",apps/nkala/src/PremierCours.tsx,public
+"Ni vendues, ni montrées aux autres",apps/nkala/src/PremierCours.tsx,public
+"Tu peux tout effacer dans Moi, puis Compte et données",apps/nkala/src/PremierCours.tsx,public
+Coche l'accord pour ouvrir les cours. Le reste de Nkala reste ouvert sans lui.,apps/nkala/src/PremierCours.tsx,public
+"Signe, et on commence !",apps/nkala/src/PremierCours.tsx,public
+Écris ton nom pour confirmer ton accord.,apps/nkala/src/PremierCours.tsx,public
+J'accepte et je commence,apps/nkala/src/PremierCours.tsx,public
+"Choisis un clan, « Je ne sais pas », ou écris son nom.",apps/nkala/src/PremierCours.tsx,public
+Je ne sais pas,apps/nkala/src/PremierCours.tsx,public
+Kak'Igonjo réfléchit…,apps/nkala/src/KakIgonjo.tsx,public
+"Igonjo arrive… (${Math.floor(secondes / 60)} min ${String(secondes % 60).padStart(2,",apps/nkala/src/KakIgonjo.tsx,public
+Profils inactifs ou douteux,apps/nkala/src/AdminFraude.tsx,administration
+"Nkala est réservé aux contributeurs authentiques de la communauté myènè. L’indice combine l’inactivité, les clans et le village déclarés.",apps/nkala/src/AdminFraude.tsx,administration
+Réactiver,apps/nkala/src/AdminFraude.tsx,administration
+Signaler,apps/nkala/src/AdminFraude.tsx,administration
+Suspendre,apps/nkala/src/AdminFraude.tsx,administration
+40 premiers affichés : affinez la recherche.,apps/nkala/src/AdminFraude.tsx,administration
+Niveaux traditionnels,apps/nkala/src/AdminFraude.tsx,administration
+Niveau traditionnel,apps/nkala/src/AdminFraude.tsx,administration
+Points XP,apps/nkala/src/AdminFraude.tsx,administration
+Aucun badge défini.,apps/nkala/src/AdminFraude.tsx,administration
+Enregistrer,apps/nkala/src/AdminFraude.tsx,administration
+Validation vocale,apps/nkala/src/AdminFraude.tsx,administration
+Modification impossible,apps/nkala/src/AdminFraude.tsx,administration
+Risque modéré +,apps/nkala/src/AdminFraude.tsx,administration
+Enregistrement impossible,apps/nkala/src/AdminFraude.tsx,administration
+#FED7AA,apps/nkala/src/theme.ts,public
+#fed7aa,apps/nkala/src/theme.ts,public
+Outfit_600SemiBold,apps/nkala/src/theme.ts,public
+Akewa ! Bien joué.,apps/nkala/src/AzevaCadre.tsx,public
+Pas cette fois.,apps/nkala/src/AzevaCadre.tsx,public
+Le serveur n'a pas encore de contenu publié pour ce jeu à ce niveau. Reviens bientôt.,apps/nkala/src/AzevaCadre.tsx,public
+Classements,apps/nkala/src/Azeva.tsx,public
+Duel,apps/nkala/src/Azeva.tsx,public
+Collection,apps/nkala/src/Azeva.tsx,public
+"Chaque partie gagnée ouvre la suivante. La difficulté monte peu à peu : plus de questions, moins de temps, moins d'erreurs permises.",apps/nkala/src/Azeva.tsx,public
+Il faut plus de bonnes réponses que d'erreurs pour ouvrir le niveau suivant. Réessaie : tu vas y arriver.,apps/nkala/src/Azeva.tsx,public
+Connecte-toi pour jouer la suite et garder ta progression.,apps/nkala/src/Azeva.tsx,public
+"C'est ton choix : 3 annonces au plus par jour, jamais pendant une leçon.",apps/nkala/src/Azeva.tsx,public
+avant le prochain défi,apps/nkala/src/Azeva.tsx,public
+: !liste ?,apps/nkala/src/Azeva.tsx,public
+Ton score est enregistré. Envoie le code,apps/nkala/src/Azeva.tsx,public
+"à ton ami : quand il aura joué, reviens ici pour voir qui gagne.",apps/nkala/src/Azeva.tsx,public
+Défier quelqu'un,apps/nkala/src/Azeva.tsx,public
+"Tu joues 3 manches, puis tu envoies le code. Ton ami joue les mêmes questions quand il veut.",apps/nkala/src/Azeva.tsx,public
+Relever un défi,apps/nkala/src/Azeva.tsx,public
+"Chaque jour, un nouveau défi.",apps/nkala/src/Azeva.tsx,public
+Salle,apps/nkala/src/Azeva.tsx,public
+Pas de connexion,apps/nkala/src/Azeva.tsx,public
+Jeu indisponible,apps/nkala/src/Azeva.tsx,public
+Ce jeu n'a encore jamais été chargé sur cet appareil. Connecte-toi une fois : ses niveaux resteront ensuite disponibles hors ligne.,apps/nkala/src/Azeva.tsx,public
+Niveau verrouillé,apps/nkala/src/Azeva.tsx,public
+Un compte est nécessaire,apps/nkala/src/Azeva.tsx,public
+Partie indisponible,apps/nkala/src/Azeva.tsx,public
+"Ce niveau n'a pas encore été chargé sur cet appareil. Avec du réseau, les 5 niveaux suivants se chargent d'avance pour jouer hors ligne.",apps/nkala/src/Azeva.tsx,public
+Réessayer,apps/nkala/src/Azeva.tsx,public
+Réussies,apps/nkala/src/Azeva.tsx,public
+Aucune annonce pour le moment.,apps/nkala/src/Azeva.tsx,public
+Un cœur de plus !,apps/nkala/src/Azeva.tsx,public
+Plus de cœurs.,apps/nkala/src/Azeva.tsx,public
+Récupérer mon cœur,apps/nkala/src/Azeva.tsx,public
+Pas de défi publié aujourd'hui,apps/nkala/src/Azeva.tsx,public
+Seuls les administrateurs mettent un lieu en avant. Il apparaît au premier jour choisi et se retire tout seul après le dernier.,apps/nkala/src/AdminVedettes.tsx,administration
+Aucune pour le moment.,apps/nkala/src/AdminVedettes.tsx,administration
+Fiche non publiée : elle n'apparaît pas.,apps/nkala/src/AdminVedettes.tsx,administration
+"Prix par jour, en FCFA. La place 1 est la première visible : une place ne peut pas coûter plus cher que celle d'avant.",apps/nkala/src/AdminVedettes.tsx,administration
+"La publicité n'est vendue que si la fonction « Publicité » est ouverte et que l'offre n'est pas en mode test : sinon, l'option disparaît chez les vendeurs.",apps/nkala/src/AdminVedettes.tsx,administration
+À payer,apps/nkala/src/AdminVedettes.tsx,administration
+Paiement à valider,apps/nkala/src/AdminVedettes.tsx,administration
+À venir,apps/nkala/src/AdminVedettes.tsx,administration
+En ligne,apps/nkala/src/AdminVedettes.tsx,administration
+Terminée,apps/nkala/src/AdminVedettes.tsx,administration
+Annulée,apps/nkala/src/AdminVedettes.tsx,administration
+Expirée,apps/nkala/src/AdminVedettes.tsx,administration
+Enregistré : la mise en avant est en vente.,apps/nkala/src/AdminVedettes.tsx,administration
+Enregistré : la vente est fermée.,apps/nkala/src/AdminVedettes.tsx,administration
+Lieu à la une.,apps/nkala/src/AdminVedettes.tsx,administration
+Premier jour,apps/nkala/src/AdminVedettes.tsx,administration
+Dernier jour,apps/nkala/src/AdminVedettes.tsx,administration
+Retirer cette mise en avant ?,apps/nkala/src/AdminVedettes.tsx,administration
+"La place sera libérée. Le remboursement, s'il est dû, se fait à la main.",apps/nkala/src/AdminVedettes.tsx,administration
+La place sera libérée.,apps/nkala/src/AdminVedettes.tsx,administration
+En vente,apps/nkala/src/AdminVedettes.tsx,administration
+Fermé,apps/nkala/src/AdminVedettes.tsx,administration
+Publicité : prix par jour (FCFA),apps/nkala/src/AdminVedettes.tsx,administration
+Publicité : annonces en même temps (0 : fermée),apps/nkala/src/AdminVedettes.tsx,administration
+"Durées proposées, en jours",apps/nkala/src/AdminVedettes.tsx,administration
+Réserver jusqu'à combien de jours à l'avance,apps/nkala/src/AdminVedettes.tsx,administration
+Minutes pendant lesquelles une place non payée est gardée,apps/nkala/src/AdminVedettes.tsx,administration
+Valeur d'un Nkoruna en FCFA (0 : pas de paiement en Nkoruna),apps/nkala/src/AdminVedettes.tsx,administration
+Enregistrer et ouvrir,apps/nkala/src/AdminVedettes.tsx,administration
+"Coût = ce que le modèle nous coûte, d'après les jetons mesurés et les tarifs ci-dessous. Frais = ce qui est compté aux utilisateurs pour le contexte au-delà de l'inclus. Aucun prélèvement n'est fait : ce sont des montants calculés. Les réponses simulées ne comptent pas.",apps/nkala/src/AdminIaRegie.tsx,administration
+"Le contexte d'un chat est tout ce que le modèle relit à chaque message (consigne, documents du RAG, échanges). Au-delà de « inclus », le chat est en excès ; au plafond, il est plein et l'utilisateur doit en ouvrir un autre.",apps/nkala/src/AdminIaRegie.tsx,administration
+"Prix du modèle par million de jetons (à reprendre de la facture RunPod ou du fournisseur), et frais comptés à l'utilisateur par millier de jetons en excès, à chaque message.",apps/nkala/src/AdminIaRegie.tsx,administration
+Workers bridés : RunPod n'a pas de carte libre dans la région du volume. Les questions attendent dans la file.,apps/nkala/src/AdminIaRegie.tsx,administration
+Des questions attendent sans worker prêt : réveil en cours ou aucune carte disponible.,apps/nkala/src/AdminIaRegie.tsx,administration
+Aucun depuis le démarrage de l'API.,apps/nkala/src/AdminIaRegie.tsx,administration
+Derniers appels au relais,apps/nkala/src/AdminIaRegie.tsx,administration
+« file » = temps passé dans la file RunPod (réveil du worker compris) ; « calcul » = génération. Ces deux mesures demandent le relais à jour (server/proxies/runpod-openai-proxy).,apps/nkala/src/AdminIaRegie.tsx,administration
+"Les fournisseurs se règlent dans le fichier .env du serveur (IA_FOURNISSEUR, RUNPOD_*, EMBEDDING_*).",apps/nkala/src/AdminIaRegie.tsx,administration
+Aucun morceau trouvé.,apps/nkala/src/AdminIaRegie.tsx,administration
+Mode simulation : aucune clé RUNPOD_API_KEY.,apps/nkala/src/AdminIaRegie.tsx,administration
+Pods,apps/nkala/src/AdminIaRegie.tsx,administration
+Serverless,apps/nkala/src/AdminIaRegie.tsx,administration
+Volumes réseau,apps/nkala/src/AdminIaRegie.tsx,administration
+Les corrections validées deviennent aussitôt un document rang 0 dans le RAG : elles priment sur toutes les autres sources. Utiles pour corriger une erreur de Kak'Igonjo ou fixer une règle d'orthographe/grammaire.,apps/nkala/src/AdminIaRegie.tsx,administration
+"Kak'Igonjo mémorise les préférences, le niveau et le style d'apprentissage de chaque utilisateur. Ces résumés sont injectés au début de chaque conversation. Supprimer la mémoire d'un utilisateur repart de zéro pour lui.",apps/nkala/src/AdminIaRegie.tsx,administration
+"« Cours » : leçons terminées et unités validées remises à zéro (tout, ou un seul parcours) pour retenter des leçons déjà passées ; XP, rang, série et jeux gardés. « Niveaux des jeux » : on reprend au niveau 1 (tous les jeux ou ceux listés), scores et XP gardés. « Scores » efface les scores de jeux ; « jeux » ceux de jeux précis ; « tout » efface scores, XP et toute la progression.",apps/nkala/src/AdminIaRegie.tsx,administration
+"Les publicités s'affichent dans les listes avec la mention « Publicité », jamais pour un enfant, un abonné ni pendant une leçon.",apps/nkala/src/AdminIaRegie.tsx,administration
+Aucun affichage.,apps/nkala/src/AdminIaRegie.tsx,administration
+Réservé aux messages sur les cours. Seules les personnes qui ont donné leur accord le reçoivent.,apps/nkala/src/AdminIaRegie.tsx,administration
+Ce mois-ci,apps/nkala/src/AdminIaRegie.tsx,administration
+Depuis le début,apps/nkala/src/AdminIaRegie.tsx,administration
+Excès : frais (avec accord),apps/nkala/src/AdminIaRegie.tsx,administration
+Excès : bloquer,apps/nkala/src/AdminIaRegie.tsx,administration
+Excès : mesurer seulement,apps/nkala/src/AdminIaRegie.tsx,administration
+Contexte enregistré.,apps/nkala/src/AdminIaRegie.tsx,administration
+Lecture : prix par million de jetons,apps/nkala/src/AdminIaRegie.tsx,administration
+Écriture : prix par million de jetons,apps/nkala/src/AdminIaRegie.tsx,administration
+Cache : prix par million de jetons,apps/nkala/src/AdminIaRegie.tsx,administration
+Frais d'excès par millier de jetons,apps/nkala/src/AdminIaRegie.tsx,administration
+Tarifs enregistrés.,apps/nkala/src/AdminIaRegie.tsx,administration
+Nom du modèle (vide = celui du .env),apps/nkala/src/AdminIaRegie.tsx,administration
+Température (0 à 2),apps/nkala/src/AdminIaRegie.tsx,administration
+Jetons de réponse au plus,apps/nkala/src/AdminIaRegie.tsx,administration
+Morceaux du RAG (1 à 20),apps/nkala/src/AdminIaRegie.tsx,administration
+Seuil de similarité (0 à 1),apps/nkala/src/AdminIaRegie.tsx,administration
+Taille des morceaux (caractères),apps/nkala/src/AdminIaRegie.tsx,administration
+Réglages enregistrés.,apps/nkala/src/AdminIaRegie.tsx,administration
+RAG activé : couper,apps/nkala/src/AdminIaRegie.tsx,administration
+RAG coupé : activer,apps/nkala/src/AdminIaRegie.tsx,administration
+Prompt activé.,apps/nkala/src/AdminIaRegie.tsx,administration
+Prompt par défaut.,apps/nkala/src/AdminIaRegie.tsx,administration
+Synchronisation en cours…,apps/nkala/src/AdminIaRegie.tsx,administration
+Aucune synchronisation encore.,apps/nkala/src/AdminIaRegie.tsx,administration
+Synchroniser maintenant,apps/nkala/src/AdminIaRegie.tsx,administration
+Synchronisation lancée.,apps/nkala/src/AdminIaRegie.tsx,administration
+Import en cours…,apps/nkala/src/AdminIaRegie.tsx,administration
+Aucun import encore.,apps/nkala/src/AdminIaRegie.tsx,administration
+Importer maintenant,apps/nkala/src/AdminIaRegie.tsx,administration
+Import lancé.,apps/nkala/src/AdminIaRegie.tsx,administration
+Mode simulation : AZURACAST_URL n'est pas renseigné.,apps/nkala/src/AdminIaRegie.tsx,administration
+Demande envoyée.,apps/nkala/src/AdminIaRegie.tsx,administration
+Igonjo ou fixer une règle d,apps/nkala/src/AdminIaRegie.tsx,administration
+Correction active dans le RAG.,apps/nkala/src/AdminIaRegie.tsx,administration
+"Igonjo mémorise les préférences, le niveau et le style d",apps/nkala/src/AdminIaRegie.tsx,administration
+Mémoire supprimée.,apps/nkala/src/AdminIaRegie.tsx,administration
+Niveaux des jeux,apps/nkala/src/AdminIaRegie.tsx,administration
+Scores de jeux précis,apps/nkala/src/AdminIaRegie.tsx,administration
+IDs des jeux séparés par des virgules (vide = tous),apps/nkala/src/AdminIaRegie.tsx,administration
+IDs des jeux séparés par des virgules,apps/nkala/src/AdminIaRegie.tsx,administration
+Réinitialiser TOUS les utilisateurs,apps/nkala/src/AdminIaRegie.tsx,administration
+"Revive non branché (REVIVE_URL, REVIVE_USER)",apps/nkala/src/AdminIaRegie.tsx,administration
+Revive joignable,apps/nkala/src/AdminIaRegie.tsx,administration
+Texte de la publication,apps/nkala/src/AdminIaRegie.tsx,administration
+Adresse de l'image (https),apps/nkala/src/AdminIaRegie.tsx,administration
+Lien au clic (https),apps/nkala/src/AdminIaRegie.tsx,administration
+Texte du bouton,apps/nkala/src/AdminIaRegie.tsx,administration
+Texte alternatif (obligatoire),apps/nkala/src/AdminIaRegie.tsx,administration
+Création enregistrée.,apps/nkala/src/AdminIaRegie.tsx,administration
+Tout le monde,apps/nkala/src/AdminIaRegie.tsx,administration
+Une ethnie (cours seulement),apps/nkala/src/AdminIaRegie.tsx,administration
+Un rôle,apps/nkala/src/AdminIaRegie.tsx,administration
+Ethnie (ex. Orungu),apps/nkala/src/AdminIaRegie.tsx,administration
+"Rôle : user, validator, admin",apps/nkala/src/AdminIaRegie.tsx,administration
+Commerces et services du lieu *,apps/nkala/src/ChoixMetiers.tsx,public
+Dans quelle catégorie de l'annuaire ce lieu est-il connu d'abord ?,apps/nkala/src/ChoixMetiers.tsx,public
+Il sera aussi trouvé dans les autres.,apps/nkala/src/ChoixMetiers.tsx,public
+"Plusieurs choix possibles : une boutique peut vendre du pain, du gaz et faire Mobile Money.",apps/nkala/src/ChoixMetiers.tsx,public
+Que trouve-t-on ici ?,apps/nkala/src/ChoixMetiers.tsx,public
+: cherche ?,apps/nkala/src/ChoixMetiers.tsx,public
+Rien à ce nom dans la liste.,apps/nkala/src/ChoixMetiers.tsx,public
+Ouvrez une catégorie et touchez tout ce qu'on y trouve.,apps/nkala/src/ChoixMetiers.tsx,public
+Ajouter ou modifier,apps/nkala/src/ChoixMetiers.tsx,public
+Choisir les commerces,apps/nkala/src/ChoixMetiers.tsx,public
+Terminé,apps/nkala/src/ChoixMetiers.tsx,public
+"('fiches'); const rubriques: [Rubrique, string][] = [['fiches', 'Fiches'], ['themes', 'Thèmes'], ['clans', 'Clans & Villages'], ['import', 'Import CSV']]; return (",apps/nkala/src/AdminContenu.tsx,administration
++ Nouvelle fiche,apps/nkala/src/AdminContenu.tsx,administration
+Modifier,apps/nkala/src/AdminContenu.tsx,administration
+Voir plus,apps/nkala/src/AdminContenu.tsx,administration
+lireCollection,apps/nkala/src/AdminContenu.tsx,administration
+Ajouter un thème,apps/nkala/src/AdminContenu.tsx,administration
+Ajouter,apps/nkala/src/AdminContenu.tsx,administration
+Ajouter un clan,apps/nkala/src/AdminContenu.tsx,administration
+Ajouter le clan,apps/nkala/src/AdminContenu.tsx,administration
+Ajouter un village,apps/nkala/src/AdminContenu.tsx,administration
+Ajouter le village,apps/nkala/src/AdminContenu.tsx,administration
+80 premiers affichés par liste.,apps/nkala/src/AdminContenu.tsx,administration
+Importer un fichier CSV,apps/nkala/src/AdminContenu.tsx,administration
+"Colonnes reconnues : français, myènè, dialecte (lu ligne par ligne), thème, identifiant, phonétique, contexte. Le serveur ignore les doublons et met à jour les numéros déjà connus.",apps/nkala/src/AdminContenu.tsx,administration
+Dialecte si la colonne manque,apps/nkala/src/AdminContenu.tsx,administration
+Vérification,apps/nkala/src/AdminContenu.tsx,administration
+Importer,apps/nkala/src/AdminContenu.tsx,administration
+Thèmes,apps/nkala/src/AdminContenu.tsx,administration
+Clans & Villages,apps/nkala/src/AdminContenu.tsx,administration
+Import CSV,apps/nkala/src/AdminContenu.tsx,administration
+Supprimer cette fiche ?,apps/nkala/src/AdminContenu.tsx,administration
+Modifier la fiche,apps/nkala/src/AdminContenu.tsx,administration
+Nouvelle fiche,apps/nkala/src/AdminContenu.tsx,administration
+Thèmes indisponibles,apps/nkala/src/AdminContenu.tsx,administration
+Ajout impossible,apps/nkala/src/AdminContenu.tsx,administration
+Supprimer ce thème ?,apps/nkala/src/AdminContenu.tsx,administration
+Registre indisponible,apps/nkala/src/AdminContenu.tsx,administration
+Supprimer ?,apps/nkala/src/AdminContenu.tsx,administration
+Choisir un fichier CSV,apps/nkala/src/AdminContenu.tsx,administration
+Import terminé,apps/nkala/src/AdminContenu.tsx,administration
+"('utilisateurs'); const rubriques: [Rubrique, string][] = [['utilisateurs', 'Utilisateurs'], ['defis', 'Défis'], ['badges', 'Badges'], ['niveaux', 'Niveaux XP']]; return (",apps/nkala/src/AdminCommunaute.tsx,administration
++ Nouveau défi,apps/nkala/src/AdminCommunaute.tsx,administration
+Type d’action comptée,apps/nkala/src/AdminCommunaute.tsx,administration
+Badge offert,apps/nkala/src/AdminCommunaute.tsx,administration
+Aucun,apps/nkala/src/AdminCommunaute.tsx,administration
++ Nouveau badge,apps/nkala/src/AdminCommunaute.tsx,administration
+Renommer / modifier,apps/nkala/src/AdminCommunaute.tsx,administration
+Défis,apps/nkala/src/AdminCommunaute.tsx,administration
+Niveaux XP,apps/nkala/src/AdminCommunaute.tsx,administration
+Défis indisponibles,apps/nkala/src/AdminCommunaute.tsx,administration
+Désactiver,apps/nkala/src/AdminCommunaute.tsx,administration
+Supprimer ce défi ?,apps/nkala/src/AdminCommunaute.tsx,administration
+Le titre est obligatoire.,apps/nkala/src/AdminCommunaute.tsx,administration
+L’objectif doit être d’au moins 1.,apps/nkala/src/AdminCommunaute.tsx,administration
+Dates au format AAAA-MM-JJ.,apps/nkala/src/AdminCommunaute.tsx,administration
+La fin précède le début.,apps/nkala/src/AdminCommunaute.tsx,administration
+Modifier le défi,apps/nkala/src/AdminCommunaute.tsx,administration
+Nouveau défi,apps/nkala/src/AdminCommunaute.tsx,administration
+Badges indisponibles,apps/nkala/src/AdminCommunaute.tsx,administration
+Supprimer ce badge ?,apps/nkala/src/AdminCommunaute.tsx,administration
+Modifier le badge,apps/nkala/src/AdminCommunaute.tsx,administration
+Nouveau badge,apps/nkala/src/AdminCommunaute.tsx,administration
+Notifications Push,apps/nkala/src/Alertes.tsx,public
+Activer les notifications,apps/nkala/src/Alertes.tsx,public
+Tester une notification maintenant,apps/nkala/src/Alertes.tsx,public
+Rappel Quotidien Personnalisé,apps/nkala/src/Alertes.tsx,public
+Une notification discrète vous invitera à valider 2 expressions et enregistrer votre voix pour maintenir votre série active.,apps/nkala/src/Alertes.tsx,public
+Historique des alertes,apps/nkala/src/Alertes.tsx,public
+Tout marquer comme lu,apps/nkala/src/Alertes.tsx,public
+Aucune alerte pour l'instant. Vos récompenses apparaîtront ici.,apps/nkala/src/Alertes.tsx,public
+Les notifications fonctionnent. Akewa !,apps/nkala/src/Alertes.tsx,public
+Validez 2 expressions et enregistrez votre voix pour maintenir votre série active.,apps/nkala/src/Alertes.tsx,public
+Autorisées,apps/nkala/src/Alertes.tsx,public
+Non activées,apps/nkala/src/Alertes.tsx,public
+Enregistré !,apps/nkala/src/Alertes.tsx,public
+Calcul trimestriel des sommes dues aux bénéficiaires des contrats. Un calcul se valide puis se scelle ; une erreur se corrige par un calcul rectificatif. Les taux sont confidentiels : ils ne sont saisis qu'ici.,apps/nkala/src/AdminReversements.tsx,administration
+Créateurs : indiquer leur identifiant dans la colonne « createur_id » de leurs vidéos (Contenus › Vidéothèque).,apps/nkala/src/AdminReversements.tsx,administration
+"Taux et coefficients entre 0 et 1 (0,25 = 25 %). Chaque enregistrement crée une nouvelle version, avec sa date d'effet ; un calcul garde la version qu'il a utilisée. « coefficients_zones » : zone de publicité → coefficient d'apport ; « formules_modules » : formule → modules qu'elle ouvre ; « cle_ia_formules » : formule → part IA.",apps/nkala/src/AdminReversements.tsx,administration
+"Recettes publicitaires nettes par zone et par jour (régie, forfaits, CPM). Une ligne par jour et par zone : AAAA-MM-JJ;zone;montant.",apps/nkala/src/AdminReversements.tsx,administration
+"Seules les opérations de la définition étroite du contrat du contributeur spécial. Exclus : abonnements, levées de fonds, subventions, cession de l'entreprise, autres langues, prestations.",apps/nkala/src/AdminReversements.tsx,administration
+"Minutes regardées par des abonnés (formules qui ouvrent Igôlani), par vidéo. Le calcul ne garde que les N passages les plus longs par abonné et par vidéo.",apps/nkala/src/AdminReversements.tsx,administration
+Contributeur spécial,apps/nkala/src/AdminReversements.tsx,administration
+Créateur de vidéos,apps/nkala/src/AdminReversements.tsx,administration
+Professeur,apps/nkala/src/AdminReversements.tsx,administration
+Association,apps/nkala/src/AdminReversements.tsx,administration
+Calculs et relevés,apps/nkala/src/AdminReversements.tsx,administration
+Bénéficiaires,apps/nkala/src/AdminReversements.tsx,administration
+Paramètres,apps/nkala/src/AdminReversements.tsx,administration
+Recettes pub,apps/nkala/src/AdminReversements.tsx,administration
+Opérations exceptionnelles,apps/nkala/src/AdminReversements.tsx,administration
+Minutes regardées,apps/nkala/src/AdminReversements.tsx,administration
+Calcul validé et scellé.,apps/nkala/src/AdminReversements.tsx,administration
+Relevé marqué payé.,apps/nkala/src/AdminReversements.tsx,administration
+Bénéficiaire enregistré.,apps/nkala/src/AdminReversements.tsx,administration
+Modifier le bénéficiaire,apps/nkala/src/AdminReversements.tsx,administration
+Nouveau bénéficiaire,apps/nkala/src/AdminReversements.tsx,administration
+Compte Nkala (identifiant ; professeur : l'hôte des masterclass),apps/nkala/src/AdminReversements.tsx,administration
+Contrat signé (référence),apps/nkala/src/AdminReversements.tsx,administration
+Date de signature (AAAA-MM-JJ),apps/nkala/src/AdminReversements.tsx,administration
+Procès-verbal de validation complète (AAAA-MM-JJ),apps/nkala/src/AdminReversements.tsx,administration
+Seuil de versement (F),apps/nkala/src/AdminReversements.tsx,administration
+Retenue à la source (%),apps/nkala/src/AdminReversements.tsx,administration
+JSON illisible.,apps/nkala/src/AdminReversements.tsx,administration
+Opération enregistrée.,apps/nkala/src/AdminReversements.tsx,administration
+"Le plan d'un contributeur est en ligne dès qu'il l'envoie. Vous pouvez le voir et le retirer. Pour en relever un, ouvrez la page du marché dans le Village.",apps/nkala/src/AdminEspaces.tsx,administration
+Plan vide.,apps/nkala/src/AdminEspaces.tsx,administration
+À relire,apps/nkala/src/AdminEspaces.tsx,administration
+Renvoyé,apps/nkala/src/AdminEspaces.tsx,administration
+publier,apps/nkala/src/AdminEspaces.tsx,administration
+Plan en ligne.,apps/nkala/src/AdminEspaces.tsx,administration
+refuser,apps/nkala/src/AdminEspaces.tsx,administration
+Plan renvoyé à corriger.,apps/nkala/src/AdminEspaces.tsx,administration
+Voir le plan,apps/nkala/src/AdminEspaces.tsx,administration
+Retirer ce plan ?,apps/nkala/src/AdminEspaces.tsx,administration
+Le guide de ce lieu ne sera plus proposé. Le plan reste en brouillon.,apps/nkala/src/AdminEspaces.tsx,administration
+retirer,apps/nkala/src/AdminEspaces.tsx,administration
+Plan retiré.,apps/nkala/src/AdminEspaces.tsx,administration
+"Consultez les règles linguistiques (Ethnies vs Clans, orthographe, sens français et voix) ou recherchez un mot-clé en temps réel.",apps/nkala/src/Faq.tsx,public
+Rappel Linguistique Essentiel : Ethnies vs Clans,apps/nkala/src/Faq.tsx,public
+"Les différences orthographiques, phonétiques et tonales en Myènè concernent uniquement les 6 Ethnies (Mpongwè, Adyumba, Enenga, Nkomi, Galoa, Orungu) et jamais les Clans. Les questions sont donc exclusivement filtrées par Ethnie et par Thème.",apps/nkala/src/Faq.tsx,public
+Tout déplier,apps/nkala/src/Faq.tsx,public
+Tout replier,apps/nkala/src/Faq.tsx,public
+Aucune question ne correspond à votre recherche.,apps/nkala/src/Faq.tsx,public
+"Depuis 1842, notre langue a été écrite de six façons. D'abord par des missionnaires, avec les lettres de l'anglais et du français. Puis avec des signes que personne ne pouvait taper. L'écriture commune est la première qui tient sur ton téléphone. Si tu sais écrire un SMS, tu sais écrire le myènè.",apps/nkala/src/PourquoiEcriture.tsx,public
+"Les lettres à connaître : ê ô c j ny ngh, et l'apostrophe qui relie deux mots.",apps/nkala/src/PourquoiEcriture.tsx,public
+Questions fréquentes,apps/nkala/src/PourquoiEcriture.tsx,public
+Des missionnaires américains écrivent la langue avec les lettres de l'anglais.,apps/nkala/src/PourquoiEcriture.tsx,public
+Des missionnaires français l'écrivent avec les lettres du français.,apps/nkala/src/PourquoiEcriture.tsx,public
+Un grand dictionnaire fixe une écriture savante.,apps/nkala/src/PourquoiEcriture.tsx,public
+"Des alphabets de linguistes, avec des signes que personne ne peut taper.",apps/nkala/src/PourquoiEcriture.tsx,public
+L'écriture commune : les lettres de tous les claviers.,apps/nkala/src/PourquoiEcriture.tsx,public
+Pourquoi une nouvelle écriture ?,apps/nkala/src/PourquoiEcriture.tsx,public
+Parce que chacun écrivait autrement et que les alphabets savants ne tenaient pas sur un clavier. L'écriture commune n'utilise que des lettres de ton téléphone.,apps/nkala/src/PourquoiEcriture.tsx,public
+Qui l'a faite ?,apps/nkala/src/PourquoiEcriture.tsx,public
+"Un linguiste gabonais, en 2022, à partir des travaux menés sur la langue. Le comité de l'écriture commune la porte avec la royauté et les associations.",apps/nkala/src/PourquoiEcriture.tsx,public
+C'est l'écriture d'un seul dialecte ?,apps/nkala/src/PourquoiEcriture.tsx,public
+Non. Le même son s'écrit avec la même lettre dans tous les parlers. Chaque parler garde ses mots.,apps/nkala/src/PourquoiEcriture.tsx,public
+Pourquoi ê et ô ?,apps/nkala/src/PourquoiEcriture.tsx,public
+"Le chapeau marque les voyelles ouvertes et distingue des mots : mpono (le couvercle), mpônô (le chemin).",apps/nkala/src/PourquoiEcriture.tsx,public
+Pourquoi ngh ?,apps/nkala/src/PourquoiEcriture.tsx,public
+"Pour le son ng de l'anglais sing. C'est plus long qu'une lettre spéciale, mais ça se tape partout.",apps/nkala/src/PourquoiEcriture.tsx,public
+C'est quoi l'apostrophe à l'envers et le tréma ?,apps/nkala/src/PourquoiEcriture.tsx,public
+"Ce sont des signes de lecture du myènè soutenu : ‘ veut dire « un, une » (‘oma, un homme) ; le tréma marque des mots invariables ou le verbe d'une relative. Tu les vois partout ; tu apprends ce qu'ils représentent à l'étape Ikôkô. Tu peux les masquer.",apps/nkala/src/PourquoiEcriture.tsx,public
+"J'ai appris à écrire è, tch, dj. C'est faux ?",apps/nkala/src/PourquoiEcriture.tsx,public
+Non : c'est une ancienne écriture. Nkala la comprend et te montre la forme commune.,apps/nkala/src/PourquoiEcriture.tsx,public
+Que deviennent les anciens livres ?,apps/nkala/src/PourquoiEcriture.tsx,public
+Ils restent tels quels. Tu peux apprendre à les lire.,apps/nkala/src/PourquoiEcriture.tsx,public
+Les règles vont-elles encore changer ?,apps/nkala/src/PourquoiEcriture.tsx,public
+Elles sont publiques et numérotées ; un changement est toujours annoncé.,apps/nkala/src/PourquoiEcriture.tsx,public
+Signes de lecture : affichés,apps/nkala/src/PourquoiEcriture.tsx,public
+Signes de lecture : masqués,apps/nkala/src/PourquoiEcriture.tsx,public
+= 3 ? 'Bouche ouverte' : serie === 'postérieure' ? 'Lèvres arrondies' : 'Lèvres étirées'; return,apps/nkala/src/OnenjiImmersif.tsx,public
+Ton à vérifier,apps/nkala/src/OnenjiImmersif.tsx,public
+Bouche ouverte,apps/nkala/src/OnenjiImmersif.tsx,public
+Lèvres arrondies,apps/nkala/src/OnenjiImmersif.tsx,public
+Lèvres étirées,apps/nkala/src/OnenjiImmersif.tsx,public
+L'air entre,apps/nkala/src/OnenjiImmersif.tsx,public
+On souffle,apps/nkala/src/OnenjiImmersif.tsx,public
+"Bien écrit, continuer",apps/nkala/src/OnenjiImmersif.tsx,public
+À toi : retrouve-les,apps/nkala/src/OnenjiImmersif.tsx,public
+Mes accords,apps/nkala/src/MesAccords.tsx,public
+Les conditions et l'accord du parent prennent fin avec la suppression du compte.,apps/nkala/src/MesAccords.tsx,public
+Accord du parent pour le compte,apps/nkala/src/MesAccords.tsx,public
+Intelligence artificielle,apps/nkala/src/MesAccords.tsx,public
+Tes réponses seront effacées et les cours se fermeront. Ta progression est gardée.,apps/nkala/src/MesAccords.tsx,public
+Accord retiré.,apps/nkala/src/MesAccords.tsx,public
+Demandé avant ton premier cours,apps/nkala/src/MesAccords.tsx,public
+Non donné,apps/nkala/src/MesAccords.tsx,public
+Mes modérations,apps/nkala/src/Validation.tsx,public
+100 % validés,apps/nkala/src/Validation.tsx,public
+"Voix bonne, écrit à corriger",apps/nkala/src/Validation.tsx,public
+"Écrit bon, voix à refaire",apps/nkala/src/Validation.tsx,public
+Rejetés,apps/nkala/src/Validation.tsx,public
+Voir la carte,apps/nkala/src/Village.tsx,public
+"Commerces, marchés et services autour de vous",apps/nkala/src/Village.tsx,public
+Mes boutiques,apps/nkala/src/Village.tsx,public
+"Tenir votre boutique, entrer un code, voir celles que vous suivez",apps/nkala/src/Village.tsx,public
+"Gaz, vulcanisateur, vendeur de café… En ligne dès l'envoi.",apps/nkala/src/Village.tsx,public
+Prévenez-moi chaque semaine,apps/nkala/src/Village.tsx,public
+Ouvertes jour et nuit pendant leur garde. Les autres pharmacies suivent leurs horaires habituels.,apps/nkala/src/Village.tsx,public
+Chaque annonce est relue avant d'être publiée.,apps/nkala/src/Village.tsx,public
+Les services citoyens vous parlent avec respect : vous avez la parole sur votre commune.,apps/nkala/src/Village.tsx,public
+Tous les lieux,apps/nkala/src/Village.tsx,public
+Près de moi ✓,apps/nkala/src/Village.tsx,public
+Près de moi,apps/nkala/src/Village.tsx,public
+Alerte activée,apps/nkala/src/Village.tsx,public
+Alerte désactivée,apps/nkala/src/Village.tsx,public
+"Vote enregistré, merci !",apps/nkala/src/Village.tsx,public
+Connectez-vous pour voter.,apps/nkala/src/Village.tsx,public
+"Envoyé, merci.",apps/nkala/src/Village.tsx,public
+En attente,apps/nkala/src/Village.tsx,public
+Déchets,apps/nkala/src/Village.tsx,public
+Que se passe-t-il ? Où ?,apps/nkala/src/Village.tsx,public
+Quartier ou rue,apps/nkala/src/Village.tsx,public
+Votre idée en une phrase,apps/nkala/src/Village.tsx,public
+Départ,apps/nkala/src/Village.tsx,public
+Arrivée,apps/nkala/src/Village.tsx,public
+Votre prix pour la course (FCFA),apps/nkala/src/Village.tsx,public
+Ce n'est pas encore ça. Efface et réessaie.,apps/nkala/src/AzevaJeux.tsx,public
+"Touche la première lettre, puis la dernière lettre d'un mot.",apps/nkala/src/AzevaJeux.tsx,public
+Chargement des voix…,apps/nkala/src/AzevaJeux.tsx,public
+Tu es arrivé !,apps/nkala/src/AzevaJeux.tsx,public
+Les crédits de jeu sont fictifs : ils ne s'achètent pas et ne valent rien en argent.,apps/nkala/src/AzevaJeux.tsx,public
+Touche pour fermer.,apps/nkala/src/AzevaJeux.tsx,public
+Le feu s'est éteint.,apps/nkala/src/AzevaJeux.tsx,public
+Mot suivant,apps/nkala/src/AzevaJeux.tsx,public
+"À ce niveau, chaque accent compte.",apps/nkala/src/AzevaJeux.tsx,public
+Les accents comptent un peu : un accent manquant donne un demi-point.,apps/nkala/src/AzevaJeux.tsx,public
+Trois bonnes réponses rapides : la suite sera plus corsée.,apps/nkala/src/AzevaJeux.tsx,public
+Prends ton temps : regarde l'aide « ? » pour revoir la règle du jeu.,apps/nkala/src/AzevaJeux.tsx,public
+Ça monte !,apps/nkala/src/AzevaJeux.tsx,public
+Ne ferme pas l'application.,apps/nkala/src/Google.tsx,public
+Connexion à Google…,apps/nkala/src/Google.tsx,public
+Vérification de ton compte…,apps/nkala/src/Google.tsx,public
+Ouverture de ton profil…,apps/nkala/src/Google.tsx,public
+La connexion prend trop de temps. Vérifie ta connexion et réessaie.,apps/nkala/src/Google.tsx,public
+Les services Google Play sont absents ou à mettre à jour sur ce téléphone.,apps/nkala/src/Google.tsx,public
+La connexion Google n'est pas encore autorisée pour cette version de Nkala. Réessaie un peu plus tard.,apps/nkala/src/Google.tsx,public
+Pas de connexion Internet. Vérifie ta connexion et réessaie.,apps/nkala/src/Google.tsx,public
+Connexion Google impossible. Réessaie.,apps/nkala/src/Google.tsx,public
+Connexion Google Android,apps/nkala/src/Google.tsx,public
+Connexion Google impossible.,apps/nkala/src/Google.tsx,public
+Contributions par statut,apps/nkala/src/Admin.tsx,administration
+Communauté,apps/nkala/src/Admin.tsx,administration
+Administrateurs,apps/nkala/src/Admin.tsx,administration
+Validateurs,apps/nkala/src/Admin.tsx,administration
+Comptes suspendus,apps/nkala/src/Admin.tsx,administration
+Comptes signalés,apps/nkala/src/Admin.tsx,administration
+Expression Française :,apps/nkala/src/Admin.tsx,administration
+Texte initial Myènè :,apps/nkala/src/Admin.tsx,administration
+Proposition orthographique Myènè :,apps/nkala/src/Admin.tsx,administration
+2. Évaluation de l'Oral,apps/nkala/src/Admin.tsx,administration
+Aucun enregistrement vocal joint à cette proposition.,apps/nkala/src/Admin.tsx,administration
+Remarque bienveillante du validateur à l'attention du contributeur (optionnel) :,apps/nkala/src/Admin.tsx,administration
+Enregistrer la décision du Validateur,apps/nkala/src/Admin.tsx,administration
+Validation en cours...,apps/nkala/src/Admin.tsx,administration
+Studio de Relecture & Validation des Aînés,apps/nkala/src/Admin.tsx,administration
+Validation Linguistique Myènè,apps/nkala/src/Admin.tsx,administration
+"Évaluez avec nuance la justesse de l'écrit, du sens français et l'authenticité de la prononciation orale.",apps/nkala/src/Admin.tsx,administration
+Règle de validation nuancée (Oral vs Écrit) :,apps/nkala/src/Admin.tsx,administration
+"🎙️ Cas 1 : Prononciation bonne, mais mal écrit L'enregistrement audio est clair et juste, mais la graphie comporte une faute. La voix est validée et archivée, tandis que l'écrit est renvoyé en révision.",apps/nkala/src/Admin.tsx,administration
+"✍️ Cas 2 : Écrit bon, mais mauvaise prononciation L'orthographe et la variante sont impeccables, mais le ton, l'intonation ou la qualité sonore est à refaire. Le texte est validé et la voix est demandée à réenregistrer.",apps/nkala/src/Admin.tsx,administration
+Toutes les Ethnies Myènè,apps/nkala/src/Admin.tsx,administration
+Aucune contribution en attente,apps/nkala/src/Admin.tsx,administration
+Toutes les réponses de ce filtre ont été traitées ou aucun résultat ne correspond à la recherche.,apps/nkala/src/Admin.tsx,administration
+(e === 'inconnue' ? 'Autre / non renseignée' : e); const lignes = (m: Record,apps/nkala/src/Admin.tsx,administration
+Heures enregistrées,apps/nkala/src/Admin.tsx,administration
+Questions couvertes,apps/nkala/src/Admin.tsx,administration
+Par ethnie,apps/nkala/src/Admin.tsx,administration
+Par thème,apps/nkala/src/Admin.tsx,administration
+Meilleurs contributeurs,apps/nkala/src/Admin.tsx,administration
+Ethnie,apps/nkala/src/Admin.tsx,administration
+Tranche d’âge,apps/nkala/src/Admin.tsx,administration
+Rôle,apps/nkala/src/Admin.tsx,administration
+Compte,apps/nkala/src/Admin.tsx,administration
+Aucun utilisateur ne correspond à ces critères.,apps/nkala/src/Admin.tsx,administration
+Lecture impossible,apps/nkala/src/Admin.tsx,administration
+Évaluation impossible,apps/nkala/src/Admin.tsx,administration
+Variante non précisée,apps/nkala/src/Admin.tsx,administration
+Écrit Valide ✅,apps/nkala/src/Admin.tsx,administration
+Écrit Incorrect ❌,apps/nkala/src/Admin.tsx,administration
+Autre tournure,apps/nkala/src/Admin.tsx,administration
+Sens secondaire,apps/nkala/src/Admin.tsx,administration
+Signification corrigée,apps/nkala/src/Admin.tsx,administration
+Sans Audio,apps/nkala/src/Admin.tsx,administration
+Prononciation Bonne 🎙️,apps/nkala/src/Admin.tsx,administration
+Mauvaise Prononciation ❌,apps/nkala/src/Admin.tsx,administration
+Prononciation bonne,apps/nkala/src/Admin.tsx,administration
+À réenregistrer,apps/nkala/src/Admin.tsx,administration
+Examen {n(,apps/nkala/src/Admin.tsx,administration
+Autre / non renseignée,apps/nkala/src/Admin.tsx,administration
+Tous âges,apps/nkala/src/Admin.tsx,administration
+Signalé,apps/nkala/src/Admin.tsx,administration
+"Kak'Igonjo s'appuie sur les mots vérifiés de la leçon. S'il ne sait pas, il le dit.",apps/nkala/src/KakIgonjoCours.tsx,public
+Kak'Igonjo arrive bientôt dans les cours.,apps/nkala/src/KakIgonjoCours.tsx,public
+Igonjo s,apps/nkala/src/KakIgonjoCours.tsx,public
+"Onênji et je me suis trompé. Explique-moi simplement pourquoi, en deux ou trois phrases, puis donne-moi un moyen de m",apps/nkala/src/KakIgonjoCours.tsx,public
+"Onênji. Fais-moi pratiquer ces mots dans une petite scène de la vie au village : pose une seule question à la fois, attends ma réponse, corrige-moi avec bienveillance, trois échanges au plus, puis dis-moi ce que je dois retenir. Ne cite ni auteur, ni ouvrage, ni page. N",apps/nkala/src/KakIgonjoCours.tsx,public
+Rappel Contributeur Enregistré :,apps/nkala/src/Collecte.tsx,public
+"Pour contribuer, il faut accepter les conditions et l'usage de vos contributions écrites par l'intelligence artificielle.",apps/nkala/src/Collecte.tsx,public
+Revoir mes accords,apps/nkala/src/Collecte.tsx,public
+Défis Hebdomadaires Disponibles,apps/nkala/src/Collecte.tsx,public
+Progression :,apps/nkala/src/Collecte.tsx,public
+Filtrer les questions par Ethnie Myènè (Orthographe & Tons) :,apps/nkala/src/Collecte.tsx,public
+FAQ & Règles de contribution,apps/nkala/src/Collecte.tsx,public
+Aucune fiche disponible pour le moment,apps/nkala/src/Collecte.tsx,public
+Toutes les fiches ont été supprimées ou aucune fiche n'est encore publiée dans la base de données.,apps/nkala/src/Collecte.tsx,public
+Ouvrir l'Administration pour ajouter des fiches,apps/nkala/src/Collecte.tsx,public
+Débutant,apps/nkala/src/Collecte.tsx,public
+Intermédiaire,apps/nkala/src/Collecte.tsx,public
+Avancé,apps/nkala/src/Collecte.tsx,public
+Traduction proposée en langue Myènè :,apps/nkala/src/Collecte.tsx,public
+"Votre enregistrement, votre avis orthographique et vos précisions de sens enrichissent fidèlement le patrimoine linguistique Myènè.",apps/nkala/src/Collecte.tsx,public
+Passer à l’expression suivante,apps/nkala/src/Collecte.tsx,public
+1 L’orthographe est-elle bien écrite en langue Myènè ?,apps/nkala/src/Collecte.tsx,public
+"Oui, c’est bien écrit 👍",apps/nkala/src/Collecte.tsx,public
+Je propose ma version ✍️,apps/nkala/src/Collecte.tsx,public
+Votre version exacte en langue Myènè :,apps/nkala/src/Collecte.tsx,public
+Variante tribale :,apps/nkala/src/Collecte.tsx,public
+Explication / Note facultative :,apps/nkala/src/Collecte.tsx,public
+2 Avant de dire le texte en Myènè : la signification en français est-elle exacte ?,apps/nkala/src/Collecte.tsx,public
+Sens • Autre tournure • Sens secondaire,apps/nkala/src/Collecte.tsx,public
+"Oui, la signification est exacte 👍",apps/nkala/src/Collecte.tsx,public
+"Proposer sa signification, autre tournure ou sens secondaire 💡",apps/nkala/src/Collecte.tsx,public
+Quel type de précision souhaitez-vous apporter au sens français ? +20 XP bonus,apps/nkala/src/Collecte.tsx,public
+"Sens secondaire, sens littéral ou contexte d'emploi (facultatif) :",apps/nkala/src/Collecte.tsx,public
+3 Dites le texte en Myènè (Enregistrez votre prononciation orale) :,apps/nkala/src/Collecte.tsx,public
+Appuyez sur le micro pour prononcer l’expression avec votre accent naturel,apps/nkala/src/Collecte.tsx,public
+🎙️ Commencer l’enregistrement,apps/nkala/src/Collecte.tsx,public
+Synchronisation en cours...,apps/nkala/src/Collecte.tsx,public
+Mode hors-ligne : votre contribution sera stockée et envoyée dès reconnexion.,apps/nkala/src/Collecte.tsx,public
+"Pour enregistrer ta voix : autorise l’usage de la voix dans ton profil (Modifier mon inscription). Pour un mineur, il faut aussi l’accord de son parent ou représentant légal.",apps/nkala/src/Collecte.tsx,public
+Autorisation micro refusée. Veuillez autoriser le micro dans les réglages de votre appareil.,apps/nkala/src/Collecte.tsx,public
+Impossible d’accéder au microphone (,apps/nkala/src/Collecte.tsx,public
+Erreur inconnue,apps/nkala/src/Collecte.tsx,public
+Veuillez saisir votre proposition de traduction / orthographe en langue Myènè.,apps/nkala/src/Collecte.tsx,public
+"Veuillez saisir votre proposition de signification en français, une autre tournure ou un sens secondaire.",apps/nkala/src/Collecte.tsx,public
+Vous n’avez pas encore enregistré votre prononciation vocale. Voulez-vous tout de même soumettre sans audio ?,apps/nkala/src/Collecte.tsx,public
+Contribution refusée par le serveur (compte suspendu ou consentement manquant).,apps/nkala/src/Collecte.tsx,public
+Filtré sur ce thème (Actif),apps/nkala/src/Collecte.tsx,public
+Votre autre tournure en français :,apps/nkala/src/Collecte.tsx,public
+Signification principale (ou autre tournure) en français :,apps/nkala/src/Collecte.tsx,public
+Votre signification exacte en français :,apps/nkala/src/Collecte.tsx,public
+: icone ?,apps/nkala/src/kit.tsx,public
+Hors ligne : tes actions sont gardées et envoyées au retour du réseau.,apps/nkala/src/kit.tsx,public
+text,apps/nkala/src/kit.tsx,public
+#FDFAF7,apps/nkala/src/kit.tsx,public
+Rien n'est perdu. Vérifie ta connexion et réessaie.,apps/nkala/src/kit.tsx,public
+Autorise le micro et la reconnaissance vocale dans les réglages du téléphone.,apps/nkala/src/dictee.ts,public
+Je n'ai rien entendu. Réessaie en parlant près du téléphone.,apps/nkala/src/dictee.ts,public
+La dictée en français n'est pas disponible sur cet appareil.,apps/nkala/src/dictee.ts,public
+La dictée demande une connexion sur cet appareil.,apps/nkala/src/dictee.ts,public
+La dictée n'a pas marché. Réessaie ou écris ta question.,apps/nkala/src/dictee.ts,public
+"Je n'ai rien reconnu. Parle un peu plus fort, près du téléphone.",apps/nkala/src/dictee.ts,public
+La reconnaissance du myènè n'a pas marché. Réessaie.,apps/nkala/src/dictee.ts,public
+Autorise le micro dans les réglages du téléphone.,apps/nkala/src/dictee.ts,public
+Impossible d'utiliser le micro.,apps/nkala/src/dictee.ts,public
+"Pour éviter les arnaques, préférez un commerce vérifié et ne payez jamais d'avance.",apps/nkala/src/CarteVillage.tsx,public
+"Gaz, pharmacie, café…",apps/nkala/src/CarteVillage.tsx,public
+"De garde, jour et nuit",apps/nkala/src/CarteVillage.tsx,public
+"Pour être prévenu de ses promotions, déballages et événements. Le commerçant ne saura pas qui le suit.",apps/nkala/src/boutiques/SectionBoutique.tsx,public
+Connectez-vous pour suivre cette boutique.,apps/nkala/src/boutiques/SectionBoutique.tsx,public
+Vous ne suivez plus cette boutique.,apps/nkala/src/boutiques/SectionBoutique.tsx,public
+Vous serez prévenu des promotions et des événements.,apps/nkala/src/boutiques/SectionBoutique.tsx,public
+"Boutique suivie. Pour recevoir ses alertes, autorisez les notifications de Nkala dans les réglages du téléphone.",apps/nkala/src/boutiques/SectionBoutique.tsx,public
+Ne plus suivre,apps/nkala/src/boutiques/SectionBoutique.tsx,public
+Suivre cette boutique,apps/nkala/src/boutiques/SectionBoutique.tsx,public
+Transformer en boutique,apps/nkala/src/boutiques/SectionBoutique.tsx,public
+Tenir la boutique,apps/nkala/src/boutiques/SectionBoutique.tsx,public
+Tenir ma boutique,apps/nkala/src/boutiques/SectionBoutique.tsx,public
+Produit,apps/nkala/src/boutiques/Produits.tsx,public
+Prix en francs CFA,apps/nkala/src/boutiques/Produits.tsx,public
+Prix en promotion,apps/nkala/src/boutiques/Produits.tsx,public
+Photo,apps/nkala/src/boutiques/Produits.tsx,public
+Prix du commerçant,apps/nkala/src/boutiques/Produits.tsx,public
+Prix relevé,apps/nkala/src/boutiques/Produits.tsx,public
+Prix à demander,apps/nkala/src/boutiques/Produits.tsx,public
+Produit mis à jour.,apps/nkala/src/boutiques/Produits.tsx,public
+Produit ajouté.,apps/nkala/src/boutiques/Produits.tsx,public
+Épuisé,apps/nkala/src/boutiques/Produits.tsx,public
+3 jours,apps/nkala/src/boutiques/Produits.tsx,public
+1 semaine,apps/nkala/src/boutiques/Produits.tsx,public
+Retirer ce produit ?,apps/nkala/src/boutiques/Produits.tsx,public
+"Il disparaîtra de la fiche. Pour une rupture de stock, choisissez plutôt « Épuisé ».",apps/nkala/src/boutiques/Produits.tsx,public
+Produit retiré.,apps/nkala/src/boutiques/Produits.tsx,public
+Abonnement pris dans un magasin d'applications : la personne l'arrête et demande son remboursement là-bas.,apps/nkala/src/boutiques/Reprise.tsx,public
+À vérifier,apps/nkala/src/boutiques/Reprise.tsx,public
+Paiement attendu,apps/nkala/src/boutiques/Reprise.tsx,public
+À valider,apps/nkala/src/boutiques/Reprise.tsx,public
+Reprise validée.,apps/nkala/src/boutiques/Reprise.tsx,public
+Reprise refusée.,apps/nkala/src/boutiques/Reprise.tsx,public
+Abonnement pas encore payé.,apps/nkala/src/boutiques/Reprise.tsx,public
+Aucun justificatif au dossier.,apps/nkala/src/boutiques/Reprise.tsx,public
+Un administrateur doit maintenant valider.,apps/nkala/src/boutiques/Reprise.tsx,public
+"Après le paiement, un administrateur valide.",apps/nkala/src/boutiques/Reprise.tsx,public
+"Abonnement arrêté, à rembourser",apps/nkala/src/boutiques/Reprise.tsx,public
+Abonnement gardé pour un autre commerce,apps/nkala/src/boutiques/Reprise.tsx,public
+L'abonnement n'a pas pu être lu.,apps/nkala/src/boutiques/AbonnementBoutique.tsx,public
+: vendu ?,apps/nkala/src/boutiques/AbonnementBoutique.tsx,public
+L'abonnement arrive bientôt dans l'application.,apps/nkala/src/boutiques/AbonnementBoutique.tsx,public
+Les abonnements des boutiques ne sont pas encore ouverts.,apps/nkala/src/boutiques/AbonnementBoutique.tsx,public
+Abonnement en cours,apps/nkala/src/boutiques/AbonnementBoutique.tsx,public
+Période d'essai,apps/nkala/src/boutiques/AbonnementBoutique.tsx,public
+Pas d'abonnement en cours,apps/nkala/src/boutiques/AbonnementBoutique.tsx,public
+Sans alertes,apps/nkala/src/boutiques/AbonnementBoutique.tsx,public
+"Un contributeur vous l'a remis après avoir vérifié votre commerce. Ensuite : l'abonnement, puis la validation par un administrateur.",apps/nkala/src/boutiques/MesBoutiques.tsx,public
+"Pas de code ? Cherchez votre commerce dans l'annuaire, puis touchez « C'est mon commerce » sur sa fiche.",apps/nkala/src/boutiques/MesBoutiques.tsx,public
+En validation,apps/nkala/src/boutiques/MesBoutiques.tsx,public
+"; const agent = moi.role === 'agent', o = !moi.gere ? 'abonnement' : onglet; const onglets: [Onglet, string][] = [['produits', 'Produits'], ['annonces', 'Promotions et événements'], ['fiche', 'Fiche'], agent ? ['commercant', 'Commerçant'] : ['abonnement', 'Abonnement']]; return (",apps/nkala/src/boutiques/GererBoutique.tsx,public
+Code accepté,apps/nkala/src/boutiques/GererBoutique.tsx,public
+Choisissez maintenant votre abonnement. Un administrateur validera ensuite la reprise de ce commerce.,apps/nkala/src/boutiques/GererBoutique.tsx,public
+Demande refusée,apps/nkala/src/boutiques/GererBoutique.tsx,public
+"Ce commerce est le vôtre ? Vous pouvez y présenter vos produits, vos prix, vos promotions et vos événements, avec un abonnement.",apps/nkala/src/boutiques/GererBoutique.tsx,public
+"Seuls les contributeurs et l'équipe de Nkala lisent ce message. L'un d'eux vérifie, puis vous remet un code. Après l'abonnement, un administrateur valide.",apps/nkala/src/boutiques/GererBoutique.tsx,public
+Présentation,apps/nkala/src/boutiques/GererBoutique.tsx,public
+Téléphone,apps/nkala/src/boutiques/GererBoutique.tsx,public
+WhatsApp,apps/nkala/src/boutiques/GererBoutique.tsx,public
+Le nom et l'emplacement se changent avec un contributeur. La mention « Vérifié » demande un justificatif scanné.,apps/nkala/src/boutiques/GererBoutique.tsx,public
+Cette boutique est confiée à son commerçant. Vous pouvez toujours la tenir à jour.,apps/nkala/src/boutiques/GererBoutique.tsx,public
+"Donnez un code au commerçant, en main propre. Il l'entre dans le Village, « Mes boutiques », puis choisit son abonnement. Un administrateur valide ensuite la reprise.",apps/nkala/src/boutiques/GererBoutique.tsx,public
+Promotions et événements,apps/nkala/src/boutiques/GererBoutique.tsx,public
+Commerçant,apps/nkala/src/boutiques/GererBoutique.tsx,public
+"Votre abonnement couvre moins de boutiques que vous n'en tenez. Celle-ci reste visible, mais ne se modifie pas.",apps/nkala/src/boutiques/GererBoutique.tsx,public
+"Avec un abonnement, vous changez vous-même vos produits, vos prix et vos promotions. En attendant, votre boutique reste visible.",apps/nkala/src/boutiques/GererBoutique.tsx,public
+La boutique est ouverte.,apps/nkala/src/boutiques/GererBoutique.tsx,public
+Fiche mise à jour.,apps/nkala/src/boutiques/GererBoutique.tsx,public
+Reprendre la boutique ?,apps/nkala/src/boutiques/GererBoutique.tsx,public
+Le commerçant ne pourra plus la modifier. Son abonnement n'est pas arrêté : il le gère lui-même.,apps/nkala/src/boutiques/GererBoutique.tsx,public
+Reprendre,apps/nkala/src/boutiques/GererBoutique.tsx,public
+Boutique reprise.,apps/nkala/src/boutiques/GererBoutique.tsx,public
+Faire un nouveau code,apps/nkala/src/boutiques/GererBoutique.tsx,public
+Faire un code pour le commerçant,apps/nkala/src/boutiques/GererBoutique.tsx,public
+Fermer la boutique ?,apps/nkala/src/boutiques/GererBoutique.tsx,public
+Les annonces et les alertes s'arrêtent. Le lieu reste dans l'annuaire avec ses prix ; vous pourrez rouvrir la boutique.,apps/nkala/src/boutiques/GererBoutique.tsx,public
+Fermer,apps/nkala/src/boutiques/GererBoutique.tsx,public
+Boutique fermée.,apps/nkala/src/boutiques/GererBoutique.tsx,public
+Ne plus tenir cette boutique ?,apps/nkala/src/boutiques/GererBoutique.tsx,public
+L'équipe la reprend. Votre abonnement continue tant que vous ne l'arrêtez pas là où vous l'avez pris.,apps/nkala/src/boutiques/GererBoutique.tsx,public
+La boutique est rendue à l'équipe.,apps/nkala/src/boutiques/GererBoutique.tsx,public
+"Rien d'annoncé pour le moment. Soldes, déballage, arrivage, dégustation : dites-le à vos clients.",apps/nkala/src/boutiques/Nouvelles.tsx,public
+Envoyer une alerte,apps/nkala/src/boutiques/Nouvelles.tsx,public
+Retirer cette annonce ?,apps/nkala/src/boutiques/Nouvelles.tsx,public
+L'alerte ne partira pas.,apps/nkala/src/boutiques/Nouvelles.tsx,public
+Elle ne sera plus visible.,apps/nkala/src/boutiques/Nouvelles.tsx,public
+Annonce retirée.,apps/nkala/src/boutiques/Nouvelles.tsx,public
+Alerte prête à partir,apps/nkala/src/boutiques/Nouvelles.tsx,public
+Alerte envoyée,apps/nkala/src/boutiques/Nouvelles.tsx,public
+Annonce en ligne. L'alerte part dans quelques minutes.,apps/nkala/src/boutiques/Nouvelles.tsx,public
+Annonce en ligne.,apps/nkala/src/boutiques/Nouvelles.tsx,public
+Une alerte a déjà été demandée pour cette annonce.,apps/nkala/src/boutiques/Nouvelles.tsx,public
+"Une alerte est déjà partie aujourd'hui : une seule par jour, pour ne pas lasser vos clients.",apps/nkala/src/boutiques/Nouvelles.tsx,public
+Votre abonnement ne comprend pas d'alertes.,apps/nkala/src/boutiques/Nouvelles.tsx,public
+Les alertes du mois sont toutes utilisées.,apps/nkala/src/boutiques/Nouvelles.tsx,public
+Dans 1 semaine,apps/nkala/src/boutiques/Nouvelles.tsx,public
+Le même jour,apps/nkala/src/boutiques/Nouvelles.tsx,public
+2 semaines,apps/nkala/src/boutiques/Nouvelles.tsx,public
+Personne ne suit encore la boutique : invitez vos clients à toucher « Suivre ».,apps/nkala/src/boutiques/Nouvelles.tsx,public
+Caméra indisponible.,apps/nkala/src/explorateur/VueRA.web.tsx,public
+"Le téléphone manque de mémoire. Fermez d'autres applications, puis recommencez.",apps/nkala/src/explorateur/VueRA.tsx,public
+Recherche de votre position…,apps/nkala/src/explorateur/Explorateur.tsx,public
+Explorateur en pause : vous roulez.,apps/nkala/src/explorateur/Explorateur.tsx,public
+Il reprend quand vous ralentissez.,apps/nkala/src/explorateur/Explorateur.tsx,public
+"Emplacement approximatif, à 300 m près.",apps/nkala/src/explorateur/Explorateur.tsx,public
+Explorer autour de moi,apps/nkala/src/explorateur/Explorateur.tsx,public
+Commerces et services,apps/nkala/src/explorateur/Explorateur.tsx,public
+La caméra ne s'ouvre pas,apps/nkala/src/explorateur/Explorateur.tsx,public
+Position nécessaire,apps/nkala/src/explorateur/Explorateur.tsx,public
+Autorisez la localisation pour voir ce qu'il y a autour de vous. Votre position reste sur le téléphone.,apps/nkala/src/explorateur/Explorateur.tsx,public
+Élargissez la distance ci-dessus.,apps/nkala/src/explorateur/Explorateur.tsx,public
+Aucun commerce ni service enregistré près d'ici pour l'instant.,apps/nkala/src/explorateur/Explorateur.tsx,public
+Aucune annonce près d'ici pour l'instant.,apps/nkala/src/explorateur/Explorateur.tsx,public
+Voir la fiche,apps/nkala/src/explorateur/Explorateur.tsx,public
+Voir l'annonce,apps/nkala/src/explorateur/Explorateur.tsx,public
+Ouvrez la caméra : les commerces et services apparaissent autour de vous,apps/nkala/src/explorateur/Explorateur.tsx,public
+Ouvrez la caméra : les annonces apparaissent autour de vous,apps/nkala/src/explorateur/Explorateur.tsx,public
+"0?'Tournez à droite':'Tournez à gauche')+' : '+but.titre+', '+but.metres); else if(l===null)dire('Redressez le téléphone devant vous.'); else if(main&&!vus&&!liste.length)dire(''); else if(main&&Date.now()-debut",apps/nkala/src/explorateur/pageExplorateur.ts,public
+Ouverture de l'appareil photo…,apps/nkala/src/explorateur/pageExplorateur.ts,public
+Nkala a besoin de l'appareil photo et de la boussole du téléphone. L'image n'est ni gardée ni envoyée.,apps/nkala/src/explorateur/pageExplorateur.ts,public
+Ouvrir l'appareil photo,apps/nkala/src/explorateur/pageExplorateur.ts,public
+image,apps/nkala/src/explorateur/pageExplorateur.ts,public
+L'accès à l'appareil photo est refusé. Autorisez-le dans les réglages du téléphone.,apps/nkala/src/explorateur/pageExplorateur.ts,public
+700 11px system-ui,apps/nkala/src/explorateur/pageExplorateur.ts,public
+La boussole ne répond pas. Éloignez le téléphone des objets métalliques et dessinez un huit avec lui.,apps/nkala/src/explorateur/pageExplorateur.ts,public
+Tenez le téléphone debout devant vous…,apps/nkala/src/explorateur/pageExplorateur.ts,public
+Pas de boussole sur cet appareil : glissez l'image pour regarder autour.,apps/nkala/src/explorateur/pageExplorateur.ts,public
+Tournez à droite,apps/nkala/src/explorateur/pageExplorateur.ts,public
+Tournez à gauche,apps/nkala/src/explorateur/pageExplorateur.ts,public
+Redressez le téléphone devant vous.,apps/nkala/src/explorateur/pageExplorateur.ts,public
+demarrer,apps/nkala/src/explorateur/pageExplorateur.ts,public
+Bougez doucement le téléphone de gauche à droite : il se repère.,apps/nkala/src/explorateur/pageExplorateur.ts,public
+"La caméra ne répond pas. Fermez les autres applications qui l'utilisent, puis recommencez.",apps/nkala/src/explorateur/pageExplorateur.ts,public
+Distance,apps/nkala/src/annonces/CarteAnnonces.tsx,public
+Annonces indisponibles : vérifiez votre connexion.,apps/nkala/src/annonces/CarteAnnonces.tsx,public
+Aucune annonce ne correspond ici.,apps/nkala/src/annonces/CarteAnnonces.tsx,public
+Votre annonce est en relecture : elle réapparaîtra une fois validée.,apps/nkala/src/annonces/MettreEnAvant.tsx,public
+"La place 1 est la première que l'on voit. Une place n'a qu'une annonce à la fois : premier arrivé, premier servi.",apps/nkala/src/annonces/MettreEnAvant.tsx,public
+Libre,apps/nkala/src/annonces/MettreEnAvant.tsx,public
+: p.prochaine ?,apps/nkala/src/annonces/MettreEnAvant.tsx,public
+Complet sur toute la période ouverte.,apps/nkala/src/annonces/MettreEnAvant.tsx,public
+"Si vous modifiez l'annonce pendant ce temps, elle disparaît le temps de la relecture. Si vous la supprimez, la place est rendue sans remboursement.",apps/nkala/src/annonces/MettreEnAvant.tsx,public
+Paiement en vérification,apps/nkala/src/annonces/MettreEnAvant.tsx,public
+Réservation expirée,apps/nkala/src/annonces/MettreEnAvant.tsx,public
+Libérer cette place ?,apps/nkala/src/annonces/MettreEnAvant.tsx,public
+Votre réservation sera annulée. Rien n'a été payé.,apps/nkala/src/annonces/MettreEnAvant.tsx,public
+Libérer,apps/nkala/src/annonces/MettreEnAvant.tsx,public
+Publicité dans les listes,apps/nkala/src/annonces/MettreEnAvant.tsx,public
+C'est payé : votre annonce est en avant.,apps/nkala/src/annonces/MettreEnAvant.tsx,public
+Publicité,apps/nkala/src/annonces/MettreEnAvant.tsx,public
+À la une,apps/nkala/src/annonces/MettreEnAvant.tsx,public
+"En haut de la page Annonces, vue en premier.",apps/nkala/src/annonces/MettreEnAvant.tsx,public
+"Au milieu des listes d'annonces, avec la mention « Publicité ».",apps/nkala/src/annonces/MettreEnAvant.tsx,public
+Quelle place ?,apps/nkala/src/annonces/MettreEnAvant.tsx,public
+Choisissez une place libre,apps/nkala/src/annonces/MettreEnAvant.tsx,public
+Emplacement approximatif (à 300 m près).,apps/nkala/src/annonces/DetailAnnonce.tsx,public
+"Au moins trois photos ou vidéos ont été prises avec l'appareil photo depuis Nkala, à moins de 150 m de l'emplacement indiqué.",apps/nkala/src/annonces/DetailAnnonce.tsx,public
+"C'est une indication de l'application, pas une garantie : vérifiez toujours avant de payer.",apps/nkala/src/annonces/DetailAnnonce.tsx,public
+Sur devis,apps/nkala/src/annonces/DetailAnnonce.tsx,public
+Prix sur demande,apps/nkala/src/annonces/DetailAnnonce.tsx,public
+Annonce,apps/nkala/src/annonces/DetailAnnonce.tsx,public
+Quartier non précisé,apps/nkala/src/annonces/DetailAnnonce.tsx,public
+Vous prévenir en passant à côté ?,apps/nkala/src/annonces/PropositionAlerte.tsx,public
+"Pour cela, le téléphone va demander l'accès à votre position « toujours ». Votre position reste sur votre téléphone : elle n'est jamais envoyée à Nkala. Sans cet accès, l'alerte ne fonctionne que lorsque l'application est ouverte. Le téléphone surveille 20 annonces à la fois, les plus proches de vous.",apps/nkala/src/annonces/PropositionAlerte.tsx,public
+Rayon,apps/nkala/src/annonces/PropositionAlerte.tsx,public
+Votre brouillon reste enregistré sur ce téléphone.,apps/nkala/src/annonces/PaiementAnnonce.tsx,public
+Complétude :,apps/nkala/src/annonces/PublierAnnonce.tsx,public
+Type d'annonce,apps/nkala/src/annonces/PublierAnnonce.tsx,public
+Catégorie,apps/nkala/src/annonces/PublierAnnonce.tsx,public
+Choisissez d'abord la catégorie à l'étape 1.,apps/nkala/src/annonces/PublierAnnonce.tsx,public
+Pas de caractéristique particulière pour cette catégorie.,apps/nkala/src/annonces/PublierAnnonce.tsx,public
+Le prix est affiché en FCFA. Ne versez jamais d'argent avant d'avoir vu le bien ou rencontré la personne.,apps/nkala/src/annonces/PublierAnnonce.tsx,public
+"Choisissez le type, la catégorie et donnez un titre pour continuer.",apps/nkala/src/annonces/PublierAnnonce.tsx,public
+Caractéristiques,apps/nkala/src/annonces/PublierAnnonce.tsx,public
+Médias,apps/nkala/src/annonces/PublierAnnonce.tsx,public
+Contact et aperçu,apps/nkala/src/annonces/PublierAnnonce.tsx,public
+Brouillon retrouvé : vous reprenez où vous en étiez.,apps/nkala/src/annonces/PublierAnnonce.tsx,public
+Titre : trois lettres au moins.,apps/nkala/src/annonces/PublierAnnonce.tsx,public
+Téléphone : numéro incomplet.,apps/nkala/src/annonces/PublierAnnonce.tsx,public
+Modification envoyée : l'annonce sera de nouveau visible après relecture.,apps/nkala/src/annonces/PublierAnnonce.tsx,public
+Annonce envoyée : elle sera visible après relecture.,apps/nkala/src/annonces/PublierAnnonce.tsx,public
+Abandonner ce brouillon ?,apps/nkala/src/annonces/PublierAnnonce.tsx,public
+Les informations et médias saisis seront effacés de ce téléphone.,apps/nkala/src/annonces/PublierAnnonce.tsx,public
+Abandonner,apps/nkala/src/annonces/PublierAnnonce.tsx,public
+Ex. Toyota RAV4 2015 diesel,apps/nkala/src/annonces/PublierAnnonce.tsx,public
+"Ex. Vendeuse en boutique, Akanda",apps/nkala/src/annonces/PublierAnnonce.tsx,public
+Titre de l'annonce,apps/nkala/src/annonces/PublierAnnonce.tsx,public
+Annuler les modifications,apps/nkala/src/annonces/PublierAnnonce.tsx,public
+Abandonner le brouillon,apps/nkala/src/annonces/PublierAnnonce.tsx,public
+Carte disponible dans la dernière version de l'application.,apps/nkala/src/annonces/CarteOSM.tsx,public
+Le paiement Mobile Money n'est pas encore ouvert.,apps/nkala/src/annonces/PayerProduit.tsx,public
+Mobile Money,apps/nkala/src/annonces/PayerProduit.tsx,public
+Paiement non abouti.,apps/nkala/src/annonces/PayerProduit.tsx,public
+Validez le paiement sur votre téléphone…,apps/nkala/src/annonces/PayerProduit.tsx,public
+Numéro de téléphone invalide.,apps/nkala/src/annonces/PayerProduit.tsx,public
+"',zoomInTitle:\""Zoom in\"",zoomOutText:'",apps/nkala/src/annonces/leafletHtml.ts,public
+Lucida Console,apps/nkala/src/annonces/leafletHtml.ts,public
+Aucune route connue jusque-là,apps/nkala/src/annonces/useTrajet.ts,public
+Le chemin par la route est indisponible pour le moment,apps/nkala/src/annonces/useTrajet.ts,public
+Les annonces autour de vous,apps/nkala/src/annonces/IndexAnnonces.tsx,public
+Position indisponible : autorisez la localisation pour Nkala dans les réglages.,apps/nkala/src/annonces/BoutonPosition.tsx,public
+Position indisponible : autorisez la localisation pour tracer le chemin.,apps/nkala/src/annonces/LigneTrajet.tsx,public
+Itinéraire,apps/nkala/src/annonces/LigneTrajet.tsx,public
+Recherche du chemin…,apps/nkala/src/annonces/LigneTrajet.tsx,public
+"Sponsorisé,",apps/nkala/src/annonces/CarrouselVedettes.tsx,public
+Choisissez une catégorie (puces en haut) pour voir ses filtres propres.,apps/nkala/src/annonces/ListeAnnonces.tsx,public
+Récentes,apps/nkala/src/annonces/ListeAnnonces.tsx,public
+Prix croissant,apps/nkala/src/annonces/ListeAnnonces.tsx,public
+Prix décroissant,apps/nkala/src/annonces/ListeAnnonces.tsx,public
+Plus complètes,apps/nkala/src/annonces/ListeAnnonces.tsx,public
+Position indisponible : autorisez la localisation.,apps/nkala/src/annonces/ListeAnnonces.tsx,public
+Alerte créée : vous serez prévenu des nouvelles annonces.,apps/nkala/src/annonces/ListeAnnonces.tsx,public
+Élargissez la recherche ou les filtres.,apps/nkala/src/annonces/ListeAnnonces.tsx,public
+Soyez le premier à publier.,apps/nkala/src/annonces/ListeAnnonces.tsx,public
+Supprimer cette annonce ?,apps/nkala/src/annonces/ListeAnnonces.tsx,public
+Annonce supprimée.,apps/nkala/src/annonces/ListeAnnonces.tsx,public
+Publiée,apps/nkala/src/annonces/ListeAnnonces.tsx,public
+Mettre à jour : je suis sur place,apps/nkala/src/annonces/ChoixPosition.tsx,public
+Je suis sur place,apps/nkala/src/annonces/ChoixPosition.tsx,public
+Position enregistrée.,apps/nkala/src/annonces/ChoixPosition.tsx,public
+"Position indisponible : autorisez la localisation, ou posez le repère sur la carte.",apps/nkala/src/annonces/ChoixPosition.tsx,public
+"Faites glisser le repère, ou touchez la carte, pour corriger l'emplacement.",apps/nkala/src/annonces/ChoixPosition.tsx,public
+Vous n'êtes pas sur place ? Touchez la carte à l'endroit exact.,apps/nkala/src/annonces/ChoixPosition.tsx,public
+Capture impossible.,apps/nkala/src/logement/PageCapture.web.tsx,public
+Capture 360°,apps/nkala/src/logement/PageCapture.web.tsx,public
+Ouvrir,apps/nkala/src/logement/DetailLogement.tsx,public
+Emplacement approximatif (à 300 m près) : le propriétaire précisera l'adresse au moment de la visite.,apps/nkala/src/logement/DetailLogement.tsx,public
+"Au moins trois photos ou vidéos, dont une vidéo ou une photo 360°, ont été prises avec l'appareil photo depuis l'application Nkala, à moins de 150 m de l'emplacement indiqué.",apps/nkala/src/logement/DetailLogement.tsx,public
+"C'est une déclaration de l'application, pas une garantie : une position de téléphone peut être falsifiée. Visitez toujours avant de payer, et ne versez jamais d'argent sans avoir vu le logement.",apps/nkala/src/logement/DetailLogement.tsx,public
+M'alerter quand je passe à proximité,apps/nkala/src/logement/DetailLogement.tsx,public
+"Nkala vous préviendra par une notification quand vous passerez près de cette annonce, même application fermée, au plus une fois par jour.",apps/nkala/src/logement/DetailLogement.tsx,public
+"Pour cela, le téléphone va demander l'accès à votre position « toujours ». Votre position reste sur votre téléphone : elle n'est jamais envoyée à Nkala. Sans cet accès, l'alerte ne fonctionne que lorsque l'application est ouverte.",apps/nkala/src/logement/DetailLogement.tsx,public
+Emplacement approximatif : rayon de 300 m au minimum.,apps/nkala/src/logement/DetailLogement.tsx,public
+"Vos alertes sont gardées sur ce téléphone seulement. Il surveille 20 annonces à la fois, les plus proches de vous.",apps/nkala/src/logement/DetailLogement.tsx,public
+Visite 360°,apps/nkala/src/logement/DetailLogement.tsx,public
+Cuisine intérieure,apps/nkala/src/logement/DetailLogement.tsx,public
+Cuisine extérieure,apps/nkala/src/logement/DetailLogement.tsx,public
+Cuisine américaine,apps/nkala/src/logement/DetailLogement.tsx,public
+Sans cuisine,apps/nkala/src/logement/DetailLogement.tsx,public
+Non meublé,apps/nkala/src/logement/DetailLogement.tsx,public
+Partiellement meublé,apps/nkala/src/logement/DetailLogement.tsx,public
+Meublé,apps/nkala/src/logement/DetailLogement.tsx,public
+Avance de loyer,apps/nkala/src/logement/DetailLogement.tsx,public
+Frais de visite,apps/nkala/src/logement/DetailLogement.tsx,public
+Charges comprises,apps/nkala/src/logement/DetailLogement.tsx,public
+Disponible le,apps/nkala/src/logement/DetailLogement.tsx,public
+Durée minimale,apps/nkala/src/logement/DetailLogement.tsx,public
+Acceptés,apps/nkala/src/logement/DetailLogement.tsx,public
+Non acceptés,apps/nkala/src/logement/DetailLogement.tsx,public
+Logement,apps/nkala/src/logement/DetailLogement.tsx,public
+Notification quand vous passez près de cette annonce,apps/nkala/src/logement/DetailLogement.tsx,public
+"Signalement envoyé, merci.",apps/nkala/src/logement/DetailLogement.tsx,public
+Mettre à jour l'alerte,apps/nkala/src/logement/DetailLogement.tsx,public
+Activer l'alerte,apps/nkala/src/logement/DetailLogement.tsx,public
+Photo 360°,apps/nkala/src/logement/Visionneuse360.tsx,public
+Glissez pour regarder autour,apps/nkala/src/logement/Visionneuse360.tsx,public
+Glissez ou tournez le téléphone,apps/nkala/src/logement/Visionneuse360.tsx,public
+Désactiver le gyroscope,apps/nkala/src/logement/Visionneuse360.tsx,public
+Activer le gyroscope,apps/nkala/src/logement/Visionneuse360.tsx,public
+Version légère,apps/nkala/src/logement/Visionneuse360.tsx,public
+Haute définition,apps/nkala/src/logement/Visionneuse360.tsx,public
+Erreur de la visionneuse.,apps/nkala/src/logement/Panorama.tsx,public
+Visionneuse indisponible.,apps/nkala/src/logement/Panorama.tsx,public
+Aucun équipement indiqué.,apps/nkala/src/logement/Equipements.tsx,public
+Pas de réseau : réessayez dans un instant.,apps/nkala/src/logement/alertesProximite.ts,public
+"C'est noté : vous serez prévenu en passant près d'une de ces annonces, pendant 30 jours.",apps/nkala/src/logement/alertesProximite.ts,public
+Vous êtes à proximité,apps/nkala/src/logement/alertesProximite.ts,public
+Photo trop lourde même après compression.,apps/nkala/src/logement/medias.ts,public
+Impossible de lire la taille de la vidéo.,apps/nkala/src/logement/medias.ts,public
+Ajoutez au moins une photo. Les vidéos et photos 360° aident beaucoup les personnes qui ne peuvent pas se déplacer.,apps/nkala/src/logement/EtapeMedias.tsx,public
+"« Capturer » vous guide pour photographier toute la pièce, du sol au plafond, avec un aperçu en direct ; « Galerie » importe une image d'appareil 360° (Insta360, Ricoh Theta…) ou du mode Photo Sphere.",apps/nkala/src/logement/EtapeMedias.tsx,public
+"Prises sur place avec Nkala, vos photos, vidéos et 360° comptent pour le badge « Visite certifiée » (au moins 3, dont une vidéo ou une 360°, à moins de 150 m du logement).",apps/nkala/src/logement/EtapeMedias.tsx,public
+Envoi,apps/nkala/src/logement/EtapeMedias.tsx,public
+Couverture,apps/nkala/src/logement/EtapeMedias.tsx,public
+: fini ?,apps/nkala/src/logement/EtapeMedias.tsx,public
+"Cette image a le format d'une photo 360° (largeur égale à deux fois la hauteur). Si oui, on pourra la regarder tout autour dans la visionneuse.",apps/nkala/src/logement/EtapeMedias.tsx,public
+Photos 360°,apps/nkala/src/logement/EtapeMedias.tsx,public
+Préparation des photos…,apps/nkala/src/logement/EtapeMedias.tsx,public
+Préparation de la photo 360°…,apps/nkala/src/logement/EtapeMedias.tsx,public
+Image illisible.,apps/nkala/src/logement/EtapeMedias.tsx,public
+Les photos 360° sont incluses dans les formules qui les proposent.,apps/nkala/src/logement/EtapeMedias.tsx,public
+Préparation de la vidéo…,apps/nkala/src/logement/EtapeMedias.tsx,public
+Ouverture de la galerie…,apps/nkala/src/logement/EtapeMedias.tsx,public
+Hors ligne : reprise au retour du réseau,apps/nkala/src/logement/EtapeMedias.tsx,public
+Tout est envoyé,apps/nkala/src/logement/EtapeMedias.tsx,public
+Renvoyer les fichiers en erreur,apps/nkala/src/logement/EtapeMedias.tsx,public
+Reprendre l'envoi,apps/nkala/src/logement/EtapeMedias.tsx,public
+Quelle pièce ? ›,apps/nkala/src/logement/EtapeMedias.tsx,public
+Murs,apps/nkala/src/logement/pageCapture360.ts,public
+Plafond,apps/nkala/src/logement/pageCapture360.ts,public
+Sol,apps/nkala/src/logement/pageCapture360.ts,public
+Position,apps/nkala/src/logement/pageCapture360.ts,public
+Terminer,apps/nkala/src/logement/pageCapture360.ts,public
+Assemblage de la photo 360°…,apps/nkala/src/logement/pageCapture360.ts,public
+Ne quittez pas l'application.,apps/nkala/src/logement/pageCapture360.ts,public
+Nkala a besoin de l'appareil photo et des capteurs de mouvement du téléphone.,apps/nkala/src/logement/pageCapture360.ts,public
+Mémoire graphique insuffisante.,apps/nkala/src/logement/pageCapture360.ts,public
+arreter,apps/nkala/src/logement/pageCapture360.ts,public
+La caméra n'est pas accessible sur cet appareil.,apps/nkala/src/logement/pageCapture360.ts,public
+La caméra ne répond pas.,apps/nkala/src/logement/pageCapture360.ts,public
+Photo manquée : recommencez.,apps/nkala/src/logement/pageCapture360.ts,public
+photo,apps/nkala/src/logement/pageCapture360.ts,public
+Photo illisible : recommencez.,apps/nkala/src/logement/pageCapture360.ts,public
+Le téléphone s'est déplacé. Gardez-le au même endroit et tournez autour de lui. « Annuler » reprend la photo.,apps/nkala/src/logement/pageCapture360.ts,public
+Bougez doucement le téléphone : Nkala repère la pièce…,apps/nkala/src/logement/pageCapture360.ts,public
+Ne bougez plus…,apps/nkala/src/logement/pageCapture360.ts,public
+Redressez le téléphone.,apps/nkala/src/logement/pageCapture360.ts,public
+"Tenez le téléphone droit, à hauteur des yeux, et amenez le cercle sur le point.",apps/nkala/src/logement/pageCapture360.ts,public
+"Visez le plafond, juste au-dessus de vous.",apps/nkala/src/logement/pageCapture360.ts,public
+"Visez le sol, juste sous le téléphone.",apps/nkala/src/logement/pageCapture360.ts,public
+Levez le téléphone vers le plafond et suivez les points.,apps/nkala/src/logement/pageCapture360.ts,public
+Baissez le téléphone vers le sol et suivez les points.,apps/nkala/src/logement/pageCapture360.ts,public
+Tournez doucement autour du téléphone jusqu'au point suivant.,apps/nkala/src/logement/pageCapture360.ts,public
+Photo illisible.,apps/nkala/src/logement/pageCapture360.ts,public
+La mémoire du téléphone est pleine.,apps/nkala/src/logement/pageCapture360.ts,public
+Assemblage impossible :,apps/nkala/src/logement/pageCapture360.ts,public
+Bougez doucement le téléphone de gauche à droite : il se repère dans la pièce.,apps/nkala/src/logement/pageCapture360.ts,public
+"L'accès aux capteurs de mouvement est refusé : sans eux, Nkala ne peut pas placer les photos. Fermez l'application, rouvrez-la, puis acceptez.",apps/nkala/src/logement/pageCapture360.ts,public
+"Cet appareil n'a pas de capteur d'orientation. Faites la capture avec un téléphone, ou choisissez une photo 360° dans la galerie.",apps/nkala/src/logement/pageCapture360.ts,public
+L'accès à l'appareil photo ou aux capteurs est refusé. Autorisez-le dans les réglages du téléphone.,apps/nkala/src/logement/pageCapture360.ts,public
+Aucun appareil photo disponible sur cet appareil.,apps/nkala/src/logement/pageCapture360.ts,public
+WebGL indisponible.,apps/nkala/src/logement/pageCapture360.ts,public
+Ce téléphone ne peut pas afficher la capture 360°.,apps/nkala/src/logement/pageCapture360.ts,public
+La caméra s'est arrêtée.,apps/nkala/src/logement/pageCapture360.ts,public
+Le plafond est incomplet : il sera flou. Touchez encore « Terminer » pour finir quand même.,apps/nkala/src/logement/pageCapture360.ts,public
+Le sol est incomplet : il sera flou. Touchez encore « Terminer » pour finir quand même.,apps/nkala/src/logement/pageCapture360.ts,public
+Le suivi de position ne démarre pas sur ce téléphone. Touchez « Réessayer » : la capture se fera sans lui.,apps/nkala/src/logement/capteurEspace.ts,public
+Transaction,apps/nkala/src/logement/ListeLogements.tsx,public
+Type de bien,apps/nkala/src/logement/ListeLogements.tsx,public
+Quartier ou ville,apps/nkala/src/logement/ListeLogements.tsx,public
+Rayon autour de moi,apps/nkala/src/logement/ListeLogements.tsx,public
+Équipements clés,apps/nkala/src/logement/ListeLogements.tsx,public
+Autour de moi,apps/nkala/src/logement/ListeLogements.tsx,public
+Élargissez vos filtres.,apps/nkala/src/logement/ListeLogements.tsx,public
+Le téléphone s'est déplacé : ramenez-le de,apps/nkala/src/logement/sphere360.ts,public
+Math.PI?-2*Math.PI:u,apps/nkala/src/logement/pannellumHtml.ts,public
+"\""+b.strings.loadButtonLabel+\""",apps/nkala/src/logement/pannellumHtml.ts,public
+Load,apps/nkala/src/logement/pannellumHtml.ts,public
+Pannellum,apps/nkala/src/logement/pannellumHtml.ts,public
+Toucher pour charger la photo 360°,apps/nkala/src/logement/pannellumHtml.ts,public
+Aucune image 360° indiquée.,apps/nkala/src/logement/pannellumHtml.ts,public
+Le fichier %s est inaccessible.,apps/nkala/src/logement/pannellumHtml.ts,public
+Adresse de l\\,apps/nkala/src/logement/pannellumHtml.ts,public
+Ce téléphone ne peut pas afficher les photos 360°.,apps/nkala/src/logement/pannellumHtml.ts,public
+Votre appareil ne peut pas afficher les photos 360° (WebGL indisponible).,apps/nkala/src/logement/pannellumHtml.ts,public
+Image trop grande pour cet appareil (%s px de large ; au plus %s px).,apps/nkala/src/logement/pannellumHtml.ts,public
+Erreur inconnue. Vérifiez votre connexion.,apps/nkala/src/logement/pannellumHtml.ts,public
+location,apps/nkala/src/logement/fileMediasAnnonce.ts,public
+Fichier perdu sur ce téléphone : retirez-le et ajoutez-le de nouveau.,apps/nkala/src/logement/fileMediasAnnonce.ts,public
+Réseau indisponible.,apps/nkala/src/logement/fileMediasAnnonce.ts,public
+Pas de réseau.,apps/nkala/src/logement/fileMediasAnnonce.ts,public
+Envoi refusé (format ou taille).,apps/nkala/src/logement/fileMediasAnnonce.ts,public
+Fichier perdu sur cet appareil : retirez-le et ajoutez-le de nouveau.,apps/nkala/src/logement/fileMediasAnnonce.ts,public
+Cuisine,apps/nkala/src/logement/PublierLogement.tsx,public
+"Cochez ce qui existe vraiment : les personnes filtrent sur ces critères (groupe électrogène, forage, gardien…).",apps/nkala/src/logement/PublierLogement.tsx,public
+Animaux acceptés,apps/nkala/src/logement/PublierLogement.tsx,public
+"« Je suis sur place », fait devant le logement, permet aussi le badge « Visite certifiée ».",apps/nkala/src/logement/PublierLogement.tsx,public
+Les occupants actuels ont accepté que ces photos et vidéos soient publiées ; on n'y reconnaît personne sans son accord (loi n°025/2023 sur la protection des données personnelles).,apps/nkala/src/logement/PublierLogement.tsx,public
+Choisissez le type de bien et donnez un titre pour continuer.,apps/nkala/src/logement/PublierLogement.tsx,public
+Le bien,apps/nkala/src/logement/PublierLogement.tsx,public
+Pièces,apps/nkala/src/logement/PublierLogement.tsx,public
+Titre : obligatoire.,apps/nkala/src/logement/PublierLogement.tsx,public
+Prix ou loyer : obligatoire.,apps/nkala/src/logement/PublierLogement.tsx,public
+Annuler les modifications ?,apps/nkala/src/logement/PublierLogement.tsx,public
+L'annonce restera telle qu'elle est.,apps/nkala/src/logement/PublierLogement.tsx,public
+Modifier le logement,apps/nkala/src/logement/PublierLogement.tsx,public
+Publier un logement,apps/nkala/src/logement/PublierLogement.tsx,public
+Intérieure,apps/nkala/src/logement/PublierLogement.tsx,public
+Extérieure,apps/nkala/src/logement/PublierLogement.tsx,public
+Américaine,apps/nkala/src/logement/PublierLogement.tsx,public
+Prix de vente (FCFA),apps/nkala/src/logement/PublierLogement.tsx,public
+Loyer (FCFA),apps/nkala/src/logement/PublierLogement.tsx,public
+Le public verra une zone approximative (à 300 m près). La position exacte reste visible des modérateurs seulement.,apps/nkala/src/logement/PublierLogement.tsx,public
+La position exacte sera visible du public.,apps/nkala/src/logement/PublierLogement.tsx,public
+Quitter la capture ? Les photos déjà prises seront perdues.,apps/nkala/src/logement/Capture360.tsx,public
+"Vous verrez la pièce se construire autour de vous, photo après photo. Le visiteur pourra ensuite regarder partout, du sol au plafond.",apps/nkala/src/logement/Capture360.tsx,public
+"Environ 35 photos, 2 à 3 minutes. Évitez qu'une personne bouge dans la pièce. Les photos prises ici comptent pour « Visite certifiée ».",apps/nkala/src/logement/Capture360.tsx,public
+De meilleurs raccords sur ce téléphone,apps/nkala/src/logement/Capture360.tsx,public
+"Votre téléphone peut suivre sa position dans la pièce. Il lui manque un composant gratuit de Google : « Services Google Play pour la RA ». Sans lui, la capture marche aussi.",apps/nkala/src/logement/Capture360.tsx,public
+"Cette capture utilise les Services Google Play pour la RA (ARCore), fournis par Google et régis par ses règles de confidentialité (policies.google.com/privacy).",apps/nkala/src/logement/Capture360.tsx,public
+"Placez-vous au milieu de la pièce, à plus d'un mètre des murs et des meubles.",apps/nkala/src/logement/Capture360.tsx,public
+"Tenez le téléphone droit, à hauteur des yeux.",apps/nkala/src/logement/Capture360.tsx,public
+"Tournez autour du téléphone, sans le déplacer : c'est vous qui bougez, pas lui.",apps/nkala/src/logement/Capture360.tsx,public
+Amenez le cercle sur chaque point et ne bougez plus : la photo se prend seule.,apps/nkala/src/logement/Capture360.tsx,public
+"Faites d'abord le tour des murs, puis le plafond, puis le sol.",apps/nkala/src/logement/Capture360.tsx,public
+"Glissez dans tous les sens pour vérifier le résultat, plafond et sol compris.",apps/nkala/src/logement/Capture360.tsx,public
+Un relevé non enregistré est resté sur ce téléphone.,apps/nkala/src/espaces/EditeurPlan.tsx,public
+Touchez le nouvel endroit sur le plan.,apps/nkala/src/espaces/EditeurPlan.tsx,public
+: noeud ?,apps/nkala/src/espaces/EditeurPlan.tsx,public
+: boutique ?,apps/nkala/src/espaces/EditeurPlan.tsx,public
+: bilan ?,apps/nkala/src/espaces/EditeurPlan.tsx,public
+Nom de l'entrée (si c'en est une),apps/nkala/src/espaces/EditeurPlan.tsx,public
+Il mène à un autre étage,apps/nkala/src/espaces/EditeurPlan.tsx,public
+"Ajoutez d'abord l'autre étage, en haut de l'écran.",apps/nkala/src/espaces/EditeurPlan.tsx,public
+Commerce de l'annuaire,apps/nkala/src/espaces/EditeurPlan.tsx,public
+"Aucun commerce à placer. Ajoutez-le depuis la page du lieu ; en attendant, donnez-lui un nom ici.",apps/nkala/src/espaces/EditeurPlan.tsx,public
+Nom affiché,apps/nkala/src/espaces/EditeurPlan.tsx,public
+Numéro,apps/nkala/src/espaces/EditeurPlan.tsx,public
+Galerie ou secteur,apps/nkala/src/espaces/EditeurPlan.tsx,public
+Ce téléphone ne mesure pas la marche ici. Dessinez le plan au doigt.,apps/nkala/src/espaces/EditeurPlan.tsx,public
+: !d.pos ?,apps/nkala/src/espaces/EditeurPlan.tsx,public
+Où commencez-vous ?,apps/nkala/src/espaces/EditeurPlan.tsx,public
+"Marchez au milieu de l'allée. Touchez « Croisement » à chaque virage, carrefour ou bout d'allée, et la boutique quand vous passez devant.",apps/nkala/src/espaces/EditeurPlan.tsx,public
+À corriger,apps/nkala/src/espaces/EditeurPlan.tsx,public
+"Plan en ligne, merci.",apps/nkala/src/espaces/EditeurPlan.tsx,public
+Plan enregistré.,apps/nkala/src/espaces/EditeurPlan.tsx,public
+Quitter sans enregistrer ?,apps/nkala/src/espaces/EditeurPlan.tsx,public
+Votre travail reste sur ce téléphone : vous le retrouverez ici.,apps/nkala/src/espaces/EditeurPlan.tsx,public
+Quitter,apps/nkala/src/espaces/EditeurPlan.tsx,public
+Le plan n'est pas complet,apps/nkala/src/espaces/EditeurPlan.tsx,public
+Mettre le plan en ligne ?,apps/nkala/src/espaces/EditeurPlan.tsx,public
+Tracer une allée,apps/nkala/src/espaces/EditeurPlan.tsx,public
+Poser une boutique,apps/nkala/src/espaces/EditeurPlan.tsx,public
+"Touchez le bout de l'allée, ou un point déjà posé pour les relier. Touchez de nouveau le point choisi pour repartir d'ailleurs.",apps/nkala/src/espaces/EditeurPlan.tsx,public
+"Touchez le plan au début de l'allée, ou un point déjà posé.",apps/nkala/src/espaces/EditeurPlan.tsx,public
+"Touchez le plan à l'endroit de la boutique, au bord de l'allée.",apps/nkala/src/espaces/EditeurPlan.tsx,public
+"Touchez un point pour en faire une entrée ou un escalier, ou une boutique pour la nommer.",apps/nkala/src/espaces/EditeurPlan.tsx,public
+Entrée,apps/nkala/src/espaces/EditeurPlan.tsx,public
+Point de l'allée,apps/nkala/src/espaces/EditeurPlan.tsx,public
+Avancez d'abord jusqu'au prochain croisement.,apps/nkala/src/espaces/EditeurPlan.tsx,public
+Relié au point déjà relevé.,apps/nkala/src/espaces/EditeurPlan.tsx,public
+Avancez de quelques pas pour que le téléphone trouve la direction.,apps/nkala/src/espaces/EditeurPlan.tsx,public
+"Placez-vous sur un point déjà relevé, puis touchez-le sur le plan.",apps/nkala/src/espaces/EditeurPlan.tsx,public
+"Mettez-vous devant l'entrée principale, téléphone tenu droit devant vous.",apps/nkala/src/espaces/EditeurPlan.tsx,public
+Autre entrée,apps/nkala/src/espaces/EditeurPlan.tsx,public
+Revenir à ma position,apps/nkala/src/espaces/PlanVue.tsx,public
+Voir tout l'étage,apps/nkala/src/espaces/PlanVue.tsx,public
+Où es-tu ?,apps/nkala/src/espaces/GuideEspace.tsx,public
+"Choisis ton entrée, ou touche sur le plan la boutique devant toi.",apps/nkala/src/espaces/GuideEspace.tsx,public
+: cible ?,apps/nkala/src/espaces/GuideEspace.tsx,public
+Nouveau chemin.,apps/nkala/src/espaces/GuideEspace.tsx,public
+Emplacement libre,apps/nkala/src/espaces/GuideEspace.tsx,public
+Recalculer le chemin,apps/nkala/src/espaces/GuideEspace.tsx,public
+Me guider ici,apps/nkala/src/espaces/GuideEspace.tsx,public
+Couper la voix,apps/nkala/src/espaces/GuideEspace.tsx,public
+Activer la voix,apps/nkala/src/espaces/GuideEspace.tsx,public
+Voir avec la caméra,apps/nkala/src/espaces/GuideEspace.tsx,public
+Aucun chemin sans escalier,apps/nkala/src/espaces/GuideEspace.tsx,public
+Aucun chemin relevé jusqu'ici,apps/nkala/src/espaces/GuideEspace.tsx,public
+Regarde autour de toi,apps/nkala/src/espaces/GuideEspace.tsx,public
+Où veux-tu aller ?,apps/nkala/src/espaces/GuideEspace.tsx,public
+Plan et guide,apps/nkala/src/espaces/EspaceMarchand.tsx,public
+"Le chemin, allée par allée",apps/nkala/src/espaces/EspaceMarchand.tsx,public
+Explorer,apps/nkala/src/espaces/EspaceMarchand.tsx,public
+Les boutiques dans la caméra,apps/nkala/src/espaces/EspaceMarchand.tsx,public
+Sans réseau : plan et prix de votre dernière visite.,apps/nkala/src/espaces/EspaceMarchand.tsx,public
+Le plan des allées de ce lieu n'est pas encore en ligne.,apps/nkala/src/espaces/EspaceMarchand.tsx,public
+Ajoutez le premier commerce de ce lieu.,apps/nkala/src/espaces/EspaceMarchand.tsx,public
+Les commerces de ce lieu arriveront bientôt.,apps/nkala/src/espaces/EspaceMarchand.tsx,public
+Corriger le plan,apps/nkala/src/espaces/EspaceMarchand.tsx,public
+Relever le plan,apps/nkala/src/espaces/EspaceMarchand.tsx,public
+"Entre dans Nkala avec ton compte Google : un seul compte, sur tous tes appareils.",apps/nkala/app/connexion.tsx,public
+Essayer sans compte,apps/nkala/app/connexion.tsx,public
+"Sans compte, tes leçons et tes parties restent sur ce téléphone. Pour contribuer, publier ou apparaître dans les classements, il faut un compte.",apps/nkala/app/connexion.tsx,public
+Deux petites autorisations,apps/nkala/app/autorisations.tsx,public
+"Rien n'est obligatoire. Tu peux continuer sans, et changer d'avis dans les réglages de ton téléphone.",apps/nkala/app/autorisations.tsx,public
+Microphone,apps/nkala/app/autorisations.tsx,public
+Pour enregistrer ta voix et répéter les mots à voix haute. Jamais utilisé en dehors de ces moments.,apps/nkala/app/autorisations.tsx,public
+Rappel doux,apps/nkala/app/autorisations.tsx,public
+"Une notification au plus par jour, à l'heure choisie, sans reproche si tu l'oublies.",apps/nkala/app/autorisations.tsx,public
+Les rappels ne sont pas disponibles ici.,apps/nkala/app/autorisations.tsx,public
+Autoriser le micro,apps/nkala/app/autorisations.tsx,public
+Micro autorisé,apps/nkala/app/autorisations.tsx,public
+Refusé : tu pourras réessayer,apps/nkala/app/autorisations.tsx,public
+Autoriser les notifications,apps/nkala/app/autorisations.tsx,public
+Notifications autorisées,apps/nkala/app/autorisations.tsx,public
+Comment veux-tu utiliser Nkala ?,apps/nkala/app/entree.tsx,public
+Tu pourras changer plus tard dans les réglages.,apps/nkala/app/entree.tsx,public
+Adulte ou ado,apps/nkala/app/entree.tsx,public
+"Toutes les fonctions : apprendre, jouer, écouter, village.",apps/nkala/app/entree.tsx,public
+Enfant,apps/nkala/app/entree.tsx,public
+"Sans lecture : icônes, sons, grands boutons. Choisi par un parent. Pas de publicité, durée de jeu limitée.",apps/nkala/app/entree.tsx,public
+Gros caractères et interface épurée.,apps/nkala/app/entree.tsx,public
+"Chez toi, où que tu sois",apps/nkala/app/entree.tsx,public
+"Nkala, c'est le village dans ta poche : apprendre la langue, jouer, écouter et retrouver les tiens.",apps/nkala/app/entree.tsx,public
+"Quatre portes, un seul compte",apps/nkala/app/entree.tsx,public
+"Apprendre avec Onênji, jouer avec Azeva, écouter avec Onci, vivre au village avec Nkala. Ton XP te suit partout.",apps/nkala/app/entree.tsx,public
+Ta voix compte,apps/nkala/app/entree.tsx,public
+Chaque mot que tu enregistres aide à garder la langue vivante pour les générations qui viennent.,apps/nkala/app/entree.tsx,public
+Compte et contributions,apps/nkala/app/(tabs)/profil.tsx,public
+File de modération,apps/nkala/app/(tabs)/validation.tsx,public
+Mes statistiques,apps/nkala/app/(tabs)/validation.tsx,public
+Supervision,apps/nkala/app/(tabs)/admin.tsx,administration
+Parties utilisées,apps/nkala/app/(tabs)/admin.tsx,administration
+Contenus (CSV/JSON),apps/nkala/app/(tabs)/admin.tsx,administration
+Assistant IA,apps/nkala/app/(tabs)/admin.tsx,administration
+Atelier audio,apps/nkala/app/(tabs)/admin.tsx,administration
+Cinématiques,apps/nkala/app/(tabs)/admin.tsx,administration
+Régie pub,apps/nkala/app/(tabs)/admin.tsx,administration
+Boutiques,apps/nkala/app/(tabs)/admin.tsx,administration
+Plans des marchés,apps/nkala/app/(tabs)/admin.tsx,administration
+Interrupteurs,apps/nkala/app/(tabs)/admin.tsx,administration
+Annonces et signalements,apps/nkala/app/(tabs)/admin.tsx,administration
+Paiements,apps/nkala/app/(tabs)/admin.tsx,administration
+Formules,apps/nkala/app/(tabs)/admin.tsx,administration
+Reversements,apps/nkala/app/(tabs)/admin.tsx,administration
+Nkoruna,apps/nkala/app/(tabs)/admin.tsx,administration
+Abonnements,apps/nkala/app/(tabs)/admin.tsx,administration
+Pilotage,apps/nkala/app/(tabs)/admin.tsx,administration
+Modération,apps/nkala/app/(tabs)/admin.tsx,administration
+Contenu,apps/nkala/app/(tabs)/admin.tsx,administration
+Journal,apps/nkala/app/(tabs)/admin.tsx,administration

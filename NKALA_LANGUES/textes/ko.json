@@ -1,0 +1,73 @@
+{
+ "nav": {
+  "accueil": "홈",
+  "apprendre": "배우기",
+  "jouer": "놀이",
+  "ecouter": "듣기",
+  "village": "마을",
+  "contribuer": "참여하기"
+ },
+ "commun": {
+  "rechercher": "검색",
+  "retour": "뒤로",
+  "fermer": "닫기",
+  "enregistrer": "저장",
+  "annuler": "취소",
+  "continuer": "계속",
+  "reessayer": "다시 시도",
+  "partager": "공유",
+  "voir_tout": "모두 보기",
+  "chargement": "불러오는 중…",
+  "hors_ligne": "오프라인",
+  "oui": "예",
+  "non": "아니요"
+ },
+ "compte": {
+  "connexion": "로그인",
+  "deconnexion": "로그아웃",
+  "creer": "계정 만들기",
+  "profil": "내 프로필"
+ },
+ "reglages": {
+  "titre": "설정",
+  "affichage": "화면",
+  "langue": "언어"
+ },
+ "langue": {
+  "telephone": "휴대전화 언어",
+  "chercher": "언어 검색",
+  "changer": "변경",
+  "gabon": "가봉의 언어",
+  "autres": "다른 언어"
+ },
+ "village": {
+  "annuaire": "업체 정보",
+  "annonces": "게시 광고",
+  "actualites": "뉴스",
+  "services": "서비스",
+  "carte": "지도",
+  "gardes": "당번 약국",
+  "ouvert": "영업 중",
+  "ferme": "영업 종료",
+  "pres": "내 주변",
+  "itineraire": "길찾기",
+  "appeler": "전화하기",
+  "horaires": "영업시간",
+  "verifie": "인증됨",
+  "sponsorise": "후원 광고"
+ },
+ "circuits": {
+  "titre": "관광 코스",
+  "commencer": "관람 시작",
+  "etape_suivante": "다음 장소",
+  "duree": "소요 시간",
+  "securite": "안전 수칙",
+  "guide": "가이드 동반 필수",
+  "termine": "관람 완료"
+ },
+ "traduction": {
+  "traduire": "번역",
+  "original": "원문 보기",
+  "auto": "자동 번역"
+ }
+}

@@ -1,0 +1,73 @@
+{
+ "nav": {
+  "accueil": "መነሻ",
+  "apprendre": "ተማር",
+  "jouer": "ተጫወት",
+  "ecouter": "አዳምጥ",
+  "village": "መንደር",
+  "contribuer": "አስተዋጽዖ አድርግ"
+ },
+ "commun": {
+  "rechercher": "ፈልግ",
+  "retour": "ተመለስ",
+  "fermer": "ዝጋ",
+  "enregistrer": "አስቀምጥ",
+  "annuler": "ሰርዝ",
+  "continuer": "ቀጥል",
+  "reessayer": "እንደገና ሞክር",
+  "partager": "አጋራ",
+  "voir_tout": "ሁሉንም አሳይ",
+  "chargement": "በመጫን ላይ…",
+  "hors_ligne": "ከመስመር ውጭ",
+  "oui": "አዎ",
+  "non": "አይ"
+ },
+ "compte": {
+  "connexion": "ግባ",
+  "deconnexion": "ውጣ",
+  "creer": "መለያ ፍጠር",
+  "profil": "የእኔ መገለጫ"
+ },
+ "reglages": {
+  "titre": "ቅንብሮች",
+  "affichage": "ማሳያ",
+  "langue": "ቋንቋ"
+ },
+ "langue": {
+  "telephone": "የስልኩ ቋንቋ",
+  "chercher": "ቋንቋ ፈልግ",
+  "changer": "ቀይር",
+  "gabon": "የጋቦን ቋንቋዎች",
+  "autres": "ሌሎች ቋንቋዎች"
+ },
+ "village": {
+  "annuaire": "ማውጫ",
+  "annonces": "ማስታወቂያዎች",
+  "actualites": "ዜና",
+  "services": "አገልግሎቶች",
+  "carte": "ካርታ",
+  "gardes": "ተረኛ ፋርማሲዎች",
+  "ouvert": "አሁን ክፍት ነው",
+  "ferme": "ዝግ ነው",
+  "pres": "በአቅራቢያዬ",
+  "itineraire": "አቅጣጫ",
+  "appeler": "ደውል",
+  "horaires": "የሥራ ሰዓት",
+  "verifie": "የተረጋገጠ",
+  "sponsorise": "ስፖንሰር የተደረገ"
+ },
+ "circuits": {
+  "titre": "የቱሪስት ጉዞዎች",
+  "commencer": "ጉብኝቱን ጀምር",
+  "etape_suivante": "ቀጣይ ቦታ",
+  "duree": "የሚፈጀው ጊዜ",
+  "securite": "የደህንነት መመሪያዎች",
+  "guide": "ከአስጎብኚ ጋር ብቻ",
+  "termine": "ጉብኝቱ ተጠናቋል"
+ },
+ "traduction": {
+  "traduire": "ተርጉም",
+  "original": "ዋናውን አሳይ",
+  "auto": "ራስ-ሰር ትርጉም"
+ }
+}

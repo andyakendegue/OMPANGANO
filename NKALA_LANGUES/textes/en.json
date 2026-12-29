@@ -1,0 +1,73 @@
+{
+ "nav": {
+  "accueil": "Home",
+  "apprendre": "Learn",
+  "jouer": "Play",
+  "ecouter": "Listen",
+  "village": "Village",
+  "contribuer": "Contribute"
+ },
+ "commun": {
+  "rechercher": "Search",
+  "retour": "Back",
+  "fermer": "Close",
+  "enregistrer": "Save",
+  "annuler": "Cancel",
+  "continuer": "Continue",
+  "reessayer": "Try again",
+  "partager": "Share",
+  "voir_tout": "See all",
+  "chargement": "Loading…",
+  "hors_ligne": "Offline",
+  "oui": "Yes",
+  "non": "No"
+ },
+ "compte": {
+  "connexion": "Sign in",
+  "deconnexion": "Sign out",
+  "creer": "Create an account",
+  "profil": "My profile"
+ },
+ "reglages": {
+  "titre": "Settings",
+  "affichage": "Display",
+  "langue": "Language"
+ },
+ "langue": {
+  "telephone": "Phone language",
+  "chercher": "Search for a language",
+  "changer": "Change",
+  "gabon": "Languages of Gabon",
+  "autres": "Other languages"
+ },
+ "village": {
+  "annuaire": "Directory",
+  "annonces": "Listings",
+  "actualites": "News",
+  "services": "Services",
+  "carte": "Map",
+  "gardes": "On-duty pharmacies",
+  "ouvert": "Open now",
+  "ferme": "Closed",
+  "pres": "Near me",
+  "itineraire": "Directions",
+  "appeler": "Call",
+  "horaires": "Opening hours",
+  "verifie": "Verified",
+  "sponsorise": "Sponsored"
+ },
+ "circuits": {
+  "titre": "Sightseeing tours",
+  "commencer": "Start the tour",
+  "etape_suivante": "Next stop",
+  "duree": "Duration",
+  "securite": "Safety advice",
+  "guide": "With a guide only",
+  "termine": "Tour completed"
+ },
+ "traduction": {
+  "traduire": "Translate",
+  "original": "See original",
+  "auto": "Automatic translation"
+ }
+}

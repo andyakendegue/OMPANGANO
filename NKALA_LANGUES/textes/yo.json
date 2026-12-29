@@ -1,0 +1,73 @@
+{
+ "nav": {
+  "accueil": "Ilé",
+  "apprendre": "Kẹ́kọ̀ọ́",
+  "jouer": "Ṣeré",
+  "ecouter": "Gbọ́",
+  "village": "Abúlé",
+  "contribuer": "Ṣe àfikún"
+ },
+ "commun": {
+  "rechercher": "Wá",
+  "retour": "Padà",
+  "fermer": "Tì í",
+  "enregistrer": "Fi pamọ́",
+  "annuler": "Fagilé",
+  "continuer": "Tẹ̀síwájú",
+  "reessayer": "Gbìyànjú lẹ́ẹ̀kan sí i",
+  "partager": "Pín",
+  "voir_tout": "Wo gbogbo rẹ̀",
+  "chargement": "Ó ń gbé wọlé…",
+  "hors_ligne": "Kò sí lórí ayélujára",
+  "oui": "Bẹ́ẹ̀ ni",
+  "non": "Rárá"
+ },
+ "compte": {
+  "connexion": "Wọlé",
+  "deconnexion": "Jáde",
+  "creer": "Ṣẹ̀dá àkáǹtì",
+  "profil": "Ojú ìwé mi"
+ },
+ "reglages": {
+  "titre": "Ètò",
+  "affichage": "Ìfihàn",
+  "langue": "Èdè"
+ },
+ "langue": {
+  "telephone": "Èdè fóònù",
+  "chercher": "Wá èdè kan",
+  "changer": "Yí padà",
+  "gabon": "Àwọn èdè Gabon",
+  "autres": "Àwọn èdè mìíràn"
+ },
+ "village": {
+  "annuaire": "Ìwé àdírẹ́sì",
+  "annonces": "Ìpolówó",
+  "actualites": "Ìròyìn",
+  "services": "Àwọn iṣẹ́",
+  "carte": "Máàpù",
+  "gardes": "Ilé òògùn tó wà lẹ́nu iṣẹ́",
+  "ouvert": "Ó ṣí báyìí",
+  "ferme": "Ó ti tì",
+  "pres": "Nítòsí mi",
+  "itineraire": "Ọ̀nà",
+  "appeler": "Pè",
+  "horaires": "Àkókò iṣẹ́",
+  "verifie": "A ti fìdí rẹ̀ múlẹ̀",
+  "sponsorise": "Ìpolówó onígbọ̀wọ́"
+ },
+ "circuits": {
+  "titre": "Ìrìn àjò afẹ́",
+  "commencer": "Bẹ̀rẹ̀ ìbẹ̀wò",
+  "etape_suivante": "Ibùdó tó kàn",
+  "duree": "Àkókò tó máa gbà",
+  "securite": "Ìmọ̀ràn ààbò",
+  "guide": "Pẹ̀lú amọ̀nà nìkan",
+  "termine": "Ìbẹ̀wò ti parí"
+ },
+ "traduction": {
+  "traduire": "Túmọ̀",
+  "original": "Wo ọ̀rọ̀ àkọ́kọ́",
+  "auto": "Ìtumọ̀ aládàáṣe"
+ }
+}

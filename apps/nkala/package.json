@@ -10,7 +10,9 @@
     "ios": "expo run:ios",
     "web": "expo start --web",
     "lint": "tsc --noEmit",
-    "build:all": "eas build --platform all"
+    "build:all": "eas build --platform all",
+    "controle:langues": "node --no-warnings scripts/controle-langues.mjs",
+    "langues:nkomi": "node --no-warnings scripts/langues-nkomi.mjs"
   },
   "dependencies": {
     "@config-plugins/react-native-webrtc": "13.0.0",
@@ -57,9 +59,11 @@
     "expo-video-thumbnails": "~10.0.8",
     "expo-web-browser": "~15.0.11",
     "firebase": "^12.19.0",
+    "i18next": "^27.2.17",
     "image-size": "file:../../packages/image-size-compat",
     "react": "19.1.0",
     "react-dom": "19.1.0",
+    "react-i18next": "^18.0.5",
     "react-native": "0.81.5",
     "react-native-safe-area-context": "~5.6.0",
     "react-native-screens": "~4.16.0",

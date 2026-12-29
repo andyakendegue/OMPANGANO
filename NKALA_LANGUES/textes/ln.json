@@ -1,0 +1,73 @@
+{
+ "nav": {
+  "accueil": "Ndako",
+  "apprendre": "Koyekola",
+  "jouer": "Kosakana",
+  "ecouter": "Koyoka",
+  "village": "Mboka",
+  "contribuer": "Kopesa lisungi"
+ },
+ "commun": {
+  "rechercher": "Koluka",
+  "retour": "Kozonga",
+  "fermer": "Kokanga",
+  "enregistrer": "Kobomba",
+  "annuler": "Koboya",
+  "continuer": "Kokoba",
+  "reessayer": "Meka lisusu",
+  "partager": "Kokabola",
+  "voir_tout": "Komona nyonso",
+  "chargement": "Ezali kofungwama…",
+  "hors_ligne": "Internet ezali te",
+  "oui": "Iyo",
+  "non": "Te"
+ },
+ "compte": {
+  "connexion": "Kokota",
+  "deconnexion": "Kobima",
+  "creer": "Kosala konti",
+  "profil": "Profil na ngai"
+ },
+ "reglages": {
+  "titre": "Bibongiseli",
+  "affichage": "Emoniseli",
+  "langue": "Lokota"
+ },
+ "langue": {
+  "telephone": "Lokota ya telefone",
+  "chercher": "Koluka lokota",
+  "changer": "Kobongola",
+  "gabon": "Minoko ya Gabon",
+  "autres": "Minoko mosusu"
+ },
+ "village": {
+  "annuaire": "Buku ya bisika",
+  "annonces": "Mayebisi",
+  "actualites": "Nsango",
+  "services": "Misala",
+  "carte": "Karte",
+  "gardes": "Bafarmasi ya garde",
+  "ouvert": "Efungwami sikoyo",
+  "ferme": "Ekangami",
+  "pres": "Pene na ngai",
+  "itineraire": "Nzela",
+  "appeler": "Kobenga",
+  "horaires": "Ngonga ya mosala",
+  "verifie": "Endimami",
+  "sponsorise": "Publicité ya kofuta"
+ },
+ "circuits": {
+  "titre": "Mitambola ya botali bisika",
+  "commencer": "Kobanda botali",
+  "etape_suivante": "Esika elandi",
+  "duree": "Ntango",
+  "securite": "Malako ya libateli",
+  "guide": "Kaka na motambwisi",
+  "termine": "Botali esili"
+ },
+ "traduction": {
+  "traduire": "Kobongola na lokota",
+  "original": "Komona makomi ya ebandeli",
+  "auto": "Libongoli ya masini"
+ }
+}

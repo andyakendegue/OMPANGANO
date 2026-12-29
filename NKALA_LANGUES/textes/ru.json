@@ -1,0 +1,73 @@
+{
+ "nav": {
+  "accueil": "Главная",
+  "apprendre": "Учиться",
+  "jouer": "Играть",
+  "ecouter": "Слушать",
+  "village": "Деревня",
+  "contribuer": "Участвовать"
+ },
+ "commun": {
+  "rechercher": "Поиск",
+  "retour": "Назад",
+  "fermer": "Закрыть",
+  "enregistrer": "Сохранить",
+  "annuler": "Отмена",
+  "continuer": "Продолжить",
+  "reessayer": "Повторить",
+  "partager": "Поделиться",
+  "voir_tout": "Показать все",
+  "chargement": "Загрузка…",
+  "hors_ligne": "Нет сети",
+  "oui": "Да",
+  "non": "Нет"
+ },
+ "compte": {
+  "connexion": "Войти",
+  "deconnexion": "Выйти",
+  "creer": "Создать аккаунт",
+  "profil": "Мой профиль"
+ },
+ "reglages": {
+  "titre": "Настройки",
+  "affichage": "Экран",
+  "langue": "Язык"
+ },
+ "langue": {
+  "telephone": "Язык телефона",
+  "chercher": "Найти язык",
+  "changer": "Изменить",
+  "gabon": "Языки Габона",
+  "autres": "Другие языки"
+ },
+ "village": {
+  "annuaire": "Справочник",
+  "annonces": "Объявления",
+  "actualites": "Новости",
+  "services": "Услуги",
+  "carte": "Карта",
+  "gardes": "Дежурные аптеки",
+  "ouvert": "Открыто сейчас",
+  "ferme": "Закрыто",
+  "pres": "Рядом со мной",
+  "itineraire": "Маршрут",
+  "appeler": "Позвонить",
+  "horaires": "Часы работы",
+  "verifie": "Проверено",
+  "sponsorise": "Реклама"
+ },
+ "circuits": {
+  "titre": "Туристические маршруты",
+  "commencer": "Начать экскурсию",
+  "etape_suivante": "Следующая остановка",
+  "duree": "Продолжительность",
+  "securite": "Правила безопасности",
+  "guide": "Только с гидом",
+  "termine": "Экскурсия завершена"
+ },
+ "traduction": {
+  "traduire": "Перевести",
+  "original": "Показать оригинал",
+  "auto": "Автоматический перевод"
+ }
+}

@@ -1,0 +1,73 @@
+{
+ "nav": {
+  "accueil": "Inicio",
+  "apprendre": "Aprender",
+  "jouer": "Jugar",
+  "ecouter": "Escuchar",
+  "village": "Aldea",
+  "contribuer": "Contribuir"
+ },
+ "commun": {
+  "rechercher": "Buscar",
+  "retour": "Volver",
+  "fermer": "Cerrar",
+  "enregistrer": "Guardar",
+  "annuler": "Cancelar",
+  "continuer": "Continuar",
+  "reessayer": "Reintentar",
+  "partager": "Compartir",
+  "voir_tout": "Ver todo",
+  "chargement": "Cargando…",
+  "hors_ligne": "Sin conexión",
+  "oui": "Sí",
+  "non": "No"
+ },
+ "compte": {
+  "connexion": "Iniciar sesión",
+  "deconnexion": "Cerrar sesión",
+  "creer": "Crear una cuenta",
+  "profil": "Mi perfil"
+ },
+ "reglages": {
+  "titre": "Ajustes",
+  "affichage": "Pantalla",
+  "langue": "Idioma"
+ },
+ "langue": {
+  "telephone": "Idioma del teléfono",
+  "chercher": "Buscar un idioma",
+  "changer": "Cambiar",
+  "gabon": "Lenguas de Gabón",
+  "autres": "Otros idiomas"
+ },
+ "village": {
+  "annuaire": "Directorio",
+  "annonces": "Anuncios",
+  "actualites": "Noticias",
+  "services": "Servicios",
+  "carte": "Mapa",
+  "gardes": "Farmacias de guardia",
+  "ouvert": "Abierto ahora",
+  "ferme": "Cerrado",
+  "pres": "Cerca de mí",
+  "itineraire": "Cómo llegar",
+  "appeler": "Llamar",
+  "horaires": "Horario",
+  "verifie": "Verificado",
+  "sponsorise": "Patrocinado"
+ },
+ "circuits": {
+  "titre": "Rutas turísticas",
+  "commencer": "Empezar la visita",
+  "etape_suivante": "Siguiente parada",
+  "duree": "Duración",
+  "securite": "Consejos de seguridad",
+  "guide": "Solo con guía",
+  "termine": "Visita terminada"
+ },
+ "traduction": {
+  "traduire": "Traducir",
+  "original": "Ver original",
+  "auto": "Traducción automática"
+ }
+}

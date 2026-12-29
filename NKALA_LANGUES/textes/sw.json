@@ -1,0 +1,73 @@
+{
+ "nav": {
+  "accueil": "Mwanzo",
+  "apprendre": "Jifunze",
+  "jouer": "Cheza",
+  "ecouter": "Sikiliza",
+  "village": "Kijiji",
+  "contribuer": "Changia"
+ },
+ "commun": {
+  "rechercher": "Tafuta",
+  "retour": "Rudi",
+  "fermer": "Funga",
+  "enregistrer": "Hifadhi",
+  "annuler": "Ghairi",
+  "continuer": "Endelea",
+  "reessayer": "Jaribu tena",
+  "partager": "Shiriki",
+  "voir_tout": "Ona zote",
+  "chargement": "Inapakia…",
+  "hors_ligne": "Nje ya mtandao",
+  "oui": "Ndiyo",
+  "non": "Hapana"
+ },
+ "compte": {
+  "connexion": "Ingia",
+  "deconnexion": "Ondoka",
+  "creer": "Fungua akaunti",
+  "profil": "Wasifu wangu"
+ },
+ "reglages": {
+  "titre": "Mipangilio",
+  "affichage": "Mwonekano",
+  "langue": "Lugha"
+ },
+ "langue": {
+  "telephone": "Lugha ya simu",
+  "chercher": "Tafuta lugha",
+  "changer": "Badilisha",
+  "gabon": "Lugha za Gabon",
+  "autres": "Lugha nyingine"
+ },
+ "village": {
+  "annuaire": "Orodha ya maeneo",
+  "annonces": "Matangazo",
+  "actualites": "Habari",
+  "services": "Huduma",
+  "carte": "Ramani",
+  "gardes": "Maduka ya dawa ya zamu",
+  "ouvert": "Imefunguliwa sasa",
+  "ferme": "Imefungwa",
+  "pres": "Karibu nami",
+  "itineraire": "Maelekezo ya njia",
+  "appeler": "Piga simu",
+  "horaires": "Saa za kazi",
+  "verifie": "Imethibitishwa",
+  "sponsorise": "Imedhaminiwa"
+ },
+ "circuits": {
+  "titre": "Ziara za utalii",
+  "commencer": "Anza ziara",
+  "etape_suivante": "Kituo kinachofuata",
+  "duree": "Muda",
+  "securite": "Maelekezo ya usalama",
+  "guide": "Kwa kiongozi wa watalii tu",
+  "termine": "Ziara imekamilika"
+ },
+ "traduction": {
+  "traduire": "Tafsiri",
+  "original": "Ona maandishi asili",
+  "auto": "Tafsiri ya kiotomatiki"
+ }
+}

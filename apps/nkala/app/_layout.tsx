@@ -18,6 +18,7 @@ import { Notifications_ } from '../src/Notifications';
 import '../src/logement/alertesProximite';
 import { EcouteAlertesLogement } from '../src/logement/EcouteAlertes';
 import { PrefsProvider, usePrefs } from '../src/Prefs';
+import { LangueProvider } from '../src/langues';
 import { ProgresProvider } from '../src/Progres';
 import { TempsReel } from '../src/TempsReel';
 import { SuiviUsage } from '../src/Usage';
@@ -72,6 +73,7 @@ export default function Racine() {
   if (!polices) return <View style={{ flex: 1, backgroundColor: sombre.fond }}>{splash}</View>;
   return (
     <PrefsProvider>
+      <LangueProvider>
       <ToastProvider>
         <AuthProvider>
           <FetesProvider>
@@ -87,6 +89,7 @@ export default function Racine() {
           </FetesProvider>
         </AuthProvider>
       </ToastProvider>
+      </LangueProvider>
     </PrefsProvider>
   );
 }

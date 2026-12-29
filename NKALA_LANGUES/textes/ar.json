@@ -1,0 +1,73 @@
+{
+ "nav": {
+  "accueil": "الرئيسية",
+  "apprendre": "تعلّم",
+  "jouer": "العب",
+  "ecouter": "استمع",
+  "village": "القرية",
+  "contribuer": "ساهم"
+ },
+ "commun": {
+  "rechercher": "بحث",
+  "retour": "رجوع",
+  "fermer": "إغلاق",
+  "enregistrer": "حفظ",
+  "annuler": "إلغاء",
+  "continuer": "متابعة",
+  "reessayer": "إعادة المحاولة",
+  "partager": "مشاركة",
+  "voir_tout": "عرض الكل",
+  "chargement": "جارٍ التحميل…",
+  "hors_ligne": "غير متصل",
+  "oui": "نعم",
+  "non": "لا"
+ },
+ "compte": {
+  "connexion": "تسجيل الدخول",
+  "deconnexion": "تسجيل الخروج",
+  "creer": "إنشاء حساب",
+  "profil": "ملفي الشخصي"
+ },
+ "reglages": {
+  "titre": "الإعدادات",
+  "affichage": "العرض",
+  "langue": "اللغة"
+ },
+ "langue": {
+  "telephone": "لغة الهاتف",
+  "chercher": "ابحث عن لغة",
+  "changer": "تغيير",
+  "gabon": "لغات الغابون",
+  "autres": "لغات أخرى"
+ },
+ "village": {
+  "annuaire": "الدليل",
+  "annonces": "الإعلانات",
+  "actualites": "الأخبار",
+  "services": "الخدمات",
+  "carte": "الخريطة",
+  "gardes": "الصيدليات المناوبة",
+  "ouvert": "مفتوح الآن",
+  "ferme": "مغلق",
+  "pres": "بالقرب مني",
+  "itineraire": "الاتجاهات",
+  "appeler": "اتصال",
+  "horaires": "ساعات العمل",
+  "verifie": "موثّق",
+  "sponsorise": "إعلان ممول"
+ },
+ "circuits": {
+  "titre": "جولات سياحية",
+  "commencer": "ابدأ الجولة",
+  "etape_suivante": "المحطة التالية",
+  "duree": "المدة",
+  "securite": "إرشادات السلامة",
+  "guide": "برفقة مرشد فقط",
+  "termine": "انتهت الجولة"
+ },
+ "traduction": {
+  "traduire": "ترجمة",
+  "original": "عرض النص الأصلي",
+  "auto": "ترجمة آلية"
+ }
+}

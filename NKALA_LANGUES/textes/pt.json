@@ -1,0 +1,73 @@
+{
+ "nav": {
+  "accueil": "Início",
+  "apprendre": "Aprender",
+  "jouer": "Jogar",
+  "ecouter": "Ouvir",
+  "village": "Aldeia",
+  "contribuer": "Contribuir"
+ },
+ "commun": {
+  "rechercher": "Pesquisar",
+  "retour": "Voltar",
+  "fermer": "Fechar",
+  "enregistrer": "Guardar",
+  "annuler": "Cancelar",
+  "continuer": "Continuar",
+  "reessayer": "Tentar novamente",
+  "partager": "Partilhar",
+  "voir_tout": "Ver tudo",
+  "chargement": "A carregar…",
+  "hors_ligne": "Sem ligação",
+  "oui": "Sim",
+  "non": "Não"
+ },
+ "compte": {
+  "connexion": "Iniciar sessão",
+  "deconnexion": "Terminar sessão",
+  "creer": "Criar uma conta",
+  "profil": "O meu perfil"
+ },
+ "reglages": {
+  "titre": "Definições",
+  "affichage": "Ecrã",
+  "langue": "Idioma"
+ },
+ "langue": {
+  "telephone": "Idioma do telefone",
+  "chercher": "Procurar um idioma",
+  "changer": "Alterar",
+  "gabon": "Línguas do Gabão",
+  "autres": "Outros idiomas"
+ },
+ "village": {
+  "annuaire": "Diretório",
+  "annonces": "Anúncios",
+  "actualites": "Notícias",
+  "services": "Serviços",
+  "carte": "Mapa",
+  "gardes": "Farmácias de serviço",
+  "ouvert": "Aberto agora",
+  "ferme": "Fechado",
+  "pres": "Perto de mim",
+  "itineraire": "Como chegar",
+  "appeler": "Ligar",
+  "horaires": "Horário",
+  "verifie": "Verificado",
+  "sponsorise": "Patrocinado"
+ },
+ "circuits": {
+  "titre": "Circuitos turísticos",
+  "commencer": "Começar a visita",
+  "etape_suivante": "Próxima paragem",
+  "duree": "Duração",
+  "securite": "Conselhos de segurança",
+  "guide": "Apenas com guia",
+  "termine": "Visita concluída"
+ },
+ "traduction": {
+  "traduire": "Traduzir",
+  "original": "Ver original",
+  "auto": "Tradução automática"
+ }
+}
