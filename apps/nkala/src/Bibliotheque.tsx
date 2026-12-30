@@ -22,6 +22,7 @@ import { Verrou } from './Verrou';
 import { usePartie } from './Usage';
 import type { PartieUsage } from '@nkala/noyau';
 import { useRecharge } from './rafraichir';
+import { useTexte } from './langues';
 
 type E = { t: 'etagere' } | { t: 'livre'; id: string } | { t: 'lire'; livreId: string; idx: number } | { t: 'mots' } | { t: 'dico' };
 interface Mot { mot: string; sens: string; livre: string; le: number }
@@ -118,11 +119,12 @@ const PARTIE: Record<E['t'], PartieUsage> = { etagere: 'apprendre.bibliotheque',
 const ouvrirLivre = (l: Livre, pile: Pile) => { if (!Number(l.nb_chapitres) && l.url) ouvrirLien(String(l.url)); else pile.pousser({ t: 'livre', id: l.id }); };
 
 function Rayon({ nom, livres, pile, lectures, onTout }: { nom: string; livres: Livre[]; pile: Pile; lectures: Record<string, { bonnes: number; sur: number }> | undefined; onTout?: () => void }) {
+  const tx = useTexte();
   const { c } = useTheme();
   if (!livres.length) return null;
   return (
     <View style={{ gap: 10 }}>
-      <SectionTitre titre={nom.charAt(0).toUpperCase() + nom.slice(1)} action={onTout ? 'Tout voir' : undefined} onAction={onTout} />
+      <SectionTitre titre={nom.charAt(0).toUpperCase() + nom.slice(1)} action={onTout ? tx('bibliotheque.tout_voir') : undefined} onAction={onTout} />
       <View style={{ borderBottomWidth: 6, borderBottomColor: c.bord, borderRadius: 3, paddingBottom: 10 }}>
         <Rangee espace={14}>{livres.map(l => <Volume key={l.id} l={l} pile={pile} lectures={lectures} />)}</Rangee>
       </View>
@@ -140,6 +142,7 @@ function Volume({ l, pile, lectures }: { l: Livre; pile: Pile; lectures: Record<
 }
 
 function Etagere({ opp, pile, r, retour, entete }: { opp: Ligne[]; pile: Pile; r: Reglages; retour: () => void; entete?: React.ReactNode }) {
+  const tx = useTexte();
   const { c } = useTheme();
   const { prefs } = usePrefs();
   const { donnees } = useProgres();
@@ -182,51 +185,53 @@ function Etagere({ opp, pile, r, retour, entete }: { opp: Ligne[]; pile: Pile; r
   const lusEnCours = encours ? Object.keys(lectures ?? {}).filter(k => k.startsWith(encours.id + '-')).length : 0;
   return (
     <Ecran bas={40}>
-      {entete ?? <Entete titre="Bibliothèque" sous="Lis, touche les mots, gagne de l'XP" retour={retour} droite={<Pastille label={`${lus} chapitre${lus > 1 ? 's' : ''} lu${lus > 1 ? 's' : ''}`} couleur={c.accent} fond={c.carte} />} />}
-      <Carte onPress={() => pile.pousser({ t: 'dico' })} accent={c.accent} label="Dictionnaire"><View style={{ flexDirection: 'row', gap: 12, alignItems: 'center', padding: 14 }}>
-        <Ic nom="chercher" taille={26} couleur={c.accent} /><View style={{ flex: 1 }}><T v="carte">Dictionnaire</T><T v="petit">Myènè ⇄ français : écouter, garder dans Mes mots, demander à Kak'Igonjo</T></View><Ic nom="suivant" taille={18} couleur={c.discret} />
+      {entete ?? <Entete titre={tx('bibliotheque.bibliotheque')} sous={tx('bibliotheque.lis_touche_les_mots_gagne_de')} retour={retour} droite={<Pastille label={tx('bibliotheque.chapitres_lus', { count: lus })} couleur={c.accent} fond={c.carte} />} />}
+      <Carte onPress={() => pile.pousser({ t: 'dico' })} accent={c.accent} label={tx('bibliotheque.dictionnaire')}><View style={{ flexDirection: 'row', gap: 12, alignItems: 'center', padding: 14 }}>
+        <Ic nom="chercher" taille={26} couleur={c.accent} /><View style={{ flex: 1 }}><T v="carte">{tx('bibliotheque.dictionnaire')}</T><T v="petit">{tx('bibliotheque.myene_francais_ecouter_garder_dans_mes')}</T></View><Ic nom="suivant" taille={18} couleur={c.discret} />
       </View></Carte>
       <Carte plat><View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14 }}>
         <Mascotte taille={52} humeur={objectif ? 'content' : 'parle'} />
-        <View style={{ flex: 1 }}><T v="carte">{objectif ? 'Défi du jour réussi' : 'Défi du jour : lis un chapitre'}</T><T v="petit">{objectif ? 'Ta série continue. Reviens demain !' : 'Un chapitre terminé aujourd\'hui entretient ta série et rapporte de l\'XP.'}</T></View>
+        <View style={{ flex: 1 }}><T v="carte">{objectif ? tx('bibliotheque.defi_du_jour_reussi') : tx('bibliotheque.defi_du_jour_lis_un_chapitre')}</T><T v="petit">{objectif ? tx('bibliotheque.ta_serie_continue_reviens_demain') : tx('bibliotheque.un_chapitre_termine_aujourd_hui_entretie')}</T></View>
         {objectif && <Ic nom="ok" taille={26} couleur={c.succes} />}
       </View></Carte>
-      {encours && <Carte onPress={() => pile.pousser({ t: 'lire', livreId: encours.id, idx: r.position[encours.id] ?? 0 })} accent={encours.couleur as string} label={`Reprendre ${encours.titre}`}>
+      {encours && <Carte onPress={() => pile.pousser({ t: 'lire', livreId: encours.id, idx: r.position[encours.id] ?? 0 })} accent={encours.couleur as string} label={tx('bibliotheque.reprendre', { titre: encours.titre })}>
         <View style={{ flexDirection: 'row', gap: 14, padding: 14, alignItems: 'center' }}>
           <Couverture l={encours} w={58} h={82} />
-          <View style={{ flex: 1, gap: 6 }}><T v="libelle">Reprendre ma lecture</T><T v="carte" numberOfLines={2}>{encours.titre}</T>{totalEnCours > 0 && <><Barre valeur={Math.min(1, lusEnCours / totalEnCours)} /><T v="petit">{lusEnCours} / {totalEnCours} chapitres</T></>}</View>
+          <View style={{ flex: 1, gap: 6 }}><T v="libelle">{tx('bibliotheque.reprendre_ma_lecture')}</T><T v="carte" numberOfLines={2}>{encours.titre}</T>{totalEnCours > 0 && <><Barre valeur={Math.min(1, lusEnCours / totalEnCours)} /><T v="petit">{lusEnCours} / {totalEnCours} chapitres</T></>}</View>
           <Ic nom="suivant" taille={18} couleur={c.discret} />
         </View>
       </Carte>}
       <View style={{ flexDirection: 'row', gap: 10 }}>
-        <Carte onPress={() => pile.pousser({ t: 'mots' })} plat style={{ flex: 1 }} label="Mes mots"><View style={{ padding: 14, gap: 4 }}><Ic nom="livre" taille={22} couleur={c.accent} /><T v="carte">Mes mots</T><T v="petit">{r.mots.length} collectés</T></View></Carte>
+        <Carte onPress={() => pile.pousser({ t: 'mots' })} plat style={{ flex: 1 }} label={tx('bibliotheque.mes_mots')}><View style={{ padding: 14, gap: 4 }}><Ic nom="livre" taille={22} couleur={c.accent} /><T v="carte">{tx('bibliotheque.mes_mots')}</T><T v="petit">{r.mots.length} collectés</T></View></Carte>
         <Carte plat style={{ flex: 1 }}><View style={{ padding: 14, gap: 4 }}><Ic nom="etoile" taille={22} couleur={c.accent} /><T v="carte">{(rayons?.total ?? 0).toLocaleString('fr-FR')} livre{(rayons?.total ?? 0) > 1 ? 's' : ''}</T><T v="petit">{(rayons?.chapitres ?? 0).toLocaleString('fr-FR')} chapitres</T></View></Carte>
       </View>
-      <Champ valeur={q} onChange={setQ} placeholder="Chercher un titre ou un auteur" icone="chercher" auto="none" />
-      {ordonnes.length > 1 && <Rangee><Puce label="Tous" actif={!rayon} onPress={() => setRayon('')} />{ordonnes.map(x => <Puce key={x.rayon} label={`${x.rayon} · ${x.n}`} actif={rayon === x.rayon} onPress={() => setRayon(rayon === x.rayon ? '' : x.rayon)} />)}</Rangee>}
-      {erreur && !rayons ? <EtatVide icone="reseau" titre="Bibliothèque injoignable" texte="Vérifie ta connexion, puis reviens. Les chapitres déjà ouverts restent lisibles." />
+      <Champ valeur={q} onChange={setQ} placeholder={tx('bibliotheque.chercher_un_titre_ou_un_auteur')} icone="chercher" auto="none" />
+      {ordonnes.length > 1 && <Rangee><Puce label={tx('bibliotheque.tous')} actif={!rayon} onPress={() => setRayon('')} />{ordonnes.map(x => <Puce key={x.rayon} label={`${x.rayon} · ${x.n}`} /* langues-ok */ actif={rayon === x.rayon} onPress={() => setRayon(rayon === x.rayon ? '' : x.rayon)} />)}</Rangee>}
+      {erreur && !rayons ? <EtatVide icone="reseau" titre={tx('bibliotheque.bibliotheque_injoignable')} texte={tx('bibliotheque.verifie_ta_connexion_puis_reviens_les')} />
         : !rayons ? <Chargement />
-        : rayons.total === 0 ? <EtatVide mascotte titre="Les rayons se remplissent" texte="Les livres libres de droits arrivent bientôt." />
+        : rayons.total === 0 ? <EtatVide mascotte titre={tx('bibliotheque.les_rayons_se_remplissent')} texte={tx('bibliotheque.les_livres_libres_de_droits_arrivent')} />
         : filtre ? (
-          !liste ? <Chargement /> : liste.livres.length === 0 ? <EtatVide icone="chercher" titre="Rien trouvé" texte="Essaie un autre mot ou un autre rayon." /> : <>
+          !liste ? <Chargement /> : liste.livres.length === 0 ? <EtatVide icone="chercher" titre={tx('bibliotheque.rien_trouve')} texte={tx('bibliotheque.essaie_un_autre_mot_ou_un')} /> : <>
             <T v="petit">{liste.total.toLocaleString('fr-FR')} livre{liste.total > 1 ? 's' : ''}</T>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 14, justifyContent: 'center' }}>{liste.livres.map(l => <Volume key={l.id} l={l} pile={pile} lectures={lectures} />)}</View>
-            {liste.livres.length < liste.total && <Bouton label="Afficher plus" variante="fantome" charge={charge} onPress={plus} />}
+            {liste.livres.length < liste.total && <Bouton label={tx('bibliotheque.afficher_plus')} variante="fantome" charge={charge} onPress={plus} />}
           </>)
         : ordonnes.slice(0, 6).map(x => <Rayon key={x.rayon} nom={x.rayon} livres={etageres[x.rayon] ?? []} pile={pile} lectures={lectures} onTout={() => setRayon(x.rayon)} />)}
-      {opp.length > 0 && <><SectionTitre titre="Opportunités pour la jeunesse" />{opp.map(o => <Carte key={o.id} plat onPress={() => o.lien && ouvrirLien(o.lien as string)} label={o.titre}><View style={{ padding: 14, gap: 4 }}><T v="carte">{o.titre}</T><T v="petit">{[o.organisme, o.date_limite].filter(Boolean).join(' · ')}</T></View></Carte>)}</>}
+      {opp.length > 0 && <><SectionTitre titre={tx('bibliotheque.opportunites_pour_la_jeunesse')} />{opp.map(o => <Carte key={o.id} plat onPress={() => o.lien && ouvrirLien(o.lien as string)} label={o.titre}><View style={{ padding: 14, gap: 4 }}><T v="carte">{o.titre}</T><T v="petit">{[o.organisme, o.date_limite].filter(Boolean).join(' · ')}</T></View></Carte>)}</>}
     </Ecran>
   );
 }
 
 // ------------------------------------------------------------------ fiche d'un livre
 function FicheLivre({ id, pile, r }: { id: string; pile: Pile; r: Reglages }) {
+  const tx = useTexte();
   const f = useFiche(id);
-  if (f === null) return <Ecran><Entete titre="Livre" retour={pile.retour} /><Chargement /></Ecran>;
-  if (f === 'erreur') return <Ecran><Entete titre="Livre" retour={pile.retour} /><EtatVide icone="livre" titre="Livre introuvable" texte="Il a peut-être été retiré, ou la connexion manque." /></Ecran>;
+  if (f === null) return <Ecran><Entete titre={tx('bibliotheque.livre')} retour={pile.retour} /><Chargement /></Ecran>;
+  if (f === 'erreur') return <Ecran><Entete titre={tx('bibliotheque.livre')} retour={pile.retour} /><EtatVide icone="livre" titre={tx('bibliotheque.livre_introuvable')} texte={tx('bibliotheque.il_a_peut_etre_ete_retire')} /></Ecran>;
   return <FicheLivreVue l={f.livre} chap={f.chapitres} pile={pile} r={r} />;
 }
 function FicheLivreVue({ l, chap, pile, r }: { l: Livre; chap: Chap[]; pile: Pile; r: Reglages }) {
+  const tx = useTexte();
   const { c } = useTheme();
   const { donnees } = useProgres();
   const p = progressionLivre(l, chap, donnees.lectures);
@@ -239,20 +244,20 @@ function FicheLivreVue({ l, chap, pile, r }: { l: Livre; chap: Chap[]; pile: Pil
         <Couverture l={l} w={130} h={182} />
         <View style={{ flex: 1, gap: 8 }}>
           {!!l.auteur && <T v="carte">{l.auteur as string}</T>}
-          <T v="petit">{[l.categorie, l.annee, `${chap.length} chapitre${chap.length > 1 ? 's' : ''}`, `${minutes} min`].filter(Boolean).join(' · ')}</T>
+          <T v="petit">{[l.categorie, l.annee, tx('bibliotheque.chapitres_nb', { count: chap.length }), tx('bibliotheque.min', { min: minutes })].filter(Boolean).join(' · ')}</T>
           <Anneau valeur={p.part} taille={64}><T v="carte">{Math.round(p.part * 100)}%</T></Anneau>
         </View>
       </View>
       {!!l.resume && <T v="corps">{l.resume as string}</T>}
       {/* Bibliothèque gratuite (15 nov. 2026) : seuls un livre « reserve » (personnel) ou un rang minimal la retiennent. */}
       <Verrou contenu={{ id: l.id, acces: (l.niveau_acces === 'reserve' ? 'reserve' : 'libre') as NiveauAcces, roles: ['admin', 'validator'] }} regle={regleSansFormule(l as { rang_min?: unknown })}>
-        <Bouton label={p.faits === 0 && !r.position[l.id] ? 'Commencer la lecture' : p.faits === p.total ? 'Relire depuis le début' : 'Reprendre la lecture'} icone="livre" variante="ambre" onPress={() => pile.pousser({ t: 'lire', livreId: l.id, idx: p.faits === p.total ? 0 : reprise })} />
-        <SectionTitre titre="Chapitres" />
+        <Bouton label={p.faits === 0 && !r.position[l.id] ? tx('bibliotheque.commencer_la_lecture') : p.faits === p.total ? tx('bibliotheque.relire_depuis_le_debut') : tx('bibliotheque.reprendre_la_lecture')} icone="livre" variante="ambre" onPress={() => pile.pousser({ t: 'lire', livreId: l.id, idx: p.faits === p.total ? 0 : reprise })} />
+        <SectionTitre titre={tx('bibliotheque.chapitres')} />
         {chap.map((x, i) => { const res = donnees.lectures?.[x.id]; return (
           <Carte key={x.id} plat onPress={() => pile.pousser({ t: 'lire', livreId: l.id, idx: i })} label={x.titre}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12 }}>
               <View style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: res ? c.succes : c.fond2, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: c.bord }}>{res ? <Ic nom="ok" taille={18} couleur="#FFF" /> : <T v="petit">{i + 1}</T>}</View>
-              <View style={{ flex: 1 }}><T v="carte" numberOfLines={2}>{x.titre}</T><T v="petit">{minutesMots(x.mots)} min{res && res.sur > 0 ? ` · quiz ${res.bonnes}/${res.sur}` : ''}</T></View>
+              <View style={{ flex: 1 }}><T v="carte" numberOfLines={2}>{x.titre}</T><T v="petit">{res && res.sur > 0 ? tx('bibliotheque.min_quiz', { min: minutesMots(x.mots), bonnes: res.bonnes, sur: res.sur }) : tx('bibliotheque.min', { min: minutesMots(x.mots) })}</T></View>
               {res && res.sur > 0 && <Text style={{ color: c.accent, fontSize: 14 }}>{'★'.repeat(Math.max(1, Math.round((res.bonnes / res.sur) * 3)))}</Text>}
             </View>
           </Carte>); })}
@@ -268,6 +273,7 @@ const nettoie = (m: string) => m.replace(/^[^\p{L}]+|[^\p{L}]+$/gu, '');
 type Regler = (p: Partial<Reglages> | ((a: Reglages) => Partial<Reglages>)) => void;
 /** Charge la fiche puis le texte du chapitre demandé (copie locale pour la relecture hors ligne). */
 function LecteurCharge({ livreId, idx, pile, r, regler }: { livreId: string; idx: number; pile: Pile; r: Reglages; regler: Regler }) {
+  const tx = useTexte();
   const f = useFiche(livreId);
   const { profil } = useAuth();
   const [texte, setTexte] = useState<ChapitreTexte | null>(null);
@@ -279,16 +285,17 @@ function LecteurCharge({ livreId, idx, pile, r, regler }: { livreId: string; idx
     if (!cid) return;
     let ok = true; setTexte(null); setRefus(null);
     texteChapitre(livreId, cid, !!profil).then(x => { if (ok) setTexte(x.chapitre); })
-      .catch(e => { if (ok) setRefus((e as { status?: number }).status === 401 ? 'Connecte-toi pour lire ce livre.' : (e as { status?: number }).status === 402 ? (e as Error).message : 'Ce chapitre ne se charge pas. Vérifie ta connexion.'); });
+      .catch(e => { if (ok) setRefus((e as { status?: number }).status === 401 ? tx('bibliotheque.connecte_toi_pour_lire') : (e as { status?: number }).status === 402 ? (e as Error).message : tx('bibliotheque.chapitre_ne_se_charge_pas')); });
     return () => { ok = false; };
   }, [livreId, cid, profil?.id]); // eslint-disable-line react-hooks/exhaustive-deps
-  if (f === 'erreur') return <Ecran><Entete titre="Livre" retour={pile.retour} /><EtatVide icone="livre" titre="Livre introuvable" /></Ecran>;
-  if (refus) return <Ecran><Entete titre={f?.livre.titre ?? 'Livre'} retour={pile.retour} /><EtatVide icone="verrou" titre="Lecture impossible" texte={refus} /></Ecran>;
-  if (!f || !texte) return <Ecran><Entete titre={f ? f.livre.titre : 'Livre'} retour={pile.retour} /><Chargement lignes={6} /></Ecran>;
+  if (f === 'erreur') return <Ecran><Entete titre={tx('bibliotheque.livre')} retour={pile.retour} /><EtatVide icone="livre" titre={tx('bibliotheque.livre_introuvable')} /></Ecran>;
+  if (refus) return <Ecran><Entete titre={f?.livre.titre ?? tx('bibliotheque.livre')} retour={pile.retour} /><EtatVide icone="verrou" titre={tx('bibliotheque.lecture_impossible')} texte={refus} /></Ecran>;
+  if (!f || !texte) return <Ecran><Entete titre={f ? f.livre.titre : tx('bibliotheque.livre')} retour={pile.retour} /><Chargement lignes={6} /></Ecran>;
   return <Lecteur l={f.livre} chap={chap} ch={texte} idx={i} pile={pile} r={r} regler={regler} />;
 }
 
 function Lecteur({ l, chap, ch, idx, pile, r, regler }: { l: Livre; chap: Chap[]; ch: ChapitreTexte; idx: number; pile: Pile; r: Reglages; regler: Regler }) {
+  const tx = useTexte();
   const { c } = useTheme();
   const toast = useToast();
   const { lireChapitre, donnees } = useProgres();
@@ -314,14 +321,14 @@ function Lecteur({ l, chap, ch, idx, pile, r, regler }: { l: Livre; chap: Chap[]
   };
   const garder = () => {
     if (!sel) return;
-    if (r.mots.some(x => x.mot.toLowerCase() === sel.mot.toLowerCase())) { toast('Déjà dans Mes mots.'); return; }
+    if (r.mots.some(x => x.mot.toLowerCase() === sel.mot.toLowerCase())) { toast(tx('bibliotheque.deja_dans_mes_mots')); return; }
     regler(a => ({ mots: [{ mot: sel.mot, sens: sel.sens ?? explication ?? '', livre: l.titre, le: Date.now() }, ...a.mots] }));
-    toast('Ajouté à Mes mots.', 'succes');
+    toast(tx('bibliotheque.ajoute_a_mes_mots'), 'succes');
   };
   const expliquer = async () => {
     if (!sel) return;
     setOccupe(true);
-    try { const rep = await demanderKakIgonjo(`Explique en une ou deux phrases simples le mot « ${sel.mot} » dans cette phrase : « ${sel.phrase} »`); setExplication(rep.reponse); }
+    try { const rep = await demanderKakIgonjo(tx('bibliotheque.explique_mot_phrase', { mot: sel.mot, phrase: sel.phrase })); setExplication(rep.reponse); }
     catch (e) { toast((e as Error).message, 'erreur'); } finally { setOccupe(false); }
   };
   const suite = idx + 1 < chap.length;
@@ -336,20 +343,20 @@ function Lecteur({ l, chap, ch, idx, pile, r, regler }: { l: Livre; chap: Chap[]
   if (phase === 'fin' && bilan) return (
     <Ecran contenu={{ alignItems: 'center' }}>
       <Mascotte taille={120} humeur={bilan.sur === 0 || bilan.bonnes / Math.max(1, bilan.sur) >= 0.5 ? 'content' : 'parle'} />
-      <T v="titre" style={{ textAlign: 'center' }}>Chapitre terminé !</T>
+      <T v="titre" style={{ textAlign: 'center' }}>{tx('bibliotheque.chapitre_termine')}</T>
       {bilan.sur > 0 && <T v="corps" style={{ textAlign: 'center' }}>{bilan.bonnes} bonne{bilan.bonnes > 1 ? 's' : ''} réponse{bilan.bonnes > 1 ? 's' : ''} sur {bilan.sur}</T>}
-      <T v="sousTitre" couleur={c.accent}>{bilan.xp > 0 ? `+${bilan.xp} XP` : bilan.premiere ? '' : 'Déjà lu : pas d\'XP en plus'}</T>
-      <Bouton label={suite ? 'Chapitre suivant' : 'Terminer le livre'} variante="ambre" onPress={() => (suite ? pile.remplacer({ t: 'lire', livreId: l.id, idx: idx + 1 }) : pile.retour())} />
-      <Bouton label="Revenir au livre" variante="fantome" onPress={pile.retour} />
+      <T v="sousTitre" couleur={c.accent}>{bilan.xp > 0 ? tx('bibliotheque.xp', { xp: bilan.xp }) : bilan.premiere ? '' : tx('bibliotheque.deja_lu_pas_d_xp_en')}</T>
+      <Bouton label={suite ? tx('bibliotheque.chapitre_suivant') : tx('bibliotheque.terminer_le_livre')} variante="ambre" onPress={() => (suite ? pile.remplacer({ t: 'lire', livreId: l.id, idx: idx + 1 }) : pile.retour())} />
+      <Bouton label={tx('bibliotheque.revenir_au_livre')} variante="fantome" onPress={pile.retour} />
     </Ecran>
   );
 
   return (
     <Ecran bas={60}>
-      <Entete titre={l.titre} sous={`${ch.titre} · ${idx + 1}/${chap.length}`} retour={pile.retour} droite={
+      <Entete titre={l.titre} sous={`${ch.titre} · ${idx + 1}/${chap.length}`} /* langues-ok */ retour={pile.retour} droite={
         <View style={{ flexDirection: 'row', gap: 6 }}>
-          <Pressable accessibilityRole="button" accessibilityLabel="Réduire le texte" onPress={() => regler({ taille: Math.max(14, taille - 1) })} hitSlop={8}><Text style={{ color: c.fort, fontFamily: polices.titre, fontSize: 15, padding: 8 }}>A−</Text></Pressable>
-          <Pressable accessibilityRole="button" accessibilityLabel="Agrandir le texte" onPress={() => regler({ taille: Math.min(26, taille + 1) })} hitSlop={8}><Text style={{ color: c.fort, fontFamily: polices.titre, fontSize: 20, padding: 6 }}>A+</Text></Pressable>
+          <Pressable accessibilityRole="button" accessibilityLabel={tx('bibliotheque.reduire_le_texte')} onPress={() => regler({ taille: Math.max(14, taille - 1) })} hitSlop={8}><Text style={{ color: c.fort, fontFamily: polices.titre, fontSize: 15, padding: 8 }}>A−</Text></Pressable>
+          <Pressable accessibilityRole="button" accessibilityLabel={tx('bibliotheque.agrandir_le_texte')} onPress={() => regler({ taille: Math.min(26, taille + 1) })} hitSlop={8}><Text style={{ color: c.fort, fontFamily: polices.titre, fontSize: 20, padding: 6 }}>A+</Text></Pressable>
         </View>} />
       <Barre valeur={(idx + 1) / chap.length} hauteur={5} />
       <View style={{ gap: taille * 0.9 }}>
@@ -359,20 +366,20 @@ function Lecteur({ l, chap, ch, idx, pile, r, regler }: { l: Livre; chap: Chap[]
               <Text key={j} onPress={() => toucher(m, p)} style={sel && nettoie(m).toLowerCase() === sel.mot.toLowerCase() ? { backgroundColor: c.halo2, color: c.accent } : glossaire.some(g => g.mot.toLowerCase() === nettoie(m).toLowerCase()) ? { textDecorationLine: 'underline', textDecorationStyle: 'dotted', textDecorationColor: c.accent } : undefined}>{m}</Text>))}
           </Text>))}
       </View>
-      <T v="petit" style={{ textAlign: 'center' }}>Touche un mot pour le comprendre ou le garder. Les mots soulignés ont une explication.</T>
-      <Bouton label={questions.length ? (deja ? 'Refaire le quiz' : 'J\'ai fini : le quiz') : 'J\'ai fini ce chapitre'} variante="ambre" icone="ok" charge={occupe} onPress={() => (questions.length ? setPhase('quiz') : (async () => { setOccupe(true); try { const x = await lireChapitre(l.id, ch.id, 0, 0); setBilan({ bonnes: 0, sur: 0, xp: x.xpGagne, premiere: x.premiereFois }); } catch (e) { toast((e as Error).message, 'erreur'); setBilan({ bonnes: 0, sur: 0, xp: 0, premiere: false }); } finally { setOccupe(false); setPhase('fin'); } })())} />
+      <T v="petit" style={{ textAlign: 'center' }}>{tx('bibliotheque.touche_un_mot_pour_le_comprendre')}</T>
+      <Bouton label={questions.length ? (deja ? tx('bibliotheque.refaire_le_quiz') : tx('bibliotheque.j_ai_fini_le_quiz')) : tx('bibliotheque.j_ai_fini_ce_chapitre')} variante="ambre" icone="ok" charge={occupe} onPress={() => (questions.length ? setPhase('quiz') : (async () => { setOccupe(true); try { const x = await lireChapitre(l.id, ch.id, 0, 0); setBilan({ bonnes: 0, sur: 0, xp: x.xpGagne, premiere: x.premiereFois }); } catch (e) { toast((e as Error).message, 'erreur'); setBilan({ bonnes: 0, sur: 0, xp: 0, premiere: false }); } finally { setOccupe(false); setPhase('fin'); } })())} />
       <View style={{ flexDirection: 'row', gap: 10 }}>
-        {idx > 0 && <Bouton label="Précédent" variante="fantome" petit large={false} icone="retour" onPress={() => pile.remplacer({ t: 'lire', livreId: l.id, idx: idx - 1 })} />}
-        {suite && <Bouton label="Passer au suivant" variante="fantome" petit large={false} onPress={() => pile.remplacer({ t: 'lire', livreId: l.id, idx: idx + 1 })} />}
+        {idx > 0 && <Bouton label={tx('bibliotheque.precedent')} variante="fantome" petit large={false} icone="retour" onPress={() => pile.remplacer({ t: 'lire', livreId: l.id, idx: idx - 1 })} />}
+        {suite && <Bouton label={tx('bibliotheque.passer_au_suivant')} variante="fantome" petit large={false} onPress={() => pile.remplacer({ t: 'lire', livreId: l.id, idx: idx + 1 })} />}
       </View>
       <Modal visible={!!sel} transparent animationType="slide" onRequestClose={() => setSel(null)}>
-        <Pressable accessibilityLabel="Fermer" style={{ flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.25)' }} onPress={() => setSel(null)}>
+        <Pressable accessibilityLabel={tx('bibliotheque.fermer')} style={{ flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.25)' }} onPress={() => setSel(null)}>
         {sel && <Pressable onPress={() => {}} style={{ margin: 12, padding: 16, gap: 8, borderRadius: 20, backgroundColor: c.fond2, borderWidth: 1, borderColor: c.bordAmbre, shadowColor: '#000', shadowOpacity: 0.3, shadowRadius: 10, elevation: 8, maxWidth: 640, alignSelf: 'center', width: '96%' }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><T v="sousTitre" style={{ flex: 1 }}>{sel.mot}</T><Pressable accessibilityRole="button" accessibilityLabel="Fermer" onPress={() => setSel(null)} hitSlop={10}><Ic nom="fermer" taille={22} couleur={c.discret} /></Pressable></View>
-          {occupe ? <Chargement lignes={1} /> : <T v="corps">{sel.sens || explication || 'Pas d\'explication dans le glossaire de ce chapitre.'}</T>}
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><T v="sousTitre" style={{ flex: 1 }}>{sel.mot}</T><Pressable accessibilityRole="button" accessibilityLabel={tx('bibliotheque.fermer')} onPress={() => setSel(null)} hitSlop={10}><Ic nom="fermer" taille={22} couleur={c.discret} /></Pressable></View>
+          {occupe ? <Chargement lignes={1} /> : <T v="corps">{sel.sens || explication || tx('bibliotheque.pas_d_explication_dans_le_glossaire')}</T>}
           <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
-            <Bouton label="Garder ce mot" petit large={false} icone="coeur" onPress={garder} />
-            {!sel.sens && !explication && fonctionActive('assistantIA') && <Bouton label="Demander à Kak'Igonjo" petit large={false} variante="fantome" onPress={expliquer} />}
+            <Bouton label={tx('bibliotheque.garder_ce_mot')} petit large={false} icone="coeur" onPress={garder} />
+            {!sel.sens && !explication && fonctionActive('assistantIA') && <Bouton label={tx('bibliotheque.demander_a_kak_igonjo')} petit large={false} variante="fantome" onPress={expliquer} />}
           </View>
         </Pressable>}
         </Pressable>
@@ -383,6 +390,7 @@ function Lecteur({ l, chap, ch, idx, pile, r, regler }: { l: Livre; chap: Chap[]
 
 // ------------------------------------------------------------------ quiz de fin de chapitre
 function Quiz({ questions, titre, onFini }: { questions: QuestionLecture[]; titre: string; onFini: (bonnes: number, sur: number) => void }) {
+  const tx = useTexte();
   const { c } = useTheme();
   const { vibrer } = usePrefs();
   const [i, setI] = useState(0); const [choix, setChoix] = useState<number | null>(null); const [bonnes, setBonnes] = useState(0);
@@ -391,17 +399,17 @@ function Quiz({ questions, titre, onFini }: { questions: QuestionLecture[]; titr
   const suivant = () => { if (i + 1 < questions.length) { setI(i + 1); setChoix(null); } else onFini(bonnes, questions.length); };
   return (
     <Ecran bas={40}>
-      <Entete titre="Quiz du chapitre" sous={titre} />
+      <Entete titre={tx('bibliotheque.quiz_du_chapitre')} sous={titre} />
       <Barre valeur={(i + (choix !== null ? 1 : 0)) / questions.length} />
-      <T v="libelle">Complète le texte · {i + 1}/{questions.length}</T>
+      <T v="libelle">{tx('bibliotheque.complete_le_texte', { rang: i + 1, total: questions.length })}</T>
       <T v="sousTitre">« {q.enonce} »</T>
       {q.options.map((o, k) => {
         const bon = choix !== null && k === q.bonne, faux = choix === k && k !== q.bonne;
         return <Pressable key={k} accessibilityRole="button" onPress={() => valider(k)} style={{ padding: 16, borderRadius: 16, borderWidth: 2, borderColor: bon ? c.succes : faux ? c.erreur : c.bord, backgroundColor: bon ? c.succes + '22' : faux ? c.erreur + '22' : c.carte }}><T v="corps" couleur={c.fort}>{o}</T></Pressable>;
       })}
       {choix !== null && <>
-        <T v="corps" couleur={choix === q.bonne ? c.succes : c.erreur}>{choix === q.bonne ? 'Bravo !' : `Pas tout à fait : c'était « ${q.options[q.bonne]} ».`}</T>
-        <Bouton label={i + 1 < questions.length ? 'Question suivante' : 'Voir mon résultat'} variante="ambre" onPress={suivant} />
+        <T v="corps" couleur={choix === q.bonne ? c.succes : c.erreur}>{choix === q.bonne ? tx('bibliotheque.bravo') : tx('bibliotheque.pas_tout_a_fait_c_etait', { reponse: q.options[q.bonne] })}</T>
+        <Bouton label={i + 1 < questions.length ? tx('bibliotheque.question_suivante') : tx('bibliotheque.voir_mon_resultat')} variante="ambre" onPress={suivant} />
       </>}
     </Ecran>
   );
@@ -409,17 +417,18 @@ function Quiz({ questions, titre, onFini }: { questions: QuestionLecture[]; titr
 
 // ------------------------------------------------------------------ mes mots
 function MesMots({ r, regler, retour }: { r: Reglages; regler: (p: Partial<Reglages>) => void; retour: () => void }) {
+  const tx = useTexte();
   const { c } = useTheme();
   const [ordre, setOrdre] = useState(false);
   const liste = ordre ? [...r.mots].sort((a, b) => a.mot.localeCompare(b.mot, 'fr')) : r.mots;
   return (
     <Ecran bas={40}>
-      <Entete titre="Mes mots" sous={`${r.mots.length} mot${r.mots.length > 1 ? 's' : ''} : leçons, lectures, dictionnaire`} retour={retour} />
-      {r.mots.length === 0 ? <EtatVide mascotte titre="Aucun mot pour l'instant" texte="Les mots de tes leçons arrivent ici. Pendant la lecture, touche un mot puis « Garder ce mot »." /> : <>
-        <Rangee><Puce label="Récents" actif={!ordre} onPress={() => setOrdre(false)} /><Puce label="A → Z" actif={ordre} onPress={() => setOrdre(true)} /></Rangee>
+      <Entete titre={tx('bibliotheque.mes_mots')} sous={tx('bibliotheque.mots_lecons_lectures_dictionnaire', { count: r.mots.length })} retour={retour} />
+      {r.mots.length === 0 ? <EtatVide mascotte titre={tx('bibliotheque.aucun_mot_pour_l_instant')} texte={tx('bibliotheque.les_mots_de_tes_lecons_arrivent')} /> : <>
+        <Rangee><Puce label={tx('bibliotheque.recents')} actif={!ordre} onPress={() => setOrdre(false)} /><Puce label="A → Z" actif={ordre} onPress={() => setOrdre(true)} /></Rangee>
         {liste.map(m => <Carte key={m.mot + m.le} plat><View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12 }}>
           <View style={{ flex: 1 }}><T v="carte">{m.mot}</T>{!!m.sens && <T v="corps">{m.sens}</T>}<T v="petit">{m.livre}</T></View>
-          <Pressable accessibilityRole="button" accessibilityLabel={`Retirer ${m.mot}`} hitSlop={10} onPress={() => regler({ mots: r.mots.filter(x => x !== m) })}><Ic nom="fermer" taille={20} couleur={c.discret} /></Pressable>
+          <Pressable accessibilityRole="button" accessibilityLabel={tx('bibliotheque.retirer', { mot: m.mot })} hitSlop={10} onPress={() => regler({ mots: r.mots.filter(x => x !== m) })}><Ic nom="fermer" taille={20} couleur={c.discret} /></Pressable>
         </View></Carte>)}
       </>}
     </Ecran>
@@ -432,6 +441,7 @@ function MesMots({ r, regler, retour }: { r: Reglages; regler: (p: Partial<Regla
  * Chaque entrée : mot, traduction, dialecte, référence, écoute si un enregistrement existe, « Mes mots », explication par Kak'Igonjo.
  */
 function Dictionnaire({ r, regler, retour }: { r: Reglages; regler: (f: (a: Reglages) => Partial<Reglages>) => void; retour: () => void }) {
+  const tx = useTexte();
   const { c } = useTheme();
   const toast = useToast();
   const [q, setQ] = useState('');
@@ -448,17 +458,17 @@ function Dictionnaire({ r, regler, retour }: { r: Reglages; regler: (f: (a: Regl
     return () => clearTimeout(h);
   }, [q]);
   const garder = (f: QuestionnaireItem) => {
-    if (r.mots.some(x => x.mot.toLowerCase() === f.myeneText.toLowerCase())) { toast('Déjà dans Mes mots.'); return; }
+    if (r.mots.some(x => x.mot.toLowerCase() === f.myeneText.toLowerCase())) { toast(tx('bibliotheque.deja_dans_mes_mots')); return; }
     regler(a => ({ mots: [{ mot: f.myeneText, sens: f.frenchText, livre: 'Dictionnaire', le: Date.now() }, ...a.mots] }));
-    toast('Ajouté à Mes mots.', 'succes');
+    toast(tx('bibliotheque.ajoute_a_mes_mots'), 'succes');
   };
   return (
     <Ecran bas={40}>
-      <Entete titre="Dictionnaire" sous="Myènè ⇄ français" retour={retour} recherche={false} />
-      <Champ valeur={q} onChange={setQ} placeholder="Un mot en myènè ou en français" icone="chercher" auto="none" focus />
-      {total === 0 && <EtatVide mascotte titre="Le dictionnaire n'est pas encore sur ce téléphone" texte="Il se télécharge avec la partie Contribuer (fiches du corpus). Ouvre-la une fois avec du réseau." />}
+      <Entete titre={tx('bibliotheque.dictionnaire')} sous={tx('bibliotheque.myene_francais')} retour={retour} recherche={false} />
+      <Champ valeur={q} onChange={setQ} placeholder={tx('bibliotheque.un_mot_en_myene_ou_en')} icone="chercher" auto="none" focus />
+      {total === 0 && <EtatVide mascotte titre={tx('bibliotheque.le_dictionnaire_n_est_pas_encore')} texte={tx('bibliotheque.il_se_telecharge_avec_la_partie')} />}
       {cherche && <Chargement />}
-      {!cherche && q.trim().length >= 2 && res.length === 0 && total !== 0 && <EtatVide icone="chercher" titre="Aucun mot trouvé" texte="Essaie une autre orthographe ou demande à Kak'Igonjo." />}
+      {!cherche && q.trim().length >= 2 && res.length === 0 && total !== 0 && <EtatVide icone="chercher" titre={tx('bibliotheque.aucun_mot_trouve')} texte={tx('bibliotheque.essaie_une_autre_orthographe_ou_demande')} />}
       {res.map(f => (
         <Carte key={f.id} plat><View style={{ padding: 14, gap: 6 }}>
           <View style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}>
@@ -468,15 +478,15 @@ function Dictionnaire({ r, regler, retour }: { r: Reglages; regler: (f: (a: Regl
           <T v="petit">{[f.dialect, f.theme || f.category, f.sourceRef].filter(Boolean).join(' · ')}</T>
           {!!f.contextNotes && <T v="petit" numberOfLines={3}>{f.contextNotes}</T>}
           <View style={{ flexDirection: 'row', gap: 8 }}>
-            <Puce label="Mes mots" icone="ajouter" onPress={() => garder(f)} />
-            <Puce label="Kak'Igonjo explique" icone="info" onPress={() => setExplique(f)} />
+            <Puce label={tx('bibliotheque.mes_mots')} icone="ajouter" onPress={() => garder(f)} />
+            <Puce label={tx('bibliotheque.kak_igonjo_explique')} icone="info" onPress={() => setExplique(f)} />
           </View>
         </View></Carte>
       ))}
       {explique && <KakIgonjoFeuille visible onClose={() => setExplique(null)} titre={explique.myeneText}
-        consigne={`Explique-moi simplement le mot ou l'expression myènè « ${explique.myeneText} » (${explique.frenchText}), dialecte ${explique.dialect}${explique.sourceRef ? `, référence ${explique.sourceRef}` : ''}. Donne un exemple d'usage seulement si tu le trouves dans le corpus, et dis d'où il vient.`}
-        affiche={`Que veut dire « ${explique.myeneText} » ?`} />}
-      <T v="petit" style={{ color: c.discret }}>Les fiches viennent du corpus Ompangano ; certaines sont encore en cours de validation par les locuteurs.</T>
+        consigne={(explique.sourceRef ? tx('bibliotheque.explique_moi_simplement_le_mot_ref', { myeneText: explique.myeneText, frenchText: explique.frenchText, dialect: explique.dialect, ref: explique.sourceRef }) : tx('bibliotheque.explique_moi_simplement_le_mot_ou', { myeneText: explique.myeneText, frenchText: explique.frenchText, dialect: explique.dialect }))}
+        affiche={tx('bibliotheque.que_veut_dire', { mot: explique.myeneText })} />}
+      <T v="petit" style={{ color: c.discret }}>{tx('bibliotheque.les_fiches_viennent_du_corpus_ompangano')}</T>
     </Ecran>
   );
 }

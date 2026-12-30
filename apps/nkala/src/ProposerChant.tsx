@@ -14,10 +14,12 @@ import { useAuth } from './AuthProvider';
 import { soumettre } from './fileAttente';
 import { Bouton, Carte, Champ, Ecran, Entete, EtatVide, Ic, Mascotte, Onde, Puce, T } from './kit';
 import { usePrefs, useTheme } from './Prefs';
+import { useTexte } from './langues';
 
 export const GENRE_CHANT = 'chant_enfance';
 
 export function ProposerChant({ retour }: { retour: () => void }) {
+  const t = useTexte();
   const { c } = useTheme();
   const { profil } = useAuth();
   const { prefs } = usePrefs();
@@ -35,7 +37,7 @@ export function ProposerChant({ retour }: { retour: () => void }) {
   const [nomChanteur, setNomChanteur] = useState('');
   const [accordChanteur, setAccordChanteur] = useState(false);
 
-  if (!profil) return <Ecran tirer={false}><Entete titre="Les chants de notre enfance" retour={retour} /><EtatVide mascotte titre="Un compte est nécessaire" texte="Crée un compte pour partager un chant." /></Ecran>;
+  if (!profil) return <Ecran tirer={false}><Entete titre={t('contribuer.les_chants_de_notre_enfance')} retour={retour} /><EtatVide mascotte titre={t('contribuer.un_compte_est_necessaire')} texte={t('contribuer.cree_un_compte_pour_partager_un')} /></Ecran>;
   const voixOk = consentementDonne(profil) && voixAutorisee(profil);
 
   const commencer = async () => {
@@ -58,6 +60,7 @@ export function ProposerChant({ retour }: { retour: () => void }) {
       const fiche = { id, myeneText: paroles.trim(), frenchText: sens.trim(), dialect: prefs.variante || 'orungu', category: GENRE_CHANT } as unknown as QuestionnaireItem;
       const contribution = construireContribution(profil, fiche, {
         orthographeCorrecte: true, sensFrancaisExact: true, dureeAudio: 0, mimeAudio: 'audio/mp4',
+        // langues-ok : note et champs destinés aux relecteurs (en français, langue de travail de la validation)
         commentaire: `Chant de notre enfance : « ${titre.trim()} »${deQui.trim() ? ` ; appris de : ${deQui.trim()}` : ''}.`,
       }, id);
       Object.assign(contribution, { itemId: '', genre: GENRE_CHANT, chant: { titre: titre.trim(), paroles: paroles.trim(), sens: sens.trim(), appris_de: deQui.trim(), chante_par: chanteur === 'moi' ? 'le contributeur' : nomChanteur.trim(), accord_du_chanteur: chanteur === 'moi' ? 'contributeur' : 'oui, déclaré par le contributeur' } });
@@ -68,55 +71,55 @@ export function ProposerChant({ retour }: { retour: () => void }) {
 
   if (envoi === 'envoye' || envoi === 'en_attente') return (
     <Ecran tirer={false} contenu={{ alignItems: 'center' }}>
-      <Entete titre="Les chants de notre enfance" retour={retour} />
+      <Entete titre={t('contribuer.les_chants_de_notre_enfance')} retour={retour} />
       <Mascotte taille={110} humeur="content" />
-      <T v="sousTitre" style={{ textAlign: 'center' }}>Akewa mpolo !</T>
-      <T v="corps" style={{ textAlign: 'center' }}>{envoi === 'envoye' ? 'Ton chant est arrivé. Il sera écouté avant de rejoindre les leçons.' : 'Ton chant partira dès que le réseau revient.'}</T>
-      <Bouton label="Partager un autre chant" onPress={() => { setUri(null); setEtat('attente'); setTitre(''); setParoles(''); setSens(''); setDeQui(''); setEnvoi('non'); }} />
-      <Bouton label="Retour" variante="fantome" onPress={retour} />
+      <T v="sousTitre" style={{ textAlign: 'center' }}>{t('contribuer.akewa_mpolo')}</T>
+      <T v="corps" style={{ textAlign: 'center' }}>{envoi === 'envoye' ? t('contribuer.ton_chant_est_arrive_il_sera') : t('contribuer.ton_chant_partira_des_que_le')}</T>
+      <Bouton label={t('contribuer.partager_un_autre_chant')} onPress={() => { setUri(null); setEtat('attente'); setTitre(''); setParoles(''); setSens(''); setDeQui(''); setEnvoi('non'); }} />
+      <Bouton label={t('contribuer.retour')} variante="fantome" onPress={retour} />
     </Ecran>
   );
 
   return (
     <Ecran tirer={false} bas={100}>
-      <Entete titre="Les chants de notre enfance" retour={retour} />
+      <Entete titre={t('contribuer.les_chants_de_notre_enfance')} retour={retour} />
       <Carte accent={c.modules.ompangano}><View style={{ padding: 18, gap: 8 }}>
-        <T v="carte">Une comptine, une berceuse, un chant de jeu ?</T>
-        <T v="petit">Chante-le comme on te l'a appris. Les chants partagés aideront les enfants à apprendre la langue en chantant.</T>
+        <T v="carte">{t('contribuer.une_comptine_une_berceuse_un_chant')}</T>
+        <T v="petit">{t('contribuer.chante_le_comme_on_te_l')}</T>
       </View></Carte>
       {!voixOk ? (
         <Carte><View style={{ padding: 16, gap: 8 }}>
-          <T v="corps">Pour partager ta voix, donne d'abord ton accord. Pour un mineur, c'est un parent qui le donne.</T>
-          <BoutonAccordVoix label="Autoriser ma voix" />
+          <T v="corps">{t('contribuer.pour_partager_ta_voix_donne_d')}</T>
+          <BoutonAccordVoix label={t('contribuer.autoriser_ma_voix')} />
         </View></Carte>
       ) : etat === 'refus' ? (
-        <T v="corps">Le micro est refusé. Tu peux l'autoriser dans les réglages du téléphone.</T>
+        <T v="corps">{t('contribuer.le_micro_est_refuse_tu_peux')}</T>
       ) : (
         <View style={{ alignItems: 'center', gap: 12 }}>
           <Onde actif={etat === 'enreg'} barres={24} module="ompangano" />
-          {etat === 'attente' && <Bouton label="Chanter et enregistrer" icone="micro" onPress={commencer} />}
-          {etat === 'enreg' && <Bouton label="Arrêter" icone="pause" variante="ambre" onPress={arreter} />}
+          {etat === 'attente' && <Bouton label={t('contribuer.chanter_et_enregistrer')} icone="micro" onPress={commencer} />}
+          {etat === 'enreg' && <Bouton label={t('contribuer.arreter')} icone="pause" variante="ambre" onPress={arreter} />}
           {etat === 'fait' && <>
-            <Pressable onPress={() => { lecteur.seekTo(0); lecteur.play(); }} accessibilityRole="button" style={{ flexDirection: 'row', gap: 8, alignItems: 'center', padding: 8 }}><Ic nom="lecture" taille={20} couleur={c.accent} /><T v="corps" couleur={c.accent}>Réécouter</T></Pressable>
-            <Pressable onPress={() => { setUri(null); setEtat('attente'); }} accessibilityRole="button"><T v="petit" style={{ textDecorationLine: 'underline' }}>Recommencer</T></Pressable>
+            <Pressable onPress={() => { lecteur.seekTo(0); lecteur.play(); }} accessibilityRole="button" style={{ flexDirection: 'row', gap: 8, alignItems: 'center', padding: 8 }}><Ic nom="lecture" taille={20} couleur={c.accent} /><T v="corps" couleur={c.accent}>{t('contribuer.reecouter')}</T></Pressable>
+            <Pressable onPress={() => { setUri(null); setEtat('attente'); }} accessibilityRole="button"><T v="petit" style={{ textDecorationLine: 'underline' }}>{t('contribuer.recommencer')}</T></Pressable>
           </>}
         </View>
       )}
-      <T v="libelle">Qui chante ?</T>
-      <View style={{ flexDirection: 'row', gap: 8 }}><Puce label="C'est moi" actif={chanteur === 'moi'} onPress={() => setChanteur('moi')} /><Puce label="Quelqu'un d'autre" actif={chanteur === 'autre'} onPress={() => setChanteur('autre')} /></View>
+      <T v="libelle">{t('contribuer.qui_chante')}</T>
+      <View style={{ flexDirection: 'row', gap: 8 }}><Puce label={t('contribuer.c_est_moi')} actif={chanteur === 'moi'} onPress={() => setChanteur('moi')} /><Puce label={t('contribuer.quelqu_un_d_autre')} actif={chanteur === 'autre'} onPress={() => setChanteur('autre')} /></View>
       {chanteur === 'autre' && <>
-        <Champ label="Son nom" valeur={nomChanteur} onChange={setNomChanteur} placeholder="Le nom de la personne qui chante" maxLength={120} />
+        <Champ label={t('contribuer.son_nom')} valeur={nomChanteur} onChange={setNomChanteur} placeholder={t('contribuer.le_nom_de_la_personne_qui')} maxLength={120} />
         <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: accordChanteur }} onPress={() => setAccordChanteur(v => !v)} style={{ flexDirection: 'row', gap: 10, alignItems: 'flex-start' }}>
           <Ic nom={accordChanteur ? 'checkbox' : 'square-outline'} taille={22} couleur={accordChanteur ? c.accent : c.discret} />
-          <T v="petit" style={{ flex: 1 }}>Cette personne est d'accord pour que sa voix et son chant soient enregistrés, écoutés par un correcteur, utilisés dans Nkala et pour entraîner les modèles de la langue. Pour un enfant, son parent est d'accord.</T>
+          <T v="petit" style={{ flex: 1 }}>{t('contribuer.cette_personne_est_d_accord_pour')}</T>
         </Pressable>
       </>}
-      <Champ label="Le nom du chant" valeur={titre} onChange={setTitre} placeholder="Comment l'appelle-t-on ?" maxLength={120} />
-      <Champ label="Les paroles, comme on les chante" valeur={paroles} onChange={setParoles} placeholder="Écris-les comme tu sais : elles seront relues." lignes={5} maxLength={4000} auto="none" />
-      <Champ label="Ce que ça veut dire" valeur={sens} onChange={setSens} placeholder="En français, en quelques mots." lignes={3} maxLength={2000} />
-      <Champ label="De qui l'as-tu appris ? (facultatif)" valeur={deQui} onChange={setDeQui} placeholder="Ta mère, ta grand-mère, l'école…" maxLength={200} />
-      {envoi === 'erreur' && <T v="petit" couleur={c.erreur}>L'envoi n'a pas marché. Réessaie dans un instant.</T>}
-      <Bouton label={envoi === 'encours' ? 'Envoi…' : 'Partager ce chant'} icone="envoyer" desactive={!pret} onPress={envoyer} />
+      <Champ label={t('contribuer.le_nom_du_chant')} valeur={titre} onChange={setTitre} placeholder={t('contribuer.comment_l_appelle_t_on')} maxLength={120} />
+      <Champ label={t('contribuer.les_paroles_comme_on_les_chante')} valeur={paroles} onChange={setParoles} placeholder={t('contribuer.ecris_les_comme_tu_sais_elles')} lignes={5} maxLength={4000} auto="none" />
+      <Champ label={t('contribuer.ce_que_ca_veut_dire')} valeur={sens} onChange={setSens} placeholder={t('contribuer.en_francais_en_quelques_mots')} lignes={3} maxLength={2000} />
+      <Champ label={t('contribuer.de_qui_l_as_tu_appris')} valeur={deQui} onChange={setDeQui} placeholder={t('contribuer.ta_mere_ta_grand_mere_l')} maxLength={200} />
+      {envoi === 'erreur' && <T v="petit" couleur={c.erreur}>{t('contribuer.l_envoi_n_a_pas_marche')}</T>}
+      <Bouton label={envoi === 'encours' ? t('contribuer.envoi') : t('contribuer.partager_ce_chant')} icone="envoyer" desactive={!pret} onPress={envoyer} />
     </Ecran>
   );
 }

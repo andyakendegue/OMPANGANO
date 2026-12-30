@@ -72,7 +72,9 @@ for (const e of traduits) {
   if (!existsSync(f)) { erreurs.push(`ecrans_traduits.json : ${e} introuvable`); continue; }
   for (const t of enDur(f)) erreurs.push(`texte en dur dans un écran traduit : ${t}`);
 }
-const restants = fichiers.filter(f => !traduits.includes(rel(f)) && !/Admin|admin/.test(rel(f))).map(enDur).flat();
+// Bibliothèques recopiées telles quelles (Leaflet, Pannellum) : leurs textes anglais ne sont pas affichés à l'utilisateur.
+const VENDUS = ['src/annonces/leafletHtml.ts', 'src/logement/pannellumHtml.ts'];
+const restants = fichiers.filter(f => !traduits.includes(rel(f)) && !VENDUS.includes(rel(f)) && !/Admin|admin/.test(rel(f))).map(enDur).flat();
 
 // 4. Nkomi à jour
 try { execFileSync(process.execPath, ['--no-warnings', path.join(APP, 'scripts/langues-nkomi.mjs'), '--verifier'], { stdio: 'pipe' }); }

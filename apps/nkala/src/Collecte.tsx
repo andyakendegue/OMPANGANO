@@ -24,18 +24,20 @@ import { FaqModale } from './Faq';
 import { nombreEnAttente, rejouerFile, soumettre } from './fileAttente';
 import { CelebrationDefi } from './Recompenses';
 import { couleurs, stylesDyn } from './theme';
+import { useTexte, t as tr } from './langues';
 
-const MESSAGE_VOIX = 'Pour enregistrer ta voix, donne d’abord ton accord. Pour un mineur, c’est son parent ou représentant légal qui le donne.';
+const MESSAGE_VOIX = () => tr('contribuer.message_voix');
 
 const DUREE_MAX = 60; // secondes, comme le site web
 const mmss = (n: number) => `${String(Math.floor(n / 60)).padStart(2, '0')}:${String(n % 60).padStart(2, '0')}`;
-const alerter = (m: string) => (Platform.OS === 'web' ? (globalThis as any).alert?.(m) : Alert.alert('Nkala', m));
+const alerter = (m: string) => (Platform.OS === 'web' ? (globalThis as any).alert?.(m) : Alert.alert(tr('contribuer.nkala'), m));
 const demander = (m: string): Promise<boolean> =>
   Platform.OS === 'web'
     ? Promise.resolve(!!(globalThis as any).confirm?.(m))
-    : new Promise(r => Alert.alert('Nkala', m, [{ text: 'Non', style: 'cancel', onPress: () => r(false) }, { text: 'Oui', onPress: () => r(true) }]));
+    : new Promise(r => Alert.alert(tr('contribuer.nkala'), m, [{ text: 'Non', style: 'cancel', onPress: () => r(false) }, { text: 'Oui', onPress: () => r(true) }]));
 
 export function Collecte({ onGuide }: { onGuide?: () => void }) {
+  const tx = useTexte();
   const { profil } = useAuth();
   const { prefs } = usePrefs();
   const routeur = useRouter();
@@ -190,23 +192,23 @@ export function Collecte({ onGuide }: { onGuide?: () => void }) {
   };
   const commencer = async () => {
     setErreurMicro(null);
-    if (!voixAutorisee(profil)) { setErreurMicro(MESSAGE_VOIX); return; }
+    if (!voixAutorisee(profil)) { setErreurMicro(MESSAGE_VOIX()); return; }
     try {
       const perm = await AudioModule.requestRecordingPermissionsAsync();
-      if (!perm.granted) { setErreurMicro('Autorisation micro refusée. Veuillez autoriser le micro dans les réglages de votre appareil.'); return; }
+      if (!perm.granted) { setErreurMicro(tx('contribuer.micro_refuse')); return; }
       await setAudioModeAsync({ allowsRecording: true, playsInSilentMode: true });
       await recorder.prepareToRecordAsync();
       recorder.record();
       debut.current = Date.now(); setSecondes(0); setAudioUri(null); setNiveaux([]); setEnregistre(true);
-    } catch (e) { setErreurMicro('Impossible d’accéder au microphone (' + ((e as Error).message || 'Erreur inconnue') + ').'); }
+    } catch (e) { setErreurMicro(tx('contribuer.micro_inaccessible', { detail: (e as Error).message || tx('contribuer.erreur_inconnue') })); }
   };
 
   const envoyer = async () => {
     if (!profil || !fiche) return;
-    if (!orthographe) return alerter("Veuillez indiquer si l'orthographe actuelle est correcte ou proposer votre version.");
-    if (orthographe === 'propose' && !proposee.trim()) return alerter('Veuillez saisir votre proposition de traduction / orthographe en langue Myènè.');
-    if (sens === 'propose' && !sensPropose.trim() && !sensSecondaire.trim()) return alerter('Veuillez saisir votre proposition de signification en français, une autre tournure ou un sens secondaire.');
-    if (!audioUri && !(await demander('Vous n’avez pas encore enregistré votre prononciation vocale. Voulez-vous tout de même soumettre sans audio ?'))) return;
+    if (!orthographe) return alerter(tx('contribuer.indiquer_orthographe'));
+    if (orthographe === 'propose' && !proposee.trim()) return alerter(tx('contribuer.saisir_proposition_myene'));
+    if (sens === 'propose' && !sensPropose.trim() && !sensSecondaire.trim()) return alerter(tx('contribuer.saisir_proposition_sens'));
+    if (!audioUri && !(await demander(tx('contribuer.soumettre_sans_audio')))) return;
 
     setOccupe(true);
     try {
@@ -219,16 +221,16 @@ export function Collecte({ onGuide }: { onGuide?: () => void }) {
       c.offlineQueued = !enLigne;
       const r = await soumettre(c, voixOk ? audioUri ?? undefined : undefined, 'audio/mp4');
       setEnAttente(await nombreEnAttente());
-      if (r === 'refuse') { alerter('Contribution refusée par le serveur (compte suspendu ou consentement manquant).'); return; }
+      if (r === 'refuse') { alerter(tx('contribuer.contribution_refusee')); return; }
       const xp = (audioUri ? 120 : 50) + (sens === 'propose' && (sensPropose.trim() || sensSecondaire.trim()) ? 20 : 0);
       await ajouterAlerte({
-        userId: profil.id, type: 'reward', title: `${MYENE.AKEWA.mot} ! Contribution enregistrée 🌟`,
-        message: `Merci d’enrichir le patrimoine de la langue Myènè pour "${fiche.frenchText}". Jusqu’à +${xp} XP après validation par un validateur.`,
+        userId: profil.id, type: 'reward', title: tx('contribuer.contribution_enregistree', { mot: MYENE.AKEWA.mot }),
+        message: tx('contribuer.merci_d_enrichir_le_patrimoine_de', { frenchText: fiche.frenchText, xp }),
       });
       setSucces(true);
       setConfettis(true); setTimeout(() => setConfettis(false), 3000);
     } catch {
-      alerter(`${MYENE.NYEZA_MYE.mot}… Une erreur est survenue lors de la soumission. Vos données ont été sauvegardées localement.`);
+      alerter(tx('contribuer.erreur_soumission', { mot: MYENE.NYEZA_MYE.mot }));
     } finally { setOccupe(false); }
   };
 
@@ -243,10 +245,9 @@ export function Collecte({ onGuide }: { onGuide?: () => void }) {
   const rappel = !accepte && profil.registrationCompleted && (
     <View style={s.rappel}>
       <Text style={s.rappelTexte}>
-        <Text style={{ fontWeight: '900', color: '#fde047' }}>Rappel Contributeur Enregistré : </Text>
-        Pour contribuer, il faut accepter les conditions et l'usage de vos contributions écrites par l'intelligence artificielle.
-      </Text>
-      <Pressable style={s.rappelBouton} onPress={() => setConditions(true)}><Text style={s.rappelBoutonTexte}>Revoir mes accords</Text></Pressable>
+        <Text style={{ fontWeight: '900', color: '#fde047' }}>{tx('contribuer.rappel_contributeur_enregistre')} </Text>
+        {tx('contribuer.pour_contribuer_il_faut_accepter_les')}</Text>
+      <Pressable style={s.rappelBouton} onPress={() => setConditions(true)}><Text style={s.rappelBoutonTexte}>{tx('contribuer.revoir_mes_accords')}</Text></Pressable>
     </View>
   );
 
@@ -269,30 +270,30 @@ export function Collecte({ onGuide }: { onGuide?: () => void }) {
       {defi && (
         <View style={s.defi}>
           <View style={s.ligne}>
-            <Text style={s.defiSur}>{defi.badgeRewardIcon || '🎯'} Défi de la semaine{themeDefi ? `  ${themeDefi.icon} ${themeDefi.shortName}` : ''}</Text>
-            <Pressable onPress={() => setChoixDefi(!choixDefi)}><Text style={s.lien}>Autres défis ({defis.length}) ▾</Text></Pressable>
+            <Text style={s.defiSur}>{defi.badgeRewardIcon || '🎯'} {tx('contribuer.defi_de_la_semaine')}{themeDefi ? `  ${themeDefi.icon} ${themeDefi.shortName}` : ''}</Text>
+            <Pressable onPress={() => setChoixDefi(!choixDefi)}><Text style={s.lien}>{tx('contribuer.autres_defis', { n: defis.length })}</Text></Pressable>
           </View>
           <Text style={s.defiTitre}>{defi.title}</Text>
           {choixDefi && (
             <View style={s.liste}>
-              <Text style={s.discret}>Défis Hebdomadaires Disponibles</Text>
+              <Text style={s.discret}>{tx('contribuer.defis_hebdomadaires_disponibles')}</Text>
               {defis.map(d => (
                 <Pressable key={d.id} onPress={() => { setDefiId(d.id); setChoixDefi(false); }} style={[s.optionDefi, d.id === defi.id && { borderColor: couleurs.ambre }]}>
-                  <Text style={s.texte}>{d.badgeRewardIcon} {d.title}  +{d.xpReward} XP</Text>
+                  <Text style={s.texte}>{d.badgeRewardIcon} {d.title}  +{d.xpReward} {tx('contribuer.xp')}</Text>
                 </Pressable>
               ))}
             </View>
           )}
           <Text style={s.texte}>{defi.description}</Text>
           <View style={s.ligne}>
-            <Text style={s.texte}>Progression : <Text style={{ fontWeight: '900', color: '#fff' }}>{progres}</Text> / {defi.targetCount}{termine ? '  ✔ Terminé !' : ''}</Text>
+            <Text style={s.texte}>{termine ? tx('contribuer.progression_termine', { fait: progres, cible: defi.targetCount }) : tx('contribuer.progression', { fait: progres, cible: defi.targetCount })}</Text>
             <Text style={s.discret}>{pourcent}%</Text>
           </View>
           <View style={s.piste}><View style={[s.rempli, { width: `${pourcent}%`, backgroundColor: termine ? '#10b981' : couleurs.ambre }]} /></View>
-          <Text style={s.discret}>Récompense : {defi.badgeRewardIcon} {defi.badgeRewardName}  ·  +{defi.xpReward} XP</Text>
+          <Text style={s.discret}>{tx('contribuer.recompense', { badge: `${defi.badgeRewardIcon ?? ''} ${defi.badgeRewardName ?? ''}`.trim(), xp: defi.xpReward })}</Text>
           {defi.theme !== 'all' && (
             <Pressable style={[s.filtre, filtreDefi && s.filtreActif]} onPress={() => setFiltreDefi(!filtreDefi)}>
-              <Text style={[s.filtreTexte, filtreDefi && { color: '#000' }]}>{filtreDefi ? 'Filtré sur ce thème (Actif)' : `Travailler sur ce thème (${nbDefiTheme || ''})`}</Text>
+              <Text style={[s.filtreTexte, filtreDefi && { color: '#000' }]}>{filtreDefi ? tx('contribuer.filtre_sur_ce_theme_actif') : (nbDefiTheme ? tx('contribuer.travailler_sur_ce_theme', { n: nbDefiTheme }) : tx('contribuer.travailler_sur_ce_theme_seul'))}</Text>
             </Pressable>
           )}
         </View>
@@ -301,11 +302,11 @@ export function Collecte({ onGuide }: { onGuide?: () => void }) {
       {/* Filtre par tribu */}
       <View style={s.carte}>
         <View style={s.ligne}>
-          <Text style={[s.defiSur, { flex: 1 }]}>Filtrer les questions par Ethnie Myènè (Orthographe & Tons) :</Text>
-          <Pressable onPress={() => setFaq(true)} style={s.petit}><Text style={s.petitTexte}>FAQ & Règles de contribution</Text></Pressable>
+          <Text style={[s.defiSur, { flex: 1 }]}>{tx('contribuer.filtrer_les_questions_par_ethnie_myene')}</Text>
+          <Pressable onPress={() => setFaq(true)} style={s.petit}><Text style={s.petitTexte}>{tx('contribuer.faq_regles_de_contribution')}</Text></Pressable>
         </View>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
-          <Pressable onPress={() => setTribu('all')} style={[s.puce, tribu === 'all' && s.puceOr]}><Text style={[s.puceTexte, tribu === 'all' && { color: '#180d07', fontWeight: '800' }]}>🌍 Toutes les ethnies ({total})</Text></Pressable>
+          <Pressable onPress={() => setTribu('all')} style={[s.puce, tribu === 'all' && s.puceOr]}><Text style={[s.puceTexte, tribu === 'all' && { color: '#180d07', fontWeight: '800' }]}>{tx('contribuer.toutes_les_ethnies', { n: total })}</Text></Pressable>
           {MYENE_TRIBES.map(t => (
             <Pressable key={t} onPress={() => setTribu(t)} style={[s.puce, tribu === t && s.puceActive]}>
               <Text style={[s.puceTexte, tribu === t && { color: '#fff', fontWeight: '800' }, profil.tribe === t && tribu !== t && { color: '#fde047' }]}>{profil.tribe === t ? '⭐ ' : ''}{t} ({enChargement ? '…' : compteTribu(t)})</Text>
@@ -314,115 +315,115 @@ export function Collecte({ onGuide }: { onGuide?: () => void }) {
         </ScrollView>
       </View>
 
-      {synchro && <Text style={s.discret}>Téléchargement {synchro.fait.toLocaleString('fr-FR')} / {synchro.total.toLocaleString('fr-FR')}…</Text>}
-      {enAttente > 0 && <Text style={s.discret}>{enAttente} contribution(s) en attente d’envoi</Text>}
+      {synchro && <Text style={s.discret}>{tx('contribuer.telechargement')} {synchro.fait.toLocaleString('fr-FR')} / {synchro.total.toLocaleString('fr-FR')}…</Text>}
+      {enAttente > 0 && <Text style={s.discret}>{tx('contribuer.contribution_s_en_attente_d_envoi', { count: enAttente })}</Text>}
 
       {!fiche && enChargement ? <Chargement /> : !fiche ? (
         <View style={s.carte}>
           {synchro && <ActivityIndicator color={couleurs.ambre} />}
-          <Text style={s.titre}>Aucune fiche disponible pour le moment</Text>
-          <Text style={s.texte}>Toutes les fiches ont été supprimées ou aucune fiche n'est encore publiée dans la base de données.</Text>
-          {profil.role === 'admin' && <Pressable style={s.bouton} onPress={() => routeur.push('/(tabs)/admin')}><Text style={s.boutonTexte}>Ouvrir l'Administration pour ajouter des fiches</Text></Pressable>}
+          <Text style={s.titre}>{tx('contribuer.aucune_fiche_disponible_pour_le_moment')}</Text>
+          <Text style={s.texte}>{tx('contribuer.toutes_les_fiches_ont_ete_supprimees')}</Text>
+          {profil.role === 'admin' && <Pressable style={s.bouton} onPress={() => routeur.push('/(tabs)/admin')}><Text style={s.boutonTexte}>{tx('contribuer.ouvrir_l_administration_pour_ajouter_des')}</Text></Pressable>}
         </View>
       ) : (
         <View style={s.carte}>
           <View style={s.ligne}>
-            <Text style={s.discret}>Expression {index + 1} sur {ids.length}</Text>
+            <Text style={s.discret}>{tx('contribuer.expression')} {index + 1} sur {ids.length}</Text>
             <View style={s.ligne}>
-              {!!onGuide && <Pressable onPress={onGuide} style={s.petit}><Text style={s.petitTexte}>Guide visuel & Objectifs</Text></Pressable>}
-              <Pressable onPress={precedente} disabled={index === 0} accessibilityLabel="Expression précédente" style={[s.nav, index === 0 && { opacity: 0.3 }]}><Text style={s.navTexte}>‹</Text></Pressable>
-              <Pressable onPress={suivante} disabled={index >= ids.length - 1} accessibilityLabel="Expression suivante" style={[s.nav, index >= ids.length - 1 && { opacity: 0.3 }]}><Text style={s.navTexte}>›</Text></Pressable>
+              {!!onGuide && <Pressable onPress={onGuide} style={s.petit}><Text style={s.petitTexte}>{tx('contribuer.guide_visuel_objectifs')}</Text></Pressable>}
+              <Pressable onPress={precedente} disabled={index === 0} accessibilityLabel={tx('contribuer.expression_precedente')} style={[s.nav, index === 0 && { opacity: 0.3 }]}><Text style={s.navTexte}>‹</Text></Pressable>
+              <Pressable onPress={suivante} disabled={index >= ids.length - 1} accessibilityLabel={tx('contribuer.expression_suivante')} style={[s.nav, index >= ids.length - 1 && { opacity: 0.3 }]}><Text style={s.navTexte}>›</Text></Pressable>
             </View>
           </View>
 
           {!!fiche.imageUrl && <Image source={{ uri: fiche.imageUrl }} style={s.image} accessibilityLabel={fiche.frenchText} resizeMode="cover" />}
           <View style={s.pile}>
-            <Text style={s.badge}>Ethnie {tribuDuDialecte(String(fiche.dialect))}</Text>
+            <Text style={s.badge}>{tx('contribuer.ethnie')} {tribuDuDialecte(String(fiche.dialect))}</Text>
             {!!theme && <Text style={s.badge}>{theme.icon} {theme.shortName}</Text>}
-            {fiche.difficulty === 'debutant' && <Text style={[s.badge, { color: '#fde047' }]}>Débutant</Text>}
-            {fiche.difficulty === 'intermediaire' && <Text style={[s.badge, { color: couleurs.ambre }]}>Intermédiaire</Text>}
-            {fiche.difficulty === 'avance' && <Text style={[s.badge, { color: '#fca5a5' }]}>Avancé</Text>}
+            {fiche.difficulty === 'debutant' && <Text style={[s.badge, { color: '#fde047' }]}>{tx('contribuer.debutant')}</Text>}
+            {fiche.difficulty === 'intermediaire' && <Text style={[s.badge, { color: couleurs.ambre }]}>{tx('contribuer.intermediaire')}</Text>}
+            {fiche.difficulty === 'avance' && <Text style={[s.badge, { color: '#fca5a5' }]}>{tx('contribuer.avance')}</Text>}
           </View>
-          <Text style={s.etiquette}>SENS EN FRANÇAIS{fiche.moduleThematique ? ` (${fiche.moduleThematique})` : ''}</Text>
+          <Text style={s.etiquette}>{tx('contribuer.sens_en_francais')}{fiche.moduleThematique ? ` (${fiche.moduleThematique})` : ''}</Text>
           <Text style={s.francais}>« {fiche.frenchText} »</Text>
-          {defiConcerne && defi && <Text style={s.defiConcerne}>✨ Défi de la semaine : Cette phrase compte pour votre progression !  +{defi.xpReward} XP</Text>}
+          {defiConcerne && defi && <Text style={s.defiConcerne}>{tx('contribuer.defi_de_la_semaine_cette_phrase', { xp: defi.xpReward })}</Text>}
 
-          <Text style={s.etiquette}>Traduction proposée en langue Myènè :</Text>
+          <Text style={s.etiquette}>{tx('contribuer.traduction_proposee_en_langue_myene')}</Text>
           <Text style={s.myene}>{fiche.myeneText}</Text>
           {!!fiche.phoneticApi && <Text style={s.discret}>[{fiche.phoneticApi}]</Text>}
           {!!fiche.contextNotes && <Text style={s.discret}>{fiche.contextNotes}</Text>}
 
           {succes ? (
             <View style={s.succes}>
-              <Text style={s.succesTitre}>{MYENE.AKEWA_MPOLO.mot} ! Merci pour votre contribution !</Text>
-              <Text style={s.texte}>Votre enregistrement, votre avis orthographique et vos précisions de sens enrichissent fidèlement le patrimoine linguistique Myènè.</Text>
-              <Pressable style={s.bouton} onPress={suivante}><Text style={s.boutonTexte}>Passer à l’expression suivante</Text></Pressable>
+              <Text style={s.succesTitre}>{tx('contribuer.merci_pour_votre_contribution', { mot: MYENE.AKEWA_MPOLO.mot })}</Text>
+              <Text style={s.texte}>{tx('contribuer.votre_enregistrement_votre_avis_orthogra')}</Text>
+              <Pressable style={s.bouton} onPress={suivante}><Text style={s.boutonTexte}>{tx('contribuer.passer_a_l_expression_suivante')}</Text></Pressable>
             </View>
           ) : (
             <>
-              <Text style={s.etape}>1  L’orthographe est-elle bien écrite en langue Myènè ?</Text>
-              <Pressable onPress={() => setOrthographe('correct')} style={[s.choix, orthographe === 'correct' && s.choixVert]}><Text style={s.choixTexte}>Oui, c’est bien écrit 👍</Text></Pressable>
-              <Pressable onPress={() => { setOrthographe('propose'); if (!proposee) setProposee(fiche.myeneText); }} style={[s.choix, orthographe === 'propose' && s.choixTerre]}><Text style={s.choixTexte}>Je propose ma version ✍️</Text></Pressable>
+              <Text style={s.etape}>{tx('contribuer.1_l_orthographe_est_elle_bien')}</Text>
+              <Pressable onPress={() => setOrthographe('correct')} style={[s.choix, orthographe === 'correct' && s.choixVert]}><Text style={s.choixTexte}>{tx('contribuer.oui_c_est_bien_ecrit')}</Text></Pressable>
+              <Pressable onPress={() => { setOrthographe('propose'); if (!proposee) setProposee(fiche.myeneText); }} style={[s.choix, orthographe === 'propose' && s.choixTerre]}><Text style={s.choixTexte}>{tx('contribuer.je_propose_ma_version')}</Text></Pressable>
               {orthographe === 'propose' && (
                 <View style={{ gap: 8 }}>
-                  <Text style={s.etiquette}>Votre version exacte en langue Myènè :</Text>
-                  <TextInput style={s.champ} value={proposee} onChangeText={t => setProposee(v => normaliserSaisieMyene(v, t))} autoCorrect={false} placeholder={`Ex : ${MYENE.MBOLUANI.mot}...`} placeholderTextColor={couleurs.discret} />
-                  <Text style={s.etiquette}>Variante tribale :</Text>
+                  <Text style={s.etiquette}>{tx('contribuer.votre_version_exacte_en_langue_myene')}</Text>
+                  <TextInput style={s.champ} value={proposee} onChangeText={t => setProposee(v => normaliserSaisieMyene(v, t))} autoCorrect={false} placeholder={tx('contribuer.ex', { mot: MYENE.MBOLUANI.mot })} placeholderTextColor={couleurs.discret} />
+                  <Text style={s.etiquette}>{tx('contribuer.variante_tribale')}</Text>
                   <View style={s.pile}>
                     {VARIANTES_TRIBALES.map(([code, nom]) => (
                       <Pressable key={code} onPress={() => setVariante(code)} style={[s.puce, variante === code && s.puceActive]}><Text style={[s.puceTexte, variante === code && { color: '#fff', fontWeight: '700' }]}>{nom}</Text></Pressable>
                     ))}
                   </View>
-                  <Text style={s.etiquette}>Explication / Note facultative :</Text>
-                  <TextInput style={s.champ} value={notes} onChangeText={setNotes} placeholder="Nuance locale ou prononciation de l’aîné..." placeholderTextColor={couleurs.discret} />
+                  <Text style={s.etiquette}>{tx('contribuer.explication_note_facultative')}</Text>
+                  <TextInput style={s.champ} value={notes} onChangeText={setNotes} placeholder={tx('contribuer.nuance_locale_ou_prononciation_de_l')} placeholderTextColor={couleurs.discret} />
                 </View>
               )}
 
-              <Text style={s.etape}>2  Avant de dire le texte en Myènè : la signification en français est-elle exacte ?</Text>
-              <Text style={s.discret}>Sens • Autre tournure • Sens secondaire</Text>
-              <Pressable onPress={() => setSens('exact')} style={[s.choix, sens === 'exact' && s.choixVert]}><Text style={s.choixTexte}>Oui, la signification est exacte 👍</Text></Pressable>
-              <Pressable onPress={() => setSens('propose')} style={[s.choix, sens === 'propose' && s.choixOr]}><Text style={s.choixTexte}>Proposer sa signification, autre tournure ou sens secondaire 💡</Text></Pressable>
+              <Text style={s.etape}>{tx('contribuer.2_avant_de_dire_le_texte')}</Text>
+              <Text style={s.discret}>{tx('contribuer.sens_autre_tournure_sens_secondaire')}</Text>
+              <Pressable onPress={() => setSens('exact')} style={[s.choix, sens === 'exact' && s.choixVert]}><Text style={s.choixTexte}>{tx('contribuer.oui_la_signification_est_exacte')}</Text></Pressable>
+              <Pressable onPress={() => setSens('propose')} style={[s.choix, sens === 'propose' && s.choixOr]}><Text style={s.choixTexte}>{tx('contribuer.proposer_sa_signification_autre_tournure')}</Text></Pressable>
               {sens === 'propose' && (
                 <View style={{ gap: 8 }}>
-                  <Text style={s.etiquette}>Quel type de précision souhaitez-vous apporter au sens français ?   +20 XP bonus</Text>
+                  <Text style={s.etiquette}>{tx('contribuer.quel_type_de_precision_souhaitez_vous')}</Text>
                   {NUANCES_SENS.map(n => (
                     <Pressable key={n.id} onPress={() => setTypeSens(n.id)} style={[s.nuance, typeSens === n.id && s.nuanceActive]}>
                       <Text style={s.choixTexte}>{n.label}</Text><Text style={s.discret}>{n.desc}</Text>
                     </Pressable>
                   ))}
                   <Text style={s.etiquette}>
-                    {typeSens === 'autre_tournure' ? 'Votre autre tournure en français :' : typeSens === 'sens_secondaire' ? 'Signification principale (ou autre tournure) en français :' : 'Votre signification exacte en français :'}
+                    {typeSens === 'autre_tournure' ? tx('contribuer.votre_autre_tournure_en_francais') : typeSens === 'sens_secondaire' ? tx('contribuer.signification_principale_ou_autre_tournu') : tx('contribuer.votre_signification_exacte_en_francais')}
                   </Text>
-                  <TextInput style={s.champ} value={sensPropose} onChangeText={setSensPropose} placeholder={`Au lieu de « ${fiche.frenchText} », comment le diriez-vous en français ?`} placeholderTextColor={couleurs.discret} />
-                  <Text style={s.etiquette}>Sens secondaire, sens littéral ou contexte d'emploi (facultatif) :</Text>
-                  <TextInput style={s.champ} value={sensSecondaire} onChangeText={setSensSecondaire} placeholder="Ex: Sens littéral mot-à-mot, sens figuré chez les anciens, ou second sens selon le contexte..." placeholderTextColor={couleurs.discret} />
+                  <TextInput style={s.champ} value={sensPropose} onChangeText={setSensPropose} placeholder={tx('contribuer.au_lieu_de_comment_le_diriez', { frenchText: fiche.frenchText })} placeholderTextColor={couleurs.discret} />
+                  <Text style={s.etiquette}>{tx('contribuer.sens_secondaire_sens_litteral_ou_context')}</Text>
+                  <TextInput style={s.champ} value={sensSecondaire} onChangeText={setSensSecondaire} placeholder={tx('contribuer.ex_sens_litteral_mot_a_mot')} placeholderTextColor={couleurs.discret} />
                 </View>
               )}
 
-              <Text style={s.etape}>3  Dites le texte en Myènè (Enregistrez votre prononciation orale) :</Text>
+              <Text style={s.etape}>{tx('contribuer.3_dites_le_texte_en_myene')}</Text>
               <View style={s.micro}>
-                <Text style={s.etiquette}>Enregistrement de la prononciation{enregistre ? `   EN DIRECT • ${mmss(secondes)}` : ''}</Text>
+                <Text style={s.etiquette}>{enregistre ? tx('contribuer.enregistrement_en_direct', { secondes: mmss(secondes) }) : tx('contribuer.enregistrement_de_la_prononciation')}</Text>
                 {!!erreurMicro && <Text style={s.erreur}>{erreurMicro}</Text>}
                 {(enregistre || (audioUri && niveaux.length > 0)) && (
                   <View style={s.onde}>{niveaux.map((n, i) => <View key={i} style={[s.barreOnde, { height: `${n}%`, backgroundColor: couleurs.terre, opacity: enregistre ? 1 : 0.55 }]} />)}</View>
                 )}
-                {!audioUri && !enregistre && <Text style={s.discret}>Appuyez sur le micro pour prononcer l’expression avec votre accent naturel</Text>}
-                {audioUri && !enregistre && <Text style={s.ok}>Voix capturée ({mmss(duree || 3)})</Text>}
-                {!voixOk && <><Text style={s.discret}>{MESSAGE_VOIX}</Text><BoutonAccordVoix label="Autoriser ma voix" surAccord={() => setErreurMicro(null)} /></>}
-                {voixOk && !enregistre && !audioUri && <Pressable style={s.record} onPress={commencer}><Text style={s.boutonTexte}>🎙️  Commencer l’enregistrement</Text></Pressable>}
-                {enregistre && <Pressable style={[s.record, { backgroundColor: '#dc2626' }]} onPress={arreter}><Text style={s.boutonTexte}>■  Terminer ({mmss(secondes)})</Text></Pressable>}
+                {!audioUri && !enregistre && <Text style={s.discret}>{tx('contribuer.appuyez_sur_le_micro_pour_prononcer')}</Text>}
+                {audioUri && !enregistre && <Text style={s.ok}>{tx('contribuer.voix_capturee', { duree: mmss(duree || 3) })}</Text>}
+                {!voixOk && <><Text style={s.discret}>{MESSAGE_VOIX()}</Text><BoutonAccordVoix label={tx('contribuer.autoriser_ma_voix')} surAccord={() => setErreurMicro(null)} /></>}
+                {voixOk && !enregistre && !audioUri && <Pressable style={s.record} onPress={commencer}><Text style={s.boutonTexte}>{tx('contribuer.commencer_l_enregistrement')}</Text></Pressable>}
+                {enregistre && <Pressable style={[s.record, { backgroundColor: '#dc2626' }]} onPress={arreter}><Text style={s.boutonTexte}>{tx('contribuer.terminer', { duree: mmss(secondes) })}</Text></Pressable>}
                 {audioUri && !enregistre && (
                   <View style={s.ligne}>
-                    <Pressable style={[s.record, { flex: 1 }]} onPress={() => { if (lecteur.playing) lecteur.pause(); else { lecteur.seekTo(0); lecteur.play(); } }}><Text style={s.boutonTexte}>{lecteur.playing ? 'Pause' : 'Écouter'}</Text></Pressable>
-                    <Pressable style={[s.recordGris, { flex: 1 }]} onPress={() => { setAudioUri(null); setDuree(0); }}><Text style={s.boutonTexte}>Réessayer</Text></Pressable>
+                    <Pressable style={[s.record, { flex: 1 }]} onPress={() => { if (lecteur.playing) lecteur.pause(); else { lecteur.seekTo(0); lecteur.play(); } }}><Text style={s.boutonTexte}>{lecteur.playing ? tx('contribuer.pause') : tx('contribuer.ecouter')}</Text></Pressable>
+                    <Pressable style={[s.recordGris, { flex: 1 }]} onPress={() => { setAudioUri(null); setDuree(0); }}><Text style={s.boutonTexte}>{tx('contribuer.reessayer')}</Text></Pressable>
                   </View>
                 )}
               </View>
 
               <Pressable style={[s.bouton, (occupe || enregistre) && { opacity: 0.6 }]} onPress={envoyer} disabled={occupe || enregistre}>
-                {occupe ? <><ActivityIndicator color="#fff" /><Text style={s.boutonTexte}>Synchronisation en cours...</Text></> : <Text style={s.boutonTexte}>Valider & Transmettre la contribution ✨</Text>}
+                {occupe ? <><ActivityIndicator color="#fff" /><Text style={s.boutonTexte}>{tx('contribuer.synchronisation_en_cours')}</Text></> : <Text style={s.boutonTexte}>{tx('contribuer.valider_transmettre_la_contribution')}</Text>}
               </Pressable>
-              {!enLigne && <Text style={s.discret}>Mode hors-ligne : votre contribution sera stockée et envoyée dès reconnexion.</Text>}
+              {!enLigne && <Text style={s.discret}>{tx('contribuer.mode_hors_ligne_votre_contribution_sera')}</Text>}
             </>
           )}
         </View>

@@ -14,6 +14,7 @@ import { useTheme } from './Prefs';
 import { useSansPublicite } from './Pub';
 import { candidat, description, fluxLocal, nouvellePair, retournementPossible, retournerCamera, rtcAbsent, rtcDisponible, VueVideo, type Flux } from './rtc';
 import { useRafraichir } from './rafraichir';
+import { useTexte, t as tr, dateTexte } from './langues';
 
 type Signal = { type: 'offre' | 'reponse'; sdp: { type: string; sdp: string } } | { type: 'ice'; candidat: unknown } | { type: 'bonjour' };
 interface Pair { pc: any; flux: Flux | null; enAttente: unknown[]; distante: boolean }
@@ -86,7 +87,7 @@ function useSalleRtc(salleId: string | null, moi: string, iceServers: unknown[])
     let annule = false;
     (async () => {
       let f: Flux | null = null;
-      try { f = await fluxLocal(true); } catch { try { f = await fluxLocal(false); setCamera(false); setErreurMedia('Caméra refusée ou absente : tu participes avec le son seulement.'); } catch { setErreurMedia('Caméra et micro refusés : tu peux voir et entendre les autres, sans parler. Autorise-les dans les réglages du téléphone ou du navigateur.'); } }
+      try { f = await fluxLocal(true); } catch { try { f = await fluxLocal(false); setCamera(false); setErreurMedia(tr('coursdistance.camera_refusee')); } catch { setErreurMedia(tr('coursdistance.camera_micro_refuses')); } }
       if (annule) { f?.getTracks().forEach(t => t.stop()); return; }
       local.current = f; setFluxMoi(f); pret.current = true;
     })();
@@ -139,6 +140,7 @@ function useSalleRtc(salleId: string | null, moi: string, iceServers: unknown[])
 }
 
 export function CoursDistance({ retour }: { retour: () => void }) {
+  const tx = useTexte();
   const { c } = useTheme();
   const { profil } = useAuth();
   const toast = useToast();
@@ -156,26 +158,26 @@ export function CoursDistance({ retour }: { retour: () => void }) {
   const sortir = () => { if (salle) quitterSalle(salle.id).catch(() => {}); rtc.quitter(); setSalle(null); };
   useEffect(() => () => { if (salle) quitterSalle(salle.id).catch(() => {}); }, [salle?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  if (!profil) return <Ecran><Entete titre="Cours à distance" retour={retour} /><EtatVide icone="verrou" titre="Un compte est nécessaire" texte="Connecte-toi pour suivre un cours à distance." /></Ecran>;
+  if (!profil) return <Ecran><Entete titre={tx('coursdistance.cours_a_distance')} retour={retour} /><EtatVide icone="verrou" titre={tx('coursdistance.un_compte_est_necessaire')} texte={tx('coursdistance.connecte_toi_pour_suivre_un_cours')} /></Ecran>;
   if (!salle) return (
     <Ecran bas={30}>
-      <Entete titre="Cours à distance" sous={`Groupes de ${ice.maxGroupe} au plus, avec un enseignant`} retour={retour} />
+      <Entete titre={tx('coursdistance.cours_a_distance')} sous={tx('coursdistance.groupes_de_au_plus_avec_un', { maxGroupe: ice.maxGroupe })} retour={retour} />
       <Planning entrer={s => setSalle(s)} droits={droitsCours} />
       {aPayer && <PaiementSeance cours={aPayer} onFermer={() => setAPayer(null)} onPaye={() => { setAPayer(null); evenementPlanning(); }} />}
-      <T v="libelle">{droitsCours?.admin ? 'Tout de suite' : 'Rejoindre avec un code'}</T>
+      <T v="libelle">{droitsCours?.admin ? tx('coursdistance.tout_de_suite') : tx('coursdistance.rejoindre_avec_un_code')}</T>
       {!rtcDisponible && <Carte plat><View style={{ padding: 14, flexDirection: 'row', gap: 10 }}><Ic nom="alerte" taille={20} couleur={c.accent} /><T v="petit" style={{ flex: 1 }}>{rtcAbsent}</T></View></Carte>}
       {/* Salle immédiate hors planning : administrateurs seulement (essais, assistance). */}
       {droitsCours?.admin && <>
-        <Champ valeur={titre} onChange={setTitre} placeholder="Nom de la salle d'essai (facultatif)" maxLength={80} />
-        <Bouton label="Créer une salle d'essai" icone="ajouter" onPress={async () => { try { const s = await creerSalle(titre.trim() || 'Salle d\'essai'); setSalle({ id: s.id, titre: s.titre }); } catch (e) { toast((e as Error).message, 'erreur'); } }} />
+        <Champ valeur={titre} onChange={setTitre} placeholder={tx('coursdistance.nom_de_la_salle_d_essai')} maxLength={80} />
+        <Bouton label={tx('coursdistance.creer_une_salle_d_essai')} icone="ajouter" onPress={async () => { try { const s = await creerSalle(titre.trim() || 'Salle d\'essai'); setSalle({ id: s.id, titre: s.titre }); } catch (e) { toast((e as Error).message, 'erreur'); } }} />
       </>}
-      <T v="corps">Entre le code reçu de ton professeur :</T>
-      <Champ valeur={code} onChange={t => setCode(t.toLowerCase().replace(/[^0-9a-f]/g, ''))} placeholder="Code de la salle (8 caractères)" icone="video" auto="none" maxLength={8} />
-      <Bouton label="Rejoindre" variante="fantome" desactive={code.length < 8} onPress={async () => {
+      <T v="corps">{tx('coursdistance.entre_le_code_recu_de_ton')}</T>
+      <Champ valeur={code} onChange={t => setCode(t.toLowerCase().replace(/[^0-9a-f]/g, ''))} placeholder={tx('coursdistance.code_de_la_salle_8_caracteres')} icone="video" auto="none" maxLength={8} />
+      <Bouton label={tx('coursdistance.rejoindre')} variante="fantome" desactive={code.length < 8} onPress={async () => {
         try { const s = await rejoindreSalle(code.trim()); setSalle({ id: s.id, titre: s.titre }); }
         catch (e) {
           // Le code peut être celui d'un cours prévu : on s'y inscrit (place payante : paiement d'abord, Mobile Money sur le web seulement).
-          try { const p = await inscrireCoursPrevu(code.trim()); toast(`Inscrit : « ${p.titre} », ${dateHeure(p.debut)}.`, 'succes'); setCode(''); evenementPlanning(); }
+          try { const p = await inscrireCoursPrevu(code.trim()); toast(tx('coursdistance.inscrit', { titre: p.titre, debut: dateHeure(p.debut) }), 'succes'); setCode(''); evenementPlanning(); }
           catch (e2) {
             if ((e2 as { status?: number }).status === 402) { try { setAPayer(await lireCoursPrevu(code.trim())); } catch { toast((e2 as Error).message, 'erreur'); } }
             else toast(((e2 as { status?: number }).status === 404 ? (e as Error) : (e2 as Error)).message, 'erreur');
@@ -183,8 +185,8 @@ export function CoursDistance({ retour }: { retour: () => void }) {
         }
       }} />
       <Carte plat><View style={{ padding: 14, gap: 6 }}>
-        <T v="petit">L'image et le son vont directement d'un appareil à l'autre, chiffrés par WebRTC (DTLS-SRTP). Le serveur met seulement les participants en relation ; il ne voit ni n'enregistre le cours.</T>
-        <T v="petit">Une salle se ferme quand tout le monde est parti, et au plus tard après 3 heures.</T>
+        <T v="petit">{tx('coursdistance.l_image_et_le_son_vont')}</T>
+        <T v="petit">{tx('coursdistance.une_salle_se_ferme_quand_tout')}</T>
       </View></Carte>
     </Ecran>
   );
@@ -192,7 +194,7 @@ export function CoursDistance({ retour }: { retour: () => void }) {
   const places = Array.from({ length: ice.maxGroupe }, (_, i) => rtc.membres[i]);
   return (
     <Ecran bas={30}>
-      <Entete titre={salle.titre} sous={`Code : ${salle.id} · ${rtc.membres.length}/${ice.maxGroupe}`} retour={sortir} recherche={false} />
+      <Entete titre={salle.titre} sous={tx('coursdistance.code', { id: salle.id, n: rtc.membres.length, maxGroupe: ice.maxGroupe })} retour={sortir} recherche={false} />
       {!rtcDisponible && <T v="petit" couleur={c.accent}>{rtcAbsent}</T>}
       {!!rtc.erreurMedia && <T v="petit" couleur={c.accent} accessibilityRole="alert">{rtc.erreurMedia}</T>}
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
@@ -204,10 +206,10 @@ export function CoursDistance({ retour }: { retour: () => void }) {
           return (
             <View key={m?.uid ?? `libre-${i}`} style={{ width: '48%', flexGrow: 1, aspectRatio: 3 / 4, borderRadius: 18, overflow: 'hidden', backgroundColor: m ? '#000' : 'transparent', borderWidth: 1, borderStyle: m ? 'solid' : 'dashed', borderColor: c.bord, alignItems: 'center', justifyContent: 'center' }}>
               {m && video && <VueVideo flux={flux} miroir={estMoi} style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 }} />}
-              {(!m || !video) && <View style={{ alignItems: 'center', gap: 6 }}><Ic nom={m ? 'profil' : 'ajouter'} taille={30} couleur={m ? c.accent : c.discret} />{!m && <T v="petit">Place libre</T>}</View>}
+              {(!m || !video) && <View style={{ alignItems: 'center', gap: 6 }}><Ic nom={m ? 'profil' : 'ajouter'} taille={30} couleur={m ? c.accent : c.discret} />{!m && <T v="petit">{tx('coursdistance.place_libre')}</T>}</View>}
               {m && <View style={{ position: 'absolute', left: 8, bottom: 8, right: 8, flexDirection: 'row', alignItems: 'center', gap: 6 }}>
                 <View style={{ paddingHorizontal: 8, paddingVertical: 3, borderRadius: 999, backgroundColor: 'rgba(0,0,0,0.55)' }}>
-                  <T v="petit" couleur="#FDFAF7" numberOfLines={1}>{estMoi ? 'Moi' : m.nom}{m.hote ? ' · hôte' : ''}{estMoi && !rtc.micro ? ' · muet' : ''}{etat && etat !== 'connected' ? ` · ${etat === 'failed' ? 'coupé' : 'connexion…'}` : ''}</T>
+                  <T v="petit" couleur="#FDFAF7" numberOfLines={1}>{[estMoi ? tx('coursdistance.moi') : m.nom, m.hote && tx('coursdistance.hote'), estMoi && !rtc.micro && tx('coursdistance.muet'), etat && etat !== 'connected' && (etat === 'failed' ? tx('coursdistance.coupe') : tx('coursdistance.connexion'))].filter(Boolean).join(' · ')}</T>
                 </View>
               </View>}
             </View>
@@ -215,12 +217,12 @@ export function CoursDistance({ retour }: { retour: () => void }) {
         })}
       </View>
       <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 14, flexWrap: 'wrap' }}>
-        <Commande icone={rtc.micro ? 'micro' : 'mic_off'} label={rtc.micro ? 'Couper le micro' : 'Rallumer le micro'} actif={rtc.micro} onPress={rtc.basculerMicro} />
-        <Commande icone={rtc.camera ? 'video' : 'video_off'} label={rtc.camera ? 'Couper la caméra' : 'Rallumer la caméra'} actif={rtc.camera} onPress={rtc.basculerCamera} />
-        {retournementPossible && Platform.OS !== 'web' && <Commande icone="retourner" label="Changer de caméra" actif onPress={rtc.retourner} />}
-        <Commande icone="raccrocher" label="Quitter la salle" danger onPress={sortir} />
+        <Commande icone={rtc.micro ? 'micro' : 'mic_off'} label={rtc.micro ? tx('coursdistance.couper_le_micro') : tx('coursdistance.rallumer_le_micro')} actif={rtc.micro} onPress={rtc.basculerMicro} />
+        <Commande icone={rtc.camera ? 'video' : 'video_off'} label={rtc.camera ? tx('coursdistance.couper_la_camera') : tx('coursdistance.rallumer_la_camera')} actif={rtc.camera} onPress={rtc.basculerCamera} />
+        {retournementPossible && Platform.OS !== 'web' && <Commande icone="retourner" label={tx('coursdistance.changer_de_camera')} actif onPress={rtc.retourner} />}
+        <Commande icone="raccrocher" label={tx('coursdistance.quitter_la_salle')} danger onPress={sortir} />
       </View>
-      <Carte><View style={{ padding: 16, gap: 6 }}><T v="libelle">Code de la salle</T><T v="titre" style={{ letterSpacing: 2 }}>{salle.id}</T><T v="petit">Donne ce code à tes camarades ({ice.maxGroupe - 1} au plus avec toi).</T></View></Carte>
+      <Carte><View style={{ padding: 16, gap: 6 }}><T v="libelle">{tx('coursdistance.code_de_la_salle')}</T><T v="titre" style={{ letterSpacing: 2 }}>{salle.id}</T><T v="petit">{tx('coursdistance.donne_ce_code_a_tes_camarades', { n: ice.maxGroupe - 1 })}</T></View></Carte>
     </Ecran>
   );
 }
@@ -238,7 +240,7 @@ function Commande({ icone, label, onPress, actif, danger }: { icone: string; lab
 // ------------------------------------------------------------------ planning des cours (14 nov. 2026)
 const ecouteursPlanning = new Set<() => void>();
 const evenementPlanning = () => ecouteursPlanning.forEach(f => f());
-export const dateHeure = (iso: string) => new Date(iso).toLocaleString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+export const dateHeure = (iso: string) => dateTexte(iso, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 /** « JJ/MM/AAAA » et « HH:MM » (heure du téléphone) → date ISO, ou null. */
 export function lireDateHeure(jour: string, heure: string): string | null {
   const j = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(jour.trim()), h = /^(\d{1,2})[:h](\d{2})$/.exec(heure.trim());
@@ -248,6 +250,7 @@ export function lireDateHeure(jour: string, heure: string): string | null {
 }
 
 function Planning({ entrer, droits }: { entrer: (s: { id: string; titre: string }) => void; droits: Awaited<ReturnType<typeof moiCoursDistance>> | null }) {
+  const tx = useTexte();
   const { c } = useTheme();
   const toast = useToast();
   const [liste, setListe] = useState<CoursPrevu[] | null>(null);
@@ -269,42 +272,42 @@ function Planning({ entrer, droits }: { entrer: (s: { id: string; titre: string 
   useEffect(() => { charger(); ecouteursPlanning.add(charger); const t = setInterval(charger, 60_000); return () => { ecouteursPlanning.delete(charger); clearInterval(t); }; }, [charger]);
   const creer = async () => {
     const debut = lireDateHeure(jour, heure);
-    if (!debut) { toast('Date (JJ/MM/AAAA) ou heure (HH:MM) illisible.', 'erreur'); return; }
-    try { const p = await planifierCours(titre.trim() || 'Cours à distance', debut, duree, prof ?? undefined, ouverte && prixChoisi ? Number(prixChoisi) : undefined); setForm(false); setTitre(''); charger(); partager(p); } catch (e) { toast((e as Error).message, 'erreur'); }
+    if (!debut) { toast(tx('coursdistance.date_jj_mm_aaaa_ou_heure'), 'erreur'); return; }
+    try { const p = await planifierCours(titre.trim() || tx('coursdistance.cours_a_distance'), debut, duree, prof ?? undefined, ouverte && prixChoisi ? Number(prixChoisi) : undefined); setForm(false); setTitre(''); charger(); partager(p); } catch (e) { toast((e as Error).message, 'erreur'); }
   };
-  const partager = (p: CoursPrevu) => { Share.share({ message: `Cours à distance sur Nkala : « ${p.titre} », ${dateHeure(p.debut)} (${p.dureeMin} min). Code d'inscription : ${p.code} (Apprendre › Inenga › Cours à distance).` }).catch(() => {}); };
+  const partager = (p: CoursPrevu) => { Share.share({ message: tx('coursdistance.cours_a_distance_sur_nkala_min', { titre: p.titre, debut: dateHeure(p.debut), dureeMin: p.dureeMin, code: p.code }) }).catch(() => {}); };
   return (
     <View style={{ gap: 10 }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center' }}><T v="libelle" style={{ flex: 1 }}>Mes cours prévus</T>{droits?.peutAnimer && <Pressable accessibilityRole="button" onPress={() => setForm(f => !f)} hitSlop={8}><T v="petit" fort couleur={c.accent}>{form ? 'Fermer' : '+ Planifier'}</T></Pressable>}</View>
+      <View style={{ flexDirection: 'row', alignItems: 'center' }}><T v="libelle" style={{ flex: 1 }}>{tx('coursdistance.mes_cours_prevus')}</T>{droits?.peutAnimer && <Pressable accessibilityRole="button" onPress={() => setForm(f => !f)} hitSlop={8}><T v="petit" fort couleur={c.accent}>{form ? tx('coursdistance.fermer') : tx('coursdistance.planifier')}</T></Pressable>}</View>
       {form && <Carte plat><View style={{ padding: 14, gap: 10 }}>
-        <Champ valeur={titre} onChange={setTitre} placeholder="Nom du cours" maxLength={80} />
+        <Champ valeur={titre} onChange={setTitre} placeholder={tx('coursdistance.nom_du_cours')} maxLength={80} />
         <View style={{ flexDirection: 'row', gap: 8 }}>
-          <View style={{ flex: 3 }}><Champ valeur={jour} onChange={setJour} placeholder="JJ/MM/AAAA" clavier="numbers-and-punctuation" label="Jour" /></View>
-          <View style={{ flex: 2 }}><Champ valeur={heure} onChange={setHeure} placeholder="HH:MM" clavier="numbers-and-punctuation" label="Heure" /></View>
+          <View style={{ flex: 3 }}><Champ valeur={jour} onChange={setJour} placeholder={tx('coursdistance.jj_mm_aaaa')} clavier="numbers-and-punctuation" label={tx('coursdistance.jour')} /></View>
+          <View style={{ flex: 2 }}><Champ valeur={heure} onChange={setHeure} placeholder={tx('coursdistance.hh_mm')} clavier="numbers-and-punctuation" label={tx('coursdistance.heure')} /></View>
         </View>
         <View style={{ flexDirection: 'row', gap: 6, flexWrap: 'wrap' }}>{[30, 45, 60, 90, 120].map(m => <Pressable key={m} accessibilityRole="button" accessibilityState={{ selected: duree === m }} onPress={() => setDuree(m)} style={{ paddingHorizontal: 12, paddingVertical: 6, borderRadius: 999, borderWidth: 1, borderColor: duree === m ? c.accent : c.bord, backgroundColor: duree === m ? c.accent : 'transparent' }}><T v="petit" fort couleur={duree === m ? c.surAccent : c.fort}>{m} min</T></Pressable>)}</View>
         {droits?.admin && <View style={{ gap: 6 }}>
-          <T v="petit" fort>Professeur du cours</T>
+          <T v="petit" fort>{tx('coursdistance.professeur_du_cours')}</T>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
-            <Puce label="Moi" actif={!prof} onPress={() => setProf(null)} />
+            <Puce label={tx('coursdistance.moi')} actif={!prof} onPress={() => setProf(null)} />
             {profs.map(x => <Puce key={x.uid} label={x.nom} actif={prof === x.uid} onPress={() => setProf(x.uid)} />)}
           </View>
-          {profs.length === 0 && <T v="petit">Aucun professeur nommé : Console › Cours à distance.</T>}
+          {profs.length === 0 && <T v="petit">{tx('coursdistance.aucun_professeur_nomme_console_cours_a')}</T>}
         </View>}
-        {ouverte && <Champ valeur={prixChoisi} onChange={t => setPrixChoisi(t.replace(/\D/g, ''))} clavier="number-pad" label={`Prix de la place (entre ${droits?.tarif.prix_min_fcfa ?? 0} et ${droits?.tarif.prix_max_fcfa} FCFA)`} placeholder={`${prixSeance(droits?.tarif, duree)} (tarif conseillé)`} />}
-        <T v="petit">Prix de la place : {prix ? `${prix} FCFA` : 'gratuit'} ({ouverte ? 'dans la fourchette fixée par les administrateurs' : 'tarif fixé par les administrateurs'}).</T>
-        <Bouton label="Planifier et partager le code" icone="calendrier" onPress={creer} />
+        {ouverte && <Champ valeur={prixChoisi} onChange={t => setPrixChoisi(t.replace(/\D/g, ''))} clavier="number-pad" label={tx('coursdistance.prix_de_la_place_entre_et', { prix_min_fcfa: droits?.tarif.prix_min_fcfa ?? 0, prix_max_fcfa: droits?.tarif.prix_max_fcfa })} placeholder={tx('coursdistance.tarif_conseille', { tarif: prixSeance(droits?.tarif, duree) })} />}
+        <T v="petit">{tx(ouverte ? 'coursdistance.prix_place_fourchette' : 'coursdistance.prix_place_fixe', { prix: prix ? tx('coursdistance.fcfa', { prix }) : tx('coursdistance.gratuit') })}</T>
+        <Bouton label={tx('coursdistance.planifier_et_partager_le_code')} icone="calendrier" onPress={creer} />
       </View></Carte>}
-      {liste === null ? null : liste.length === 0 ? !form && <T v="petit">{droits?.peutAnimer ? 'Aucun cours prévu. Planifie-en un et partage son code.' : 'Aucun cours prévu. Entre ci-dessous le code reçu de ton professeur.'}</T> :
+      {liste === null ? null : liste.length === 0 ? !form && <T v="petit">{droits?.peutAnimer ? tx('coursdistance.aucun_cours_prevu_planifie_en_un') : tx('coursdistance.aucun_cours_prevu_entre_ci_dessous')}</T> :
         liste.map(p => (
           <Carte key={p.code} plat><View style={{ padding: 14, gap: 6 }}>
             <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}><Ic nom="calendrier" taille={18} couleur={c.accent} /><T v="carte" style={{ flex: 1 }} numberOfLines={1}>{p.titre}</T><T v="petit">{p.inscrits}/{p.places}</T></View>
-            <T v="petit">{dateHeure(p.debut)} · {p.dureeMin} min · {p.hote ? 'tu animes' : `avec ${p.hoteNom}`} · {p.prixFcfa ? `${p.prixFcfa} FCFA la place` : 'gratuit'} · code {p.code}</T>
+            <T v="petit">{tx(p.hote ? 'coursdistance.ligne_cours_hote' : 'coursdistance.ligne_cours', { date: dateHeure(p.debut), duree: p.dureeMin, hote: p.hoteNom, prix: p.prixFcfa ? tx('coursdistance.fcfa_la_place', { prixFcfa: p.prixFcfa }) : tx('coursdistance.gratuit'), code: p.code })}</T>
             <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
-              {p.ouvert ? <Bouton label="Entrer dans la salle" icone="video" petit large={false} variante="ambre" onPress={async () => { try { const s = await entrerCoursPrevu(p.code); entrer({ id: s.id, titre: s.titre }); } catch (e) { toast((e as Error).message, 'erreur'); } }} />
-                : <T v="petit" couleur={c.discret}>La salle ouvre 15 minutes avant.</T>}
-              {p.hote && <Bouton label="Partager" icone="partage" petit large={false} variante="fantome" onPress={() => partager(p)} />}
-              <Bouton label={p.hote ? 'Annuler le cours' : 'Me désinscrire'} petit large={false} variante="fantome" onPress={async () => { await quitterCoursPrevu(p.code).catch(() => {}); charger(); }} />
+              {p.ouvert ? <Bouton label={tx('coursdistance.entrer_dans_la_salle')} icone="video" petit large={false} variante="ambre" onPress={async () => { try { const s = await entrerCoursPrevu(p.code); entrer({ id: s.id, titre: s.titre }); } catch (e) { toast((e as Error).message, 'erreur'); } }} />
+                : <T v="petit" couleur={c.discret}>{tx('coursdistance.la_salle_ouvre_15_minutes_avant')}</T>}
+              {p.hote && <Bouton label={tx('coursdistance.partager')} icone="partage" petit large={false} variante="fantome" onPress={() => partager(p)} />}
+              <Bouton label={p.hote ? tx('coursdistance.annuler_le_cours') : tx('coursdistance.me_desinscrire')} petit large={false} variante="fantome" onPress={async () => { await quitterCoursPrevu(p.code).catch(() => {}); charger(); }} />
             </View>
           </View></Carte>
         ))}
@@ -314,38 +317,39 @@ function Planning({ entrer, droits }: { entrer: (s: { id: string; titre: string 
 
 /** Paiement d'une place de cours au prix fixé par le tarif des administrateurs ; l'inscription suit la confirmation. Mobile Money sur la version web seulement (paiementLocal.ts). */
 function PaiementSeance({ cours, onFermer, onPaye }: { cours: CoursPrevu; onFermer: () => void; onPaye: () => void }) {
+  const tx = useTexte();
   const { c } = useTheme();
   const toast = useToast();
   const [modes, setModes] = useState<{ mode: string; operateurs: { id: string; nom: string }[] } | null>(null);
   const [op, setOp] = useState(''), [tel, setTel] = useState(''), [trans, setTrans] = useState('');
   const [pay, setPay] = useState<Paiement | null>(null);
   const [occupe, setOccupe] = useState(false);
-  useEffect(() => { if (!PAIEMENT_LOCAL) return; chargerModesPaiement().then(m => { setModes(m); setOp(m.operateurs[0]?.id ?? ''); }).catch(() => toast('Paiement indisponible pour le moment.', 'erreur')); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (!PAIEMENT_LOCAL) return; chargerModesPaiement().then(m => { setModes(m); setOp(m.operateurs[0]?.id ?? ''); }).catch(() => toast(tx('coursdistance.paiement_indisponible_pour_le_moment'), 'erreur')); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
-    if (!pay || ['confirme', 'echoue', 'refuse', 'expire'].includes(pay.statut)) { if (pay?.statut === 'confirme') { toast('Place payée : tu es inscrit.', 'succes'); onPaye(); } return; }
+    if (!pay || ['confirme', 'echoue', 'refuse', 'expire'].includes(pay.statut)) { if (pay?.statut === 'confirme') { toast(tx('coursdistance.place_payee_tu_es_inscrit'), 'succes'); onPaye(); } return; }
     const t = setInterval(() => lirePaiement(pay.id).then(setPay).catch(() => {}), 4000);
     return () => clearInterval(t);
   }, [pay?.id, pay?.statut]); // eslint-disable-line react-hooks/exhaustive-deps
   const payer = async () => {
-    const n = normaliserTelephone(tel); if (!n || !op) { toast('Numéro invalide.', 'erreur'); return; }
+    const n = normaliserTelephone(tel); if (!n || !op) { toast(tx('coursdistance.numero_invalide'), 'erreur'); return; }
     setOccupe(true);
     try { setPay(await creerPaiement(`seance:${cours.code}`, op, n)); } catch (e) { toast((e as Error).message, 'erreur'); } finally { setOccupe(false); }
   };
   return (
-    <Feuille visible onClose={onFermer} titre="Payer ma place">
-      <T v="carte">« {cours.titre} »{PAIEMENT_LOCAL ? ` · ${cours.prixFcfa} FCFA` : ''}</T>
-      <T v="petit">{dateHeure(cours.debut)} · {cours.dureeMin} min · avec {cours.hoteNom}.{PAIEMENT_LOCAL ? ' Prix fixé par le tarif de Nkala.' : ''}</T>
+    <Feuille visible onClose={onFermer} titre={tx('coursdistance.payer_ma_place')}>
+      <T v="carte">{PAIEMENT_LOCAL ? tx('coursdistance.titre_prix', { titre: cours.titre, prixFcfa: cours.prixFcfa }) : tx('coursdistance.titre_cours', { titre: cours.titre })}</T>
+      <T v="petit">{tx(PAIEMENT_LOCAL ? 'coursdistance.date_duree_avec_prix' : 'coursdistance.date_duree_avec', { date: dateHeure(cours.debut), duree: cours.dureeMin, hote: cours.hoteNom })}</T>
       {!PAIEMENT_LOCAL ? <T v="corps" style={{ marginTop: 10 }}>{ACHAT_MOBILE_BIENTOT}</T> : !pay ? <View style={{ gap: 10, marginTop: 10 }}>
         <View style={{ flexDirection: 'row', gap: 8 }}>{(modes?.operateurs ?? []).map(o => <Puce key={o.id} label={o.nom} actif={op === o.id} onPress={() => setOp(o.id)} />)}</View>
-        <Champ valeur={tel} onChange={setTel} placeholder="Numéro Mobile Money" clavier="phone-pad" icone="telephone" />
-        <Bouton label={`Payer ${cours.prixFcfa} FCFA`} variante="ambre" charge={occupe} desactive={!tel.trim() || !op} onPress={payer} />
+        <Champ valeur={tel} onChange={setTel} placeholder={tx('coursdistance.numero_mobile_money')} clavier="phone-pad" icone="telephone" />
+        <Bouton label={tx('coursdistance.payer_fcfa', { prixFcfa: cours.prixFcfa })} variante="ambre" charge={occupe} desactive={!tel.trim() || !op} onPress={payer} />
       </View> : <View style={{ gap: 10, marginTop: 10 }}>
         {(pay.instructions.etapes ?? []).map((e, i) => <T key={i} v="corps">{i + 1}. {e}</T>)}
-        {pay.statut === 'declare' && <T v="corps">Identifiant reçu : un administrateur vérifie le paiement.</T>}
-        {['echoue', 'refuse', 'expire'].includes(pay.statut) && <T v="carte" couleur={c.erreur}>Paiement {pay.statut === 'expire' ? 'expiré' : pay.statut === 'refuse' ? 'refusé' : 'échoué'}.</T>}
+        {pay.statut === 'declare' && <T v="corps">{tx('coursdistance.identifiant_recu_un_administrateur_verif')}</T>}
+        {['echoue', 'refuse', 'expire'].includes(pay.statut) && <T v="carte" couleur={c.erreur}>{tx('coursdistance.paiement')} {pay.statut === 'expire' ? 'expiré' : pay.statut === 'refuse' ? 'refusé' : 'échoué'}.</T>}
         {pay.statut === 'en_attente' && pay.mode !== 'api' && <>
-          <Champ valeur={trans} onChange={setTrans} placeholder={pay.mode === 'simulation' ? 'Code de simulation (0000)' : 'Identifiant de la transaction (SMS)'} auto="none" />
-          <Bouton label="Valider" desactive={!trans.trim()} onPress={async () => { try { if (pay.mode === 'simulation') await simulerPaiement(pay.id, trans.trim()); else await declarerPaiement(pay.id, trans.trim()); setPay(await lirePaiement(pay.id)); } catch (e) { toast((e as Error).message, 'erreur'); } }} />
+          <Champ valeur={trans} onChange={setTrans} placeholder={pay.mode === 'simulation' ? tx('coursdistance.code_de_simulation_0000') : tx('coursdistance.identifiant_de_la_transaction_sms')} auto="none" />
+          <Bouton label={tx('coursdistance.valider')} desactive={!trans.trim()} onPress={async () => { try { if (pay.mode === 'simulation') await simulerPaiement(pay.id, trans.trim()); else await declarerPaiement(pay.id, trans.trim()); setPay(await lirePaiement(pay.id)); } catch (e) { toast((e as Error).message, 'erreur'); } }} />
         </>}
       </View>}
     </Feuille>

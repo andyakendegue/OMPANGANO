@@ -16,17 +16,19 @@ import { catalogue } from './catalogue';
 import { useVersionDonnees } from './donnees';
 import { couleurs, stylesDyn } from './theme';
 import { MelodieDuMot } from './OnenjiImmersif';
+import { useTexte, t as tr } from './langues';
 
 const PAGE = 40; // même taille de page que le site web
 
 const LEGACY: Record<string, string> = {
-  salutations: '👋 Salutations', fleuve_peche: '🛶 Fleuve & Pêche', nature_faune: '🐆 Faune & Lacs',
-  vie_quotidienne: '🏡 Vie au Village', famille_communaute: '👨‍👩‍👧‍👦 Famille', proverbes_contes: '📜 Proverbes',
+  salutations: 'bibliotheque.theme_salutations', fleuve_peche: 'bibliotheque.theme_fleuve_peche', nature_faune: 'bibliotheque.theme_nature_faune',
+  vie_quotidienne: 'bibliotheque.theme_vie_quotidienne', famille_communaute: 'bibliotheque.theme_famille_communaute', proverbes_contes: 'bibliotheque.theme_proverbes_contes',
 };
 
 /** « Mémoire & Vocabulaire Myènè » : mêmes filtres (tribu, thème, favoris), mêmes textes et même pagination que le site web. */
 /** Ikamba (ex-Ezango) : parcourir les fiches de la partie contributeur. Le nom « Ezango » est réservé à la bibliothèque d'Onênji. */
 export function Ezango({ onContribuer }: { onContribuer?: (id: string) => void } = {}) {
+  const tx = useTexte();
   const { profil, favori } = useAuth();
   const routeur = useRouter();
   const favoris = profil?.favoriteItemIds || [];
@@ -101,10 +103,10 @@ export function Ezango({ onContribuer }: { onContribuer?: (id: string) => void }
 
   const categories = useMemo(() => {
     const somme = Object.values(compteursThemes).reduce((a, b) => a + b, 0);
-    const liste: { id: string; label: string }[] = [{ id: 'all', label: `Tous les thèmes (${somme})` }];
+    const liste: { id: string; label: string }[] = [{ id: 'all', label: tx('bibliotheque.tous_les_themes', { somme }) }];
     const vus = new Set(['all']);
     for (const th of themes) { vus.add(th.id); liste.push({ id: th.id, label: `${th.icon} ${th.shortName || th.name} (${compteursThemes[th.id] || 0})` }); }
-    for (const [k, c] of Object.entries(compteursThemes)) if (!vus.has(k) && c > 0) liste.push({ id: k, label: `${LEGACY[k] || k} (${c})` });
+    for (const [k, c] of Object.entries(compteursThemes)) if (!vus.has(k) && c > 0) liste.push({ id: k, label: `${LEGACY[k] ? tr(LEGACY[k]) : k} (${c})` });
     return liste;
   }, [themes, compteursThemes]);
 
@@ -119,19 +121,19 @@ export function Ezango({ onContribuer }: { onContribuer?: (id: string) => void }
 
   return (
     <View style={{ gap: 10 }}>
-      <Text style={s.titre}>Mémoire & Vocabulaire Myènè</Text>
-      <Text style={s.texte}>Explorez les expressions du corpus classées par Ethnie Myènè et par Thème culturel</Text>
+      <Text style={s.titre}>{tx('bibliotheque.memoire_vocabulaire_myene')}</Text>
+      <Text style={s.texte}>{tx('bibliotheque.explorez_les_expressions_du_corpus_class')}</Text>
       <View style={s.ligne}>
-        <Pressable onPress={() => { setSeulementFavoris(!seulementFavoris); setPage(1); }} style={[s.petit, seulementFavoris && s.petitActif]}><Text style={[s.petitTexte, seulementFavoris && { color: '#180d07' }]}>★ Mes Favoris ({favoris.length})</Text></Pressable>
-        <Text style={s.discret}>{charge || (enChargement && total === 0) ? 'Chargement…' : `${total} résultat(s)`}</Text>
+        <Pressable onPress={() => { setSeulementFavoris(!seulementFavoris); setPage(1); }} style={[s.petit, seulementFavoris && s.petitActif]}><Text style={[s.petitTexte, seulementFavoris && { color: '#180d07' }]}>{tx('bibliotheque.mes_favoris', { n: favoris.length })}</Text></Pressable>
+        <Text style={s.discret}>{charge || (enChargement && total === 0) ? tx('bibliotheque.chargement') : `${total} résultat(s)`}</Text>
       </View>
 
       {enChargement && total === 0 && <Chargement compact />}
-      <TextInput style={s.champ} placeholder="Chercher un mot (français ou myènè)" placeholderTextColor={couleurs.discret} value={texte} onChangeText={t => setTexte(v => normaliserSaisieMyene(v, t))} autoCorrect={false} autoCapitalize="none" />
+      <TextInput style={s.champ} placeholder={tx('bibliotheque.chercher_un_mot_francais_ou_myene')} placeholderTextColor={couleurs.discret} value={texte} onChangeText={t => setTexte(v => normaliserSaisieMyene(v, t))} autoCorrect={false} autoCapitalize="none" />
 
-      <Text style={s.etiquette}>Filtrer par Ethnie :</Text>
+      <Text style={s.etiquette}>{tx('bibliotheque.filtrer_par_ethnie')}</Text>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
-        <Pressable onPress={() => choisirTribu('all')} style={[s.puce, tribu === 'all' && s.puceActive]}><Text style={[s.puceTexte, tribu === 'all' && s.actif]}>🌍 Toutes les 6 ethnies Myènè ({enChargement && totalFiches === 0 ? '…' : totalFiches} fiches)</Text></Pressable>
+        <Pressable onPress={() => choisirTribu('all')} style={[s.puce, tribu === 'all' && s.puceActive]}><Text style={[s.puceTexte, tribu === 'all' && s.actif]}>{tx('bibliotheque.toutes_les_6_ethnies_myene', { n: enChargement && totalFiches === 0 ? '…' : totalFiches })}</Text></Pressable>
         {MYENE_TRIBES.map(t => (
           <Pressable key={t} onPress={() => choisirTribu(t)} style={[s.puce, tribu === t && s.puceActive]}>
             <Text style={[s.puceTexte, tribu === t && s.actif]}>{profil?.tribe === t ? '⭐ ' : '🌍 '}{t} ({compteTribu(t)})</Text>
@@ -141,16 +143,16 @@ export function Ezango({ onContribuer }: { onContribuer?: (id: string) => void }
 
       {info ? (
         <View style={s.carte}>
-          <Text style={s.titreP}>Ethnie {info.tribe}  ·  Variété dialectale : {info.tribe} • {total} question(s) associée(s)</Text>
+          <Text style={s.titreP}>{tx('bibliotheque.entete_ethnie', { tribu: info.tribe, count: total })}</Text>
           <Text style={s.motto}>{info.mottoOrSymbol}</Text>
-          <Text style={s.etiquette}>Spécificités Orthographiques & Tonales</Text><Text style={s.texte}>{info.orthographicAndTonalTraits}</Text>
-          <Text style={s.etiquette}>Histoire & Tradition Orale</Text><Text style={s.texte}>{info.historicalOrigins}</Text>
-          <Text style={s.etiquette}>Aire Géographique</Text><Text style={s.texte}>{info.geographicalZone}</Text>
-          {villagesTribu.length > 0 && <Text style={s.discret}>Villages enregistrés : {villagesTribu.slice(0, 20).map(v => `📍 ${v}`).join('  ')}</Text>}
-          <Pressable onPress={() => choisirTribu('all')}><Text style={s.lien}>Toutes les ethnies</Text></Pressable>
+          <Text style={s.etiquette}>{tx('bibliotheque.specificites_orthographiques_tonales')}</Text><Text style={s.texte}>{info.orthographicAndTonalTraits}</Text>
+          <Text style={s.etiquette}>{tx('bibliotheque.histoire_tradition_orale')}</Text><Text style={s.texte}>{info.historicalOrigins}</Text>
+          <Text style={s.etiquette}>{tx('bibliotheque.aire_geographique')}</Text><Text style={s.texte}>{info.geographicalZone}</Text>
+          {villagesTribu.length > 0 && <Text style={s.discret}>{tx('bibliotheque.villages_enregistres', { liste: villagesTribu.slice(0, 20).map(v => `📍 ${v}`).join('  ') })}</Text>}
+          <Pressable onPress={() => choisirTribu('all')}><Text style={s.lien}>{tx('bibliotheque.toutes_les_ethnies')}</Text></Pressable>
         </View>
       ) : (
-        <Text style={s.discret}>En langue Myènè, les différences orthographiques et tonales concernent uniquement les 6 Ethnies (Mpongwè, Adyumba, Enenga, Nkomi, Galoa, Orungu) et non les clans. Sélectionnez une ethnie pour explorer ses expressions et ses particularités linguistiques.</Text>
+        <Text style={s.discret}>{tx('bibliotheque.en_langue_myene_les_differences_orthogra')}</Text>
       )}
 
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
@@ -163,11 +165,11 @@ export function Ezango({ onContribuer }: { onContribuer?: (id: string) => void }
       {!charge && fiches.length === 0 && (
         <View style={s.carte}>
           <Text style={{ fontSize: 28, textAlign: 'center' }}>{seulementFavoris ? '⭐' : '🌍'}</Text>
-          <Text style={s.titreP}>{seulementFavoris ? 'Aucun vocabulaire favori pour ces critères' : 'Aucune expression trouvée pour ces critères'}</Text>
+          <Text style={s.titreP}>{seulementFavoris ? tx('bibliotheque.aucun_vocabulaire_favori_pour_ces_criter') : tx('bibliotheque.aucune_expression_trouvee_pour_ces_crite')}</Text>
           <Text style={s.texte}>{seulementFavoris
-            ? "Cliquez sur l'étoile « Favori » sur les cartes du vocabulaire pour sauvegarder vos expressions Myènè préférées et les retrouver ici ainsi que dans votre Profil."
-            : `Aucun mot ne correspond simultanément à votre recherche et aux filtres sélectionnés (${tribu !== 'all' ? `Ethnie ${tribu}` : 'Toutes les ethnies'}).`}</Text>
-          <Pressable style={s.petit} onPress={() => { setTexte(''); setTribu('all'); setTheme('all'); setSeulementFavoris(false); setPage(1); }}><Text style={s.petitTexte}>Afficher tout le vocabulaire</Text></Pressable>
+            ? tx('bibliotheque.cliquez_sur_l_etoile_favori_sur')
+            : (tribu !== 'all' ? tx('bibliotheque.aucun_mot_ethnie', { tribu }) : tx('bibliotheque.aucun_mot_toutes'))}</Text>
+          <Pressable style={s.petit} onPress={() => { setTexte(''); setTribu('all'); setTheme('all'); setSeulementFavoris(false); setPage(1); }}><Text style={s.petitTexte}>{tx('bibliotheque.afficher_tout_le_vocabulaire')}</Text></Pressable>
         </View>
       )}
 
@@ -183,41 +185,41 @@ export function Ezango({ onContribuer }: { onContribuer?: (id: string) => void }
             <View style={s.ligne}>
               <View style={[s.pile, { flex: 1 }]}>
                 {tribusFiche.map(t => (
-                  <Pressable key={t} onPress={() => choisirTribu(t)} accessibilityLabel={`Filtrer par l’ethnie ${t}`}>
-                    <Text style={[s.badge, (tribu === t || profil?.tribe === t) && s.badgeOr]}>🌍 Ethnie {t}</Text>
+                  <Pressable key={t} onPress={() => choisirTribu(t)} accessibilityLabel={tx('bibliotheque.filtrer_par_l_ethnie', { t })}>
+                    <Text style={[s.badge, (tribu === t || profil?.tribe === t) && s.badgeOr]}>{tx('bibliotheque.ethnie_2', { tribu: t })}</Text>
                   </Pressable>
                 ))}
               </View>
               <Text style={s.discret}>{f.difficulty}</Text>
-              <Pressable onPress={() => favori(f.id)} hitSlop={10} accessibilityLabel={aime ? 'Retirer des favoris' : 'Ajouter aux favoris'}><Text style={{ fontSize: 24, color: aime ? couleurs.ambre : couleurs.discret }}>{aime ? '★' : '☆'}</Text></Pressable>
+              <Pressable onPress={() => favori(f.id)} hitSlop={10} accessibilityLabel={aime ? tx('bibliotheque.retirer_des_favoris') : tx('bibliotheque.ajouter_aux_favoris')}><Text style={{ fontSize: 24, color: aime ? couleurs.ambre : couleurs.discret }}>{aime ? '★' : '☆'}</Text></Pressable>
             </View>
             <Text style={s.francais}>« {f.frenchText} »</Text>
-            <Text style={s.discret}>Ethnie {tribuDuDialecte(String(f.dialect))} · {f.recordingsCount || 0} voix enregistrées</Text>
+            <Text style={s.discret}>{tx('bibliotheque.ethnie_voix', { tribu: tribuDuDialecte(String(f.dialect)), count: f.recordingsCount || 0 })}</Text>
             <Text style={s.myene}>{f.myeneText}</Text>
             {!!f.phoneticApi && <Text style={s.discret}>[{f.phoneticApi}]</Text>}
             {/* TON2 : la mélodie du mot (transcription de la fiche, sinon table des tons), pour les mots courts. */}
             {String(f.myeneText || '').trim().split(/\s+/).length <= 3 && <MelodieDuMot mot={f.myeneText} transcription={f.phoneticApi ? `[${String(f.phoneticApi).replace(/^\[|\]$/g, '')}]` : null} largeur={240} />}
-            {!!variante && variante !== f.myeneText && <Text style={s.variante}>Variante Ethnie {tribu} : <Text style={{ fontWeight: '900' }}>{variante}</Text></Text>}
+            {!!variante && variante !== f.myeneText && <Text style={s.variante}>{tx('bibliotheque.variante_ethnie')} {tribu} : <Text style={{ fontWeight: '900' }}>{variante}</Text></Text>}
             {!!nuance && (
               <View style={{ gap: 2 }}>
-                {!!nuance.frenchMeaning && <Text style={s.nuance}>💡 Autre tournure / sens : <Text style={{ fontWeight: '900' }}>« {nuance.frenchMeaning} »</Text></Text>}
-                {!!nuance.secondaryMeaning && <Text style={s.nuance}>🌿 Sens secondaire : {nuance.secondaryMeaning}</Text>}
+                {!!nuance.frenchMeaning && <Text style={s.nuance}>{tx('bibliotheque.autre_tournure_sens', { sens: nuance.frenchMeaning })}</Text>}
+                {!!nuance.secondaryMeaning && <Text style={s.nuance}>{tx('bibliotheque.sens_secondaire', { sens: nuance.secondaryMeaning })}</Text>}
               </View>
             )}
             <View style={s.ligne}>
-              <Pressable onPress={() => dire(f)} accessibilityLabel="Écouter la prononciation"><Text style={s.petitTexte}>{parole === f.id ? '⏹ Écouter la prononciation' : '🔊 Écouter la prononciation'}</Text></Pressable>
-              <Pressable onPress={() => favori(f.id)} style={[s.petit, aime && s.petitFav]}><Text style={s.petitTexte}>{aime ? '★ Favori' : '☆ Favori'}</Text></Pressable>
+              <Pressable onPress={() => dire(f)} accessibilityLabel={tx('bibliotheque.ecouter_la_prononciation')}><Text style={s.petitTexte}>{parole === f.id ? tx('bibliotheque.ecouter_la_prononciation_2') : tx('bibliotheque.ecouter_la_prononciation_3')}</Text></Pressable>
+              <Pressable onPress={() => favori(f.id)} style={[s.petit, aime && s.petitFav]}><Text style={s.petitTexte}>{aime ? tx('bibliotheque.favori') : tx('bibliotheque.favori_2')}</Text></Pressable>
             </View>
-            <Pressable style={s.bouton} onPress={() => aller(f.id)}><Text style={s.boutonTexte}>🎙️ Enregistrer ma voix</Text></Pressable>
+            <Pressable style={s.bouton} onPress={() => aller(f.id)}><Text style={s.boutonTexte}>{tx('bibliotheque.enregistrer_ma_voix')}</Text></Pressable>
           </View>
         );
       })}
 
       {pages > 1 && (
         <View style={s.ligne}>
-          <Pressable disabled={pageSure <= 1} onPress={() => setPage(p => Math.max(1, p - 1))} style={[s.petit, pageSure <= 1 && { opacity: 0.4 }]}><Text style={s.petitTexte}>‹ Précédent</Text></Pressable>
-          <Text style={s.discret}>Page {pageSure} sur {pages} ({total} fiches)</Text>
-          <Pressable disabled={pageSure >= pages} onPress={() => setPage(p => Math.min(pages, p + 1))} style={[s.petit, pageSure >= pages && { opacity: 0.4 }]}><Text style={s.petitTexte}>Suivant ›</Text></Pressable>
+          <Pressable disabled={pageSure <= 1} onPress={() => setPage(p => Math.max(1, p - 1))} style={[s.petit, pageSure <= 1 && { opacity: 0.4 }]}><Text style={s.petitTexte}>{tx('bibliotheque.precedent_2')}</Text></Pressable>
+          <Text style={s.discret}>{tx('bibliotheque.page', { page: pageSure, pages, count: total })}</Text>
+          <Pressable disabled={pageSure >= pages} onPress={() => setPage(p => Math.min(pages, p + 1))} style={[s.petit, pageSure >= pages && { opacity: 0.4 }]}><Text style={s.petitTexte}>{tx('bibliotheque.suivant')}</Text></Pressable>
         </View>
       )}
     </View>
