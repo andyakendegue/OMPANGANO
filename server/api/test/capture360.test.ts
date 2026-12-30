@@ -1,9 +1,13 @@
 /** Capture 360° : toute la sphère est couverte par les cibles, et l'alignement corrige les capteurs et la focale. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { SCRIPT_SPHERE } from '../../../apps/nkala/src/logement/sphere360.ts';
 
-const S = new Function(`${SCRIPT_SPHERE}; return {ciblesSphere,projeter,poseCapteur,direction,rotation,tournerPose,entrePoses,analyser,lier,ajuster,egaliser,ecartsVue,rayonNorme,angleEntre,grilleProfondeur,grillesReperes,composer,lireGrille,consigneRetour,rayon};`)() as any;
+// Textes de la page en français (NKALA_LANGUES) : la page les reçoit dans l'objet T.
+const FR = JSON.parse(readFileSync(new URL('../../../NKALA_LANGUES/textes/fr.json', import.meta.url), 'utf8')).logement;
+const T = Object.fromEntries(['retour', 'dir_droite', 'dir_gauche', 'dir_haut', 'dir_bas', 'dir_avant', 'dir_arriere'].map(k => [k, FR[`page_${k}`]]));
+const S = new Function('T', `${SCRIPT_SPHERE}; return {ciblesSphere,projeter,poseCapteur,direction,rotation,tournerPose,entrePoses,analyser,lier,ajuster,egaliser,ecartsVue,rayonNorme,angleEntre,grilleProfondeur,grillesReperes,composer,lireGrille,consigneRetour,rayon};`)(T) as any;
 
 const RAD = Math.PI / 180;
 function poseVers(lacet: number, hauteur: number): number[] {
