@@ -10,45 +10,48 @@ import type { Ligne, ReglesManche } from '@nkala/noyau';
 import { FeuDeBois } from './FeuDeBois';
 import { Bouton, T } from './kit';
 import { useTheme } from './Prefs';
+import { useTexte, nombre } from './langues';
 
 type Schema = 'feu' | 'cercle' | 'grille' | 'croises' | 'cartes' | 'syllabes' | 'ecoute' | 'choix' | 'ordre' | 'de' | 'paires' | 'categories' | 'trou' | 'compter' | 'tambours' | 'corps' | 'formes' | 'chemin' | 'images' | 'lettre' | 'bulles' | 'paniers' | 'compter_images';
 interface Aide { schema: Schema; but: string; etapes: string[] }
+// Dans AIDES, but et etapes sont des clés de NKALA_LANGUES (traduites à l'affichage) ; les jeux du catalogue gardent le texte servi par le serveur.
 
 export const AIDES: Record<string, Aide> = {
-  catalogue: { schema: 'choix', but: 'Réponds, range ou relie selon la consigne.', etapes: ['Lis la consigne et la situation.', 'Touche ta réponse (ou range les morceaux, ou relie les paires).', 'Trois bonnes réponses rapides : la suite devient plus corsée. Deux erreurs : un indice apparaît.'] },
-  ogoni: { schema: 'feu', but: 'Trouve le mot avant que le feu s\'éteigne.', etapes: ['Lis l\'indice en français.', 'Touche une lettre : si elle est dans le mot, elle s\'affiche.', 'Une lettre ratée fait tomber une bûche. Plus de bûches : le feu s\'éteint.'] },
-  pendu: { schema: 'feu', but: 'Trouve le mot avant que le feu s\'éteigne.', etapes: ['Lis l\'indice en français.', 'Touche une lettre : si elle est dans le mot, elle s\'affiche.', 'Une lettre ratée fait tomber une bûche.'] },
-  anagramme: { schema: 'cercle', but: 'Remets les lettres du cercle dans l\'ordre.', etapes: ['Lis le sens du mot.', 'Touche les lettres une à une, dans l\'ordre du mot.', 'Tu t\'es trompé ? « Effacer » et recommence avant la fin du temps.'] },
-  mots_meles: { schema: 'grille', but: 'Retrouve les mots cachés dans la grille.', etapes: ['Cherche un mot de la liste.', 'Touche sa première lettre, puis sa dernière lettre.', 'Le mot trouvé se colore. Trouve-les tous.'] },
-  mots_croises: { schema: 'croises', but: 'Remplis la grille à partir des définitions.', etapes: ['Touche une définition : son mot s\'allume dans la grille.', 'Écris le mot avec les lettres du bas.', 'Les lettres qui se croisent t\'aident pour le mot suivant.'] },
-  mots_fleches: { schema: 'croises', but: 'La définition est dans la case, le mot suit la flèche.', etapes: ['Touche une case-flèche pour lire sa définition.', 'Écris le mot avec les lettres du bas, dans le sens de la flèche.', 'Les lettres qui se croisent t\'aident.'] },
-  memoire: { schema: 'cartes', but: 'Retrouve les paires : le mot et son sens.', etapes: ['Retourne une carte, puis une autre.', 'Si le mot et son sens vont ensemble, la paire reste ouverte.', 'Sinon elles se referment : retiens leur place.'] },
-  syllabes: { schema: 'syllabes', but: 'Assemble les syllabes pour former le mot.', etapes: ['Lis le sens du mot.', 'Touche les syllabes dans l\'ordre.', 'Attention : il y a des syllabes en trop.'] },
-  dictee: { schema: 'ecoute', but: 'Écoute, puis écris ce que tu entends.', etapes: ['Touche le haut-parleur pour écouter (autant de fois que tu veux).', 'Écris le mot ou la phrase.', 'Touche « Vérifier ». Les accents comptent.'] },
-  qcm: { schema: 'choix', but: 'Choisis la bonne traduction.', etapes: ['Lis la phrase en français.', 'Touche la phrase myènè qui veut dire la même chose.', 'Vert : c\'est juste. Rouge : la bonne réponse s\'affiche.'] },
-  quiz: { schema: 'choix', but: 'Choisis la bonne réponse.', etapes: ['Lis (ou écoute) la question.', 'Touche la réponse que tu crois juste.', 'Vert : c\'est juste. Rouge : la bonne réponse s\'affiche.'] },
-  ordre: { schema: 'ordre', but: 'Remets les mots dans l\'ordre de la phrase.', etapes: ['Lis la phrase en français.', 'Touche les mots dans l\'ordre : ils montent dans le cadre.', 'Touche un mot du cadre pour le retirer, puis « Vérifier ».'] },
-  sequence: { schema: 'ordre', but: 'Remets les éléments dans le bon ordre.', etapes: ['Lis la consigne.', 'Touche les éléments du premier au dernier.', 'Touche un élément placé pour le retirer, puis « Vérifier ».'] },
-  plateau: { schema: 'de', but: 'Avance jusqu\'à la dernière case.', etapes: ['Touche « Lancer le dé » : ton pion avance.', 'Case « ? » : réponds à la question pour gagner des crédits de jeu.', 'Case « + » : tu avances. Case « − » : tu recules.'] },
-  relier: { schema: 'paires', but: 'Relie chaque élément à celui qui va avec.', etapes: ['Touche un élément de gauche.', 'Touche celui de droite qui lui correspond.', 'Les paires justes se colorent. Relie-les toutes.'] },
-  classer: { schema: 'categories', but: 'Range chaque mot dans la bonne case.', etapes: ['Lis le mot du haut.', 'Touche la case où il va.', 'Juste : il se range. Faux : tu vois où il allait.'] },
-  trous: { schema: 'trou', but: 'Trouve le mot qui manque.', etapes: ['Lis la phrase : un mot est remplacé par un trait.', 'Touche le mot qui va dans le trou.', 'La phrase complète s\'affiche avec son sens.'] },
-  compter: { schema: 'compter', but: 'Compte, puis choisis le nombre.', etapes: ['Compte les noisettes.', 'Touche le nombre écrit en myènè.', 'Plus le niveau monte, plus il y a de noisettes.'] },
-  rythme: { schema: 'tambours', but: 'Écoute le rythme, puis rejoue-le.', etapes: ['Regarde et écoute : les tambours s\'allument l\'un après l\'autre.', 'Tape les tambours dans le même ordre.', '« Réécouter » rejoue le rythme.'] },
-  zones: { schema: 'corps', but: 'Touche la bonne partie du dessin.', etapes: ['Lis le mot en myènè.', 'Touche le rond placé sur la bonne partie.', 'Vert : c\'est juste. Rouge : le bon rond s\'allume.'] },
-  suites: { schema: 'formes', but: 'Trouve la forme qui continue la suite.', etapes: ['Regarde la suite : elle se répète.', 'Touche la forme qui vient à la place du « ? ».', 'Regarde bien la forme, la couleur et la taille.'] },
-  chemin: { schema: 'chemin', but: 'Guide le personnage jusqu\'à la maison.', etapes: ['Lis le mot : il dit où aller.', 'Touche la flèche qui correspond.', 'Juste : le personnage avance d\'une case.'] },
-  imagier: { schema: 'images', but: 'Trouve l\'image du mot.', etapes: ['Lis le mot (et écoute-le quand il a sa voix).', 'Touche la bonne image.', 'Juste : on passe seul au mot suivant.'] },
-  compte_images: { schema: 'compter_images', but: 'Compte les images, puis choisis le nombre.', etapes: ['Compte les images une à une.', 'Touche le nombre écrit en myènè.', 'Plus tu avances, plus il y a d\'images.'] },
-  lettres: { schema: 'lettre', but: 'Découvre une lettre, puis retrouve-la dans les mots.', etapes: ['Regarde la nouvelle lettre et le mot qui la montre.', 'Touche « Je joue ».', 'Touche le mot qui commence par la lettre (ou qui la contient).'] },
-  bulles: { schema: 'bulles', but: 'Attrape les bulles qui portent la lettre.', etapes: ['Regarde la lettre à attraper.', 'Des bulles montent : touche seulement celles qui ont la lettre.', 'Une bulle ratée s\'envole ; une mauvaise bulle compte comme une erreur.'] },
-  paniers: { schema: 'paniers', but: 'Range chaque image dans son panier.', etapes: ['Regarde l\'image et lis son nom.', 'Touche le panier où elle va.', 'Juste : on passe seul à l\'image suivante.'] },
+  catalogue: { schema: 'choix', but: 'azeva.aide_catalogue_but', etapes: ['azeva.aide_catalogue_e1', 'azeva.aide_catalogue_e2', 'azeva.aide_catalogue_e3'] },
+  ogoni: { schema: 'feu', but: 'azeva.aide_ogoni_but', etapes: ['azeva.aide_ogoni_e1', 'azeva.aide_ogoni_e2', 'azeva.aide_ogoni_e3'] },
+  pendu: { schema: 'feu', but: 'azeva.aide_pendu_but', etapes: ['azeva.aide_pendu_e1', 'azeva.aide_pendu_e2', 'azeva.aide_pendu_e3'] },
+  anagramme: { schema: 'cercle', but: 'azeva.aide_anagramme_but', etapes: ['azeva.aide_anagramme_e1', 'azeva.aide_anagramme_e2', 'azeva.aide_anagramme_e3'] },
+  mots_meles: { schema: 'grille', but: 'azeva.aide_mots_meles_but', etapes: ['azeva.aide_mots_meles_e1', 'azeva.aide_mots_meles_e2', 'azeva.aide_mots_meles_e3'] },
+  mots_croises: { schema: 'croises', but: 'azeva.aide_mots_croises_but', etapes: ['azeva.aide_mots_croises_e1', 'azeva.aide_mots_croises_e2', 'azeva.aide_mots_croises_e3'] },
+  mots_fleches: { schema: 'croises', but: 'azeva.aide_mots_fleches_but', etapes: ['azeva.aide_mots_fleches_e1', 'azeva.aide_mots_fleches_e2', 'azeva.aide_mots_fleches_e3'] },
+  memoire: { schema: 'cartes', but: 'azeva.aide_memoire_but', etapes: ['azeva.aide_memoire_e1', 'azeva.aide_memoire_e2', 'azeva.aide_memoire_e3'] },
+  syllabes: { schema: 'syllabes', but: 'azeva.aide_syllabes_but', etapes: ['azeva.aide_syllabes_e1', 'azeva.aide_syllabes_e2', 'azeva.aide_syllabes_e3'] },
+  dictee: { schema: 'ecoute', but: 'azeva.aide_dictee_but', etapes: ['azeva.aide_dictee_e1', 'azeva.aide_dictee_e2', 'azeva.aide_dictee_e3'] },
+  qcm: { schema: 'choix', but: 'azeva.aide_qcm_but', etapes: ['azeva.aide_qcm_e1', 'azeva.aide_qcm_e2', 'azeva.aide_qcm_e3'] },
+  quiz: { schema: 'choix', but: 'azeva.aide_quiz_but', etapes: ['azeva.aide_quiz_e1', 'azeva.aide_quiz_e2', 'azeva.aide_quiz_e3'] },
+  ordre: { schema: 'ordre', but: 'azeva.aide_ordre_but', etapes: ['azeva.aide_ordre_e1', 'azeva.aide_ordre_e2', 'azeva.aide_ordre_e3'] },
+  sequence: { schema: 'ordre', but: 'azeva.aide_sequence_but', etapes: ['azeva.aide_sequence_e1', 'azeva.aide_sequence_e2', 'azeva.aide_sequence_e3'] },
+  plateau: { schema: 'de', but: 'azeva.aide_plateau_but', etapes: ['azeva.aide_plateau_e1', 'azeva.aide_plateau_e2', 'azeva.aide_plateau_e3'] },
+  relier: { schema: 'paires', but: 'azeva.aide_relier_but', etapes: ['azeva.aide_relier_e1', 'azeva.aide_relier_e2', 'azeva.aide_relier_e3'] },
+  classer: { schema: 'categories', but: 'azeva.aide_classer_but', etapes: ['azeva.aide_classer_e1', 'azeva.aide_classer_e2', 'azeva.aide_classer_e3'] },
+  trous: { schema: 'trou', but: 'azeva.aide_trous_but', etapes: ['azeva.aide_trous_e1', 'azeva.aide_trous_e2', 'azeva.aide_trous_e3'] },
+  compter: { schema: 'compter', but: 'azeva.aide_compter_but', etapes: ['azeva.aide_compter_e1', 'azeva.aide_compter_e2', 'azeva.aide_compter_e3'] },
+  rythme: { schema: 'tambours', but: 'azeva.aide_rythme_but', etapes: ['azeva.aide_rythme_e1', 'azeva.aide_rythme_e2', 'azeva.aide_rythme_e3'] },
+  zones: { schema: 'corps', but: 'azeva.aide_zones_but', etapes: ['azeva.aide_zones_e1', 'azeva.aide_zones_e2', 'azeva.aide_zones_e3'] },
+  suites: { schema: 'formes', but: 'azeva.aide_suites_but', etapes: ['azeva.aide_suites_e1', 'azeva.aide_suites_e2', 'azeva.aide_suites_e3'] },
+  chemin: { schema: 'chemin', but: 'azeva.aide_chemin_but', etapes: ['azeva.aide_chemin_e1', 'azeva.aide_chemin_e2', 'azeva.aide_chemin_e3'] },
+  imagier: { schema: 'images', but: 'azeva.aide_imagier_but', etapes: ['azeva.aide_imagier_e1', 'azeva.aide_imagier_e2', 'azeva.aide_imagier_e3'] },
+  compte_images: { schema: 'compter_images', but: 'azeva.aide_compte_images_but', etapes: ['azeva.aide_compte_images_e1', 'azeva.aide_compte_images_e2', 'azeva.aide_compte_images_e3'] },
+  lettres: { schema: 'lettre', but: 'azeva.aide_lettres_but', etapes: ['azeva.aide_lettres_e1', 'azeva.aide_lettres_e2', 'azeva.aide_lettres_e3'] },
+  bulles: { schema: 'bulles', but: 'azeva.aide_bulles_but', etapes: ['azeva.aide_bulles_e1', 'azeva.aide_bulles_e2', 'azeva.aide_bulles_e3'] },
+  paniers: { schema: 'paniers', but: 'azeva.aide_paniers_but', etapes: ['azeva.aide_paniers_e1', 'azeva.aide_paniers_e2', 'azeva.aide_paniers_e3'] },
 };
 
 const DOIGT = '👆';
 
 /** Schéma animé : `pas` avance toutes les 900 ms ; chaque schéma s'en sert pour allumer ses éléments dans l'ordre. */
 function SchemaAnime({ schema }: { schema: Schema }) {
+  const tx = useTexte();
   const { c } = useTheme();
   const [pas, setPas] = useState(0);
   useEffect(() => { const t = setInterval(() => setPas(p => p + 1), 900); return () => clearInterval(t); }, []);
@@ -82,7 +85,7 @@ function SchemaAnime({ schema }: { schema: Schema }) {
           {h.map((l, i) => <View key={'h' + i} style={{ position: 'absolute', left: i * 31, top: 0, width: 28, height: 28, borderRadius: 6, borderWidth: 1.5, borderColor: jaune, backgroundColor: c.carte, alignItems: 'center', justifyContent: 'center' }}><T v="petit" fort>{i < k ? l.toUpperCase() : ''}</T></View>)}
           {v.slice(1).map((l, i) => <View key={'v' + i} style={{ position: 'absolute', left: 3 * 31, top: (i + 1) * 31, width: 28, height: 28, borderRadius: 6, borderWidth: 1.5, borderColor: c.bord, backgroundColor: c.carte, alignItems: 'center', justifyContent: 'center' }}><T v="petit" fort>{k >= 4 ? '' : ''}</T></View>)}
         </View>
-        <T v="petit">→ La maison</T>
+        <T v="petit">{tx('azeva.la_maison')}</T>
         {rangee(['a', 'g', 'n', 'o'].map((l, i) => colonne(l, h[k % 4] === l && k < 4, i, 28)))}
       </View>); }
     case 'cartes': { const k = pas % 4, cartes = ['Nago', '?', 'Maison', '?']; return rangee(cartes.map((t, i) => { const ouverte = (i === 0 && k >= 1) || (i === 2 && k >= 2); return <View key={i} style={{ alignItems: 'center' }}><View style={{ width: 56, height: 70, borderRadius: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: ouverte ? (k === 3 ? c.succes + '55' : c.carte) : jaune, borderWidth: 1.5, borderColor: c.bord }}><T v="petit" fort couleur={ouverte ? c.fort : '#170D08'}>{ouverte ? t : '?'}</T></View>{doigt((i === 0 && k === 1) || (i === 2 && k === 2))}</View>; }), 8); }
@@ -94,11 +97,11 @@ function SchemaAnime({ schema }: { schema: Schema }) {
     case 'ecoute': { const k = pas % 3; return (
       <View style={{ alignItems: 'center', gap: 10 }}>
         <View style={{ width: 60, height: 60, borderRadius: 30, backgroundColor: k === 0 ? jaune : c.carte, borderWidth: 2, borderColor: jaune, alignItems: 'center', justifyContent: 'center' }}><T v="sousTitre">🔊</T></View>
-        <View style={{ width: 170, height: 38, borderRadius: 10, borderWidth: 1.5, borderColor: c.bord, backgroundColor: c.carte, justifyContent: 'center', paddingHorizontal: 10 }}><T v="corps">{k === 0 ? '' : k === 1 ? 'mbo…' : 'mbolo'}</T></View>
+        <View style={{ width: 170, height: 38, borderRadius: 10, borderWidth: 1.5, borderColor: c.bord, backgroundColor: c.carte, justifyContent: 'center', paddingHorizontal: 10 }}><T v="corps">{k === 0 ? '' : k === 1 ? 'mbo…' : 'mbolo'}</T>{/* langues-ok : mot myènè tapé dans l'animation */}</View>
       </View>); }
     case 'choix': { const k = pas % 3, o = ['Akewa', 'Mbolo', 'Yaga']; return (
       <View style={{ gap: 6, width: 190 }}>
-        <T v="petit" fort style={{ textAlign: 'center' }}>Bonjour</T>
+        <T v="petit" fort style={{ textAlign: 'center' }}>{tx('azeva.bonjour')}</T>
         {o.map((x, i) => <View key={i} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}><View style={{ flex: 1, height: 34, borderRadius: 10, justifyContent: 'center', paddingHorizontal: 10, backgroundColor: k === 2 && i === 1 ? c.succes + '55' : c.carte, borderWidth: 1.5, borderColor: k >= 1 && i === 1 ? (k === 2 ? c.succes : jaune) : c.bord }}><T v="petit" fort>{x}</T></View><T v="petit" style={{ opacity: k === 1 && i === 1 ? 1 : 0 }}>👈</T></View>)}
       </View>); }
     case 'ordre': { const k = pas % 4, mots = ['mboni', 'Igomi', 'gni'], bon = [1, 2, 0]; return (
@@ -110,9 +113,9 @@ function SchemaAnime({ schema }: { schema: Schema }) {
       <View style={{ alignItems: 'center', gap: 10 }}>
         {rangee(['1', '?', '+', '4', '★'].map((x, i) => tuile(x, i === [0, 1, 1, 3][k], i, 32)))}
         <View style={{ width: 46, height: 46, borderRadius: 12, backgroundColor: c.fort, alignItems: 'center', justifyContent: 'center' }}><T v="sousTitre" couleur={c.fond}>{[' ', '1', '1', '2'][k]}</T></View>
-        <T v="petit">{['Lance le dé', 'Tu avances', 'Réponds à la question', 'Relance'][k]}</T>
+        <T v="petit">{tx(['azeva.anim_lance_le_de', 'azeva.anim_tu_avances', 'azeva.anim_reponds', 'azeva.anim_relance'][k])}</T>
       </View>); }
-    case 'paires': { const k = pas % 4, g = ['Mbwa', 'Pusi'], d = ['Le chat', 'Le chien']; return (
+    case 'paires': { const k = pas % 4, g = ['Mbwa', 'Pusi'], d = [tx('azeva.anim_le_chat'), tx('azeva.anim_le_chien')]; return (
       <View style={{ flexDirection: 'row', gap: 26 }}>
         <View style={{ gap: 8 }}>{g.map((x, i) => tuile(x, k >= 1 && i === 0, i, 76, k === 3 && i === 0))}</View>
         <View style={{ gap: 8 }}>{d.map((x, i) => <View key={i} style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>{tuile(x, k >= 2 && i === 1, i, 86, k === 3 && i === 1)}<T v="petit" style={{ opacity: k === 2 && i === 1 ? 1 : 0 }}>👈</T></View>)}</View>
@@ -120,11 +123,11 @@ function SchemaAnime({ schema }: { schema: Schema }) {
     case 'categories': { const k = pas % 3; return (
       <View style={{ alignItems: 'center', gap: 10 }}>
         {tuile('Ogô', true, 'm', 70)}
-        {rangee(['Le corps', 'La maison'].map((x, i) => <View key={i} style={{ alignItems: 'center' }}><View style={{ width: 96, height: 54, borderRadius: 12, borderWidth: 1.5, borderStyle: 'dashed', borderColor: k === 2 && i === 0 ? c.succes : c.bord, backgroundColor: k === 2 && i === 0 ? c.succes + '33' : 'transparent', alignItems: 'center', justifyContent: 'center' }}><T v="petit" fort>{x}</T>{k === 2 && i === 0 && <T v="petit">Ogô</T>}</View>{doigt(k === 1 && i === 0)}</View>), 10)}
+        {rangee(['Le corps', 'La maison'].map((x, i) => <View key={i} style={{ alignItems: 'center' }}><View style={{ width: 96, height: 54, borderRadius: 12, borderWidth: 1.5, borderStyle: 'dashed', borderColor: k === 2 && i === 0 ? c.succes : c.bord, backgroundColor: k === 2 && i === 0 ? c.succes + '33' : 'transparent', alignItems: 'center', justifyContent: 'center' }}><T v="petit" fort>{x}</T>{k === 2 && i === 0 && <T v="petit">{tx('azeva.ogo')}</T>}</View>{doigt(k === 1 && i === 0)}</View>), 10)}
       </View>); }
     case 'trou': { const k = pas % 3; return (
       <View style={{ alignItems: 'center', gap: 10 }}>
-        <View style={{ flexDirection: 'row', gap: 6, alignItems: 'center' }}><T v="corps" fort>Nago</T><View style={{ minWidth: 70, height: 34, borderRadius: 8, borderBottomWidth: 3, borderColor: jaune, alignItems: 'center', justifyContent: 'center', backgroundColor: k === 2 ? c.succes + '33' : 'transparent' }}><T v="corps" fort>{k === 2 ? 'ncaro' : ''}</T></View></View>
+        <View style={{ flexDirection: 'row', gap: 6, alignItems: 'center' }}><T v="corps" fort>{tx('azeva.nago')}</T><View style={{ minWidth: 70, height: 34, borderRadius: 8, borderBottomWidth: 3, borderColor: jaune, alignItems: 'center', justifyContent: 'center', backgroundColor: k === 2 ? c.succes + '33' : 'transparent' }}><T v="corps" fort>{k === 2 ? 'ncaro' : ''}</T></View></View>
         {rangee(['mbani', 'ncaro', 'otani'].map((x, i) => colonne(x, k === 1 && i === 1, i, 68)))}
       </View>); }
     case 'compter': { const k = pas % 4; return (
@@ -134,12 +137,12 @@ function SchemaAnime({ schema }: { schema: Schema }) {
       </View>); }
     case 'tambours': { const k = pas % 7, seq = [0, 1, 0], joue = k < 3 ? seq[k] : k >= 4 ? seq[k - 4] : -1; return (
       <View style={{ alignItems: 'center', gap: 8 }}>
-        <T v="petit" fort>{k < 3 ? 'Écoute…' : k === 3 ? 'À toi !' : 'Tu rejoues'}</T>
+        <T v="petit" fort>{k < 3 ? tx('azeva.ecoute') : k === 3 ? tx('azeva.a_toi') : tx('azeva.tu_rejoues')}</T>
         {rangee([0, 1].map(i => <View key={i} style={{ alignItems: 'center' }}><View style={{ width: 62, height: 62, borderRadius: 31, backgroundColor: joue === i ? jaune : c.carte, borderWidth: 4, borderColor: i ? '#C85A32' : '#7A3D1A' }} />{doigt(k >= 4 && joue === i)}</View>), 16)}
       </View>); }
     case 'corps': { const k = pas % 3; return (
       <View style={{ alignItems: 'center', gap: 6 }}>
-        <T v="corps" fort style={{ fontStyle: 'italic' }}>Ewonjo</T>
+        <T v="corps" fort style={{ fontStyle: 'italic' }}>{tx('azeva.ewonjo')}</T>
         <View style={{ width: 90, height: 110, alignItems: 'center' }}>
           <View style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: '#8B5A3C' }} />
           <View style={{ width: 46, height: 62, borderRadius: 14, backgroundColor: '#FDFAF7', borderWidth: 1, borderColor: c.bord, marginTop: 2 }} />
@@ -199,26 +202,28 @@ export function useAideJeu(moteur: string) {
 }
 
 export function AideJeu({ jeu, moteur, regles, visible, onFermer }: { jeu: Ligne; moteur: string; regles: ReglesManche; visible: boolean; onFermer: () => void }) {
+  const tx = useTexte();
   const { c } = useTheme();
-  const base = AIDES[moteur] ?? AIDES.quiz;
+  const cles = AIDES[moteur] ?? AIDES.quiz;
+  const base: Aide = { schema: cles.schema, but: tx(cles.but), etapes: cles.etapes.map(e => tx(e)) };
   // Jeux du catalogue : l'aide propre au jeu vient de sa fiche (principe et étapes), servie par le serveur.
   const a: Aide = moteur === 'catalogue'
     ? { schema: base.schema, but: String(jeu.description || base.but), etapes: Array.isArray(jeu.etapes) && jeu.etapes.length ? jeu.etapes.map(String) : base.etapes }
     : base;
   const reglages = [
-    `${regles.questions} ${['ogoni', 'pendu', 'anagramme', 'mots_meles', 'mots_croises', 'mots_fleches', 'syllabes'].includes(moteur) ? 'mots' : moteur === 'memoire' || moteur === 'relier' ? 'paires' : moteur === 'sequence' ? 'suites' : moteur === 'plateau' ? 'questions au moins' : 'questions'}`,
-    regles.dureeS ? `${regles.dureeS} s` : null,
-    moteur === 'ogoni' || moteur === 'pendu' ? `${regles.erreursMax} bûches` : null,
-    `XP × ${(regles.xpPct / 100).toFixed(2).replace(/\.?0+$/, '')}`,
+    tx(['ogoni', 'pendu', 'anagramme', 'mots_meles', 'mots_croises', 'mots_fleches', 'syllabes'].includes(moteur) ? 'azeva.nb_mots' : moteur === 'memoire' || moteur === 'relier' ? 'azeva.nb_paires' : moteur === 'sequence' ? 'azeva.nb_suites' : moteur === 'plateau' ? 'azeva.nb_questions_au_moins' : 'azeva.nb_questions', { count: regles.questions }),
+    regles.dureeS ? tx('azeva.duree_s', { s: regles.dureeS }) : null,
+    moteur === 'ogoni' || moteur === 'pendu' ? tx('azeva.nb_buches', { count: regles.erreursMax }) : null,
+    tx('azeva.xp_fois', { facteur: nombre(regles.xpPct / 100, { maximumFractionDigits: 2 }) }),
   ].filter(Boolean).join(' · ');
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onFermer}>
       <View style={{ flex: 1, backgroundColor: 'rgba(8,4,2,0.72)', alignItems: 'center', justifyContent: 'center', padding: 20 }}>
         <View accessibilityViewIsModal style={{ width: '100%', maxWidth: 380, borderRadius: 24, backgroundColor: c.fond, borderWidth: 2, borderColor: c.modules.azeva, padding: 20, gap: 14 }}>
-          <T v="libelle" couleur={c.discret}>Comment jouer</T>
+          <T v="libelle" couleur={c.discret}>{tx('azeva.comment_jouer')}</T>
           <T v="sousTitre">{String(jeu.titre)}</T>
           <T v="corps">{String(jeu.consigne || a.but)}</T>
-          <View style={{ minHeight: 150, borderRadius: 18, backgroundColor: c.squelette, alignItems: 'center', justifyContent: 'center', padding: 14 }} accessibilityLabel="Démonstration animée du geste à faire" accessible>
+          <View style={{ minHeight: 150, borderRadius: 18, backgroundColor: c.squelette, alignItems: 'center', justifyContent: 'center', padding: 14 }} accessibilityLabel={tx('azeva.demonstration_animee_du_geste_a_faire')} accessible>
             {visible && <SchemaAnime schema={a.schema} />}
           </View>
           <View style={{ gap: 8 }}>
@@ -229,8 +234,8 @@ export function AideJeu({ jeu, moteur, regles, visible, onFermer }: { jeu: Ligne
               </View>
             ))}
           </View>
-          <T v="petit" couleur={c.discret}>Niveau {regles.titre} : {reglages}. Une erreur coûte un cœur.</T>
-          <Bouton label="J'ai compris, je joue" variante="ambre" icone="lecture" onPress={onFermer} />
+          <T v="petit" couleur={c.discret}>{tx('azeva.niveau_reglages', { titre: regles.titre, reglages })}</T>
+          <Bouton label={tx('azeva.j_ai_compris_je_joue')} variante="ambre" icone="lecture" onPress={onFermer} />
         </View>
       </View>
     </Modal>

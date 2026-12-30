@@ -58,6 +58,9 @@ test('variables et clés : une traduction doit garder les mêmes variables ; plu
   assert.deepEqual(Object.keys(aPlat({ x: { y: 'a', z: { w: 'b' } } })), ['x.y', 'x.z.w']);
   // Une clé simple (« Salles de bain ») à côté de ses pluriels n'est pas comparée aux formes de pluriel.
   assert.deepEqual(ecartsTextes({ sdb: 'Salles de bain', sdb_one: '{{count}} salle', sdb_other: '{{count}} salles' }, { sdb: 'Bathrooms', sdb_one: '{{count}} bathroom', sdb_other: '{{count}} bathrooms' }), { manquantes: [], variables: [] });
+  // Une forme de pluriel peut se passer de {{count}} (« le premier niveau ») ; les autres variables restent vérifiées.
+  assert.deepEqual(ecartsTextes({ n_one: 'le premier niveau de {{jeu}}', n_other: 'les {{count}} niveaux de {{jeu}}' }, { n_one: 'the first level of {{jeu}}', n_other: 'the first {{count}} levels of {{jeu}}' }), { manquantes: [], variables: [] });
+  assert.deepEqual(ecartsTextes({ n_one: 'le premier niveau de {{jeu}}', n_other: 'les {{count}} niveaux de {{jeu}}' }, { n_other: 'the first {{count}} levels' }).variables, ['n_other']);
 });
 
 test('fichiers livrés : chaque langue publiée a tous les textes du français, avec les mêmes variables', () => {

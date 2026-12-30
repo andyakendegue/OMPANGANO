@@ -134,8 +134,10 @@ export function ecartsTextes(reference: Textes, langue: Textes): { manquantes: s
     // Une clé simple ne se compare qu'à elle-même ; une clé de pluriel, à toutes les formes de pluriel de la langue.
     const formes = Object.entries(l).filter(([kk]) => kk === k || k !== b && base(kk) === b && b !== kk);
     if (!cles.has(b) || !formes.some(([, t]) => String(t).trim())) { manquantes.push(k); continue; }
-    const attendu = variablesDe(v).join(',');
-    for (const [kk, t] of formes) if (String(t).trim() && variablesDe(String(t)).join(',') !== attendu) variables.push(kk);
+    // Dans un pluriel, {{count}} peut manquer à une forme (« le premier niveau ») : on le laisse de côté.
+    const vars = (t: string) => variablesDe(t).filter(x => k === b || x !== 'count').join(',');
+    const attendu = vars(v);
+    for (const [kk, t] of formes) if (String(t).trim() && vars(String(t)) !== attendu) variables.push(kk);
   }
   return { manquantes, variables: [...new Set(variables)] };
 }

@@ -4,6 +4,7 @@ import { Pressable, View } from 'react-native';
 import type { Ligne, Manche } from '@nkala/noyau';
 import { Bouton, Carte, Ecran, Entete, EtatVide, Ic, T, Barre } from './kit';
 import { useTheme } from './Prefs';
+import { useTexte } from './langues';
 
 export interface ResultatPartie { bonnes: number; erreurs: number; secondesRestantes: number; serie: number }
 export interface PropsJeu {
@@ -40,15 +41,16 @@ export function useCompteArebours(secondes: number, actif: boolean, onFin: () =>
 }
 
 export function Cadre({ titre, niveau, avancement, onQuitter, reste, children }: { titre: string; niveau?: string; avancement: number; onQuitter: () => void; reste?: number; children: React.ReactNode }) {
+  const tx = useTexte();
   const { c } = useTheme();
   const aide = useContext(AideCtx);
   return (
     <Ecran tirer={false} bas={30}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-        <Pressable accessibilityRole="button" accessibilityLabel="Quitter la partie" hitSlop={10} onPress={onQuitter}><Ic nom="fermer" taille={26} /></Pressable>
+        <Pressable accessibilityRole="button" accessibilityLabel={tx('azeva.quitter_la_partie')} hitSlop={10} onPress={onQuitter}><Ic nom="fermer" taille={26} /></Pressable>
         <View style={{ flex: 1 }}><Barre valeur={avancement} couleur={c.modules.azeva} /></View>
-        {reste !== undefined && reste > 0 && <T v="carte" couleur={reste <= 10 ? c.erreur : c.fort} accessibilityLabel={`${reste} secondes`}>{reste} s</T>}
-        <Pressable accessibilityRole="button" accessibilityLabel="Comment jouer" hitSlop={10} onPress={aide.ouvrir} style={{ width: 32, height: 32, borderRadius: 16, borderWidth: 2, borderColor: c.modules.azeva, alignItems: 'center', justifyContent: 'center' }}><T v="carte" couleur={c.fort}>?</T></Pressable>
+        {reste !== undefined && reste > 0 && <T v="carte" couleur={reste <= 10 ? c.erreur : c.fort} accessibilityLabel={tx('azeva.secondes', { count: reste })}>{tx('azeva.duree_s', { s: reste })}</T>}
+        <Pressable accessibilityRole="button" accessibilityLabel={tx('azeva.comment_jouer')} hitSlop={10} onPress={aide.ouvrir} style={{ width: 32, height: 32, borderRadius: 16, borderWidth: 2, borderColor: c.modules.azeva, alignItems: 'center', justifyContent: 'center' }}><T v="carte" couleur={c.fort}>?</T></Pressable>
       </View>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}><T v="libelle">{titre}</T>{!!niveau && <T v="petit" couleur={c.discret}>{niveau}</T>}</View>
       {children}
@@ -57,13 +59,15 @@ export function Cadre({ titre, niveau, avancement, onQuitter, reste, children }:
 }
 
 export const Retour = ({ ok, texte, onSuite, libelle = 'Suivant' }: { ok: boolean; texte: string; onSuite: () => void; libelle?: string }) => {
+  const tx = useTexte();
   const { c } = useTheme();
-  return (<Carte style={{ padding: 16, gap: 10, borderColor: ok ? c.succes : c.erreur }}><T v="sousTitre" couleur={ok ? c.succes : c.erreur} accessibilityRole="alert">{ok ? 'Akewa ! Bien joué.' : 'Pas cette fois.'}</T>{!!texte && <T v="corps">{texte}</T>}<Bouton label={libelle} variante="ambre" onPress={onSuite} /></Carte>);
+  return (<Carte style={{ padding: 16, gap: 10, borderColor: ok ? c.succes : c.erreur }}><T v="sousTitre" couleur={ok ? c.succes : c.erreur} accessibilityRole="alert">{ok ? tx('azeva.akewa_bien_joue') : tx('azeva.pas_cette_fois')}</T>{!!texte && <T v="corps">{texte}</T>}<Bouton label={libelle} variante="ambre" onPress={onSuite} /></Carte>);
 };
 
 /** Écran affiché quand la manche servie ne contient pas de quoi jouer (contenu non importé ou non publié sur le serveur). */
 export function SansContenu({ titre, onQuitter, texte }: { titre: string; onQuitter: () => void; texte?: string }) {
-  return <Ecran tirer={false}><Entete titre={titre} retour={onQuitter} /><EtatVide mascotte titre="Ce jeu attend son contenu" texte={texte ?? 'Le serveur n\'a pas encore de contenu publié pour ce jeu à ce niveau. Reviens bientôt.'} /></Ecran>;
+  const tx = useTexte();
+  return <Ecran tirer={false}><Entete titre={titre} retour={onQuitter} /><EtatVide mascotte titre={tx('azeva.ce_jeu_attend_son_contenu')} texte={texte ?? tx('azeva.le_serveur_n_a_pas_encore')} /></Ecran>;
 }
 
 /** Bouton de réponse à choix, avec les couleurs de correction. */

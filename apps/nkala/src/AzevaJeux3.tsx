@@ -14,6 +14,7 @@ import { Bouton, Carte, T } from './kit';
 import { Son } from './OnenjiLecon';
 import { useTheme } from './Prefs';
 import { jouerSon } from './sons';
+import { useTexte, t as tr } from './langues';
 
 const titre = (p: PropsJeu) => String(p.jeu.titre);
 const son = (ok: boolean) => { try { jouerSon(ok ? 'succes' : 'erreur'); } catch { /* son facultatif */ } };
@@ -64,11 +65,13 @@ function useBoucle<Q>(p: PropsJeu, liste: Q[]) {
   return { n, q: liste[n] as Q | undefined, retour, noter, suite, dernier: n + 1 >= liste.length, avancement: liste.length ? n / liste.length : 0 };
 }
 
-const Bravo = ({ texte }: { texte: string }) => { const { c } = useTheme(); return <T v="sousTitre" couleur={c.succes} style={{ textAlign: 'center' }} accessibilityRole="alert">Akewa ! {texte}</T>; };
+const Bravo = ({ texte }: { texte: string }) => {
+  const tx = useTexte(); const { c } = useTheme(); return <T v="sousTitre" couleur={c.succes} style={{ textAlign: 'center' }} accessibilityRole="alert">{tx('azeva.akewa')} {texte}</T>; };
 const nbOptionsPetits = (niveau: number, max: number) => Math.min(max, niveau <= 40 ? 2 : niveau <= 200 ? 3 : 4);
 
 // ------------------------------------------------------------------ imagier : le mot → l'image (puis l'image → le mot)
 function ImagierJeu(p: PropsJeu) {
+  const tx = useTexte();
   const { c } = useTheme();
   const R = p.manche.regles;
   const liste = useMemo(() => questionsImagier(p.manche.mots, R.questions, nbOptionsPetits(R.niveau, R.options), R.niveau), []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -76,7 +79,7 @@ function ImagierJeu(p: PropsJeu) {
   const [choisi, setChoisi] = useState<number | null>(null);
   useEffect(() => { setChoisi(null); }, [k.n]);
   const q = k.q;
-  if (!q) return <SansContenu titre={titre(p)} onQuitter={p.onQuitter} texte="Il faut au moins deux mots illustrés publiés sur le serveur." />;
+  if (!q) return <SansContenu titre={titre(p)} onQuitter={p.onQuitter} texte={tx('azeva.il_faut_au_moins_deux_mots')} />;
   const toucher = (i: number) => { if (k.retour) return; setChoisi(i); k.noter(i === q.bonne, `${q.cible.myene} : ${q.cible.francais}`); };
   const etat = (i: number) => (k.retour ? (i === q.bonne ? 'ok' : choisi === i ? 'ko' : 'neutre') : 'neutre');
   return (
@@ -86,11 +89,11 @@ function ImagierJeu(p: PropsJeu) {
           <View style={{ alignItems: 'center', gap: 10 }}>
             {!!q.cible.audio && <Son audio={q.cible.audio} auto grand />}
             <T v="titre" style={{ fontStyle: 'italic', textAlign: 'center' }}>{q.cible.myene}</T>
-            <T v="petit">Touche la bonne image</T>
+            <T v="petit">{tx('azeva.touche_la_bonne_image')}</T>
           </View>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12, justifyContent: 'center' }}>
             {q.options.map((m, i) => { const e = etat(i); return (
-              <Pressable key={m.id} accessibilityRole="button" accessibilityLabel={`Image ${i + 1}`} disabled={!!k.retour} onPress={() => toucher(i)}
+              <Pressable key={m.id} accessibilityRole="button" accessibilityLabel={tx('azeva.image', { numero: i + 1 })} disabled={!!k.retour} onPress={() => toucher(i)}
                 style={{ width: q.options.length <= 2 ? '46%' : '30%', aspectRatio: 1, borderRadius: 22, alignItems: 'center', justifyContent: 'center', borderWidth: 3, backgroundColor: e === 'ok' ? c.succes + '33' : e === 'ko' ? c.erreur + '22' : c.carte, borderColor: e === 'ok' ? c.succes : e === 'ko' ? c.erreur : c.bord }}>
                 <Vignette image={m.image} taille={q.options.length <= 2 ? 110 : 80} />
               </Pressable>); })}
@@ -98,19 +101,20 @@ function ImagierJeu(p: PropsJeu) {
         </>
       ) : (
         <>
-          <View style={{ alignItems: 'center', gap: 6 }}><Vignette image={q.cible.image} taille={150} /><T v="petit">Quel est son nom ?</T></View>
+          <View style={{ alignItems: 'center', gap: 6 }}><Vignette image={q.cible.image} taille={150} /><T v="petit">{tx('azeva.quel_est_son_nom')}</T></View>
           <View style={{ gap: 10 }}>
             {q.options.map((m, i) => <Choix key={m.id} etat={etat(i)} desactive={!!k.retour} onPress={() => toucher(i)} label={m.myene}><T v="sousTitre" style={{ fontStyle: 'italic', textAlign: 'center' }}>{m.myene}</T></Choix>)}
           </View>
         </>
       )}
-      {k.retour && (k.retour.ok ? <Bravo texte={k.retour.texte} /> : <Retour ok={false} texte={k.retour.texte} onSuite={k.suite} libelle={k.dernier ? 'Terminer' : 'Suivant'} />)}
+      {k.retour && (k.retour.ok ? <Bravo texte={k.retour.texte} /> : <Retour ok={false} texte={k.retour.texte} onSuite={k.suite} libelle={k.dernier ? tx('azeva.terminer') : tx('azeva.suivant')} />)}
     </Cadre>
   );
 }
 
 // ------------------------------------------------------------------ compter avec des images
 function CompterImagesJeu(p: PropsJeu) {
+  const tx = useTexte();
   const { c } = useTheme();
   const R = p.manche.regles;
   const liste = useMemo(() => questionsCompter(p.manche.items, R.questions, nbOptionsPetits(R.niveau, R.options) + 1, R.niveau), []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -125,8 +129,8 @@ function CompterImagesJeu(p: PropsJeu) {
   const toucher = (i: number) => { if (k.retour) return; setChoisi(i); k.noter(i === q.bonne, `${q.item.indice ?? q.nombre} : ${q.item.reponse}`); };
   return (
     <Cadre titre={titre(p)} niveau={R.titre} avancement={k.avancement} onQuitter={p.onQuitter}>
-      <T v="petit" style={{ textAlign: 'center' }}>Compte, puis touche le nombre</T>
-      <Carte plat style={{ padding: 12, flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 6, minHeight: 180, alignItems: 'center' }} label="Des images à compter">
+      <T v="petit" style={{ textAlign: 'center' }}>{tx('azeva.compte_puis_touche_le_nombre')}</T>
+      <Carte plat style={{ padding: 12, flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 6, minHeight: 180, alignItems: 'center' }} label={tx('azeva.des_images_a_compter')}>
         {Array.from({ length: dizaines }, (_, d) => (
           <View key={`d${d}`} style={{ width: taille * 5 + 14, flexDirection: 'row', flexWrap: 'wrap', padding: 3, borderRadius: 10, borderWidth: 2, borderColor: c.modules.azeva + '99' }}>
             {Array.from({ length: 10 }, (_, i) => <Vignette key={i} image={q.item.enonce} taille={taille} />)}
@@ -137,19 +141,20 @@ function CompterImagesJeu(p: PropsJeu) {
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, justifyContent: 'center' }}>
         {q.options.map((o, i) => <View key={o} style={{ minWidth: '44%' }}><Choix label={o} etat={k.retour ? (i === q.bonne ? 'ok' : choisi === i ? 'ko' : 'neutre') : 'neutre'} desactive={!!k.retour} onPress={() => toucher(i)}><T v="sousTitre" style={{ fontStyle: 'italic', textAlign: 'center' }}>{o}</T></Choix></View>)}
       </View>
-      {k.retour && (k.retour.ok ? <Bravo texte={k.retour.texte} /> : <Retour ok={false} texte={k.retour.texte} onSuite={k.suite} libelle={k.dernier ? 'Terminer' : 'Suivant'} />)}
+      {k.retour && (k.retour.ok ? <Bravo texte={k.retour.texte} /> : <Retour ok={false} texte={k.retour.texte} onSuite={k.suite} libelle={k.dernier ? tx('azeva.terminer') : tx('azeva.suivant')} />)}
     </Cadre>
   );
 }
 
 // ------------------------------------------------------------------ lettres : découvrir la lettre, puis la retrouver
 function DecouverteLettre({ q, onJouer }: { q: QuestionLettre; onJouer: () => void }) {
+  const tx = useTexte();
   const { c } = useTheme();
   return (
     <Carte style={{ padding: 18, gap: 12, alignItems: 'center' }}>
-      <T v="libelle">Nouvelle lettre</T>
+      <T v="libelle">{tx('azeva.nouvelle_lettre')}</T>
       <View style={{ width: 130, height: 130, borderRadius: 30, backgroundColor: c.modules.azeva, alignItems: 'center', justifyContent: 'center' }}>
-        <T style={{ fontSize: 64, lineHeight: 76 }} couleur="#170D08" fort accessibilityLabel={`La lettre ${q.lettre}`}>{q.lettre}</T>
+        <T style={{ fontSize: 64, lineHeight: 76 }} couleur="#170D08" fort accessibilityLabel={tx('azeva.la_lettre', { lettre: q.lettre })}>{q.lettre}</T>
       </View>
       {q.exemples.map(m => (
         <View key={m.id} style={{ alignItems: 'center', gap: 4 }}>
@@ -159,12 +164,13 @@ function DecouverteLettre({ q, onJouer }: { q: QuestionLettre; onJouer: () => vo
           {!!m.audio && <Son audio={m.audio} auto />}
         </View>
       ))}
-      <Bouton label="Je joue" variante="ambre" icone="lecture" onPress={onJouer} />
+      <Bouton label={tx('azeva.je_joue')} variante="ambre" icone="lecture" onPress={onJouer} />
     </Carte>
   );
 }
 
 function LettresJeu(p: PropsJeu) {
+  const tx = useTexte();
   const { c } = useTheme();
   const R = p.manche.regles;
   const liste = useMemo(() => questionsLettres(p.manche.mots, R.questions, nbOptionsPetits(R.niveau, R.options) + 1, R.niveau), []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -181,7 +187,7 @@ function LettresJeu(p: PropsJeu) {
   const bonMot = q.genre === 'manque' ? q.mot! : q.motsOptions[q.bonne];
   const toucher = (i: number) => { if (k.retour) return; setChoisi(i); k.noter(i === q.bonne, `${bonMot.myene} : ${bonMot.francais}`); };
   const etat = (i: number) => (k.retour ? (i === q.bonne ? 'ok' : choisi === i ? 'ko' : 'neutre') : 'neutre');
-  const consigne = q.genre === 'commence' ? 'Quel mot commence par' : q.genre === 'contient' ? 'Dans quel mot vois-tu' : 'Quelle lettre manque ?';
+  const consigne = q.genre === 'commence' ? tr('azeva.quel_mot_commence_par') : q.genre === 'contient' ? tr('azeva.dans_quel_mot_vois_tu') : tr('azeva.quelle_lettre_manque');
   return (
     <Cadre titre={titre(p)} niveau={R.titre} avancement={k.avancement} onQuitter={p.onQuitter}>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 12 }}>
@@ -209,7 +215,7 @@ function LettresJeu(p: PropsJeu) {
             </Pressable>); })}
         </View>
       )}
-      {k.retour && (k.retour.ok ? <Bravo texte={k.retour.texte} /> : <Retour ok={false} texte={k.retour.texte} onSuite={k.suite} libelle={k.dernier ? 'Terminer' : 'Suivant'} />)}
+      {k.retour && (k.retour.ok ? <Bravo texte={k.retour.texte} /> : <Retour ok={false} texte={k.retour.texte} onSuite={k.suite} libelle={k.dernier ? tx('azeva.terminer') : tx('azeva.suivant')} />)}
     </Cadre>
   );
 }
@@ -219,6 +225,7 @@ const HAUTEUR_BULLES = 380;
 const COULEURS_BULLES = ['#F59E0B', '#2F7FD1', '#1F9D76', '#D9482B', '#8B5CF6'];
 
 function BulleMontante({ b, onToucher, eclatee }: { b: VagueBulles['bulles'][number]; onToucher: () => void; eclatee: boolean }) {
+  const tx = useTexte();
   const y = useRef(new Animated.Value(0)).current;
   useEffect(() => {
     const a = Animated.timing(y, { toValue: 1, duration: b.dureeMs, delay: b.delaiMs, easing: Easing.linear, useNativeDriver: true });
@@ -228,7 +235,7 @@ function BulleMontante({ b, onToucher, eclatee }: { b: VagueBulles['bulles'][num
   const translateY = y.interpolate({ inputRange: [0, 1], outputRange: [HAUTEUR_BULLES, -90] });
   return (
     <Animated.View style={{ position: 'absolute', left: `${4 + b.colonne * 24}%`, top: 0, transform: [{ translateY }] }}>
-      <Pressable accessibilityRole="button" accessibilityLabel={`Bulle ${b.lettre}`} onPress={onToucher} hitSlop={6}
+      <Pressable accessibilityRole="button" accessibilityLabel={tx('azeva.bulle', { lettre: b.lettre })} onPress={onToucher} hitSlop={6}
         style={{ width: 72, height: 72, borderRadius: 36, alignItems: 'center', justifyContent: 'center', backgroundColor: COULEURS_BULLES[b.id % COULEURS_BULLES.length] + 'DD', borderWidth: 3, borderColor: '#FFFFFFAA' }}>
         <T style={{ fontSize: 28, lineHeight: 34 }} couleur="#FFFFFF" fort>{b.lettre}</T>
       </Pressable>
@@ -237,6 +244,7 @@ function BulleMontante({ b, onToucher, eclatee }: { b: VagueBulles['bulles'][num
 }
 
 function BullesJeu(p: PropsJeu) {
+  const tx = useTexte();
   const { c } = useTheme();
   const R = p.manche.regles;
   const vagues = useMemo(() => Array.from({ length: Math.max(1, R.questions) }, () => vagueBulles(p.manche.mots, R.niveau)).filter((v): v is VagueBulles => !!v), []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -270,14 +278,14 @@ function BullesJeu(p: PropsJeu) {
   return (
     <Cadre titre={titre(p)} niveau={R.titre} avancement={n / vagues.length} onQuitter={p.onQuitter}>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 12 }}>
-        <T v="sousTitre">Attrape les bulles</T>
+        <T v="sousTitre">{tx('azeva.attrape_les_bulles')}</T>
         <View style={{ minWidth: 58, height: 58, paddingHorizontal: 8, borderRadius: 29, backgroundColor: c.modules.azeva, alignItems: 'center', justifyContent: 'center' }}><T style={{ fontSize: 30, lineHeight: 38 }} couleur="#170D08" fort>{v.cible}</T></View>
       </View>
       {!enCours && !bilan && (
         <Carte style={{ padding: 16, gap: 10, alignItems: 'center' }}>
           {v.exemple && <><Vignette image={v.exemple.image} taille={84} /><MotEnLettres mot={v.exemple.myene} allumer={v.cible} taille={28} /><T v="petit">{v.exemple.francais}</T>{!!v.exemple.audio && <Son audio={v.exemple.audio} auto />}</>}
-          <T v="corps" style={{ textAlign: 'center' }}>Touche seulement les bulles qui portent « {v.cible} ».</T>
-          <Bouton label="C'est parti" variante="ambre" icone="lecture" onPress={() => setEnCours(true)} />
+          <T v="corps" style={{ textAlign: 'center' }}>{tx('azeva.touche_seulement_les_bulles_qui_portent', { cible: v.cible })}</T>
+          <Bouton label={tx('azeva.c_est_parti')} variante="ambre" icone="lecture" onPress={() => setEnCours(true)} />
         </Carte>
       )}
       {enCours && (
@@ -288,8 +296,8 @@ function BullesJeu(p: PropsJeu) {
       )}
       {bilan && (
         <Carte style={{ padding: 16, gap: 10, alignItems: 'center', borderColor: bilan.attrapees === bilan.total ? c.succes : c.bord }}>
-          <T v="sousTitre" couleur={bilan.attrapees === bilan.total ? c.succes : c.fort}>{bilan.attrapees === bilan.total ? 'Akewa ! Toutes attrapées.' : `${bilan.attrapees} bulle${bilan.attrapees > 1 ? 's' : ''} sur ${bilan.total}`}</T>
-          <Bouton label={n + 1 >= vagues.length ? 'Terminer' : 'Encore'} variante="ambre" onPress={suite} />
+          <T v="sousTitre" couleur={bilan.attrapees === bilan.total ? c.succes : c.fort}>{bilan.attrapees === bilan.total ? tx('azeva.akewa_toutes_attrapees') : tx('azeva.bulles_sur', { count: bilan.attrapees, total: bilan.total })}</T>
+          <Bouton label={n + 1 >= vagues.length ? tx('azeva.terminer') : tx('azeva.encore')} variante="ambre" onPress={suite} />
         </Carte>
       )}
     </Cadre>
@@ -298,6 +306,7 @@ function BullesJeu(p: PropsJeu) {
 
 // ------------------------------------------------------------------ paniers : ranger chaque image dans son panier
 function PaniersJeu(p: PropsJeu) {
+  const tx = useTexte();
   const { c } = useTheme();
   const R = p.manche.regles;
   const definis = (Array.isArray(p.jeu.paniers) ? p.jeu.paniers : []) as Panier[];
@@ -306,11 +315,11 @@ function PaniersJeu(p: PropsJeu) {
   const [choisi, setChoisi] = useState<string | null>(null);
   useEffect(() => { setChoisi(null); }, [k.n]);
   const e = k.q;
-  if (!m || !e) return <SansContenu titre={titre(p)} onQuitter={p.onQuitter} texte="Il faut des mots illustrés dans au moins deux catégories du jeu." />;
+  if (!m || !e) return <SansContenu titre={titre(p)} onQuitter={p.onQuitter} texte={tx('azeva.il_faut_des_mots_illustres_dans')} />;
   const ranger = (cat: string) => { if (k.retour) return; setChoisi(cat); const bon = m.paniers.find(x => x.categorie === e.categorie); k.noter(cat === e.categorie, `${e.myene} : ${e.francais}${cat === e.categorie || !bon ? '' : ` (${bon.titre.toLowerCase()})`}`); };
   return (
     <Cadre titre={titre(p)} niveau={R.titre} avancement={k.avancement} onQuitter={p.onQuitter}>
-      <T v="petit" style={{ textAlign: 'center' }}>Dans quel panier va-t-il ?</T>
+      <T v="petit" style={{ textAlign: 'center' }}>{tx('azeva.dans_quel_panier_va_t_il')}</T>
       <Carte style={{ padding: 16, alignItems: 'center', gap: 6 }}>
         <Vignette image={e.image} taille={130} />
         <T v="sousTitre" style={{ fontStyle: 'italic' }}>{e.myene}</T>
@@ -318,13 +327,13 @@ function PaniersJeu(p: PropsJeu) {
       </Carte>
       <View style={{ flexDirection: 'row', gap: 10 }}>
         {m.paniers.map(pa => { const ok = k.retour && pa.categorie === e.categorie, ko = k.retour && choisi === pa.categorie && !ok; return (
-          <Pressable key={pa.categorie} accessibilityRole="button" accessibilityLabel={`Panier ${pa.titre}`} disabled={!!k.retour} onPress={() => ranger(pa.categorie)}
+          <Pressable key={pa.categorie} accessibilityRole="button" accessibilityLabel={tx('azeva.panier', { titre: pa.titre })} disabled={!!k.retour} onPress={() => ranger(pa.categorie)}
             style={{ flex: 1, minHeight: 130, borderRadius: 22, padding: 10, gap: 6, alignItems: 'center', justifyContent: 'center', borderWidth: 3, backgroundColor: ok ? c.succes + '33' : ko ? c.erreur + '22' : c.carte, borderColor: ok ? c.succes : ko ? c.erreur : c.modules.azeva }}>
             <T style={{ fontSize: 44, lineHeight: 52 }}>{pa.image || '🧺'}</T>
             <T v="carte" style={{ textAlign: 'center' }}>{pa.titre}</T>
           </Pressable>); })}
       </View>
-      {k.retour && (k.retour.ok ? <Bravo texte={k.retour.texte} /> : <Retour ok={false} texte={k.retour.texte} onSuite={k.suite} libelle={k.dernier ? 'Terminer' : 'Suivant'} />)}
+      {k.retour && (k.retour.ok ? <Bravo texte={k.retour.texte} /> : <Retour ok={false} texte={k.retour.texte} onSuite={k.suite} libelle={k.dernier ? tx('azeva.terminer') : tx('azeva.suivant')} />)}
     </Cadre>
   );
 }

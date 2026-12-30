@@ -13,6 +13,7 @@ import { cinematiquePour, etatCinematiques, lireRepliques, nbVideosCinematique, 
 import { Bouton, Carte, Ic, T } from './kit';
 import { useTheme } from './Prefs';
 import { useContenus } from './useContenu';
+import { useTexte } from './langues';
 
 const CLE_VUES = 'nkala_cinematiques_vues';
 let vuesMemoire: Set<string> | null = null;
@@ -73,6 +74,7 @@ const SECONDES_AVANT_PASSER = 5;
 const SECOURS_PASSER_MS = 20_000;
 
 function LecteurCinematique({ c, onFin }: { c: Cinematique; onFin: () => void }) {
+  const tx = useTexte();
   // Les répliques sont calées sur la première vidéo.
   const repliques = useMemo(() => lireRepliques(c.repliques), [c]);
   const total = Math.max(1, nbVideosCinematique(c));
@@ -111,11 +113,11 @@ function LecteurCinematique({ c, onFin }: { c: Cinematique; onFin: () => void })
       <View style={{ flex: 1, backgroundColor: '#0B0604', justifyContent: 'center' }}>
         <VideoView player={player} style={{ width: '100%', aspectRatio: 16 / 9 }} contentFit="contain" nativeControls={false} allowsPictureInPicture={false} />
         <View style={{ position: 'absolute', bottom: 110, left: 0, right: 0 }}><SousTitre r={rangVideo === 0 ? repliqueA(repliques, t) : null} /></View>
-        {passerVisible && <Pressable accessibilityRole="button" accessibilityLabel="Passer la veillée" onPress={onFin} hitSlop={10}
+        {passerVisible && <Pressable accessibilityRole="button" accessibilityLabel={tx('azeva.passer_la_veillee')} onPress={onFin} hitSlop={10}
           style={{ position: 'absolute', top: 48, right: 18, paddingHorizontal: 14, paddingVertical: 8, borderRadius: 999, backgroundColor: '#00000088', borderWidth: 1, borderColor: '#FFFFFF55', flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-          <T v="petit" fort couleur="#FDFAF7">Passer</T><Ic nom="suivantPiste" taille={14} couleur="#FDFAF7" />
+          <T v="petit" fort couleur="#FDFAF7">{tx('azeva.passer')}</T><Ic nom="suivantPiste" taille={14} couleur="#FDFAF7" />
         </Pressable>}
-        {fini && <View style={{ position: 'absolute', bottom: 40, left: 24, right: 24 }}><Bouton label="Continuer" variante="ambre" icone="lecture" onPress={onFin} /></View>}
+        {fini && <View style={{ position: 'absolute', bottom: 40, left: 24, right: 24 }}><Bouton label={tx('azeva.continuer')} variante="ambre" icone="lecture" onPress={onFin} /></View>}
       </View>
     </Modal>
   );
@@ -133,16 +135,17 @@ function SousTitre({ r }: { r: { myene?: string; francais?: string } | null }) {
 
 /** « Les veillées » : les cinématiques déjà vues d'une étape, à revoir. */
 export function VeilleesDeLEtape({ parcoursId }: { parcoursId: string }) {
+  const tx = useTexte();
   const { c: th } = useTheme();
   const m = useMomentCinematique();
   const vues = m.liste.filter(x => x.parcours_id === parcoursId && m.vues.has(x.id)).sort((a, b) => (Number(a.ordre) || 0) - (Number(b.ordre) || 0));
   if (!vues.length) return null;
   return (
-    <Carte style={{ padding: 14, gap: 8 }} label="Les veillées de Kak'Igonjo">
+    <Carte style={{ padding: 14, gap: 8 }} label={tx('azeva.les_veillees_de_kak_igonjo')}>
       {m.element}
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><Ic nom="flamme" taille={20} couleur={th.modules.onenji} /><T v="carte">Les veillées de Kak'Igonjo</T></View>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><Ic nom="flamme" taille={20} couleur={th.modules.onenji} /><T v="carte">{tx('azeva.les_veillees_de_kak_igonjo')}</T></View>
       {vues.map(v => (
-        <Pressable key={v.id} accessibilityRole="button" accessibilityLabel={`Revoir : ${v.titre}`} onPress={() => m.jouer(v.moment, { parcoursId: v.parcours_id, uniteId: v.unite_id, leconId: v.lecon_id }, undefined, true)}
+        <Pressable key={v.id} accessibilityRole="button" accessibilityLabel={tx('azeva.revoir', { titre: v.titre })} onPress={() => m.jouer(v.moment, { parcoursId: v.parcours_id, uniteId: v.unite_id, leconId: v.lecon_id }, undefined, true)}
           style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 6 }}>
           <Ic nom="lecture" taille={16} /><T v="corps" style={{ flex: 1 }}>{v.titre}</T>
         </Pressable>

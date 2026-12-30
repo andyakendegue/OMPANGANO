@@ -11,6 +11,7 @@ import { Bouton, Carte, T } from './kit';
 import { Son } from './OnenjiLecon';
 import { useTheme } from './Prefs';
 import { jouerSon } from './sons';
+import { useTexte, t as tr } from './langues';
 
 const son = (ok: boolean) => { try { jouerSon(ok ? 'succes' : 'erreur'); } catch { /* son facultatif */ } };
 
@@ -26,6 +27,7 @@ function Illustration({ uri, taille = 140 }: { uri?: string | null; taille?: num
  * Les signes (+, −, =, ÷) séparent les groupes ; un libellé court peut nommer un groupe (« À gauche »).
  */
 function Groupes({ groupes, op }: { groupes: NonNullable<QuestionJeu['groupes']>; op?: QuestionJeu['op'] }) {
+  const t = useTexte();
   const { c } = useTheme();
   const [url, setUrl] = useState<Record<string, string>>({});
   useEffect(() => {
@@ -40,7 +42,7 @@ function Groupes({ groupes, op }: { groupes: NonNullable<QuestionJeu['groupes']>
   const vues = barre ? [{ ...groupes[0], barres: groupes[1].n }] : groupes.map(g => ({ ...g, barres: 0 }));
   const taille = (n: number) => (n <= 5 ? 52 : n <= 9 ? 42 : 34);
   return (
-    <View style={{ gap: 8, alignItems: 'center' }} accessibilityLabel="Objets à compter">
+    <View style={{ gap: 8, alignItems: 'center' }} accessibilityLabel={t('azeva.objets_a_compter')}>
       {vues.map((g, k) => (
         <View key={k} style={{ alignItems: 'center', gap: 6, width: '100%' }}>
           {!!g.libelle && <T v="petit" fort>{g.libelle}</T>}
@@ -63,6 +65,7 @@ function Groupes({ groupes, op }: { groupes: NonNullable<QuestionJeu['groupes']>
 }
 
 export function JeuCatalogue(p: PropsJeu) {
+  const t = useTexte();
   const R = p.manche.regles;
   const liste = useMemo(() => (p.manche.questions ?? []).slice(0, Math.max(1, R.questions)), []); // eslint-disable-line react-hooks/exhaustive-deps
   const [n, setN] = useState(0);
@@ -82,7 +85,7 @@ export function JeuCatalogue(p: PropsJeu) {
   };
   const suite = () => { if (n + 1 >= liste.length) return p.onFin({ ...resRef.current, secondesRestantes: R.dureeS ? reste : 0 }); setN(n + 1); setRetour(null); };
   return (
-    <Cadre titre={String(p.jeu.titre)} niveau={p.manche.decouverte ? `Découverte : ${p.manche.decouverte}` : R.titre} avancement={n / liste.length} onQuitter={p.onQuitter} reste={R.dureeS ? reste : undefined}>
+    <Cadre titre={String(p.jeu.titre)} niveau={p.manche.decouverte ? tr('azeva.decouverte', { titre: p.manche.decouverte }) : R.titre} avancement={n / liste.length} onQuitter={p.onQuitter} reste={R.dureeS ? reste : undefined}>
       <T v="sousTitre">{q.consigne}</T>
       {/* Énoncé et ses voix dans le même cadre (Capp, 12 déc. 2026). */}
       {(!!q.enonce || !!q.sons?.length) && <Carte plat style={{ padding: 14, gap: 10 }}>
@@ -92,10 +95,10 @@ export function JeuCatalogue(p: PropsJeu) {
       {!!q.groupes?.length && <Groupes key={n} groupes={q.groupes} op={q.op} />}
       <Illustration uri={q.image} />
       {!!q.audio && <View style={{ alignItems: 'center' }}><Son audio={q.audio} auto grand /></View>}
-      {q.type === 'choix' && <ChoixQ key={n} q={q} bloque={!!retour} onReponse={(i) => noter(i === q.bonne, `Réponse : ${q.options[q.bonne ?? 0]?.texte ?? ''}`)} />}
-      {q.type === 'ordre' && <OrdreQ key={n} q={q} bloque={!!retour} onReponse={(ok) => noter(ok, `Ordre juste : ${(q.solution ?? []).join(' · ')}`)} />}
+      {q.type === 'choix' && <ChoixQ key={n} q={q} bloque={!!retour} onReponse={(i) => noter(i === q.bonne, tr('azeva.reponse', { reponse: q.options[q.bonne ?? 0]?.texte ?? '' }))} />}
+      {q.type === 'ordre' && <OrdreQ key={n} q={q} bloque={!!retour} onReponse={(ok) => noter(ok, tr('azeva.ordre_juste', { ordre: (q.solution ?? []).join(' · ') }))} />}
       {q.type === 'relier' && <RelierQ key={n} q={q} bloque={!!retour} onReponse={(ok) => noter(ok, (q.paires ?? []).map(x => `${x.g} = ${x.d}`).join(' ; '))} />}
-      {retour && <Retour ok={retour.ok} texte={retour.texte} onSuite={suite} libelle={n + 1 >= liste.length ? 'Terminer' : 'Suivant'} />}
+      {retour && <Retour ok={retour.ok} texte={retour.texte} onSuite={suite} libelle={n + 1 >= liste.length ? t('azeva.terminer') : t('azeva.suivant')} />}
     </Cadre>
   );
 }
@@ -124,6 +127,7 @@ function ChoixQ({ q, bloque, onReponse }: { q: QuestionJeu; bloque: boolean; onR
 }
 
 function OrdreQ({ q, bloque, onReponse }: { q: QuestionJeu; bloque: boolean; onReponse: (ok: boolean) => void }) {
+  const t = useTexte();
   const { c } = useTheme();
   const morceaux = useMemo(() => q.options.map((o, i) => ({ i, t: o.texte })), [q]);
   const [pris, setPris] = useState<number[]>([]);
@@ -137,7 +141,7 @@ function OrdreQ({ q, bloque, onReponse }: { q: QuestionJeu; bloque: boolean; onR
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
         {restants.map(m => <Pressable key={m.i} accessibilityRole="button" disabled={bloque} onPress={() => setPris([...pris, m.i])} style={{ paddingHorizontal: 12, paddingVertical: 10, borderRadius: 12, borderWidth: 2, borderColor: c.bord, backgroundColor: c.carte }}><T v="corps">{m.t}</T></Pressable>)}
       </View>
-      {!bloque && <Bouton label="Valider" variante="ambre" desactive={restants.length > 0} onPress={verifier} />}
+      {!bloque && <Bouton label={t('azeva.valider')} variante="ambre" desactive={restants.length > 0} onPress={verifier} />}
     </View>
   );
 }
