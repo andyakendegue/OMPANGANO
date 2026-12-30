@@ -1,1163 +1,361 @@
-# Orungu : libellés de l'interface à traduire
+# Orungu : mots à traduire
 
-*Pour Capp. 30 déc. 2026, troisième passe : synonymes et équivalences (un mot voisin attesté vaut équivalent quand le sens tient dans l'interface, ex. Payer = Acheter = *gokola*). Ce qui reste ici n'a rien trouvé de sûr dans le corpus. Tant que ce n'est pas rempli, l'app affiche le français.*
+*Pour Capp. 30 déc. 2026. Un mot par ligne, à sa forme de base : infinitif pour les verbes (« refuser » couvre refusé, refusée, refus), singulier pour les noms, masculin pour les adjectifs. Les mots déjà trouvés dans le corpus ne sont plus ici, ni leurs formes ni les mots de leur famille.*
 
-Écris l'orungu à côté de chaque mot (ou dans la colonne vide de `orungu_a_traduire_libelles.csv`). Un mot laissé vide reste en français. Je reporte ensuite tes mots ; le nkomi suit tout seul (*myê* → *mi*).
+- Mots déjà trouvés dans le corpus (synonymes et équivalences compris) : 285, dans `orungu_mots_trouves.csv` (à relire).
+- Mots à traduire : **350**, ci-dessous, du plus employé au moins employé dans l'app.
 
-Déjà posés d'après le corpus : 189 mots, sur 340 textes (liste et sources dans `orungu_sources.csv`, à relire).
+Écris l'orungu après les deux-points. Pour un verbe, l'infinitif suffit ; si tu veux, ajoute la forme « c'est fait » (participe : publié, refusé…).
 
-## 1. Mots seuls (185) : la base, à faire en premier
+- compte : 
+- alerte : 
+- aucun : 
+- code : 
+- bientôt : 
+- connecter : 
+- abonner : 
+- certifier : 
+- plan : 
+- télécharger : 
+- carte : 
+- hors ligne : 
+- défi : 
+- mode : 
+- parent : 
+- place : 
+- téléphone : 
+- chargement : 
+- leçon : 
+- ligne : 
+- nécessaire : 
+- publicité : 
+- vidéo : 
+- visite : 
+- classement : 
+- couper : 
+- faire : 
+- impossible : 
+- unité : 
+- application : 
+- caméra : 
+- chapitre : 
+- contrôler : 
+- masquer : 
+- mettre : 
+- notification : 
+- parcourir : 
+- profil : 
+- rien : 
+- récent : 
+- appareil : 
+- corriger : 
+- jeu : 
+- justificatif : 
+- liste : 
+- promotion : 
+- prononciation : 
+- synchroniser : 
+- tenir : 
+- utiliser : 
+- étape : 
+- administrer : 
+- brouillon : 
+- croissant : 
+- direct : 
+- duel : 
+- formule : 
+- gauche : 
+- gratuit : 
+- instant : 
+- invalide : 
+- lettre : 
+- lever : 
+- négociable : 
+- offre : 
+- plein : 
+- point : 
+- rappel : 
+- rayon : 
+- variante : 
+- vocabulaire : 
+- actualiser : 
+- annuaire : 
+- assistant : 
+- automatique : 
+- avancer : 
+- avion : 
+- bibliothèque : 
+- cache : 
+- capture : 
+- classe : 
+- contact : 
+- cœur : 
+- date : 
+- définir : 
+- espace : 
+- file : 
+- garde : 
+- gaz : 
+- historique : 
+- inconnu : 
+- indice : 
+- lancer : 
+- manquer : 
+- objectif : 
+- personne : 
+- pharmacie : 
+- pièce : 
+- principal : 
+- prêt : 
+- rang : 
+- réduire : 
+- résultat : 
+- service : 
+- simulation : 
+- série : 
+- texte : 
+- touche : 
+- vibration : 
+- âge : 
+- équipement : 
+- accompli : 
+- acquis : 
+- adresse : 
+- allumer : 
+- aléatoire : 
+- ambiance : 
+- an : 
+- autoriser : 
+- bas : 
+- batterie : 
+- charge : 
+- consigne : 
+- contenu : 
+- donnée : 
+- dossier : 
+- débloquer : 
+- exact : 
+- exemple : 
+- famille : 
+- ferme : 
+- glisser : 
+- guider : 
+- gérer : 
+- haut : 
+- hebdomadaire : 
+- idée : 
+- installer : 
+- lent : 
+- lier : 
+- lundi : 
+- léger : 
+- magazine : 
+- maximum : 
+- meubler : 
+- micro : 
+- minimum : 
+- moins : 
+- moment : 
+- mouchoir : 
+- mémoire : 
+- noisette : 
+- origine : 
+- partie : 
+- plier : 
+- prochain : 
+- périmé : 
+- rez-de-chaussée : 
+- réseau : 
+- sponsoriser : 
+- sécurité : 
+- temps : 
+- tissu : 
+- tourner : 
+- tradition : 
+- type : 
+- version : 
+- voter : 
+- zoomer : 
+- événement : 
+- accès : 
+- activité : 
+- actualité : 
+- agence : 
+- ailleurs : 
+- air : 
+- aire : 
+- allée : 
+- ancrage : 
+- animal : 
+- animation : 
+- apostrophe : 
+- arrondi : 
+- artificiel : 
+- artisan : 
+- artiste : 
+- assemblage : 
+- attribuer : 
+- authentifier : 
+- bain : 
+- bois : 
+- bon : 
+- bonus : 
+- bouche : 
+- brut : 
+- bulle : 
+- calculer : 
+- calendrier : 
+- caractéristiques : 
+- catalogue : 
+- centre : 
+- chaque : 
+- ciel : 
+- circulation : 
+- clair : 
+- claquement : 
+- clé : 
+- coiffeur : 
+- coincer : 
+- collection : 
+- commune : 
+- conjugaison : 
+- couleur : 
+- course : 
+- court : 
+- couverture : 
+- croisement : 
+- croix : 
+- cumuler : 
+- dictionnaire : 
+- document : 
+- doux : 
+- débuter : 
+- entrée : 
+- exercice : 
+- expérience : 
+- extérieur : 
+- facultatif : 
+- faune : 
+- faux : 
+- filmer : 
+- fin : 
+- fleuve : 
+- flux : 
+- frapper : 
+- fréquent : 
+- geler : 
+- genre : 
+- geste : 
+- grammaire : 
+- graphique : 
+- grave : 
+- grille : 
+- géographie : 
+- horizontal : 
+- identifiant : 
+- identité : 
+- imprimer : 
+- indéfini : 
+- information : 
+- inscrire : 
+- intelligence : 
+- intermédiaire : 
+- interrupteur : 
+- inverser : 
+- juste : 
+- lac : 
+- local : 
+- localiser : 
+- losange : 
+- louer : 
+- loyer : 
+- maîtrise : 
+- membre : 
+- mensuel : 
+- ministère : 
+- minute : 
+- monde : 
+- mot-clé : 
+- mouvement : 
+- nominal : 
+- normal : 
+- noter : 
+- objet : 
+- obligatoire : 
+- opportunité : 
+- original : 
+- orthographe : 
+- outil : 
+- pagne : 
+- partiel : 
+- paysage : 
+- personnaliser : 
+- phrase : 
+- planifier : 
+- plombier : 
+- poser : 
+- pratiquer : 
+- privilège : 
+- problème : 
+- programmer : 
+- pronom : 
+- proposer : 
+- prévenir : 
+- public : 
+- période : 
+- pêche : 
+- quantité : 
+- record : 
+- redresser : 
+- registre : 
+- rembourser : 
+- renseigner : 
+- restaurer : 
+- rond : 
+- règle : 
+- récupérer : 
+- référence : 
+- répertorier : 
+- sage : 
+- salutation : 
+- scanner : 
+- scène : 
+- secteur : 
+- solde : 
+- sommet : 
+- souffle : 
+- sous-sol : 
+- spécificité : 
+- statut : 
+- superviser : 
+- supplément : 
+- suprême : 
+- taille : 
+- thème : 
+- tourisme : 
+- triangle : 
+- tribu : 
+- tuteur : 
+- télévision : 
+- tôt : 
+- usine : 
+- valable : 
+- variété : 
+- veiller : 
+- vendredi : 
+- verrouiller : 
+- verser : 
+- vert : 
+- vertical : 
+- vieux : 
+- vouloir : 
+- vulcanisateur : 
+- vêtement : 
+- échange : 
+- épuiser : 
+- équipe : 
+- état : 
+- éteindre : 
+- étiré : 
 
-Entre parenthèses : nombre d'écrans où le mot apparaît.
-
-- Chargement… (5) : 
-- Abonnement (3) : 
-- Publicité (3) : 
-- Tout (3) : 
-- Téléphone (3) : 
-- 1 km (2) : 
-- Aucune (2) : 
-- Bibliothèque (2) : 
-- Bientôt (2) : 
-- Carte (2) : 
-- Chapitres (2) : 
-- Complétude : (2) : 
-- Liste (2) : 
-- Maximum (2) : 
-- Minimum (2) : 
-- Négociable (2) : 
-- Photo 360° (2) : 
-- Rayon (2) : 
-- Récentes (2) : 
-- Récents (2) : 
-- Sponsorisé (2) : 
-- Tous (2) : 
-- Téléchargement (2) : 
-- Vidéo (2) : 
--  · accompli (1) : 
-- + 1 mois (1) : 
-- + 1 semaine (1) : 
-- + Planifier (1) : 
-- 100 % validés (1) : 
-- 1989 et 1999 (1) : 
-- 360° précédente (1) : 
-- 360° suivante (1) : 
-- 5 et + (1) : 
-- Abonnement. (1) : 
-- Acquis (1) : 
-- Actualisation (1) : 
-- Administration (1) : 
-- Affichés (1) : 
-- ALERTE (1) : 
-- Aléatoire (1) : 
-- Américaine (1) : 
-- Animations (1) : 
-- Annonceur (1) : 
-- Annuaire (1) : 
-- Artisans (1) : 
-- Aucun (1) : 
-- Autorisées (1) : 
-- Avance (1) : 
-- Avancé (1) : 
-- Avatars (1) : 
-- Avec 360° (1) : 
-- Badges (1) : 
-- Brut (1) : 
-- Capture 360° (1) : 
-- Caractéristiques (1) : 
-- carré (1) : 
-- Certificats (1) : 
-- Certifiées (1) : 
-- Chaîne (1) : 
-- Classement (1) : 
-- Classements (1) : 
-- Code (1) : 
-- Collection (1) : 
-- Commune+ (1) : 
-- Complètes (1) : 
-- Conjugaison (1) : 
-- connexion… (1) : 
-- Contact (1) : 
-- Contenu : (1) : 
-- Contrôlé (1) : 
-- contrôlé (1) : 
-- coupé (1) : 
-- Couverture (1) : 
-- croix (1) : 
-- Cumulé (1) : 
-- Dictionnaire (1) : 
-- Duel (1) : 
-- Débloqué (1) : 
-- Débutant (1) : 
-- Défis (1) : 
-- Désactivée (1) : 
-- Dézoomer (1) : 
-- Emplacement * (1) : 
-- Encore (1) : 
-- Enregistré ! (1) : 
-- Envoi (1) : 
-- Envoi… (1) : 
-- Exemples (1) : 
-- Expliquez-nous (1) : 
-- Explorateur (1) : 
-- Favoris (1) : 
-- File (1) : 
-- Filmer (1) : 
-- Genres (1) : 
-- Grammaire (1) : 
-- Gratuit (1) : 
-- gratuit (1) : 
-- Grille (1) : 
-- Horizontal (1) : 
-- inconnu (1) : 
-- Indice (1) : 
-- Indisponible (1) : 
-- Indisponible : (1) : 
-- Installer (1) : 
-- Intermédiaire (1) : 
-- Introuvable (1) : 
-- J'accepte (1) : 
-- Joueur (1) : 
-- Justificatif (1) : 
-- Justificatifs (1) : 
-- L'ignorer (1) : 
-- Localisation… (1) : 
-- losange (1) : 
-- Légères (1) : 
-- M'alerter (1) : 
-- Magazine (1) : 
-- Masqués (1) : 
-- Membre (1) : 
-- Meublé (1) : 
-- Mode (1) : 
-- Moins (1) : 
-- Mots-clés (1) : 
-- muet (1) : 
-- Niv. (1) : 
-- Notifications (1) : 
-- Nouveautés (1) : 
-- Numérotés (1) : 
-- Oui, 360° (1) : 
-- Partiellement (1) : 
-- Plus (1) : 
-- Programmer (1) : 
-- Promotion : (1) : 
-- Pronoms (1) : 
-- Prononciation (1) : 
-- Prêt (1) : 
-- PUBLICITÉ (1) : 
-- Publié (1) : 
-- Publiée (1) : 
-- Périmé (1) : 
-- Rangs (1) : 
-- Refusé (1) : 
-- Refusée (1) : 
-- Rejetés (1) : 
-- Repositionner (1) : 
-- Retiré (1) : 
-- Rez-de-chaussée (1) : 
-- rond (1) : 
-- Réactiver (1) : 
-- Référence : (1) : 
-- S'abonner (1) : 
-- Scanner (1) : 
-- Services (1) : 
-- Sous-sol (1) : 
-- Succès (1) : 
-- Toujours (1) : 
-- Toutes (1) : 
-- triangle (1) : 
-- Téléchargement… (1) : 
-- Télécharger (1) : 
-- Téléchargés (1) : 
-- Télévision (1) : 
-- Validation (1) : 
-- Validée (1) : 
-- Version : (1) : 
-- vert (1) : 
-- Vertical (1) : 
-- Vidéothèque (1) : 
-- Visite 360° (1) : 
-- Vérifié (1) : 
-- Zoomer (1) : 
-- · dépensés : (1) : 
-- · empreinte (1) : 
-- · jusqu’au (1) : 
-- Épuisé (1) : 
-- ● DIRECT (1) : 
-- ★ Favori (1) : 
-- ☆ Favori (1) : 
-- ✍️ Contributeur (1) : 
-- ✓ Certifiée (1) : 
-- ✓ Envoyé (1) : 
-- ❓ FAQ (1) : 
-- 👋 Salutations (1) : 
-- 👑 Administrateur (1) : 
-- 👨‍👩‍👧‍👦 Famille (1) : 
-- 🔥 Série : (1) : 
-
-## 2. Libellés de deux à quatre mots (959)
-
-- Un compte est nécessaire (8) : 
-- Tout voir (4) : 
-- Voir la fiche (4) : 
-- À la une (4) : 
-- Annonces indisponibles (3) : 
-- C'est parti (3) : 
-- Conditions d'utilisation (3) : 
-- Libreville, Port-Gentil… (3) : 
-- Mes alertes (3) : 
-- Mon profil (3) : 
-- Numéro invalide. (3) : 
-- Voir les formules (3) : 
-- Abandonner ce brouillon ? (2) : 
-- Abandonner le brouillon (2) : 
-- Activer l'alerte (2) : 
-- Ajouter aux favoris (2) : 
-- Alerte de proximité (2) : 
-- Annuler les modifications (2) : 
-- Aucun résultat (2) : 
-- Classement indisponible (2) : 
-- Code incorrect. (2) : 
-- Confirmer (simulation, code 0000) (2) : 
-- Cours à distance (2) : 
-- Créer un compte (2) : 
-- En attente (2) : 
-- En relecture (2) : 
-- Enregistrer ma voix (2) : 
-- Envoyer pour relecture (2) : 
-- Espace parents (2) : 
-- Essaie un autre mot. (2) : 
-- Explorer autour de moi (2) : 
-- Hors ligne (2) : 
-- J'ai compris (2) : 
-- J'ai payé (2) : 
-- Jouer maintenant (2) : 
-- L'accord du parent (2) : 
-- Lecture facile (2) : 
-- Lecture impossible (2) : 
-- Lis l'indice en français. (2) : 
-- Ma série (2) : 
-- Masquer l'emplacement exact (2) : 
-- Masquer le filtre (2) : 
-- Me déconnecter (2) : 
-- Mes annonces (2) : 
-- Mes boutiques (2) : 
-- Mettre en ligne (2) : 
-- Ouverture de l'appareil photo… (2) : 
-- Ouvrir l'appareil photo (2) : 
-- Paiement confirmé. (2) : 
-- Photo principale (2) : 
-- Plan du lieu (2) : 
-- Plan indisponible (2) : 
-- Plus complètes (2) : 
-- Plus tard (2) : 
-- Prix croissant (2) : 
-- Prix décroissant (2) : 
-- Prix négociable (2) : 
-- Près de moi (2) : 
-- Publier une annonce (2) : 
-- Quartier non précisé (2) : 
-- Quitter la leçon (2) : 
-- Retirer des favoris (2) : 
-- Revoir mes accords (2) : 
-- Rien trouvé (2) : 
-- Sans limite (2) : 
-- Se connecter (2) : 
-- Se déconnecter (2) : 
-- Signaler cette annonce (2) : 
-- Titre de l'annonce (2) : 
-- Vider le cache hors-ligne (2) : 
-- Voir l'annonce (2) : 
-- Voir la carte (2) : 
-- Voir mon profil (2) : 
-- Voir sur la carte (2) : 
-- WhatsApp : même numéro (2) : 
-- À compléter (2) : 
-- Étape suivante (2) : 
--  (la plus proche) (1) : 
--  à verser (1) : 
-- 0,7× lent (1) : 
-- 100 premiers affichés sur (1) : 
-- a terminé le parcours (1) : 
-- Abonnement actif (1) : 
-- Abonnement arrêté, à rembourser (1) : 
-- Abonnement en cours (1) : 
-- Abonnement pas encore payé. (1) : 
-- Abonnement sans publicité (1) : 
-- Accord retiré. (1) : 
-- Accords indisponibles : (1) : 
-- Accès Sécurisé Réservé (1) : 
-- Achat à l'unité. (1) : 
-- Acheter des Nkoruna (1) : 
-- Activer la voix (1) : 
-- Activer le gyroscope (1) : 
-- Activer les notifications (1) : 
-- Activer ma carte (1) : 
-- Actualiser la carte (1) : 
-- Actualiser le classement (1) : 
-- Adresse ou repère (1) : 
-- Adulte ou ado (1) : 
-- Affichage, sons, famille (1) : 
-- Afficher le filtre (1) : 
-- Afficher plus (1) : 
-- Afficher tout le vocabulaire (1) : 
-- Agrandir la carte (1) : 
-- Agrandir le plan (1) : 
-- Agrandir le texte (1) : 
-- Aire Géographique (1) : 
-- Ajouter 15 minutes (1) : 
-- Ajouter des photos (1) : 
-- Ajouter ou modifier (1) : 
-- Ajouter un commerce ici (1) : 
-- Ajouter un justificatif (1) : 
-- Ajouter un lieu (1) : 
-- Ajouter un produit (1) : 
-- Ajouté à Mes mots. (1) : 
-- Akewa ! Bien joué. (1) : 
-- Akewa ! C'est juste. (1) : 
-- Akewa ! Toutes attrapées. (1) : 
-- Akewa mpolo ! (1) : 
-- Album introuvable (1) : 
-- Alerte activée (1) : 
-- Alerte désactivée (1) : 
-- Alerte envoyée (1) : 
-- Alerte pharmacie de garde (1) : 
-- Alerte prête à partir (1) : 
-- Alerte supprimée. (1) : 
-- Alertes de proximité (1) : 
-- Aller ailleurs (1) : 
-- Aller vers la droite (1) : 
-- Aller vers la gauche (1) : 
-- Aller vers le bas (1) : 
-- Aller vers le haut (1) : 
-- Ancrage Ethnique (1) : 
-- Animaux acceptés (1) : 
-- Annonce retirée. (1) : 
-- Annonce supplémentaire (1) : 
-- Annonce supprimée. (1) : 
-- Annuler la dernière (1) : 
-- Annuler le cours (1) : 
-- Annuler le dernier geste (1) : 
-- Annuler les modifications ? (1) : 
-- apostrophe inversée de l'indéfini (1) : 
-- App iOS / Hors-ligne (1) : 
-- Apprenant·e Nkala (1) : 
-- Apprends la langue (1) : 
-- Arrêter le relevé (1) : 
-- Assemblage impossible :  (1) : 
-- Attrape les bulles (1) : 
-- Attribué par l'administration Nkala (1) : 
-- Aucun chat pour l'instant. (1) : 
-- Aucun chemin relevé jusqu'ici (1) : 
-- Aucun chemin sans escalier (1) : 
-- Aucun commerce répertorié (1) : 
-- Aucun contributeur trouvé. (1) : 
-- Aucun justificatif au dossier. (1) : 
-- Aucun logement trouvé (1) : 
-- Aucun mot pour l'instant (1) : 
-- Aucun mot trouvé (1) : 
-- Aucun mouvement pour l'instant. (1) : 
-- Aucun produit (1) : 
-- Aucun équipement indiqué. (1) : 
-- Aucune alerte (1) : 
-- Aucune annonce (1) : 
-- Aucune annonce ici (1) : 
-- Aucune annonce trouvée (1) : 
-- Audio bientôt disponible (1) : 
-- Authentification Obligatoire (1) : 
-- Autoriser ma voix (1) : 
-- Autour de moi (1) : 
-- Autre entrée ici (1) : 
-- Autre lien (1) : 
-- Autres langues (1) : 
-- Autres photos (1) : 
-- avant le prochain défi (1) : 
-- Avant ton premier cours (1) : 
-- Avec un compte (1) : 
-- Avec un guide seulement (1) : 
-- Avec une formule d'abonnement (1) : 
-- Avec vidéo (1) : 
-- avec voix ·  (1) : 
-- Aîné / Admin (1) : 
-- Badge Obtenu (1) : 
-- Badges, points et récompenses (1) : 
-- Bibliothèque injoignable (1) : 
-- Bien écrit, continuer (1) : 
-- Bientôt des fiches (1) : 
-- Bientôt des parcours (1) : 
-- Bientôt des vidéos (1) : 
-- Bientôt disponible (1) : 
-- Bientôt plein (1) : 
-- Bois frappé (1) : 
-- Bon à savoir (1) : 
-- Bonus d’Expérience (1) : 
-- Bouche ouverte (1) : 
-- Boutique déjà tenue (1) : 
-- Boutique et Nkoruna (1) : 
-- Boutique indisponible (1) : 
-- Boutique à droite (1) : 
-- Boutique à gauche (1) : 
-- Boutiques indisponibles (1) : 
-- C'est compris, commencer ! (1) : 
-- C'est fait (1) : 
-- C'est fini pour aujourd'hui (1) : 
-- C'est moi (1) : 
-- C'est mon commerce (1) : 
-- C'est payé, merci ! (1) : 
-- Cache automatique actif (1) : 
-- Calendrier et record (1) : 
-- Catégorie inconnue (1) : 
-- Catégories indisponibles (1) : 
-- Ce chat est plein (1) : 
-- Celles que je suis (1) : 
-- Celles que je tiens (1) : 
-- Centre de notifications (1) : 
-- Certificat de réussite (1) : 
-- Certifiées seulement (1) : 
-- Chambres (au moins) (1) : 
-- Changer de caméra (1) : 
-- Chanter et enregistrer (1) : 
-- Chapitre suivant (1) : 
-- Chapitre terminé ! (1) : 
-- Chargement des questions (1) : 
-- Chargement des questions… (1) : 
-- Chargement des voix… (1) : 
-- Chargement du chat… (1) : 
-- Charges comprises (1) : 
-- Charges mensuelles (1) : 
-- Chat plein (1) : 
-- Chercher sur la carte (1) : 
-- Chercher un contributeur (1) : 
-- Chercher un produit (1) : 
-- Chercher une langue (1) : 
-- Chercher, trouver, s'entraider (1) : 
-- Choisir dans la liste (1) : 
-- Choisir la pièce (1) : 
-- Choisir une autre boutique (1) : 
-- Choisis la bonne réponse. (1) : 
-- Choisis la bonne traduction. (1) : 
-- Choisis un code parent (1) : 
-- Choisis une variété. (1) : 
-- Choisissez la catégorie (1) : 
-- Choisissez une place libre (1) : 
-- Circuits touristiques (1) : 
-- Clair (plein soleil) (1) : 
-- Claquement de mains (1) : 
-- Classe d'âge orungu. (1) : 
-- Classement indisponible : (1) : 
-- Classement Mondial des Contributeurs (1) : 
-- Classes nominales (1) : 
-- Code accepté (1) : 
-- Code de la boutique (1) : 
-- Code de la salle (1) : 
-- Code de simulation (0000) (1) : 
-- Code du duel (1) : 
-- Code enregistré. (1) : 
-- Code parent (4 chiffres) (1) : 
-- Code parent défini (1) : 
-- Code reçu par SMS (1) : 
-- Combien de temps ? (1) : 
-- Comme le téléphone (1) : 
-- Commencer la lecture (1) : 
-- Commencer la visite (1) : 
-- Commencer le test (1) : 
-- Comment jouer (1) : 
-- Comment l'appelle-t-on ? (1) : 
-- Comment t'appelles-tu ? (1) : 
-- Comment te joindre ? (1) : 
-- Commerce de l'annuaire (1) : 
-- Commerce non vérifié (1) : 
-- Commerces et lieux (1) : 
-- Compte & données (1) : 
-- Compte et contributions (1) : 
-- Compte gelé (1) : 
-- Compte les noisettes. (1) : 
-- Conditions d'utilisation de Nkala (1) : 
-- Conditions générales (1) : 
-- Confirmer le refus (1) : 
-- Connecte-toi pour acheter. (1) : 
-- Connectez-vous pour continuer. (1) : 
-- Connectez-vous pour voter. (1) : 
-- Connexion Google impossible. Réessaie. (1) : 
-- Connexion à Google… (1) : 
-- Consignes de sécurité (1) : 
-- Contact du parent (1) : 
-- Contenus, supervision, interrupteurs (1) : 
-- Continuer avec Google (1) : 
-- Continuer d'ici (1) : 
-- Continuer la capture (1) : 
-- Continuer la leçon (1) : 
-- Continuer le crowdsourcing (1) : 
-- Continuer le plan (1) : 
-- Continuer sans jouer (1) : 
-- Contributeur Nkala (1) : 
-- Contrôle de fin d'unité (1) : 
-- Corriger le plan (1) : 
-- Corriger ma position (1) : 
-- Couper la caméra (1) : 
-- Couper la voix (1) : 
-- Couper le micro (1) : 
-- Couper le son d'ambiance (1) : 
-- Cours introuvable (1) : 
-- Croisement ici (1) : 
-- Créer mon compte (1) : 
-- Créer une salle d'essai (1) : 
-- Dans les boutiques (1) : 
-- Dans quel mot vois-tu (1) : 
-- Date de naissance (1) : 
-- Date de Naissance : (1) : 
-- Demande envoyée (1) : 
-- Demande envoyée. (1) : 
-- Demande refusée (1) : 
-- Demander une course (1) : 
-- Demander à Kak'Igonjo (1) : 
-- Dernier jour (1) : 
-- Dernière modération : (1) : 
-- Des images à compter (1) : 
-- Des noisettes à compter (1) : 
-- Disponible dans l'application mobile (1) : 
-- Disponible dans l'application mobile. (1) : 
-- Document faux, périmé, illisible… (1) : 
-- Donner cet accord (1) : 
-- Durée minimale (1) : 
-- Déconnecter tous mes appareils (1) : 
-- Découverte inter-variantes (1) : 
-- Défi de la semaine (1) : 
-- Défi du jour (1) : 
-- Défi du jour réussi (1) : 
-- Défi Hebdomadaire Accompli ! (1) : 
-- Défier quelqu'un (1) : 
-- Défis Hebdomadaires Disponibles (1) : 
-- Déjà acquis (1) : 
-- Déjà dans l'annuaire ? (1) : 
-- Déjà dans Mes mots. (1) : 
-- Désactiver le gyroscope (1) : 
-- Détails, état, conditions… (1) : 
-- Effacer la recherche (1) : 
-- Effacer le chemin (1) : 
-- Effacer une lettre (1) : 
-- Emplacement libre (1) : 
-- en arrière (1) : 
-- en attente (1) : 
-- En attente de validation (1) : 
-- en avant (1) : 
-- En ce moment (1) : 
-- En ce moment ici (1) : 
-- En circulation : (1) : 
-- En cours (1) : 
-- En ligne dès l'envoi (1) : 
-- En mode enfant (1) : 
-- En promotion (1) : 
-- Enregistrement de la prononciation (1) : 
-- Enregistrer la correction (1) : 
-- Enregistrer la fiche (1) : 
-- Enregistrer le code (1) : 
-- Enregistrer le justificatif (1) : 
-- Enregistrer mes accords (1) : 
-- Entrer dans la salle (1) : 
-- Entrée principale (1) : 
-- Envoyer l'idée (1) : 
-- Envoyer le signalement (1) : 
-- Envoyer une alerte (1) : 
-- Envoyé, merci. (1) : 
-- Erreur inconnue (1) : 
-- Essayer sans compte (1) : 
-- Essayez un autre mot. (1) : 
-- Et c, j ? (1) : 
-- Ethnie de la mère (1) : 
-- Ethnie du père (1) : 
-- Ethnie, clans et village (1) : 
-- Ex. Batterie IV (1) : 
-- Ex. Batterie IV, Owendo… (1) : 
-- Ex. Déballage de vêtements (1) : 
-- Ex. Tissus et pagnes (1) : 
-- Explorer avec la caméra (1) : 
-- Expression précédente (1) : 
-- Expression suivante (1) : 
-- Faire corriger ma voix (1) : 
-- Faire un nouveau code (1) : 
-- Fais glisser le paysage (1) : 
-- Fenêtre précédente (1) : 
-- Ferme à (1) : 
-- Fermer Kak'Igonjo, l'assistant (1) : 
-- Fermer l'assistant (1) : 
-- Fermer l'explorateur (1) : 
-- Fermer la boutique (1) : 
-- Fermer la boutique ? (1) : 
-- Fermer la capture (1) : 
-- Fermer la visionneuse (1) : 
-- Fermer sans récompense (1) : 
-- Fiche introuvable (1) : 
-- Fiche mise à jour. (1) : 
-- Fiches courtes, exemples sourcés (1) : 
-- File d'Attente de Synchronisation (1) : 
-- Filtrer par Ethnie : (1) : 
-- Flux non renseigné (1) : 
-- Frais d'agence (1) : 
-- Frais de visite (1) : 
-- Galerie ou secteur (1) : 
-- Garder ce mot (1) : 
-- Gaz, pharmacie, café… (1) : 
-- Gaz, vulcanisateur, couturier, café… (1) : 
-- Glissez pour regarder autour (1) : 
-- Grand-mère, oncle, tuteur… (1) : 
-- Gratuit, avec publicité. (1) : 
-- Guide & Objectifs (1) : 
-- Guide et FAQ (1) : 
-- Guide et objectifs (1) : 
-- Guide visuel & Objectifs (1) : 
-- Gérer le pack (1) : 
-- Gérer mon abonnement (1) : 
-- Haute définition (1) : 
-- Histoire & Tradition Orale (1) : 
-- Historique des alertes (1) : 
-- Historique indisponible : (1) : 
-- Hors ligne et synchronisation (1) : 
-- Hors ligne ✓ (1) : 
-- Identifiant de la transaction (1) : 
-- Installer l'App (1) : 
-- Intelligence artificielle (1) : 
-- J'accepte et je commence (1) : 
-- J'ai compris, je joue (1) : 
-- J'ai fini ce chapitre (1) : 
-- J'ai reçu un code (1) : 
-- J'ai répété (1) : 
-- J'ai une carte Nkala (1) : 
-- Je joue (1) : 
-- Je ne sais pas (1) : 
-- Je suis ici (1) : 
-- Je suis sur place (1) : 
-- Je suis à l'entrée (1) : 
-- Jeu indisponible (1) : 
-- Joue en myènè (1) : 
-- Jouer ce duel (1) : 
-- Kak'Igonjo arrive bientôt. (1) : 
-- Kak'Igonjo explique (1) : 
-- Kak'Igonjo m'explique (1) : 
-- Kak'Igonjo réfléchit… (1) : 
-- Kak'Igonjo répond en myènè (1) : 
-- Kak'Igonjo t'aide (1) : 
-- Kak'Igonjo, le vieux sage (1) : 
-- L'air entre (1) : 
-- L'alerte ne partira pas. (1) : 
-- L'aîné, le responsable. (1) : 
-- L'enfant, dès un an. (1) : 
-- L'échelle des classes d'âge (1) : 
-- La boutique est ouverte. (1) : 
-- La caméra s'est arrêtée. (1) : 
-- La phrase (1) : 
-- La tradition, avant Onêro. (1) : 
-- La vidéothèque (1) : 
-- Lance le dé (1) : 
-- Lancer le dé (1) : 
-- Lancer un duel (1) : 
-- Langue choisie (1) : 
-- Langue de l’application (1) : 
-- Langue du téléphone (1) : 
-- Langues du Gabon (1) : 
-- Le catalogue arrive (1) : 
-- Le chat (1) : 
-- Le chien (1) : 
-- Le feu s'est éteint. (1) : 
-- Le magazine arrive (1) : 
-- Le nom du chant (1) : 
-- Le prochain arrive bientôt. (1) : 
-- Le reprendre (1) : 
-- Le sommet de l'échelle. (1) : 
-- Le test de niveau (1) : 
-- Lecture aléatoire (1) : 
-- Les offres arrivent bientôt (1) : 
-- Les offres arrivent bientôt. (1) : 
-- Les rayons se remplissent (1) : 
-- Les règles du village (1) : 
-- Les salles (1) : 
-- Les unités arrivent bientôt. (1) : 
-- Les veillées de Kak'Igonjo (1) : 
-- Les webradios arrivent bientôt. (1) : 
-- Les écritures du myènè (1) : 
-- Lettres du myènè (1) : 
-- Leçon terminée ! (1) : 
-- Libérer cette place ? (1) : 
-- Libérer la place (1) : 
-- Lien avec l'enfant (1) : 
-- Lier mon numéro (1) : 
-- Lieu de Naissance : (1) : 
-- Lieu introuvable (1) : 
-- Lire la vidéo (1) : 
-- Lire les conditions (1) : 
-- Lis la consigne. (1) : 
-- Listes de l'équipe (1) : 
-- Livre introuvable (1) : 
-- Logo Nkala (1) : 
-- Loue, vends, échange (1) : 
-- Loyer (FCFA) (1) : 
-- lun-sam 08:00-18:00 (1) : 
-- Lundi à samedi (1) : 
-- Lundi à vendredi (1) : 
-- Lèvres arrondies (1) : 
-- Lèvres étirées (1) : 
-- Ma musique (1) : 
-- Ma variante (1) : 
-- Masquer l'historique (1) : 
-- Maîtrise Suprême (1) : 
-- Me désinscrire (1) : 
-- Me guider (1) : 
-- Me guider ici (1) : 
-- Mes accords (1) : 
-- Mes certificats (1) : 
-- Mes chats (1) : 
-- Mes cours prévus (1) : 
-- Mes cœurs (1) : 
-- Mes enregistrements (1) : 
-- Mes envois (1) : 
-- Mes lieux ajoutés (1) : 
-- Mes modérations (1) : 
-- Mes mots (1) : 
-- Mes Nkoruna (1) : 
-- Mes outils (1) : 
-- Mes relevés de reversements (1) : 
-- Mettre en avant (1) : 
-- Mettre à jour l'alerte (1) : 
-- Mode Avion Prêt (1) : 
-- Mode Hors-Ligne (1) : 
-- Mode Hors-Ligne & Synchronisation (1) : 
-- Modifier cette annonce (1) : 
-- Modifier cette fiche (1) : 
-- Modifier le logement (1) : 
-- Modifier mes informations (1) : 
-- Mon activité (1) : 
-- Mon certificat (1) : 
-- Mon espace (1) : 
-- Mon identité (1) : 
-- Mon téléphone (1) : 
-- Mon Vocabulaire Myènè Favori (1) : 
-- Mot suivant (1) : 
-- Motif du refus (1) : 
-- Motif du retrait (1) : 
-- Mots et lieux (1) : 
-- Mots, leçons, jeux, lieux (1) : 
-- Mots, leçons, jeux, lieux… (1) : 
-- Mouchoirs en papier (1) : 
-- Mouchoirs, tissu, coiffeur… (1) : 
-- Myènè ⇄ français (1) : 
-- Mémoire & Vocabulaire Myènè (1) : 
-- Mémoire graphique insuffisante. (1) : 
-- Même numéro pour WhatsApp (1) : 
-- Ne ferme pas l'application. (1) : 
-- Ne plus suivre (1) : 
-- Ne quittez pas l'application. (1) : 
-- Niveau MAX (1) : 
-- Niveau verrouillé (1) : 
-- Nkala Plus et achats (1) : 
-- Nkala se prépare (1) : 
-- Nom affiché (1) : 
-- Nom complet (1) : 
-- Nom du commerce (1) : 
-- Nom du cours (1) : 
-- Nom du parent (1) : 
-- Nom, adresse, horaires, contacts (1) : 
-- Nombre de niveaux (1) : 
-- Non activées (1) : 
-- Non donné (1) : 
-- non enregistré (1) : 
-- Non meublé (1) : 
-- non précisé (1) : 
-- Non spécifiée (1) : 
-- Non vérifié (1) : 
-- Non, je débute (1) : 
-- Notifications & Rappels Quotidiens (1) : 
-- Notifications Push (1) : 
-- Nouveau chat (1) : 
-- Nouveau code (1) : 
-- Nouveau rang (1) : 
-- Nouvelle galerie (1) : 
-- Nouvelle lettre (1) : 
-- Numéro de téléphone invalide. (1) : 
-- Numéro lié. (1) : 
-- Numéro Mobile Money (1) : 
-- Objets à compter (1) : 
-- Offres indisponibles (1) : 
-- On choisit ton étape (1) : 
-- On souffle (1) : 
-- Opportunités pour la jeunesse (1) : 
-- Orungu (par défaut) (1) : 
-- Oui, je le parle (1) : 
-- Ouvert maintenant (1) : 
-- Ouverture de ton profil… (1) : 
-- Ouvre à (1) : 
-- Ouvrir la boutique (1) : 
-- Ouvrir la FAQ (1) : 
-- Ouvrir le dossier (administrateur) (1) : 
-- Où commencez-vous ? (1) : 
-- Où es-tu ? (1) : 
-- Où veux-tu aller ? (1) : 
-- Pack Nkala Local (1) : 
-- Paiement confirmé, merci ! (1) : 
-- Paiement non abouti. (1) : 
-- Pain, gaz, ministère, usine… (1) : 
-- par an (1) : 
-- par mois (1) : 
-- Parcourir le Vocabulaire Myènè (1) : 
-- Parcourir les fiches (1) : 
-- Parcours en préparation (1) : 
-- Parcours introuvable (1) : 
-- Parler en myènè (1) : 
-- Parler à Kak'Igonjo, l'assistant (1) : 
-- Partage impossible. (1) : 
-- Partager ce chant (1) : 
-- Partager le code (1) : 
-- Partager un autre chant (1) : 
-- Partie indisponible (1) : 
-- Pas cette fois. (1) : 
-- Pas d'abonnement en cours (1) : 
-- Pas de connexion (1) : 
-- Pas de garde publiée (1) : 
-- Pas de photo ici (1) : 
-- Pas encore (1) : 
-- Pas encore d'actualité (1) : 
-- Pas encore de certificat (1) : 
-- Pas encore de chaîne (1) : 
-- Pas encore de favoris (1) : 
-- Pas encore de radio (1) : 
-- Pas encore ouvert (1) : 
-- Passer au suivant (1) : 
-- Passer cet exercice (1) : 
-- Passer en mode enfant (1) : 
-- Passer la veillée (1) : 
-- Passer le test (1) : 
-- Passer à l’expression suivante (1) : 
-- Payer en FCFA (1) : 
-- Payer ma place (1) : 
-- Personne ici pour l'instant (1) : 
-- Pharmacies de garde (1) : 
-- Photo ajoutée. (1) : 
-- Photo manquée : recommencez. (1) : 
-- Photo normale (1) : 
-- Place libre (1) : 
-- Plan de l'étage (1) : 
-- Plan et guide (1) : 
-- Plus de cœurs. (1) : 
-- Point de l'allée (1) : 
-- Points XP (1) : 
-- Poser une boutique (1) : 
-- Position enregistrée. (1) : 
-- Position nécessaire (1) : 
-- Pourquoi cette écriture ? (1) : 
-- Pourquoi ngh ? (1) : 
-- Pratiquer avec Kak'Igonjo (1) : 
-- Premier jour (1) : 
-- Première étape (1) : 
-- Prendre les escaliers (1) : 
-- Pris sur place (1) : 
-- Prix (FCFA) (1) : 
-- Prix au plus (FCFA) (1) : 
-- Prix de vente (FCFA) (1) : 
-- Prix en francs CFA (1) : 
-- Prix en promotion (1) : 
-- Prix à demander (1) : 
-- Prix à venir. (1) : 
-- Produits et prix (1) : 
-- Produits trouvés (1) : 
-- Professeur du cours (1) : 
-- Promotions et événements (1) : 
-- Promotions, déballages, événements (1) : 
-- Proposer une idée (1) : 
-- Près de moi ✓ (1) : 
-- Prévenez-moi chaque semaine (1) : 
-- Publicité dans les listes (1) : 
-- Publier un logement (1) : 
-- Période d'essai (1) : 
-- Qu'est-ce qui manque ? (1) : 
-- Quartier ou rue (1) : 
-- Quartier ou ville (1) : 
-- Que trouve-t-on ici ? (1) : 
-- Quel mot commence par (1) : 
-- Quelle lettre manque ? (1) : 
-- Quelle pièce ? (1) : 
-- Quelle pièce ? › (1) : 
-- Quelle place ? (1) : 
-- Quelqu'un d'autre (1) : 
-- Quelque chose a coincé (1) : 
-- Question suivante (1) : 
-- Questions fréquentes (1) : 
-- Qui chante ? (1) : 
-- Qui l'a faite ? (1) : 
-- Quitter la partie (1) : 
-- Quitter la salle (1) : 
-- Quitter le guide (1) : 
-- Quitter le mode enfant (1) : 
-- Quitter le plan (1) : 
-- Quitter le test (1) : 
-- Quitter sans enregistrer ? (1) : 
-- Quiz du chapitre (1) : 
-- Radio en direct (1) : 
-- Rallumer la caméra (1) : 
-- Rallumer le micro (1) : 
-- Rangs et badges (1) : 
-- Rappel Contributeur Enregistré : (1) : 
-- Rappel doux (1) : 
-- Rappel Quotidien Personnalisé (1) : 
-- Rayon autour de moi (1) : 
-- Recalculer le chemin (1) : 
-- Recevoir le code (1) : 
-- Recherche de votre position… (1) : 
-- Recherche du chemin… (1) : 
-- Redressez le téléphone. (1) : 
-- Refaire le contrôle (1) : 
-- Refaire le quiz (1) : 
-- Regarde autour de toi (1) : 
-- Regarde bien la scène… (1) : 
-- Regarde et écoute… (1) : 
-- Regarder le cours (1) : 
-- Regarder le début gratuit (1) : 
-- Registre public et vérifiable (1) : 
-- Rejoindre avec un code (1) : 
-- Relever en marchant (1) : 
-- Relever le défi (1) : 
-- Relever le plan (1) : 
-- Relever un défi (1) : 
-- Relire depuis le début (1) : 
-- Relire les conditions (1) : 
-- Remettre le son d'ambiance (1) : 
-- Reprendre l'envoi (1) : 
-- Reprendre la boutique (1) : 
-- Reprendre la boutique ? (1) : 
-- Reprendre la lecture (1) : 
-- Reprendre la leçon (1) : 
-- Reprendre ma lecture (1) : 
-- Reprises de commerces (1) : 
-- Restaurer mes achats (1) : 
-- Retirer ce média (1) : 
-- Retirer ce produit (1) : 
-- Retirer ce produit ? (1) : 
-- Retirer cet envoi ? (1) : 
-- Retirer cet étage (1) : 
-- Retirer cette annonce ? (1) : 
-- Retirer cette photo ? (1) : 
-- Retirer la photo (1) : 
-- Retirer le téléchargement (1) : 
-- Retour aux jeux (1) : 
-- Revenir au chat (1) : 
-- Revenir au livre (1) : 
-- Revenir à ma position (1) : 
-- Revoir les leçons (1) : 
-- Revoir mes erreurs (1) : 
-- Rien d'annoncé (1) : 
-- Rien de téléchargé (1) : 
-- Rien trouvé ici (1) : 
-- Rien écouté récemment (1) : 
-- Rouvrir la fiche (1) : 
-- Récemment écoutés (1) : 
-- Récupérer mon cœur (1) : 
-- Réduire le lecteur (1) : 
-- Réduire le plan (1) : 
-- Réduire le texte (1) : 
-- Réessaie avec du réseau. (1) : 
-- Réessayer l'envoi (1) : 
-- Réponds à la question (1) : 
-- Réponses en myènè (1) : 
-- Répétition : aucune (1) : 
-- Répétition : ce titre (1) : 
-- Réservé aux contributeurs (1) : 
-- Réécouter ma voix (1) : 
-- Sa voix compte (1) : 
-- Salle en préparation (1) : 
-- Salles de bain (1) : 
-- Sans alertes (1) : 
-- Sans compte (1) : 
-- Sans escalier (1) : 
-- Sans précision (1) : 
-- sans ton noté (1) : 
-- Selon ton âge. (1) : 
-- SENS EN FRANÇAIS (1) : 
-- Services à venir (1) : 
-- Signalement envoyé, merci. (1) : 
-- Signaler un problème (1) : 
-- Signaler une fraude (1) : 
-- Signes de lecture (1) : 
-- Solde indisponible (réseau). (1) : 
-- Son image (1) : 
-- Son lien avec l'enfant (1) : 
-- Son myènè (1) : 
-- Son nom (1) : 
-- Son village d'origine (1) : 
-- Sons activés (1) : 
-- Sons coupés (1) : 
-- Sons et vibrations (1) : 
-- Spécificités Orthographiques & Tonales (1) : 
-- Statut & Privilèges : (1) : 
-- Succès débloqué (1) : 
-- Suite du jeu (1) : 
-- Suivre cette boutique (1) : 
-- Suppression impossible (1) : 
-- Supprimer cette annonce ? (1) : 
-- Supprimer définitivement mon compte (1) : 
-- Supprimer l'alerte (1) : 
-- Supprimer mon compte (1) : 
-- Surface habitable (1) : 
-- Synchronisation en cours... (1) : 
-- Synchroniser automatiquement maintenant (1) : 
-- Ta date de naissance (1) : 
-- Ta question à Kak'Igonjo (1) : 
-- Ta question… (1) : 
-- Ta voix compte (1) : 
-- Taille, couleur, quantité… (facultatif) (1) : 
-- Tambour aigu (1) : 
-- Tambour grave (1) : 
-- Te déconnecter ? (1) : 
-- Temps et limites (1) : 
-- Tenir et suivre (1) : 
-- Tenir la boutique (1) : 
-- Tenir ma boutique (1) : 
-- Termine la leçon précédente. (1) : 
-- Terminer le livre (1) : 
-- Terminée après 30 jours (1) : 
-- Tester une notification maintenant (1) : 
-- Texte accepté (1) : 
-- Titre suivant (1) : 
-- Titres & Badges (1) : 
-- Titres, artistes, albums (1) : 
-- Ton accord (1) : 
-- Ton image (1) : 
-- Ton myènè à toi (1) : 
-- Ton point de départ (1) : 
-- Ton village d'origine (1) : 
-- Ton à vérifier (1) : 
-- Touche la bonne image (1) : 
-- Touche la bonne image. (1) : 
-- Touche pour fermer. (1) : 
-- Tournez à droite (1) : 
-- Tournez à gauche (1) : 
-- Tous les jours (1) : 
-- Tous les lieux (1) : 
-- Tout de suite (1) : 
-- Tout déplier (1) : 
-- Tout est envoyé (1) : 
-- Tout est lu (1) : 
-- Tout marquer comme lu (1) : 
-- Tout relire (1) : 
-- Tout replier (1) : 
-- Tout savoir (1) : 
-- Tout écouter (1) : 
-- Toutes les ethnies (1) : 
-- Tracer une allée (1) : 
-- Traduction automatique (1) : 
-- Transformer en boutique (1) : 
-- Travailler sur ce thème (1) : 
-- Trouve l'image du mot. (1) : 
-- Trouve tout (1) : 
-- Tu avances (1) : 
-- Tu es arrivé ! (1) : 
-- Tu es au marché. (1) : 
-- Tu es au village. (1) : 
-- Tu essaies sans compte (1) : 
-- Tu regardes le ciel. (1) : 
-- Tu rejoues (1) : 
-- Type d'annonce (1) : 
-- Type de bien (1) : 
-- Téléchargement impossible. (1) : 
-- Téléchargement retiré. (1) : 
-- Téléchargements et file d'envoi (1) : 
-- Télécharger (à imprimer) (1) : 
-- Télécharger mes données (1) : 
-- Téléchargé & Actif (1) : 
-- Téléphone du lieu (1) : 
-- Un autre clan (1) : 
-- Un autre village (1) : 
-- Un jour plus tard (1) : 
-- Un jour plus tôt (1) : 
-- Un parent avec toi (1) : 
-- Unité disponible hors ligne. (1) : 
-- Unité retirée du téléphone. (1) : 
-- Unité suivante (1) : 
-- Unité validée ! (1) : 
-- Utiliser cette 360° (1) : 
-- Valable jusqu'au (1) : 
-- Valider des contributions (1) : 
-- Valider la reprise (1) : 
-- Valider le code (1) : 
-- Variante Ethnie (1) : 
-- Variante tribale : (1) : 
-- vers la droite (1) : 
-- vers la gauche (1) : 
-- vers le bas (1) : 
-- vers le haut (1) : 
-- Vers le niveau suivant (1) : 
-- Version légère (1) : 
-- Vibrations activées (1) : 
-- Vibrations coupées (1) : 
-- Vidéo bientôt disponible (1) : 
-- Visite certifiée (1) : 
-- Visite certifiée : explication (1) : 
-- Visite terminée (1) : 
-- Visiteur Nkala (1) : 
-- Voir avec la caméra (1) : 
-- Voir l'original (1) : 
-- Voir le plan (1) : 
-- Voir le village (1) : 
-- Voir les annonces (1) : 
-- Voir les logements (1) : 
-- Voir les offres (1) : 
-- Voir mon résultat (1) : 
-- Voir tout l'étage (1) : 
-- Voiture, studio, emploi… (1) : 
-- Voiture, studio, plombier… (1) : 
-- Voix Certifiées (1) : 
-- Vos annonces apparaîtront ici. (1) : 
-- Vote enregistré, merci ! (1) : 
-- Votre message (1) : 
-- Votre numéro (+241 …) (1) : 
-- Vu sur place (1) : 
-- Vérification de ton compte… (1) : 
-- WC extérieurs (1) : 
-- WC intérieurs (1) : 
-- · plus de publicité (1) : 
-- À acheter (1) : 
-- À contrôler (1) : 
-- à contrôler (1) : 
-- À corriger : (1) : 
-- À découvrir (1) : 
-- À renouveler (1) : 
-- À toi ! (1) : 
-- À toi : retrouve-les (1) : 
-- À toi de jouer (1) : 
-- Ça monte ! (1) : 
-- Écoute et montre (1) : 
-- Écouter la prononciation (1) : 
-- Écouter le direct (1) : 
-- Écouter lentement (1) : 
-- Écrire SUPPRIMER pour confirmer (1) : 
-- Écris en myènè (1) : 
-- Écris son nom (1) : 
-- Écris ta question… (1) : 
-- Écris ta réponse (1) : 
-- Écris ton nom complet. (1) : 
-- Élargissez la distance ci-dessus. (1) : 
-- Élargissez vos filtres. (1) : 
-- Équipements clés (1) : 
-- Équipements et services (1) : 
-- Étage (0 = rez-de-chaussée) (1) : 
-- Étage au-dessus (1) : 
-- Étape précédente (1) : 
-- • Aucune publicité. (1) : 
-- → La maison (1) : 
-- ⏹ Écouter la prononciation (1) : 
-- ● EN DIRECT (1) : 
-- ● En ligne (1) : 
-- ● Mode Avion (1) : 
-- ✈️ Mode Avion (1) : 
-- ✓ Visite certifiée (1) : 
-- ✓ Vu sur place (1) : 
-- 🎙️ Commencer l’enregistrement (1) : 
-- 🎙️ Enregistrer ma voix (1) : 
-- 🏡 Vie au Village (1) : 
-- 🐆 Faune & Lacs (1) : 
-- 📥 Mode Hors-ligne (1) : 
-- 🔊 Écouter la prononciation (1) : 
-- 🔍 Validateur Certifié (1) : 
-- 🛶 Fleuve & Pêche (1) : 
-
-## 3. Phrases longues
-
-Les 2678 textes restants, phrases comprises, sont dans `orungu_a_traduire_tout.csv`. Je ne construis pas de phrase sans modèle attesté (règles v3, § 13).
+Les phrases longues de l'app ne sont pas dans cette liste : elles restent en français tant que tu ne les as pas écrites ou validées (règles v3, § 13).
