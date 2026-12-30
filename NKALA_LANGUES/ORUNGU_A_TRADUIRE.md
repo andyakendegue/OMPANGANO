@@ -1,81 +1,55 @@
 # Orungu : libellés de l'interface à traduire
 
-*Pour Capp. 30 déc. 2026. Ces mots n'ont pas d'équivalent sûr dans le corpus (lexique v3, Raponda-Walker v3, Teisserès-Dubois, leçons). Tant qu'ils ne sont pas remplis, l'app les affiche en français.*
+*Pour Capp. 30 déc. 2026 (seconde passe, synonymes compris). Ces mots n'ont pas trouvé d'équivalent sûr dans le corpus (lexique v3, Raponda-Walker v3, Teisserès-Dubois, leçons), même en cherchant par synonymes. Tant qu'ils ne sont pas remplis, l'app les affiche en français.*
 
-Écris l'orungu à côté de chaque mot (ou dans la colonne vide de `orungu_a_traduire_libelles.csv`). Un mot laissé vide reste en français. Je reporte ensuite tes mots dans l'app, et le nkomi suit tout seul (*myê* → *mi*).
+Écris l'orungu à côté de chaque mot (ou dans la colonne vide de `orungu_a_traduire_libelles.csv`). Un mot laissé vide reste en français. Je reporte ensuite tes mots dans l'app ; le nkomi suit tout seul (*myê* → *mi*).
 
-Déjà posés d'après le corpus : 53 mots, sur 106 textes (liste et sources dans `orungu_sources.csv`, à relire aussi).
+Déjà posés d'après le corpus : 108 mots, sur 216 textes (liste et sources dans `orungu_sources.csv`, à relire).
 
-## 1. Mots seuls (319) : la base, à faire en premier
+## 1. Mots seuls (266) : la base, à faire en premier
 
-Le chiffre entre parenthèses : nombre d'écrans où le mot apparaît.
+Entre parenthèses : nombre d'écrans où le mot apparaît.
 
 - Annuler (8) : 
-- Réessayer (7) : 
 - Chargement… (5) : 
-- Enregistrer (5) : 
-- Retirer (5) : 
 - Suivant (5) : 
-- Supprimer (5) : 
-- Confirmer (4) : 
-- Continuer (4) : 
 - Description (4) : 
-- Effacer (4) : 
-- Valider (4) : 
 - Abonnement (3) : 
 - Aperçu (3) : 
-- Boutique (3) : 
 - Compris (3) : 
-- Emplacement (3) : 
 - Fermé (3) : 
 - Galerie (3) : 
-- Itinéraire (3) : 
-- Modifier (3) : 
 - Ouvert (3) : 
-- Pause (3) : 
 - Publicité (3) : 
-- Recherche (3) : 
 - Réglages (3) : 
 - Titre (3) : 
 - Tout (3) : 
 - Téléphone (3) : 
-- Ville (3) : 
 - 1 km (2) : 
-- Abandonner (2) : 
 - Affichage (2) : 
 - Annonces (2) : 
-- Appeler (2) : 
 - Aucune (2) : 
 - Autres (2) : 
 - Bibliothèque (2) : 
 - Bientôt (2) : 
-- Capturer (2) : 
 - Carte (2) : 
 - Catégories (2) : 
 - Chapitres (2) : 
-- Choisir (2) : 
 - Complétude : (2) : 
 - Contribuer (2) : 
-- Distance (2) : 
 - Fiche (2) : 
 - Filtres (2) : 
 - Horaires (2) : 
-- Image (2) : 
-- Lecture (2) : 
 - Liste (2) : 
-- Logement (2) : 
 - Maximum (2) : 
 - Minimum (2) : 
 - Négociable (2) : 
 - Paiement (2) : 
 - Passer (2) : 
 - Payer (2) : 
-- Photo (2) : 
 - Photo 360° (2) : 
 - Produits (2) : 
 - Précédent (2) : 
-- Publier (2) : 
-- Quitter (2) : 
 - Rayon (2) : 
 - Repère (2) : 
 - Récentes (2) : 
@@ -85,7 +59,6 @@ Le chiffre entre parenthèses : nombre d'écrans où le mot apparaît.
 - Tous (2) : 
 - Téléchargement (2) : 
 - Vidéo (2) : 
-- Vérifier (2) : 
 -  · accompli (1) : 
 - + 1 mois (1) : 
 - + 1 semaine (1) : 
@@ -96,17 +69,12 @@ Le chiffre entre parenthèses : nombre d'écrans où le mot apparaît.
 - 360° suivante (1) : 
 - 5 et + (1) : 
 - Abonnement. (1) : 
-- Accueil (1) : 
 - Acquis (1) : 
 - Actualisation (1) : 
 - Administration (1) : 
-- Adulte (1) : 
 - Affichés (1) : 
-- Agrandir (1) : 
-- Aide (1) : 
 - ALERTE (1) : 
 - Aléatoire (1) : 
-- Amis (1) : 
 - Américaine (1) : 
 - Animations (1) : 
 - Annonce (1) : 
@@ -121,18 +89,15 @@ Le chiffre entre parenthèses : nombre d'écrans où le mot apparaît.
 - Avatars (1) : 
 - Avec 360° (1) : 
 - Badges (1) : 
-- blanc (1) : 
 - bleu (1) : 
 - Brut (1) : 
 - Capture 360° (1) : 
 - Caractéristiques (1) : 
 - carré (1) : 
 - Catégorie (1) : 
-- Caution (1) : 
 - Certificats (1) : 
 - Certifiées (1) : 
 - Chambres (1) : 
-- Changer (1) : 
 - Chaîne (1) : 
 - Classement (1) : 
 - Classements (1) : 
@@ -150,7 +115,6 @@ Le chiffre entre parenthèses : nombre d'écrans où le mot apparaît.
 - Contrôlé (1) : 
 - contrôlé (1) : 
 - coupé (1) : 
-- Cours (1) : 
 - Couverture (1) : 
 - croix (1) : 
 - Créer (1) : 
@@ -159,7 +123,6 @@ Le chiffre entre parenthèses : nombre d'écrans où le mot apparaît.
 - Dictionnaire (1) : 
 - Disponible (1) : 
 - Duel (1) : 
-- Durée (1) : 
 - Débloqué (1) : 
 - Débutant (1) : 
 - Découvrir (1) : 
@@ -167,19 +130,15 @@ Le chiffre entre parenthèses : nombre d'écrans où le mot apparaît.
 - Déplacer (1) : 
 - Désactiver (1) : 
 - Désactivée (1) : 
-- Détails (1) : 
 - Dézoomer (1) : 
 - Emplacement * (1) : 
 - Encore (1) : 
 - Enregistré ! (1) : 
-- Entrée (1) : 
 - Envoi (1) : 
 - Envoi… (1) : 
-- Erreur (1) : 
 - Exemples (1) : 
 - Expliquez-nous (1) : 
 - Explorateur (1) : 
-- Explorer (1) : 
 - Expression (1) : 
 - Extérieure (1) : 
 - Favoris (1) : 
@@ -191,7 +150,6 @@ Le chiffre entre parenthèses : nombre d'écrans où le mot apparaît.
 - Gratuit (1) : 
 - gratuit (1) : 
 - Grille (1) : 
-- Guide (1) : 
 - Horizontal (1) : 
 - hôte (1) : 
 - inconnu (1) : 
@@ -229,7 +187,6 @@ Le chiffre entre parenthèses : nombre d'écrans où le mot apparaît.
 - muet (1) : 
 - Niv. (1) : 
 - Niveau (1) : 
-- noir (1) : 
 - Nom * (1) : 
 - Nombres (1) : 
 - Notifications (1) : 
@@ -246,7 +203,6 @@ Le chiffre entre parenthèses : nombre d'écrans où le mot apparaît.
 - Pièces (1) : 
 - Plafond (1) : 
 - Plus (1) : 
-- Position (1) : 
 - Pourquoi ? (1) : 
 - Produit (1) : 
 - Programmer (1) : 
@@ -254,26 +210,22 @@ Le chiffre entre parenthèses : nombre d'écrans où le mot apparaît.
 - Promotion : (1) : 
 - Pronoms (1) : 
 - Prononciation (1) : 
-- Proverbe (1) : 
 - Présentation (1) : 
 - Prêt (1) : 
 - PUBLICITÉ (1) : 
 - Publié (1) : 
 - Publiée (1) : 
 - Périmé (1) : 
-- Quotidien (1) : 
 - Rangs (1) : 
 - Refusé (1) : 
 - Refusée (1) : 
 - Rejetés (1) : 
-- Rejoindre (1) : 
 - Relance (1) : 
 - Repositionner (1) : 
 - Reprendre (1) : 
 - Retiré (1) : 
 - Rez-de-chaussée (1) : 
 - rond (1) : 
-- rouge (1) : 
 - Réactiver (1) : 
 - Référence : (1) : 
 - Réinitialiser (1) : 
@@ -282,10 +234,7 @@ Le chiffre entre parenthèses : nombre d'écrans où le mot apparaît.
 - Salle (1) : 
 - Salons (1) : 
 - Scanner (1) : 
-- Semaine (1) : 
 - Services (1) : 
-- Signaler (1) : 
-- Sombre (1) : 
 - Sous-sol (1) : 
 - Succès (1) : 
 - Suivant › (1) : 
@@ -293,7 +242,6 @@ Le chiffre entre parenthèses : nombre d'écrans où le mot apparaît.
 - Terrain (1) : 
 - Toujours (1) : 
 - Toutes (1) : 
-- Traduire (1) : 
 - Transaction (1) : 
 - triangle (1) : 
 - Téléchargement… (1) : 
@@ -328,9 +276,8 @@ Le chiffre entre parenthèses : nombre d'écrans où le mot apparaît.
 - 👨‍👩‍👧‍👦 Famille (1) : 
 - 📜 Proverbes (1) : 
 - 🔥 Série : (1) : 
-- 🧭 Guide (1) : 
 
-## 2. Libellés de deux à quatre mots (960)
+## 2. Libellés de deux à quatre mots (959)
 
 - Un compte est nécessaire (8) : 
 - Tout voir (4) : 
@@ -1202,7 +1149,6 @@ Le chiffre entre parenthèses : nombre d'écrans où le mot apparaît.
 - Un jour plus tard (1) : 
 - Un jour plus tôt (1) : 
 - Un parent avec toi (1) : 
-- Un proverbe (1) : 
 - Unité disponible hors ligne. (1) : 
 - Unité retirée du téléphone. (1) : 
 - Unité suivante (1) : 
@@ -1295,4 +1241,4 @@ Le chiffre entre parenthèses : nombre d'écrans où le mot apparaît.
 
 ## 3. Phrases longues
 
-Les 2 900 textes restants, phrases comprises, sont dans `orungu_a_traduire_tout.csv` (clé, français, colonne orungu vide). Ils resteront en français tant que tu ne les as pas écrits ou validés : je ne construis pas de phrase sans modèle (règles v3, § 13).
+Les 2802 textes restants, phrases comprises, sont dans `orungu_a_traduire_tout.csv`. Je ne construis pas de phrase sans modèle attesté (règles v3, § 13) : elles restent en français tant que tu ne les as pas écrites ou validées.

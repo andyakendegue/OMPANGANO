@@ -1,5 +1,6 @@
 {
  "nav": {
+  "accueil": "Olunda",
   "apprendre": "gonênga",
   "jouer": "goseva",
   "ecouter": "gopoganyo",
@@ -9,37 +10,73 @@
   "rechercher": "gobuta",
   "retour": "Ifina",
   "fermer": "gonunja",
+  "enregistrer": "gopiga",
+  "continuer": "gosôlina",
+  "reessayer": "godemba",
   "partager": "gokera",
   "oui": "He",
-  "non": "Ezele"
+  "non": "Ezele",
+  "guide": "🧭 Orevisi",
+  "recherche": "Isana",
+  "confirmer": "gomêkêlya"
  },
  "compte": {
-  "ethnie": "Inôngô"
+  "quotidien": "Owenjedu",
+  "ethnie": "Inôngô",
+  "supprimer": "gosaza",
+  "boutique": "Sôpu"
+ },
+ "langue": {
+  "changer": "gokaluna"
  },
  "village": {
   "actualites": "Incango",
+  "itineraire": "Mpônô",
+  "appeler": "gokôka",
   "village": "Nkala",
+  "agrandir": "gopoguna",
+  "modifier": "gokaluna",
+  "signaler": "gomyeza",
   "depart": "Ikênda",
   "arrivee": "Iwya",
   "fermer": "gonunja",
   "prendre": "gobônga",
+  "capturer": "gokota",
+  "retirer_2": "gosôduna",
+  "ville": "Nkala",
   "quartier": "Ntyombo",
   "voir": "gojêna",
+  "confirmer": "gomêkêlya",
   "retour": "Ifina"
  },
+ "circuits": {
+  "duree": "Olingo"
+ },
+ "traduction": {
+  "traduire": "gobanjuna"
+ },
  "kakigonjo": {
+  "supprimer": "gosaza",
   "arreter": "gosimbya",
   "envoyer": "gotuaniza"
  },
  "accueil": {
+  "valider": "gomêkêlya",
+  "sombre": "Vyôvyô",
+  "adulte": "Okengele",
   "enfant": "Onghwana",
   "ouvrir": "gonunguna",
+  "retirer": "gosôduna",
+  "recherche": "Isana",
   "apprendre": "gonênga",
   "jouer": "goseva",
   "village": "Nkala"
  },
  "globale": {
-  "moi": "Mi"
+  "moi": "Mi",
+  "pause": "Ijôwa",
+  "lecture": "Itanguna",
+  "recherche": "Isana"
  },
  "connexion": {
   "retour": "Ifina"
@@ -49,48 +86,96 @@
   "pere": "Rerê"
  },
  "etapes": {
-  "retour": "Ifina"
+  "retour": "Ifina",
+  "continuer": "gosôlina"
  },
  "boutiques": {
+  "reessayer": "godemba",
+  "choisir": "gopinja",
   "prendre": "gobônga",
   "fermer": "gonunja",
-  "refuser": "gobika"
+  "confirmer": "gomêkêlya",
+  "retirer": "gosôduna",
+  "modifier": "gokaluna",
+  "details": "Atakwê",
+  "photo": "Egôlani",
+  "publier": "gosanda",
+  "enregistrer": "gopiga",
+  "refuser": "gobika",
+  "boutique": "Sôpu"
  },
  "annonces": {
+  "distance": "Ncanjo",
   "fermer": "gonunja",
+  "emplacement": "Mbora",
+  "effacer": "gosaza",
+  "itineraire": "Mpônô",
+  "publier": "gosanda",
   "prix": "Igolo",
+  "supprimer": "gosaza",
+  "logement": "Elumba",
+  "modifier": "gokaluna",
   "aujourd_hui": "Nênô",
+  "reessayer": "godemba",
   "non_merci": "Ezele. Akewa.",
   "oui": "He",
   "non": "Ezele",
-  "quartier": "Ntyombo",
-  "retour": "Ifina"
- },
- "logement": {
-  "fermer": "gonunja",
-  "commencer": "gopakilya",
-  "recommencer": "gopakilia",
-  "ouvrir": "gonunguna",
-  "partager": "gokera",
-  "prendre": "gobônga",
-  "monter": "gopanda",
-  "descendre": "gosumina",
-  "cuisine": "Kisini",
-  "oui": "He",
-  "non": "Ezele",
+  "abandonner": "gotiga",
+  "ville": "Nkala",
   "quartier": "Ntyombo",
   "retour": "Ifina",
+  "enregistrer": "gopiga"
+ },
+ "logement": {
+  "quitter": "gopoza",
+  "fermer": "gonunja",
+  "reessayer": "godemba",
+  "commencer": "gopakilya",
+  "recommencer": "gopakilia",
+  "photo": "Egôlani",
+  "ouvrir": "gonunguna",
+  "logement": "Elumba",
+  "emplacement": "Mbora",
+  "appeler": "gokôka",
+  "partager": "gokera",
+  "supprimer": "gosaza",
+  "prendre": "gobônga",
+  "capturer": "gokota",
+  "erreur": "Itema",
+  "monter": "gopanda",
+  "descendre": "gosumina",
+  "effacer": "gosaza",
+  "abandonner": "gotiga",
+  "cuisine": "Kisini",
+  "caution": "Otêmbê",
+  "oui": "He",
+  "non": "Ezele",
+  "ville": "Nkala",
+  "quartier": "Ntyombo",
+  "retour": "Ifina",
+  "enregistrer": "gopiga",
+  "distance": "Ncanjo",
   "page_murs": "Ipaga",
   "page_sol": "Nce",
+  "page_position": "Mbora",
   "page_terminer": "gomaniza"
  },
  "explorateur": {
-  "fermer": "gonunja"
+  "fermer": "gonunja",
+  "itineraire": "Mpônô"
  },
  "espaces": {
+  "quitter": "gopoza",
+  "enregistrer": "gopiga",
+  "entree": "Iyingino",
   "fermer": "gonunja",
+  "boutique": "Sôpu",
+  "supprimer": "gosaza",
+  "explorer": "gobala",
   "commerces": "Ikita",
-  "arreter": "gosimbya"
+  "emplacement": "Mbora",
+  "arreter": "gosimbya",
+  "choisir": "gopinja"
  },
  "formules": {
   "acheter": "gokola",
@@ -98,9 +183,16 @@
  },
  "accords": {
   "voix": "Inioï",
+  "image": "Egôlani",
+  "retirer": "gosôduna",
   "lire": "gotanguna"
  },
+ "horsligne": {
+  "confirmer": "gomêkêlya"
+ },
  "onenji": {
+  "continuer": "gosôlina",
+  "cours": "Inênga",
   "apprendre": "gonênga",
   "commencer": "gopakilya",
   "depart": "Ikênda",
@@ -110,22 +202,39 @@
   "etape_dire": "gobulya",
   "etape_ecrire": "gotênda",
   "etape_comprendre": "gokotiza",
+  "etape_proverbe": "Nkogo",
   "etape_jouer": "goseva",
+  "etape_verifier": "gosikimya",
   "arreter": "gosimbya",
   "recommencer": "gopakilia",
+  "un_proverbe": "‘Nkogo",
   "retour": "Ifina",
+  "aide": "Inunguna",
   "partager": "gokera",
   "fermer": "gonunja",
+  "effacer": "gosaza",
+  "image": "Egôlani",
   "revenir": "gofinya",
   "non_merci": "Ezele. Akewa.",
+  "reessayer": "godemba",
   "clan": "Mbuwe"
  },
  "azeva": {
   "jouer": "goseva",
+  "continuer": "gosôlina",
+  "reessayer": "godemba",
+  "amis": "Indego",
   "aujourd_hui": "Nênô",
+  "semaine": "Wiki",
   "mois": "Ogwêli",
   "terminer": "gomaniza",
-  "bonjour": "Mbolo"
+  "effacer": "gosaza",
+  "verifier": "gosikimya",
+  "bonjour": "Mbolo",
+  "valider": "gomêkêlya",
+  "couleur_rouge": "tenatena",
+  "couleur_noir": "vyôvyô",
+  "couleur_blanc": "pupu"
  },
  "bibliotheque": {
   "livre": "Ezango",
@@ -134,21 +243,30 @@
  },
  "contribuer": {
   "ethnie": "Inôngô",
+  "pause": "Ijôwa",
   "ecouter": "gopoganyo",
+  "reessayer": "godemba",
+  "valider": "gomêkêlya",
   "retour": "Ifina",
   "arreter": "gosimbya",
   "recommencer": "gopakilia"
  },
  "coursdistance": {
+  "rejoindre": "godata",
   "moi": "Mi",
   "fermer": "gonunja",
   "jour": "Ntyugu",
   "heure": "Nkôla",
-  "partager": "gokera"
+  "partager": "gokera",
+  "valider": "gomêkêlya"
  },
  "ontci": {
   "ecouter": "gopoganyo",
   "chercher": "gobuta",
-  "programme": "Kenjina"
+  "lecture": "Itanguna",
+  "pause": "Ijôwa",
+  "programme": "Kenjina",
+  "guide": "Orevisi",
+  "retirer": "gosôduna"
  }
 }
