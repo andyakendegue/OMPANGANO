@@ -1,11 +1,11 @@
 # Orungu : mots à traduire
 
-*Pour Capp. 30 déc. 2026. Un mot par ligne, à sa forme de base : infinitif pour les verbes (« refuser » couvre refusé, refusée, refus), singulier pour les noms, masculin pour les adjectifs. Les mots déjà trouvés dans le corpus ne sont plus ici, ni leurs formes ni les mots de leur famille.*
+*Pour Capp. 30 déc. 2026. Un mot par ligne, à sa forme de base : verbes à l'infinitif français pour les repérer (« refuser » couvre refusé, refusée, refus), singulier pour les noms, masculin pour les adjectifs. Les mots déjà trouvés dans le corpus ne sont plus ici, ni leurs formes ni les mots de leur famille.*
 
 - Mots déjà trouvés dans le corpus (synonymes et équivalences compris) : 285, dans `orungu_mots_trouves.csv` (à relire).
 - Mots à traduire : **350**, ci-dessous, du plus employé au moins employé dans l'app.
 
-Écris l'orungu après les deux-points. Pour un verbe, l'infinitif suffit ; si tu veux, ajoute la forme « c'est fait » (participe : publié, refusé…).
+Écris l'orungu après les deux-points. Pour un verbe, donne l'impératif orungu (comme *Vìnja*, *Nùnja*, *Gềnda*) ; si tu veux, ajoute la forme « c'est fait » (participe : publié, refusé…).
 
 - compte : 
 - alerte : 
