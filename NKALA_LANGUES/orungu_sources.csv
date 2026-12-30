@@ -4,10 +4,12 @@ nav.apprendre,Apprendre,gonênga,RW v3 Nênga ; TD nênga
 nav.jouer,Jouer,goseva,Leçons go seva ; RW v3 Seva
 nav.ecouter,Écouter,gopoganyo,Leçons go poganyo ; RW v3 Poganyo
 nav.village,Village,Nkala,Leçons ; TD
+nav.contribuer,Contribuer,gopa,Leçons go pa (donner)
 commun.rechercher,Rechercher,gobuta,RW v3 Buta
 commun.retour,Retour,Ifina,RW v3 Ifina
 commun.fermer,Fermer,gonunja,Leçons go nunja ; RW v3 Nunja
 commun.enregistrer,Enregistrer,gopiga,"RW v3 Piga (garder, conserver)"
+commun.annuler,Annuler,gotiga,"RW v3 Tiga (laisser, cesser) : équivalent"
 commun.continuer,Continuer,gosôlina,RW v3 Sôlina (poursuivre ce qui est commencé)
 commun.reessayer,Réessayer,godemba,RW v3 Demba (essayer) ; TD demba
 commun.partager,Partager,gokera,RW v3 Kera ; TD
@@ -16,41 +18,66 @@ commun.non,Non,Ezele,Règles § 6.3
 commun.guide,🧭 Guide,🧭 Orevisi,RW v3 Orevisi
 commun.recherche,Recherche,Isana,RW v3 Isana (action de chercher)
 commun.confirmer,Confirmer,gomêkêlya,RW v3 Mêkêlya
+commun.decouvrir,Découvrir,godênga,RW v3 Dênga (trouver) ; Leçons
+commun.compris,Compris,He,Règles § 6.3 (oui) : équivalent d'acquiescement
+compte.niveau,Niveau,Iyarino,"RW v3 Iyarino (degré, échelon)"
+compte.apercu,Aperçu,goteviza,Capp teviza (montrer)
 compte.quotidien,Quotidien,Owenjedu,"RW v3 Owenja (owenjedu, chaque jour)"
 compte.ethnie,Ethnie,Inôngô,Leçons (Inôngô = ethnie)
 compte.supprimer,Supprimer,gosaza,"RW v3 Saza (effacer, biffer, raturer)"
+compte.annuler,Annuler,gotiga,"RW v3 Tiga (laisser, cesser) : équivalent"
+compte.reinitialiser,Réinitialiser,gopakilia,Leçons go pakilia
 compte.boutique,Boutique,Sôpu,RW v3 Sôpu (boutique) ; Capp issopu (pluriel)
+reglages.titre,Réglages,gokekiza,Leçons go kekiza (arranger)
+reglages.affichage,Affichage,goteviza,Capp teviza
+reglages.langue,Langue,Inôngô,Leçons « Wê kamb'inongô ? » (parles-tu la langue) ; Inôngô = ethnie
 langue.changer,Changer,gokaluna,RW v3 Kaluna
+village.annonces,Annonces,Osambo,RW v3 Osambo
 village.actualites,Actualités,Incango,Capp (règles § 9)
+village.ferme,Fermé,Nunjo pa,Leçons « Nago yi re nunjo pa » (la maison est fermée)
 village.itineraire,Itinéraire,Mpônô,"RW v3 Mpônô (chemin, route) ; règles § 9"
 village.appeler,Appeler,gokôka,TD kôka (appeler) ; RW mbela
+village.horaires,Horaires,Igôla,"Capp nkôla (heure), pluriel igôla (règles § 9)"
 village.village,Village,Nkala,Leçons ; TD
+village.ouvert_2,Ouvert,Zange,Leçons « Nago yi re zange » (la maison est ouverte)
+village.categories,Catégories,Onongo,"TD ônongo (espèce, sorte)"
+village.produits,Produits,Igumba,TD igumba (marchandise) ; RW (igumba)
 village.agrandir,Agrandir,gopoguna,RW v3 Poguna (élargir)
 village.modifier,Modifier,gokaluna,"RW v3 Kaluna (changer, modifier, transformer)"
+village.photos,Photos,Igôlani,"RW v3 Egôlani, pluriel"
 village.signaler,Signaler,gomyeza,"RW v3 Myeza (faire connaître, avertir)"
 village.depart,Départ,Ikênda,RW Ikênda
 village.arrivee,Arrivée,Iwya,RW v3 Iwya
 village.fermer,Fermer,gonunja,Leçons go nunja ; RW v3 Nunja
 village.prendre,Prendre,gobônga,RW v3 Bônga ; Leçons
+village.galerie,Galerie,Igôlani,"RW v3 Egôlani (image), pluriel ; aussi nom du service vidéo"
 village.capturer,Capturer,gokota,"TD kôta (attraper, saisir) ; RW kota"
 village.retirer_2,Retirer,gosôduna,"RW v3 Sôduna (enlever, ôter, retirer)"
+village.termine,Terminé,Vizo,"RW v3 Vizo (révolu, achevé)"
+village.nom,Nom *,Ina *,TD ina (nom)
+village.description,Description,Atakwê,"RW v3 Atakwê (détails, récit circonstancié)"
 village.ville,Ville,Nkala,"TD nkala (village, ville)"
 village.quartier,Quartier,Ntyombo,TD ntyombo (quartier d'un village)
 village.voir,Voir,gojêna,Leçons go jêna ; règles § 9 jêna
 village.confirmer,Confirmer,gomêkêlya,RW v3 Mêkêlya
+village.annuler,Annuler,gotiga,"RW v3 Tiga (laisser, cesser) : équivalent"
 village.retour,Retour,Ifina,RW v3 Ifina
 circuits.duree,Durée,Olingo,"RW v3 Olingo (laps de temps, durée)"
 traduction.traduire,Traduire,gobanjuna,"RW v3 Banjuna (interpréter, expliquer)"
 kakigonjo.supprimer,Supprimer,gosaza,"RW v3 Saza (effacer, biffer, raturer)"
 kakigonjo.arreter,Arrêter,gosimbya,Leçons go simbya ; RW v3 Simbya
 kakigonjo.envoyer,Envoyer,gotuaniza,Capp tuaniza = transmettre (règles § 9)
+accueil.reglages,Réglages,gokekiza,Leçons go kekiza (arranger)
+accueil.invite,Invité,Ogênda,"RW v3 Ogênda (visiteur, hôte) ; Capp agenda (les invités)"
 accueil.valider,Valider,gomêkêlya,"RW v3 Mêkêlya (approuver, consentir)"
+accueil.affichage,Affichage,goteviza,Capp teviza
 accueil.sombre,Sombre,Vyôvyô,"RW v3 Vyôvyô (noir, sombre)"
 accueil.adulte,Adulte,Okengele,RW v3 Okengele (adulte) ; classes d'âge (règles § 9)
 accueil.enfant,Enfant,Onghwana,Règles § 2.2
 accueil.ouvrir,Ouvrir,gonunguna,Leçons go nunguna ; RW v3 Nunguna
 accueil.retirer,Retirer,gosôduna,"RW v3 Sôduna (enlever, ôter, retirer)"
 accueil.recherche,Recherche,Isana,RW v3 Isana (action de chercher)
+accueil.mots,Mots,Agamba,TD agamb'anumuna (les paroles) ; Leçons agamba
 accueil.apprendre,Apprendre,gonênga,RW v3 Nênga ; TD nênga
 accueil.jouer,Jouer,goseva,Leçons go seva ; RW v3 Seva
 accueil.village,Village,Nkala,Leçons ; TD
@@ -58,44 +85,74 @@ globale.moi,Moi,Myê,Règles § 6.1
 globale.pause,Pause,Ijôwa,"RW v3 Ijôwa (repos, répit)"
 globale.lecture,Lecture,Itanguna,RW v3 Itanguna ; TD
 globale.recherche,Recherche,Isana,RW v3 Isana (action de chercher)
+globale.reglages,Réglages,gokekiza,Leçons go kekiza (arranger)
 connexion.retour,Retour,Ifina,RW v3 Ifina
 inscription.mere,Mère,Ngwê,Leçons (maman)
 inscription.pere,Père,Rerê,Capp (règles § 9)
 etapes.retour,Retour,Ifina,RW v3 Ifina
 etapes.continuer,Continuer,gosôlina,RW v3 Sôlina (poursuivre ce qui est commencé)
 boutiques.reessayer,Réessayer,godemba,RW v3 Demba (essayer) ; TD demba
+boutiques.annuler,Annuler,gotiga,"RW v3 Tiga (laisser, cesser) : équivalent"
+boutiques.prolonger,Prolonger,godaviza,"RW v3 Daviza (allonger, prolonger)"
 boutiques.choisir,Choisir,gopinja,"RW v3 Pinja (choisir, trier) ; TD"
 boutiques.prendre,Prendre,gobônga,RW v3 Bônga ; Leçons
+boutiques.galerie,Galerie,Igôlani,"RW v3 Egôlani (image), pluriel ; aussi nom du service vidéo"
+boutiques.presentation,Présentation,goteviza,Capp teviza
+boutiques.horaires,Horaires,Igôla,"Capp nkôla (heure), pluriel igôla (règles § 9)"
+boutiques.reprendre,Reprendre,gopakilia,Leçons go pakilia (recommencer)
 boutiques.fermer,Fermer,gonunja,Leçons go nunja ; RW v3 Nunja
 boutiques.confirmer,Confirmer,gomêkêlya,RW v3 Mêkêlya
 boutiques.retirer,Retirer,gosôduna,"RW v3 Sôduna (enlever, ôter, retirer)"
 boutiques.modifier,Modifier,gokaluna,"RW v3 Kaluna (changer, modifier, transformer)"
+boutiques.titre,Titre,Ina,TD ina (nom) ; Leçons in'ibia
 boutiques.details,Détails,Atakwê,RW v3 Atakwê (détails)
 boutiques.photo,Photo,Egôlani,RW v3 Egôlani (portrait)
 boutiques.publier,Publier,gosanda,"RW v3 Sanda (publier, crier sur les toits)"
+boutiques.produit,Produit,Igumba,TD igumba (marchandise)
+boutiques.description,Description,Atakwê,"RW v3 Atakwê (détails, récit circonstancié)"
+boutiques.disponible,Disponible,Jêngajênga,TD jêngajênga
 boutiques.enregistrer,Enregistrer,gopiga,"RW v3 Piga (garder, conserver)"
 boutiques.refuser,Refuser,gobika,Leçons go bika ; RW v3 Bika
 boutiques.boutique,Boutique,Sôpu,RW v3 Sôpu (boutique) ; Capp issopu (pluriel)
+boutiques.produits,Produits,Igumba,TD igumba (marchandise) ; RW (igumba)
+boutiques.fiche,Fiche,Ezango,"RW v3 Ezango (écrit, papier, lettre)"
 annonces.distance,Distance,Ncanjo,RW v3 Ncanjo (distance)
 annonces.fermer,Fermer,gonunja,Leçons go nunja ; RW v3 Nunja
 annonces.emplacement,Emplacement,Mbora,"TD mbora (place, endroit) ; RW (mbora)"
+annonces.annonce,Annonce,Osambo,RW v3 Osambo (annonce publique)
+annonces.compris,Compris,He,Règles § 6.3 (oui) : équivalent d'acquiescement
+annonces.categories,Catégories,Onongo,"TD ônongo (espèce, sorte)"
+annonces.annonces,Annonces,Osambo,RW v3 Osambo
 annonces.effacer,Effacer,gosaza,RW v3 Saza
 annonces.itineraire,Itinéraire,Mpônô,"RW v3 Mpônô (chemin, route) ; règles § 9"
 annonces.publier,Publier,gosanda,"RW v3 Sanda (publier, crier sur les toits)"
+annonces.filtres_2,Filtres,gopinja,"RW v3 Pinja (choisir, trier)"
 annonces.prix,Prix,Igolo,RW Igolo ; TD igolo
 annonces.supprimer,Supprimer,gosaza,"RW v3 Saza (effacer, biffer, raturer)"
 annonces.logement,Logement,Elumba,"RW v3 Elumba (habitation, logement)"
+annonces.motif,Motif :,Ntina :,"TD ntina (cause, motif)"
 annonces.modifier,Modifier,gokaluna,"RW v3 Kaluna (changer, modifier, transformer)"
+annonces.liberer,Libérer,godanduna,RW v3 Danduna (délivrer)
+annonces.payer,Payer,gokola,"RW v3 Kola (acheter, vendre ou payer comptant ; payer des pagayeurs) = Acheter"
+annonces.ou,Où ?,Na gwe ?,Leçons « Ere na gwe ? » ; règles § 8
 annonces.aujourd_hui,Aujourd'hui,Nênô,RW v3 Nênô
+annonces.libre,Libre,Jêngajênga,"TD jêngajênga (libre, libéré)"
 annonces.reessayer,Réessayer,godemba,RW v3 Demba (essayer) ; TD demba
 annonces.non_merci,Non merci,Ezele. Akewa.,Règles § 6.3 et § 10
 annonces.oui,Oui,He,Règles § 6.3
 annonces.non,Non,Ezele,Règles § 6.3
 annonces.abandonner,Abandonner,gotiga,"RW v3 Tiga (abandonner, laisser, cesser)"
+annonces.categorie,Catégorie,Onongo,"TD ônongo (espèce, sorte), ô de TD lu o"
+annonces.titre,Titre,Ina,TD ina (nom) ; Leçons in'ibia
+annonces.description,Description,Atakwê,"RW v3 Atakwê (détails, récit circonstancié)"
 annonces.ville,Ville,Nkala,"TD nkala (village, ville)"
 annonces.quartier,Quartier,Ntyombo,TD ntyombo (quartier d'un village)
+annonces.repere,Repère,Elingilyo,"RW v3 (saz'elingilyo, effacer une marque)"
+annonces.apercu,Aperçu,goteviza,Capp teviza (montrer)
 annonces.retour,Retour,Ifina,RW v3 Ifina
+annonces.suivant,Suivant,gosôlina,RW v3 Sôlina (poursuivre) : équivalent de Continuer
 annonces.enregistrer,Enregistrer,gopiga,"RW v3 Piga (garder, conserver)"
+annonces.reserver,Réserver,gosimbina,RW v3 Simbina (retenir)
 logement.quitter,Quitter,gopoza,"RW v3 Poza (quitter, délaisser)"
 logement.fermer,Fermer,gonunja,Leçons go nunja ; RW v3 Nunja
 logement.reessayer,Réessayer,godemba,RW v3 Demba (essayer) ; TD demba
@@ -104,53 +161,87 @@ logement.recommencer,Recommencer,gopakilia,Leçons go pakilia
 logement.photo,Photo,Egôlani,RW v3 Egôlani (portrait)
 logement.ouvrir,Ouvrir,gonunguna,Leçons go nunguna ; RW v3 Nunguna
 logement.logement,Logement,Elumba,"RW v3 Elumba (habitation, logement)"
+logement.pieces,Pièces,Inônce,"Leçons nônce, pluriel i-"
+logement.conditions,Conditions,Ompangano,"RW v3 Ompangano (accord, engagement, contrat)"
 logement.emplacement,Emplacement,Mbora,"TD mbora (place, endroit) ; RW (mbora)"
+logement.compris,Compris,He,Règles § 6.3 (oui) : équivalent d'acquiescement
 logement.appeler,Appeler,gokôka,TD kôka (appeler) ; RW mbela
 logement.partager,Partager,gokera,RW v3 Kera ; TD
+logement.desactiver,Désactiver,gonima,RW v3 Nima (éteindre)
 logement.supprimer,Supprimer,gosaza,"RW v3 Saza (effacer, biffer, raturer)"
 logement.prendre,Prendre,gobônga,RW v3 Bônga ; Leçons
 logement.capturer,Capturer,gokota,"TD kôta (attraper, saisir) ; RW kota"
+logement.galerie,Galerie,Igôlani,"RW v3 Egôlani (image), pluriel ; aussi nom du service vidéo"
 logement.erreur,Erreur,Itema,"RW v3 Itema (erreur, faute)"
 logement.monter,Monter,gopanda,TD panda ; règles § 11 pandaga
 logement.descendre,Descendre,gosumina,RW v3 Sumina ; TD
+logement.filtres_2,Filtres,gopinja,"RW v3 Pinja (choisir, trier)"
+logement.transaction,Transaction,Ikola,RW v3 Ikola
 logement.effacer,Effacer,gosaza,RW v3 Saza
 logement.abandonner,Abandonner,gotiga,"RW v3 Tiga (abandonner, laisser, cesser)"
+logement.titre,Titre,Ina,TD ina (nom) ; Leçons in'ibia
+logement.description,Description,Atakwê,"RW v3 Atakwê (détails, récit circonstancié)"
+logement.chambres,Chambres,Inônce,"Leçons nônce (chambre), pluriel i-"
+logement.salons,Salons,Inghanja,"TD nghanja (salon), pluriel i-"
 logement.cuisine,Cuisine,Kisini,Leçons
+logement.terrain,Terrain,Nce,"Leçons (nce, le sol) ; RW (nce yinô, ce terrain)"
 logement.caution,Caution,Otêmbê,"RW v3 Otêmbê (gage, arrhes)"
 logement.oui,Oui,He,Règles § 6.3
 logement.non,Non,Ezele,Règles § 6.3
 logement.ville,Ville,Nkala,"TD nkala (village, ville)"
 logement.quartier,Quartier,Ntyombo,TD ntyombo (quartier d'un village)
+logement.repere,Repère,Elingilyo,"RW v3 (saz'elingilyo, effacer une marque)"
+logement.apercu,Aperçu,goteviza,Capp teviza (montrer)
 logement.retour,Retour,Ifina,RW v3 Ifina
+logement.suivant,Suivant,gosôlina,RW v3 Sôlina (poursuivre) : équivalent de Continuer
 logement.enregistrer,Enregistrer,gopiga,"RW v3 Piga (garder, conserver)"
 logement.distance,Distance,Ncanjo,RW v3 Ncanjo (distance)
+logement.interieure,Intérieure,Go gare,"TD gô gare (à l'intérieur, dedans)"
+logement.exterieure,Extérieure,G'igala,TD g'igala (dehors) ; RW
 logement.page_murs,Murs,Ipaga,Leçons (Ipaga = les murs)
+logement.page_plafond,Plafond,Ndêkê y'igono,"RW v3 Ndêkê (ndêkê y'igono, plafond)"
 logement.page_sol,Sol,Nce,Leçons (Nce = le sol)
 logement.page_position,Position,Mbora,TD mbora
+logement.page_annuler,Annuler,gotiga,"RW v3 Tiga (laisser, cesser) : équivalent"
 logement.page_terminer,Terminer,gomaniza,Leçons go maniza ; RW v3 Maniza
 explorateur.fermer,Fermer,gonunja,Leçons go nunja ; RW v3 Nunja
+explorateur.ouvert,Ouvert,Zange,Leçons « Nago yi re zange » (la maison est ouverte)
+explorateur.ferme,Fermé,Nunjo pa,Leçons « Nago yi re nunjo pa » (la maison est fermée)
 explorateur.itineraire,Itinéraire,Mpônô,"RW v3 Mpônô (chemin, route) ; règles § 9"
 espaces.quitter,Quitter,gopoza,"RW v3 Poza (quitter, délaisser)"
+espaces.annuler,Annuler,gotiga,"RW v3 Tiga (laisser, cesser) : équivalent"
 espaces.enregistrer,Enregistrer,gopiga,"RW v3 Piga (garder, conserver)"
 espaces.entree,Entrée,Iyingino,RW v3 Iyingino (endroit par où l'on entre)
 espaces.fermer,Fermer,gonunja,Leçons go nunja ; RW v3 Nunja
+espaces.deplacer,Déplacer,gotora,"TD tôra (transporter, déménager) ; règles § 3 ròra"
 espaces.boutique,Boutique,Sôpu,RW v3 Sôpu (boutique) ; Capp issopu (pluriel)
+espaces.numero,Numéro,Ntango,RW v3 Ntango / Nômbô (numéro)
+espaces.creer,Créer,gopanga,"Leçons go panga ; RW v3 (pang'ogaza, fabriquer)"
 espaces.supprimer,Supprimer,gosaza,"RW v3 Saza (effacer, biffer, raturer)"
 espaces.explorer,Explorer,gobala,"RW v3 Bala (explorer, prospecter)"
 espaces.commerces,Commerces,Ikita,Capp okita / ikita (règles § 9)
+espaces.ouvert,Ouvert,Zange,Leçons « Nago yi re zange » (la maison est ouverte)
+espaces.ferme,Fermé,Nunjo pa,Leçons « Nago yi re nunjo pa » (la maison est fermée)
+espaces.fiche,Fiche,Ezango,"RW v3 Ezango (écrit, papier, lettre)"
 espaces.emplacement,Emplacement,Mbora,"TD mbora (place, endroit) ; RW (mbora)"
 espaces.arreter,Arrêter,gosimbya,Leçons go simbya ; RW v3 Simbya
 espaces.choisir,Choisir,gopinja,"RW v3 Pinja (choisir, trier) ; TD"
 formules.acheter,Acheter,gokola,RW v3 Kola p. ; TD kola
+formules.confidentialite,Confidentialité,Erungu,TD erungu (secret)
+formules.annuler,Annuler,gotiga,"RW v3 Tiga (laisser, cesser) : équivalent"
+formules.payer_3,Payer,gokola,"RW v3 Kola (acheter, vendre ou payer comptant ; payer des pagayeurs) = Acheter"
+formules.paiement,Paiement,Ikola,"RW v3 Ikola (achat, vente, commerce)"
 formules.fermer,Fermer,gonunja,Leçons go nunja ; RW v3 Nunja
 accords.voix,Voix,Inioï,Capp (règles § 10)
 accords.image,Image,Egôlani,"RW v3 Egôlani (image, portrait)"
 accords.retirer,Retirer,gosôduna,"RW v3 Sôduna (enlever, ôter, retirer)"
 accords.lire,Lire,gotanguna,RW v3 Tanguna
 horsligne.confirmer,Confirmer,gomêkêlya,RW v3 Mêkêlya
+horsligne.annuler,Annuler,gotiga,"RW v3 Tiga (laisser, cesser) : équivalent"
 onenji.continuer,Continuer,gosôlina,RW v3 Sôlina (poursuivre ce qui est commencé)
 onenji.cours,Cours,Inênga,"RW v3 Inênga (enseignement reçu, aller en classe)"
 onenji.apprendre,Apprendre,gonênga,RW v3 Nênga ; TD nênga
+onenji.continue,Continue,gosôlina,RW v3 Sôlina
 onenji.commencer,Commencer,gopakilya,Leçons go pakilya ; RW v3 Pakilya
 onenji.depart,Départ,Ikênda,RW Ikênda
 onenji.envoyer,Envoyer,gotuaniza,Capp tuaniza = transmettre (règles § 9)
@@ -160,13 +251,18 @@ onenji.etape_dire,Dire,gobulya,TD bulya ; Leçons bulia
 onenji.etape_ecrire,Écrire,gotênda,RW v3 Tênda
 onenji.etape_comprendre,Comprendre,gokotiza,TD kôtiza ; Leçons kotiz'ezôma
 onenji.etape_proverbe,Proverbe,Nkogo,"RW v3 Nkogo (proverbe, dicton) ; TD"
+onenji.etape_culture,Culture,Lô,"RW v3 Lô (usages, coutumes)"
 onenji.etape_jouer,Jouer,goseva,Leçons go seva ; RW v3 Seva
 onenji.etape_verifier,Vérifier,gosikimya,"RW v3 Sikimya (s'informer, vérifier)"
+onenji.autres,Autres,Ngani,RW v3 Ngani
+onenji.passer,Passer,gopyagana,"TD pyagana (passer, dépasser)"
 onenji.arreter,Arrêter,gosimbya,Leçons go simbya ; RW v3 Simbya
 onenji.recommencer,Recommencer,gopakilia,Leçons go pakilia
+onenji.suivant,Suivant,gosôlina,RW v3 Sôlina (poursuivre) : équivalent de Continuer
 onenji.un_proverbe,Un proverbe,‘Nkogo,RW v3 Nkogo ; indéfini ‘ (règles § 3)
 onenji.retour,Retour,Ifina,RW v3 Ifina
 onenji.aide,Aide,Inunguna,"RW v3 Inunguna (aide, secours)"
+onenji.pourquoi,Pourquoi ?,Tina nde ?,Leçons « Tina nde wê ndenda yenô ? » ; TD ntina nde
 onenji.partager,Partager,gokera,RW v3 Kera ; TD
 onenji.fermer,Fermer,gonunja,Leçons go nunja ; RW v3 Nunja
 onenji.effacer,Effacer,gosaza,RW v3 Saza
@@ -174,8 +270,13 @@ onenji.image,Image,Egôlani,"RW v3 Egôlani (image, portrait)"
 onenji.revenir,Revenir,gofinya,Leçons go finya
 onenji.non_merci,Non merci,Ezele. Akewa.,Règles § 6.3 et § 10
 onenji.reessayer,Réessayer,godemba,RW v3 Demba (essayer) ; TD demba
+onenji.autre,Autre,Ngani,"RW v3 Ngani (autre, autrui) ; TD"
 onenji.clan,Clan,Mbuwe,Capp 6 déc. 2026 (règles § 9)
+onenji.rub_nombres,Nombres,Intango,RW v3 Ntango (nombre) ; TD ntangô
+onenji.rub_autre,Autres,Ngani,RW v3 Ngani
 azeva.jouer,Jouer,goseva,Leçons go seva ; RW v3 Seva
+azeva.salle_2,Salle,Nghanja,"TD nghanja (salon, salle)"
+azeva.nouveau,Nouveau,Ezôna,"RW v3 Ezôna (nouveau, neuf)"
 azeva.continuer,Continuer,gosôlina,RW v3 Sôlina (poursuivre ce qui est commencé)
 azeva.reessayer,Réessayer,godemba,RW v3 Demba (essayer) ; TD demba
 azeva.amis,Amis,Indego,TD ndegô ; Leçons indegw'isami ; Capp (ndego)
@@ -184,29 +285,49 @@ azeva.semaine,Semaine,Wiki,RW v3 Wiki (semaine)
 azeva.mois,Mois,Ogwêli,TD ogwêli ; Leçons (lune)
 azeva.terminer,Terminer,gomaniza,Leçons go maniza ; RW v3 Maniza
 azeva.effacer,Effacer,gosaza,RW v3 Saza
+azeva.suivant,Suivant,gosôlina,RW v3 Sôlina (poursuivre) : équivalent de Continuer
 azeva.verifier,Vérifier,gosikimya,"RW v3 Sikimya (s'informer, vérifier)"
+azeva.reecouter,Réécouter,gopoganyo,Leçons go poganyo
 azeva.bonjour,Bonjour,Mbolo,Règles v3 § 10 ; Leçons
+azeva.ecoute,Écoute…,gopoganyo…,Leçons go poganyo
 azeva.valider,Valider,gomêkêlya,"RW v3 Mêkêlya (approuver, consentir)"
+azeva.passer,Passer,gopyagana,"TD pyagana (passer, dépasser)"
+azeva.anim_relance,Relance,gojonginya,RW v3 Jonginya (rappeler)
+azeva.forme_etoile,étoile,ogêgêni,"TD ôgêgêni ; Leçons (Animo, ogêgêni !)"
 azeva.couleur_rouge,rouge,tenatena,RW v3 (ogembo wa tenatena ; sika ya tenatena)
+azeva.couleur_jaune,jaune,nyumbê,TD nyumbê (jaune)
+azeva.couleur_bleu,bleu,osôlômêngêlê,RW v3 Osôlô-mêngêlê (bleu foncé)
 azeva.couleur_noir,noir,vyôvyô,RW v3 Vyôvyô
 azeva.couleur_blanc,blanc,pupu,RW v3 (ogembo wa pupu) ; règles § 5.2
+azeva.taille_grand,grand,mpolo,"Capp (mpolo, grand ; règles § 9)"
+azeva.taille_petit,petit,nyango,"RW (Rê-Nyango, petit père) ; Leçons nago-nyango"
+azeva.taille_moyen,moyen,kati,"RW v3 Kati (moyen, médiocre)"
 bibliotheque.livre,Livre,Ezango,RW v3 Ezango (ezango zi tanguno)
+bibliotheque.precedent,Précédent,Ifina,RW v3 Ifina (retour) : équivalent de Retour
 bibliotheque.fermer,Fermer,gonunja,Leçons go nunja ; RW v3 Nunja
 bibliotheque.bravo,Bravo !,Mbiambie !,Leçons « C'est super ! »
+bibliotheque.precedent_2,‹ Précédent,‹ Ifina,RW v3 Ifina
+bibliotheque.suivant,Suivant ›,gosôlina ›,RW v3 Sôlina
+bibliotheque.theme_proverbes_contes,📜 Proverbes,📜 Inkogo,"RW v3 Nkogo, pluriel i- (règles § 5.1)"
+contribuer.expression,Expression,Igamba,TD igamba (parole)
 contribuer.ethnie,Ethnie,Inôngô,Leçons (Inôngô = ethnie)
 contribuer.pause,Pause,Ijôwa,"RW v3 Ijôwa (repos, répit)"
 contribuer.ecouter,Écouter,gopoganyo,Leçons go poganyo ; RW v3 Poganyo
 contribuer.reessayer,Réessayer,godemba,RW v3 Demba (essayer) ; TD demba
+contribuer.contribuer,Contribuer,gopa,Leçons go pa (donner)
 contribuer.valider,Valider,gomêkêlya,"RW v3 Mêkêlya (approuver, consentir)"
 contribuer.retour,Retour,Ifina,RW v3 Ifina
 contribuer.arreter,Arrêter,gosimbya,Leçons go simbya ; RW v3 Simbya
+contribuer.reecouter,Réécouter,gopoganyo,Leçons go poganyo
 contribuer.recommencer,Recommencer,gopakilia,Leçons go pakilia
 coursdistance.rejoindre,Rejoindre,godata,RW v3 Data (rejoindre)
 coursdistance.moi,Moi,Myê,Règles § 6.1
+coursdistance.hote,hôte,ogênda,RW v3 Ogênda
 coursdistance.fermer,Fermer,gonunja,Leçons go nunja ; RW v3 Nunja
 coursdistance.jour,Jour,Ntyugu,Capp (règles § 9)
 coursdistance.heure,Heure,Nkôla,Capp (règles § 9)
 coursdistance.partager,Partager,gokera,RW v3 Kera ; TD
+coursdistance.paiement,Paiement,Ikola,"RW v3 Ikola (achat, vente, commerce)"
 coursdistance.valider,Valider,gomêkêlya,"RW v3 Mêkêlya (approuver, consentir)"
 ontci.ecouter,Écouter,gopoganyo,Leçons go poganyo ; RW v3 Poganyo
 ontci.chercher,Chercher,gobuta,RW v3 Buta ; TD buta
@@ -215,3 +336,6 @@ ontci.pause,Pause,Ijôwa,"RW v3 Ijôwa (repos, répit)"
 ontci.programme,Programme,Kenjina,Capp (règles § 9)
 ontci.guide,Guide,Orevisi,RW v3 Orevisi (guide)
 ontci.retirer,Retirer,gosôduna,"RW v3 Sôduna (enlever, ôter, retirer)"
+ontci.paroles,Paroles,Agamba,TD ; Leçons
+ontci.precedent,Précédent,Ifina,RW v3 Ifina (retour) : équivalent de Retour
+ontci.suivant,Suivant,gosôlina,RW v3 Sôlina (poursuivre) : équivalent de Continuer

@@ -1,60 +1,35 @@
 # Orungu : libellés de l'interface à traduire
 
-*Pour Capp. 30 déc. 2026 (seconde passe, synonymes compris). Ces mots n'ont pas trouvé d'équivalent sûr dans le corpus (lexique v3, Raponda-Walker v3, Teisserès-Dubois, leçons), même en cherchant par synonymes. Tant qu'ils ne sont pas remplis, l'app les affiche en français.*
+*Pour Capp. 30 déc. 2026, troisième passe : synonymes et équivalences (un mot voisin attesté vaut équivalent quand le sens tient dans l'interface, ex. Payer = Acheter = *gokola*). Ce qui reste ici n'a rien trouvé de sûr dans le corpus. Tant que ce n'est pas rempli, l'app affiche le français.*
 
-Écris l'orungu à côté de chaque mot (ou dans la colonne vide de `orungu_a_traduire_libelles.csv`). Un mot laissé vide reste en français. Je reporte ensuite tes mots dans l'app ; le nkomi suit tout seul (*myê* → *mi*).
+Écris l'orungu à côté de chaque mot (ou dans la colonne vide de `orungu_a_traduire_libelles.csv`). Un mot laissé vide reste en français. Je reporte ensuite tes mots ; le nkomi suit tout seul (*myê* → *mi*).
 
-Déjà posés d'après le corpus : 108 mots, sur 216 textes (liste et sources dans `orungu_sources.csv`, à relire).
+Déjà posés d'après le corpus : 189 mots, sur 340 textes (liste et sources dans `orungu_sources.csv`, à relire).
 
-## 1. Mots seuls (266) : la base, à faire en premier
+## 1. Mots seuls (185) : la base, à faire en premier
 
 Entre parenthèses : nombre d'écrans où le mot apparaît.
 
-- Annuler (8) : 
 - Chargement… (5) : 
-- Suivant (5) : 
-- Description (4) : 
 - Abonnement (3) : 
-- Aperçu (3) : 
-- Compris (3) : 
-- Fermé (3) : 
-- Galerie (3) : 
-- Ouvert (3) : 
 - Publicité (3) : 
-- Réglages (3) : 
-- Titre (3) : 
 - Tout (3) : 
 - Téléphone (3) : 
 - 1 km (2) : 
-- Affichage (2) : 
-- Annonces (2) : 
 - Aucune (2) : 
-- Autres (2) : 
 - Bibliothèque (2) : 
 - Bientôt (2) : 
 - Carte (2) : 
-- Catégories (2) : 
 - Chapitres (2) : 
 - Complétude : (2) : 
-- Contribuer (2) : 
-- Fiche (2) : 
-- Filtres (2) : 
-- Horaires (2) : 
 - Liste (2) : 
 - Maximum (2) : 
 - Minimum (2) : 
 - Négociable (2) : 
-- Paiement (2) : 
-- Passer (2) : 
-- Payer (2) : 
 - Photo 360° (2) : 
-- Produits (2) : 
-- Précédent (2) : 
 - Rayon (2) : 
-- Repère (2) : 
 - Récentes (2) : 
 - Récents (2) : 
-- Réécouter (2) : 
 - Sponsorisé (2) : 
 - Tous (2) : 
 - Téléchargement (2) : 
@@ -77,27 +52,22 @@ Entre parenthèses : nombre d'écrans où le mot apparaît.
 - Aléatoire (1) : 
 - Américaine (1) : 
 - Animations (1) : 
-- Annonce (1) : 
 - Annonceur (1) : 
 - Annuaire (1) : 
 - Artisans (1) : 
 - Aucun (1) : 
 - Autorisées (1) : 
-- Autre (1) : 
 - Avance (1) : 
 - Avancé (1) : 
 - Avatars (1) : 
 - Avec 360° (1) : 
 - Badges (1) : 
-- bleu (1) : 
 - Brut (1) : 
 - Capture 360° (1) : 
 - Caractéristiques (1) : 
 - carré (1) : 
-- Catégorie (1) : 
 - Certificats (1) : 
 - Certifiées (1) : 
-- Chambres (1) : 
 - Chaîne (1) : 
 - Classement (1) : 
 - Classements (1) : 
@@ -105,30 +75,21 @@ Entre parenthèses : nombre d'écrans où le mot apparaît.
 - Collection (1) : 
 - Commune+ (1) : 
 - Complètes (1) : 
-- Conditions (1) : 
-- Confidentialité (1) : 
 - Conjugaison (1) : 
 - connexion… (1) : 
 - Contact (1) : 
 - Contenu : (1) : 
-- Continue (1) : 
 - Contrôlé (1) : 
 - contrôlé (1) : 
 - coupé (1) : 
 - Couverture (1) : 
 - croix (1) : 
-- Créer (1) : 
-- Culture (1) : 
 - Cumulé (1) : 
 - Dictionnaire (1) : 
-- Disponible (1) : 
 - Duel (1) : 
 - Débloqué (1) : 
 - Débutant (1) : 
-- Découvrir (1) : 
 - Défis (1) : 
-- Déplacer (1) : 
-- Désactiver (1) : 
 - Désactivée (1) : 
 - Dézoomer (1) : 
 - Emplacement * (1) : 
@@ -139,19 +100,15 @@ Entre parenthèses : nombre d'écrans où le mot apparaît.
 - Exemples (1) : 
 - Expliquez-nous (1) : 
 - Explorateur (1) : 
-- Expression (1) : 
-- Extérieure (1) : 
 - Favoris (1) : 
 - File (1) : 
 - Filmer (1) : 
 - Genres (1) : 
 - Grammaire (1) : 
-- grand (1) : 
 - Gratuit (1) : 
 - gratuit (1) : 
 - Grille (1) : 
 - Horizontal (1) : 
-- hôte (1) : 
 - inconnu (1) : 
 - Indice (1) : 
 - Indisponible (1) : 
@@ -159,17 +116,11 @@ Entre parenthèses : nombre d'écrans où le mot apparaît.
 - Installer (1) : 
 - Intermédiaire (1) : 
 - Introuvable (1) : 
-- Intérieure (1) : 
-- Invité (1) : 
 - J'accepte (1) : 
-- jaune (1) : 
 - Joueur (1) : 
 - Justificatif (1) : 
 - Justificatifs (1) : 
 - L'ignorer (1) : 
-- Langue (1) : 
-- Libre (1) : 
-- Libérer (1) : 
 - Localisation… (1) : 
 - losange (1) : 
 - Légères (1) : 
@@ -180,37 +131,19 @@ Entre parenthèses : nombre d'écrans où le mot apparaît.
 - Meublé (1) : 
 - Mode (1) : 
 - Moins (1) : 
-- Motif : (1) : 
-- Mots (1) : 
 - Mots-clés (1) : 
-- moyen (1) : 
 - muet (1) : 
 - Niv. (1) : 
-- Niveau (1) : 
-- Nom * (1) : 
-- Nombres (1) : 
 - Notifications (1) : 
-- Nouveau (1) : 
 - Nouveautés (1) : 
-- Numéro (1) : 
 - Numérotés (1) : 
 - Oui, 360° (1) : 
-- Où ? (1) : 
-- Paroles (1) : 
 - Partiellement (1) : 
-- petit (1) : 
-- Photos (1) : 
-- Pièces (1) : 
-- Plafond (1) : 
 - Plus (1) : 
-- Pourquoi ? (1) : 
-- Produit (1) : 
 - Programmer (1) : 
-- Prolonger (1) : 
 - Promotion : (1) : 
 - Pronoms (1) : 
 - Prononciation (1) : 
-- Présentation (1) : 
 - Prêt (1) : 
 - PUBLICITÉ (1) : 
 - Publié (1) : 
@@ -220,29 +153,19 @@ Entre parenthèses : nombre d'écrans où le mot apparaît.
 - Refusé (1) : 
 - Refusée (1) : 
 - Rejetés (1) : 
-- Relance (1) : 
 - Repositionner (1) : 
-- Reprendre (1) : 
 - Retiré (1) : 
 - Rez-de-chaussée (1) : 
 - rond (1) : 
 - Réactiver (1) : 
 - Référence : (1) : 
-- Réinitialiser (1) : 
-- Réserver (1) : 
 - S'abonner (1) : 
-- Salle (1) : 
-- Salons (1) : 
 - Scanner (1) : 
 - Services (1) : 
 - Sous-sol (1) : 
 - Succès (1) : 
-- Suivant › (1) : 
-- Terminé (1) : 
-- Terrain (1) : 
 - Toujours (1) : 
 - Toutes (1) : 
-- Transaction (1) : 
 - triangle (1) : 
 - Téléchargement… (1) : 
 - Télécharger (1) : 
@@ -260,10 +183,7 @@ Entre parenthèses : nombre d'écrans où le mot apparaît.
 - · dépensés : (1) : 
 - · empreinte (1) : 
 - · jusqu’au (1) : 
-- Écoute… (1) : 
 - Épuisé (1) : 
-- étoile (1) : 
-- ‹ Précédent (1) : 
 - ● DIRECT (1) : 
 - ★ Favori (1) : 
 - ☆ Favori (1) : 
@@ -274,7 +194,6 @@ Entre parenthèses : nombre d'écrans où le mot apparaît.
 - 👋 Salutations (1) : 
 - 👑 Administrateur (1) : 
 - 👨‍👩‍👧‍👦 Famille (1) : 
-- 📜 Proverbes (1) : 
 - 🔥 Série : (1) : 
 
 ## 2. Libellés de deux à quatre mots (959)
@@ -1241,4 +1160,4 @@ Entre parenthèses : nombre d'écrans où le mot apparaît.
 
 ## 3. Phrases longues
 
-Les 2802 textes restants, phrases comprises, sont dans `orungu_a_traduire_tout.csv`. Je ne construis pas de phrase sans modèle attesté (règles v3, § 13) : elles restent en français tant que tu ne les as pas écrites ou validées.
+Les 2678 textes restants, phrases comprises, sont dans `orungu_a_traduire_tout.csv`. Je ne construis pas de phrase sans modèle attesté (règles v3, § 13).
