@@ -26,6 +26,7 @@ Traductions faites par IA, **non relues**. Le français est la référence.
 - Pastille globe + code (`FR`, `EN`) en haut à droite de l'entrée, de la connexion et de l'accueil. **Nulle part ailleurs** : ni en leçon, ni en jeu, ni en lecture.
 - Entrée permanente : Réglages › Langue.
 - Un appui ouvre une feuille en bas de l'écran : « Langue du téléphone », puis **le français**, puis « Langues du Gabon » (**Orungu, Nkomi**), puis « Autres langues » : **l'anglais en tête**, puis les autres avec recherche (ordre voulu par Capp, 30 déc. 2026).
+- **Ordre remplacé le 30 déc. 2026 (seconde décision de Capp)** : « Langue du téléphone », puis « Langues du Gabon » (**Orungu, Nkomi**), puis « Autres langues » (français, anglais, puis les autres, avec recherche). Toutes les langues sont publiées ; l'orungu et le nkomi s'affichent en français tant que leurs textes ne sont pas validés.
 - Chaque langue est écrite dans sa langue. **Pas de drapeau** : une langue n'est pas un pays.
 - Application immédiate, sans perdre l'écran ni une saisie en cours. Zone d'appui de 44 points, libellés pour lecteur d'écran.
 - N'afficher que les langues `publie: true`.

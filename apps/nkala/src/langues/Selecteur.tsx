@@ -29,37 +29,32 @@ function LigneLangue({ l, actif, onPress, sous }: { l: DefLangue; actif: boolean
   );
 }
 
-/** Feuille du bas de l'écran : langue du téléphone, français, langues du Gabon (Orungu, Nkomi), anglais, puis les autres avec recherche (ordre voulu par Capp, 30 déc. 2026). */
+/** Feuille du bas de l'écran : langue du téléphone, puis les langues du Gabon (Orungu, Nkomi), puis toutes les autres
+ * (français, anglais…) avec recherche. Ordre voulu par Capp (30 déc. 2026, seconde décision). */
 export function ChoixLangue({ visible, onClose }: { visible: boolean; onClose: () => void }) {
   const t = useTexte();
   const { c } = useTheme();
   const { reglage, langue, telephone, changer } = useLangue();
   const [recherche, setRecherche] = useState('');
   const tel = LANGUES_PUBLIEES.find(l => l.code === telephone);
-  const francais = LANGUES_PUBLIEES.filter(l => l.code === 'fr');
-  const anglais = LANGUES_PUBLIEES.filter(l => l.code === 'en');
   const gabon = LANGUES_PUBLIEES.filter(l => l.groupe === 'gabon');
+  const reste = LANGUES_PUBLIEES.filter(l => l.groupe !== 'gabon');
   const autres = useMemo(() => {
     const q = sansAccents(recherche.trim());
-    return LANGUES_PUBLIEES.filter(l => l.groupe !== 'gabon' && l.code !== 'fr' && l.code !== 'en')
-      .filter(l => !q || sansAccents(l.nom).includes(q) || l.code.toLowerCase().startsWith(q));
-  }, [recherche]);
+    return reste.filter(l => !q || sansAccents(l.nom).includes(q) || l.code.toLowerCase().startsWith(q));
+  }, [recherche]); // eslint-disable-line react-hooks/exhaustive-deps
   const choisir = (r: string) => { changer(r); onClose(); };
   const Titre = ({ k }: { k: string }) => <T v="libelle" couleur={c.discret} style={{ marginTop: 6 }}>{t(k)}</T>;
+  const Ligne = ({ l }: { l: DefLangue }) => <LigneLangue l={l} actif={reglage !== 'auto' && langue === l.code} onPress={() => choisir(l.code)} />;
   return (
     <Feuille visible={visible} onClose={onClose} titre={t('langue.titre')}>
       <View accessibilityRole="radiogroup" style={{ gap: 4 }}>
         {tel && <LigneLangue l={tel} sous={t('langue.telephone')} actif={reglage === 'auto'} onPress={() => choisir('auto')} />}
-        {francais.map(l => <LigneLangue key={l.code} l={l} actif={reglage !== 'auto' && langue === l.code} onPress={() => choisir(l.code)} />)}
-        {gabon.length > 0 && <><Titre k="langue.gabon" />{gabon.map(l => <LigneLangue key={l.code} l={l} actif={reglage !== 'auto' && langue === l.code} onPress={() => choisir(l.code)} />)}</>}
-        {gabon.length > 0 && anglais.length > 0 && <Titre k="langue.autres" />}
-        {anglais.map(l => <LigneLangue key={l.code} l={l} actif={reglage !== 'auto' && langue === l.code} onPress={() => choisir(l.code)} />)}
-        {(autres.length > 0 || recherche) && LANGUES_PUBLIEES.length > 4 && <>
-          {!(gabon.length > 0 && anglais.length > 0) && <Titre k="langue.autres" />}
-          <Champ valeur={recherche} onChange={setRecherche} placeholder={t('langue.chercher')} icone="chercher" />
-        </>}
-        {LANGUES_PUBLIEES.length > 4 && autres.map(l => <LigneLangue key={l.code} l={l} actif={reglage !== 'auto' && langue === l.code} onPress={() => choisir(l.code)} />)}
-        {LANGUES_PUBLIEES.length > 4 && !!recherche && !autres.length && <T v="petit" couleur={c.discret}>{t('langue.aucune', { recherche })}</T>}
+        {gabon.length > 0 && <><Titre k="langue.gabon" />{gabon.map(l => <Ligne key={l.code} l={l} />)}</>}
+        {reste.length > 0 && <Titre k="langue.autres" />}
+        {reste.length > 6 && <Champ valeur={recherche} onChange={setRecherche} placeholder={t('langue.chercher')} icone="chercher" />}
+        {autres.map(l => <Ligne key={l.code} l={l} />)}
+        {!!recherche && !autres.length && <T v="petit" couleur={c.discret}>{t('langue.aucune', { recherche })}</T>}
         <T v="petit" couleur={c.discret} style={{ marginTop: 8 }}>{t('langue.note_cours')}</T>
       </View>
     </Feuille>

@@ -26,7 +26,9 @@ for (const l of lire('langues.json')) {
   if (!existsSync(f)) { if (l.publie) erreurs.push(`${l.code} est publiée mais textes/${l.code}.json n'existe pas`); continue; }
   if (!l.publie || l.code === 'fr') continue;
   const e = ecartsTextes(fr, lire(`textes/${l.code}.json`));
-  for (const k of e.manquantes) erreurs.push(`${l.code} : texte manquant « ${k} »`);
+  // Orungu et Nkomi : publiés même incomplets ; un texte non validé s'affiche en français (règle de Capp, 26 et 30 déc. 2026).
+  if (l.groupe !== 'gabon') for (const k of e.manquantes) erreurs.push(`${l.code} : texte manquant « ${k} »`);
+  else if (e.manquantes.length) console.log(`${l.code} : ${e.manquantes.length} textes encore en français (en attente de validation).`);
   for (const k of e.variables) erreurs.push(`${l.code} : variables différentes du français dans « ${k} »`);
 }
 

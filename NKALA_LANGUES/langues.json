@@ -6,7 +6,7 @@
   "groupe": "gabon",
   "repli": "fr",
   "statut": "à remplir et valider avec Capp",
-  "publie": false
+  "publie": true
  },
  {
   "code": "mye-x-nkomi",
@@ -15,7 +15,7 @@
   "groupe": "gabon",
   "repli": "mye-x-orungu",
   "statut": "déduit par script de l'orungu validé (myê → mi, mot entier) : apps/nkala/scripts/langues-nkomi.mjs",
-  "publie": false,
+  "publie": true,
   "derive_de": "mye-x-orungu",
   "remplacements": {
    "myê": "mi"
@@ -46,7 +46,7 @@
   "sens": "ltr",
   "groupe": "autres",
   "statut": "à relire",
-  "publie": false
+  "publie": true
  },
  {
   "code": "pt",
@@ -54,7 +54,7 @@
   "sens": "ltr",
   "groupe": "autres",
   "statut": "à relire (portugais européen et africain)",
-  "publie": false
+  "publie": true
  },
  {
   "code": "it",
@@ -62,7 +62,7 @@
   "sens": "ltr",
   "groupe": "autres",
   "statut": "à relire",
-  "publie": false
+  "publie": true
  },
  {
   "code": "ru",
@@ -70,7 +70,7 @@
   "sens": "ltr",
   "groupe": "autres",
   "statut": "à relire",
-  "publie": false
+  "publie": true
  },
  {
   "code": "ar",
@@ -78,7 +78,7 @@
   "sens": "rtl",
   "groupe": "autres",
   "statut": "à relire",
-  "publie": false
+  "publie": true
  },
  {
   "code": "hi",
@@ -86,7 +86,7 @@
   "sens": "ltr",
   "groupe": "autres",
   "statut": "à relire",
-  "publie": false
+  "publie": true
  },
  {
   "code": "zh-Hans",
@@ -94,7 +94,7 @@
   "sens": "ltr",
   "groupe": "autres",
   "statut": "à relire",
-  "publie": false
+  "publie": true
  },
  {
   "code": "ja",
@@ -102,7 +102,7 @@
   "sens": "ltr",
   "groupe": "autres",
   "statut": "à relire",
-  "publie": false
+  "publie": true
  },
  {
   "code": "ko",
@@ -110,7 +110,7 @@
   "sens": "ltr",
   "groupe": "autres",
   "statut": "à relire",
-  "publie": false
+  "publie": true
  },
  {
   "code": "sw",
@@ -118,7 +118,7 @@
   "sens": "ltr",
   "groupe": "autres",
   "statut": "à faire valider par un locuteur",
-  "publie": false
+  "publie": true
  },
  {
   "code": "am",
@@ -126,7 +126,7 @@
   "sens": "ltr",
   "groupe": "autres",
   "statut": "à faire valider par un locuteur",
-  "publie": false
+  "publie": true
  },
  {
   "code": "yo",
@@ -134,7 +134,7 @@
   "sens": "ltr",
   "groupe": "autres",
   "statut": "à faire valider par un locuteur",
-  "publie": false
+  "publie": true
  },
  {
   "code": "ln",
@@ -142,6 +142,6 @@
   "sens": "ltr",
   "groupe": "autres",
   "statut": "à faire valider par un locuteur",
-  "publie": false
+  "publie": true
  }
 ]

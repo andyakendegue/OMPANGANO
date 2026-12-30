@@ -69,7 +69,9 @@ test('fichiers livrés : chaque langue publiée a tous les textes du français, 
   for (const l of LANGUES.filter(x => x.publie && x.code !== 'fr')) {
     assert.ok(fichiers.has(l.code), `fichier manquant pour ${l.code}`);
     const e = ecartsTextes(fr, JSON.parse(readFileSync(path.join(DOSSIER, 'textes', `${l.code}.json`), 'utf8')));
-    assert.deepEqual(e, { manquantes: [], variables: [] }, l.code);
+    // Orungu et Nkomi peuvent être publiés incomplets : le français prend la place des textes non validés.
+    if (l.groupe === 'gabon') assert.deepEqual(e.variables, [], l.code);
+    else assert.deepEqual(e, { manquantes: [], variables: [] }, l.code);
   }
   assert.equal(langueDuTelephone([{ languageTag: 'fr-GA', languageCode: 'fr', regionCode: 'GA' }], LANGUES), 'fr');
   assert.ok(!LANGUES.some(l => /Ôrungu/.test(l.nom)), 'on écrit Orungu, sans accent');
