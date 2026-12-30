@@ -25,7 +25,7 @@ import { useTempsOnglet } from './Mesure';
 import { usePartie } from './Usage';
 import type { PartieUsage } from '@nkala/noyau';
 import { useRecharge } from './rafraichir';
-import { useTexte } from './langues';
+import { useTexte, texteRefusNiveau } from './langues';
 
 type E =
   | { t: 'hall' } | { t: 'salle'; id: string } | { t: 'niveaux'; jeu: Ligne } | { t: 'jeu'; jeu: Ligne; niveau: number; defiId?: string; decouverte?: boolean }
@@ -195,7 +195,7 @@ function Niveaux({ jeu, pile, dialecte }: { jeu: Ligne; pile: Pile; dialecte: st
       <Entete titre={String(jeu.titre)} retour={pile.retour} />
       <Carte accent={jeu.couleur ?? c.modules.azeva} label={tx('azeva.suite_du_jeu')}><View style={{ padding: 18, gap: 8 }}>
         {suite.bloque ? <><T v="corps">{tx('azeva.sans_compte_niveaux', { count: NIVEAUX_INVITE })}</T></>
-          : <T v="corps">{texteRefus(suite.acces, RANGS)}.</T>}
+          : <T v="corps">{texteRefusNiveau(suite.acces, RANGS)}.</T>}
       </View></Carte>
       <T v="petit" couleur={c.discret}>{tx('azeva.chaque_partie_gagnee_ouvre_la_suivante')}</T>
     </Ecran>

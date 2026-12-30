@@ -20,7 +20,7 @@ import { useSurchargeModule } from './Mesure';
 import { usePartie } from './Usage';
 import type { PartieUsage } from '@nkala/noyau';
 import { useRecharge } from './rafraichir';
-import { useTexte } from './langues';
+import { useTexte, descriptionRang } from './langues';
 
 type E = { t: 'accueil' } | { t: 'collecte' } | { t: 'valider' } | { t: 'classement' } | { t: 'rangs' } | { t: 'defis' } | { t: 'ezango' } | { t: 'mes' } | { t: 'chant' } | { t: 'lieu' };
 type Pile = ReturnType<typeof usePile<E>>;
@@ -135,7 +135,7 @@ function Rangs({ pile }: { pile: Pile }) {
       <Entete titre={t('contribuer.rangs_et_badges')} retour={pile.retour} />
       <Carte><View style={{ padding: 18, alignItems: 'center', gap: 8 }}><Anneau valeur={rang.progression} taille={96} epaisseur={9}><T v="titre">{rang.index + 1}</T></Anneau><T v="sousTitre">{rang.rang.nom}</T><T v="petit">{rang.suivant ? t('contribuer.xp_encore_avant', { xp, reste: rang.suivant.minXp - xp, nom: rang.suivant.nom }) : t('contribuer.xp_seul', { xp })}</T></View></Carte>
       <SectionTitre titre={t('contribuer.l_echelle_des_classes_d_age')} />
-      {RANGS.map((r, i) => <View key={r.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, opacity: i <= rang.index ? 1 : 0.5 }}><View style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: i <= rang.index ? c.accent : c.squelette, alignItems: 'center', justifyContent: 'center' }}><T v="carte" couleur={i <= rang.index ? c.surAccent : c.discret}>{i + 1}</T></View><View style={{ flex: 1 }}><T v="carte">{r.nom}</T><T v="petit">{r.description}</T></View><T v="petit">{r.minXp} {t('contribuer.xp')}</T></View>)}
+      {RANGS.map((r, i) => <View key={r.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, opacity: i <= rang.index ? 1 : 0.5 }}><View style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: i <= rang.index ? c.accent : c.squelette, alignItems: 'center', justifyContent: 'center' }}><T v="carte" couleur={i <= rang.index ? c.surAccent : c.discret}>{i + 1}</T></View><View style={{ flex: 1 }}><T v="carte">{r.nom}</T><T v="petit">{descriptionRang(r)}</T></View><T v="petit">{r.minXp} {t('contribuer.xp')}</T></View>)}
       <SectionTitre titre={t('contribuer.badges')} />
       {!badges ? <Chargement lignes={1} /> : badges.length === 0 ? <T v="petit">{t('contribuer.aucun_badge_defini_pour_le_moment')}</T> : <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>{badges.map(b => { const a = mes.has(b.id); return <View key={b.id} accessibilityLabel={a ? b.title : t('contribuer.badge_a_debloquer', { titre: b.title })} style={{ width: '31%', alignItems: 'center', gap: 6, opacity: a ? 1 : 0.4 }}><View style={{ width: 56, height: 56, borderRadius: 28, backgroundColor: a ? c.accent : c.squelette, alignItems: 'center', justifyContent: 'center' }}><Ic nom={a ? 'coupe' : 'verrou'} taille={26} couleur={a ? c.surAccent : c.discret} /></View><T v="petit" fort style={{ textAlign: 'center' }} numberOfLines={2}>{b.title}</T></View>; })}</View>}
     </Ecran>

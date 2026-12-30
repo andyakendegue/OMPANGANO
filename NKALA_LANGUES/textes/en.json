@@ -2639,7 +2639,13 @@
   "ordre_juste": "Correct order: {{ordre}}",
   "score_enregistre_envoie_code": "Your score is saved. Send this code to your friend: once they've played, come back here to see who wins.",
   "secondes_one": "{{count}} second",
-  "secondes_other": "{{count}} seconds"
+  "secondes_other": "{{count}} seconds",
+  "refus_rang": "Opens at rank {{rang}}",
+  "refus_plan": "With a subscription plan",
+  "refus_achat_ou_plan": "To buy, or with a plan",
+  "refus_achat": "To buy",
+  "refus_compte": "With an account",
+  "refus_niveau_precedent": "Win level {{niveau}} first"
  },
  "bibliotheque": {
   "bibliotheque": "Library",
@@ -3064,5 +3070,15 @@
   "repetition_aucune": "Repeat: off",
   "repetition_file": "Repeat: whole queue",
   "repetition_piste": "Repeat: this track"
+ },
+ "rangs": {
+  "ekei_kei": "The little one: first steps in the language.",
+  "omwana": "The child, from one year old.",
+  "iwanjo": "The boy (Isesa for the girl).",
+  "olengwani": "The young person learning the customs.",
+  "okengele": "An Orungu age group.",
+  "onerwama": "Tradition, before Onêro.",
+  "onero": "The elder, the one in charge.",
+  "mbolo": "The top of the ladder."
  }
 }

@@ -7,7 +7,7 @@ import { jouerSon } from './sons';
 import { Ic, Mascotte, T, Bouton } from './kit';
 import { usePrefs, useTheme } from './Prefs';
 import { mouvement } from './theme';
-import { useTexte } from './langues';
+import { useTexte, descriptionRang } from './langues';
 
 export type Fete = { type: 'rang'; rang: Rang } | { type: 'succes'; titre: string; xp: number };
 const Ctx = createContext<{ feter: (f: Fete) => void }>({ feter: () => {} });
@@ -34,7 +34,7 @@ export function FetesProvider({ children }: { children: React.ReactNode }) {
                 <Mascotte taille={110} humeur="content" />
                 <T v="libelle">{t('commun.nouveau_rang')}</T>
                 <T v="titre" style={{ textAlign: 'center' }}>{courante.rang.nom}</T>
-                <T v="corps" style={{ textAlign: 'center' }}>{courante.rang.description}</T>
+                <T v="corps" style={{ textAlign: 'center' }}>{descriptionRang(courante.rang)}</T>
               </> : <>
                 <View style={{ width: 92, height: 92, borderRadius: 46, backgroundColor: c.carte, borderWidth: 2, borderColor: c.accent, alignItems: 'center', justifyContent: 'center' }}><Ic nom="coupe" taille={44} couleur={c.accent} /></View>
                 <T v="libelle">{t('commun.succes_debloque')}</T>

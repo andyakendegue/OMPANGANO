@@ -137,3 +137,18 @@ export function dateTexte(d: Date | number | string, options?: Intl.DateTimeForm
   if (!f) { try { f = new Intl.DateTimeFormat(loc, options); } catch { f = new Intl.DateTimeFormat('fr-FR', options); } df.set(k, f); }
   return f.format(date);
 }
+
+/** Description d'un rang (classes d'âge) dans la langue de l'interface ; le nom du rang, myènè, ne change pas. */
+export const descriptionRang = (r: { id: string; description: string }): string => t(`rangs.${r.id.replace(/-/g, '_')}`, { defaultValue: r.description });
+
+/** Raison pour laquelle un niveau de jeu est fermé (remplace texteRefus du noyau, en français). */
+export function texteRefusNiveau(r: { ok: boolean; motif?: string; rangMin?: number; plans?: unknown[]; atteint?: number }, rangs?: { nom: string }[]): string {
+  if (r.ok) return '';
+  switch (r.motif) {
+    case 'rang_requis': return t('azeva.refus_rang', { rang: rangs?.[(r.rangMin ?? 1) - 1]?.nom ?? r.rangMin });
+    case 'plan_requis': return t('azeva.refus_plan');
+    case 'achat_requis': return (r.plans?.length ? t('azeva.refus_achat_ou_plan') : t('azeva.refus_achat'));
+    case 'compte_requis': return t('azeva.refus_compte');
+    default: return t('azeva.refus_niveau_precedent', { niveau: (r.atteint ?? 0) + 1 });
+  }
+}

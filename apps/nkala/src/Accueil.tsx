@@ -23,7 +23,7 @@ import { iconeAnnonce } from './annonces/categoriesAnnonces';
 import { couleurAnnonce, iconeCategorie } from './iconesNkala';
 import { EntreeLangue, PastilleLangue } from './langues/Selecteur';
 import { CarrouselVedettes } from './annonces/CarrouselVedettes';
-import { useTexte } from './langues';
+import { useTexte, descriptionRang } from './langues';
 
 const prenom = (n?: string) => (n ?? '').trim().split(/\s+/)[0] || '';
 
@@ -129,7 +129,7 @@ export function ProfilEcran({ suite }: { suite: React.ReactNode }) {
       <Carte><View style={{ padding: 18, gap: 10 }}><View style={{ flexDirection: 'row', justifyContent: 'space-between' }}><T v="carte">{t('accueil.n_xp', { n: xp })}</T><T v="petit">{rang.suivant ? t('accueil.xp_avant', { n: rang.suivant.minXp - xp, nom: rang.suivant.nom }) : t('accueil.rang_le_plus_haut_atteint')}</T></View><Barre valeur={rang.progression} /></View></Carte>
       <View style={{ flexDirection: 'row', gap: 12 }}>{anneaux.map(([l, col, v, n]) => <Carte key={l} style={{ flex: 1, padding: 14, alignItems: 'center', gap: 8 }}><Anneau valeur={v} couleur={col} taille={64}><T v="carte">{n}</T></Anneau><T v="petit">{l}</T></Carte>)}</View>
       <SectionTitre titre={t('accueil.rangs')} />
-      {RANGS.map((r, i) => <View key={r.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, opacity: i <= rang.index ? 1 : 0.5 }}><View style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: i <= rang.index ? c.accent : c.squelette, alignItems: 'center', justifyContent: 'center' }}><T v="carte" couleur={i <= rang.index ? c.surAccent : c.discret}>{i + 1}</T></View><View style={{ flex: 1 }}><T v="carte">{r.nom}</T><T v="petit">{r.description}</T></View><T v="petit">{t('accueil.n_xp', { n: r.minXp })}</T></View>)}
+      {RANGS.map((r, i) => <View key={r.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, opacity: i <= rang.index ? 1 : 0.5 }}><View style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: i <= rang.index ? c.accent : c.squelette, alignItems: 'center', justifyContent: 'center' }}><T v="carte" couleur={i <= rang.index ? c.surAccent : c.discret}>{i + 1}</T></View><View style={{ flex: 1 }}><T v="carte">{r.nom}</T><T v="petit">{descriptionRang(r)}</T></View><T v="petit">{t('accueil.n_xp', { n: r.minXp })}</T></View>)}
       {profil && <CarteNkorounaProfil />}
       {suite}
     </Ecran>
