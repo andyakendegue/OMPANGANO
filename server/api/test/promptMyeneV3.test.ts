@@ -44,8 +44,8 @@ test('contrôleur : les phrases de référence de Capp passent, les erreurs du �
 
 test('budget : le prompt de base reste court et le contexte est coupé au budget (modèle à 8 192 jetons)', async () => {
   const { CONFIG_IA_DEFAUT, PROMPT_DEFAUT } = await import('../src/ia.ts');
-  // v3.13 (30 déc. 2026) : calendrier et pluriel ajoutés ; ≈ 85 jetons de plus, pris sur le lexique coupé au budget.
-  assert.ok(GRAMMAIRE_MYENE.length + PROMPT_DEFAUT.length < 12500, `grammaire ${GRAMMAIRE_MYENE.length} + prompt ${PROMPT_DEFAUT.length}`);
+  // v3.13 (30 déc. 2026) : calendrier, pluriel et analogies par le sens ajoutés ; ≈ 150 jetons de plus, pris sur le lexique coupé au budget.
+  assert.ok(GRAMMAIRE_MYENE.length + PROMPT_DEFAUT.length < 12800, `grammaire ${GRAMMAIRE_MYENE.length} + prompt ${PROMPT_DEFAUT.length}`);
   assert.ok(CONFIG_IA_DEFAUT.budgetSysteme <= 20000, '≈ 3,4 caractères par jeton : 19 000 caractères laissent la place à l\'historique et à la réponse');
 });
 
@@ -67,4 +67,8 @@ test('v3.13 (Capp, 30 déc. 2026) : calendrier, jour = ncugu, pluriel, nkomi', (
     assert.ok(GRAMMAIRE_MYENE.includes(x), x);
   assert.ok(!/\bntyugu\b(?! → )/i.test(GRAMMAIRE_MYENE.replace('ncuru, ntyugu → ncugu', '')), 'plus de ntyugu');
   assert.ok(!/\baliko\b/.test(GRAMMAIRE_MYENE.replace('aliko → akoko', '')), 'plus de aliko');
+});
+
+test('analogies par le sens (Capp, 30 déc. 2026)', () => {
+  for (const x of ['même SENS', 'se déconnecter = sortir, kôgwa', 'défi = bagarre, edungu']) assert.ok(GRAMMAIRE_MYENE.includes(x), x);
 });

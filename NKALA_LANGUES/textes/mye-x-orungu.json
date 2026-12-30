@@ -22,7 +22,12 @@
   "recherche": "Isana",
   "confirmer": "Mềkêlya",
   "decouvrir": "Lềnga",
-  "compris": "He"
+  "compris": "He",
+  "guide_et_objectifs": "Orevisi",
+  "centre_de_notifications": "Incango",
+  "continuer_la_lecon": "Zồlina",
+  "quitter_la_lecon": "Gồgwa",
+  "nouveau_rang": "Okao nyona"
  },
  "compte": {
   "niveau": "Okao",
@@ -32,7 +37,12 @@
   "supprimer": "Zàza",
   "annuler": "Rìga",
   "reinitialiser": "Vàkilia",
-  "boutique": "Sôpu"
+  "boutique": "Sôpu",
+  "connexion": "Yìngina",
+  "deconnexion": "Gồgwa",
+  "guide_objectifs": "Orevisi",
+  "mon_activite": "Ewilo",
+  "masquer_l_historique": "Yùmbuna elômbê"
  },
  "reglages": {
   "titre": "Gekiza",
@@ -74,10 +84,46 @@
   "annuler": "Rìga",
   "retour": "Ifina",
   "lundi_a_vendredi": "Pakilyaga Ncuno kuanga Ncunta",
-  "lundi_a_samedi": "Pakilyaga Ncuno kuanga Ncuro"
+  "lundi_a_samedi": "Pakilyaga Ncuno kuanga Ncuro",
+  "carte": "Egôlani z'ince",
+  "gardes": "Inago y'inghango",
+  "ouvert": "Zange gotêvônô",
+  "pres": "Pyêrê na myê",
+  "explorer_autour_de_moi": "Yềna vyencô na myê",
+  "chercher_trouver_s_entraider": "Wùta, Lềnga, Nùngunana",
+  "voir_la_carte": "Yềna egôlani z'ince",
+  "tous_les_lieux": "Mboredu",
+  "pres_de_moi": "Pyêrê na myê ✓",
+  "commerces_et_lieux": "Ikita ni mbora",
+  "ajouter_un_lieu": "Yònga ‘mbora",
+  "modifier_cette_fiche": "Gàluna ezango",
+  "modifier_cette_annonce": "Gàluna osambo",
+  "signaler_cette_annonce": "Myeza osambo",
+  "publier_une_annonce": "Zànda ‘osambo",
+  "choisissez_la_categorie": "Vìnja onôngô",
+  "signaler_un_probleme": "Myeza",
+  "quartier_ou_rue": "Ntyombo mbö igala",
+  "demander_une_course": "Vàmbya ‘taxi",
+  "bientot": "Kwêviro",
+  "masquer_le_filtre": "Yùmbuna",
+  "voir_la_fiche": "Yềna ezango",
+  "ouvrir": "Nùnguna {{nom}}",
+  "retirer": "Zồduna {{nom}}",
+  "photo_360": "Egôlani 360°",
+  "retirer_cette_photo": "Zồduna egôlani ?",
+  "ajouter_des_photos": "Yònga igôlani",
+  "tous_les_jours": "Ncugwedu",
+  "mots_cles": "Agamba",
+  "mettre_en_ligne": "Zànda",
+  "signaler_une_fraude": "Myeza ipita",
+  "effacer_la_recherche": "Zàza isana",
+  "afficher_le_filtre": "Yeniza",
+  "ajouter_un_lieu_titre": "Yònga ‘mbora",
+  "voir_les_pharmacies": "Yềna inago y'inghango"
  },
  "circuits": {
-  "duree": "Olingo"
+  "duree": "Olingo",
+  "commencer": "Vàkilya"
  },
  "traduction": {
   "traduire": "Vànjuna"
@@ -87,7 +133,13 @@
   "arreter": "Zìmbya",
   "envoyer": "Rùaniza",
   "nb_messages_one": "Igonda {{count}}",
-  "nb_messages_other": "Agonda {{count}}"
+  "nb_messages_other": "Agonda {{count}}",
+  "fermer_assistant": "Nùnja Kak'Igonjo",
+  "nouveau_chat": "Ncango nyona",
+  "question": "Ikotê yô…",
+  "parler_myene": "Gàmba myènè",
+  "fermer_kak": "Nùnja Kak'Igonjo",
+  "reflechit": "Kak'Igonjo e pikilya…"
  },
  "accueil": {
   "reglages": "Gekiza",
@@ -105,21 +157,31 @@
   "jouer": "Zeva",
   "village": "Nkala",
   "nb_jours_one": "Ncugu {{count}}",
-  "nb_jours_other": "Ncugu {{count}}"
+  "nb_jours_other": "Ncugu {{count}}",
+  "mbolo": "Mbolo, {{nom}} !",
+  "mbolo_2": "Mbolo !",
+  "rangs": "Okao",
+  "me_deconnecter": "Gồgwa",
+  "voir_le_village": "Yềna nkala"
  },
  "globale": {
   "moi": "Myê",
   "pause": "Ijôwa",
   "lecture": "Itanguna",
   "recherche": "Isana",
-  "reglages": "Gekiza"
+  "reglages": "Gekiza",
+  "notifications": "Incango",
+  "temps_et_limites": "Egômbe n'okao",
+  "se_connecter": "Yìngina",
+  "me_deconnecter": "Gồgwa"
  },
  "connexion": {
   "retour": "Ifina"
  },
  "inscription": {
   "mere": "Ngwê",
-  "pere": "Rerê"
+  "pere": "Rerê",
+  "se_deconnecter": "Gồgwa"
  },
  "etapes": {
   "retour": "Ifina",
@@ -150,7 +212,11 @@
   "refuser": "Vìka",
   "boutique": "Sôpu",
   "produits": "Igumba",
-  "fiche": "Ezango"
+  "fiche": "Ezango",
+  "ouvrir": "Nùnguna {{nom}}",
+  "voir_la_fiche": "Yềna ezango",
+  "ecart_aujourd_hui": "Nênô",
+  "ecart_demain": "Mênê"
  },
  "annonces": {
   "distance": "Ncanjo",
@@ -189,7 +255,17 @@
   "retour": "Ifina",
   "suivant": "Zồlina",
   "enregistrer": "Vìnja",
-  "reserver": "Zìmbina"
+  "reserver": "Zìmbina",
+  "masquer_le_filtre": "Yùmbuna",
+  "pres_de_moi": "Pyêrê na myê",
+  "voir_l_annonce": "Yềna osambo",
+  "carte": "Egôlani z'ince",
+  "voir_la_carte": "Yềna egôlani z'ince",
+  "publier_une_annonce": "Zànda ‘osambo",
+  "bientot": "Kwêviro",
+  "rayon": "Ncanjo",
+  "masquer_l_emplacement_exact": "Yùmbuna mbora",
+  "etape_prix": "Igolo"
  },
  "logement": {
   "quitter": "Vòza",
@@ -242,13 +318,22 @@
   "page_sol": "Nce",
   "page_position": "Mbora",
   "page_annuler": "Rìga",
-  "page_terminer": "Màniza"
+  "page_terminer": "Màniza",
+  "photo_360": "Egôlani 360°",
+  "signaler_cette_annonce": "Myeza osambo",
+  "rayon": "Ncanjo",
+  "masquer_l_emplacement_exact": "Yùmbuna mbora",
+  "page_ouvrir": "Nùnguna kamera"
  },
  "explorateur": {
   "fermer": "Nùnja",
   "ouvert": "Zange",
   "ferme": "Nunjo pa",
-  "itineraire": "Mpônô"
+  "itineraire": "Mpônô",
+  "explorer_autour_de_moi": "Yềna vyencô na myê",
+  "voir_la_fiche": "Yềna ezango",
+  "voir_l_annonce": "Yềna osambo",
+  "page_ouvrir": "Nùnguna kamera"
  },
  "espaces": {
   "quitter": "Vòza",
@@ -268,7 +353,9 @@
   "fiche": "Ezango",
   "emplacement": "Mbora",
   "arreter": "Zìmbya",
-  "choisir": "Vìnja"
+  "choisir": "Vìnja",
+  "mettre_en_ligne": "Zànda",
+  "voir_la_fiche": "Yềna ezango"
  },
  "formules": {
   "acheter": "Gòla",
@@ -326,7 +413,10 @@
   "rub_nombres": "Intango",
   "rub_autre": "Ngani",
   "fiches_one": "Ezango {{count}}",
-  "fiches_other": "Iyango {{count}}"
+  "fiches_other": "Iyango {{count}}",
+  "c_est_parti": "Zê kênda !",
+  "les_etapes_de_la_vie": "Ivou y'emêno",
+  "quitter_la_lecon": "Gồgwa"
  },
  "azeva": {
   "jouer": "Zeva",
@@ -363,7 +453,10 @@
   "nb_questions_one": "Kôtê {{count}}",
   "nb_questions_other": "Kôtê {{count}}",
   "niveau": "Okao {{niveau}}",
-  "niv": "Okao {{niveau}}"
+  "niv": "Okao {{niveau}}",
+  "defi_du_jour": "Edungu za nênô",
+  "relever_le_defi": "Yìvira edungu",
+  "c_est_parti": "Zê kênda !"
  },
  "bibliotheque": {
   "livre": "Ezango",
@@ -385,7 +478,8 @@
   "retour": "Ifina",
   "arreter": "Zìmbya",
   "reecouter": "Vòganyo",
-  "recommencer": "Vàkilia"
+  "recommencer": "Vàkilia",
+  "defis": "Idungu"
  },
  "coursdistance": {
   "rejoindre": "Làta",
@@ -409,5 +503,11 @@
   "paroles": "Agamba",
   "precedent": "Ifina",
   "suivant": "Zồlina"
+ },
+ "entree": {
+  "c_est_parti": "Zê kênda !"
+ },
+ "alertes": {
+  "pharmacies_de_garde": "Inago y'inghango"
  }
 }
