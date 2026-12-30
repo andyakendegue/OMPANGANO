@@ -106,8 +106,35 @@ with open(AUDIT / '6_validations_capp.csv', encoding='utf-8') as fh:
         if f and s and (f.lower(), s.lower()[:60]) not in vus:
             entrees.append({'f': f, 's': s, 'v': 'orungu (validé)', 'r': 0})
 
+# Règles v3.12 et v3.13 (Capp, 30 déc. 2026) : calendrier orungu et nkomi, pluriels validés. Formes déjà en v3 : gardées telles quelles.
+DONNEES = racine / '07_donnees'
+with open(DONNEES / 'calendrier' / 'calendrier_orungu_nkomi.csv', encoding='utf-8') as fh:
+    for r in csv.DictReader(fh):
+        if r['statut'] != 'valide_capp':
+            continue
+        sens = r['francais'] + (' (jour de la semaine)' if r['type'] == 'jour' else ' (mois)')
+        for f in [r['forme_v3'], r['variante_libre']]:
+            f = nfc(f).strip()
+            if f and (f.lower(), sens.lower()[:60]) not in vus:
+                vus.add((f.lower(), sens.lower()[:60]))
+                entrees.append({'f': f, 's': sens, 'v': 'orungu (validé)', 'r': 0})
+entrees.append({'f': 'ncugu', 's': 'jour (de vingt-quatre heures) ; le troisième jour : ncugu y\'incaro', 'v': 'orungu (validé)', 'r': 0})
+with open(DONNEES / 'pluriel' / 'pluriels_orungu.csv', encoding='utf-8') as fh:
+    for r in csv.DictReader(fh):
+        if r['statut'] != 'valide_capp':
+            continue
+        sg, pl, fr = nfc(r['singulier']).strip(), nfc(r['pluriel']).strip(), nfc(r['francais']).strip()
+        if sg:
+            entrees.append({'f': sg, 's': f"{fr} (pluriel : {pl})", 'v': 'orungu (validé)', 'r': 0})
+        for p in [x.strip() for x in pl.split('/') if x.strip()]:
+            entrees.append({'f': p, 's': f"{fr}, au pluriel" + (f" (singulier : {sg})" if sg else ' (toujours au pluriel)'), 'v': 'orungu (validé)', 'r': 0})
+
 # Formes refusées par Capp : seules les lignes de mots (pas les phrases relevées par expression régulière).
-rejets = []
+rejets = [
+    {'f': 'ncuru', 's': 'jour', 'regle': 'Capp, 30 déc. 2026 : jour = ncugu'},
+    {'f': 'ntyugu', 's': 'jour', 'regle': 'ancienne graphie : jour = ncugu'},
+    {'f': 'aliko', 's': 'cannes à sucre', 'regle': 'Capp, 30 déc. 2026 : ikoko / akoko'},
+]
 with open(AUDIT / '2_formes_rejetees.csv', encoding='utf-8') as fh:
     for r in csv.DictReader(fh):
         if '\\b' in r['regle'] or ' ' in r['forme'].strip():
@@ -128,7 +155,7 @@ print(f"{avant - len(entrees)} entrée(s) refusée(s) retirée(s)")
 entrees.sort(key=lambda e: (e['r'], e['f'].lower()))
 donnees = {
     'version': 1,
-    'regles': f"DONDO v3.3 (22 nov. 2026 ; normalisation source {empreinte()[:16]})",
+    'regles': f"DONDO v3.13 (30 déc. 2026 ; normalisation source {empreinte()[:16]})",
     'nombre': len(entrees),
     'entrees': entrees,
     'rejets': rejets,

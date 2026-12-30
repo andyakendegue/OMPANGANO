@@ -51,7 +51,7 @@
   "horaires": "Igôla",
   "village": "Nkala",
   "ouvert_2": "Zange",
-  "categories": "Onongo",
+  "categories": "Anôngô",
   "produits": "Igumba",
   "agrandir": "Vòguna",
   "modifier": "Gàluna",
@@ -72,7 +72,9 @@
   "voir": "Yềna",
   "confirmer": "Mềkêlya",
   "annuler": "Rìga",
-  "retour": "Ifina"
+  "retour": "Ifina",
+  "lundi_a_vendredi": "Pakilyaga Ncuno kuanga Ncunta",
+  "lundi_a_samedi": "Pakilyaga Ncuno kuanga Ncuro"
  },
  "circuits": {
   "duree": "Olingo"
@@ -83,7 +85,9 @@
  "kakigonjo": {
   "supprimer": "Zàza",
   "arreter": "Zìmbya",
-  "envoyer": "Rùaniza"
+  "envoyer": "Rùaniza",
+  "nb_messages_one": "Igonda {{count}}",
+  "nb_messages_other": "Agonda {{count}}"
  },
  "accueil": {
   "reglages": "Gekiza",
@@ -99,7 +103,9 @@
   "mots": "Agamba",
   "apprendre": "Nềnga",
   "jouer": "Zeva",
-  "village": "Nkala"
+  "village": "Nkala",
+  "nb_jours_one": "Ncugu {{count}}",
+  "nb_jours_other": "Ncugu {{count}}"
  },
  "globale": {
   "moi": "Mi",
@@ -152,7 +158,7 @@
   "emplacement": "Mbora",
   "annonce": "Osambo",
   "compris": "He",
-  "categories": "Onongo",
+  "categories": "Anôngô",
   "annonces": "Osambo",
   "effacer": "Zàza",
   "itineraire": "Mpônô",
@@ -173,7 +179,7 @@
   "oui": "He",
   "non": "Ezele",
   "abandonner": "Rìga",
-  "categorie": "Onongo",
+  "categorie": "Onôngô",
   "titre": "Ina",
   "description": "Atakwê",
   "ville": "Nkala",
@@ -318,7 +324,9 @@
   "autre": "Ngani",
   "clan": "Mbuwe",
   "rub_nombres": "Intango",
-  "rub_autre": "Ngani"
+  "rub_autre": "Ngani",
+  "fiches_one": "Ezango {{count}}",
+  "fiches_other": "Iyango {{count}}"
  },
  "azeva": {
   "jouer": "Zeva",
@@ -348,7 +356,12 @@
   "couleur_blanc": "pupu",
   "taille_grand": "mpolo",
   "taille_petit": "nyango",
-  "taille_moyen": "kati"
+  "taille_moyen": "kati",
+  "les_salles": "Inghanja",
+  "nb_mots_one": "Igamba {{count}}",
+  "nb_mots_other": "Agamba {{count}}",
+  "nb_questions_one": "Kôtê {{count}}",
+  "nb_questions_other": "Kôtê {{count}}"
  },
  "bibliotheque": {
   "livre": "Ezango",
@@ -377,7 +390,7 @@
   "moi": "Mi",
   "hote": "ogênda",
   "fermer": "Nùnja",
-  "jour": "Ntyugu",
+  "jour": "Ncugu",
   "heure": "Nkôla",
   "partager": "Gera",
   "paiement": "Ikola",

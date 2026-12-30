@@ -6,8 +6,8 @@ import { GRAMMAIRE_MYENE, VERSION_GRAMMAIRE } from '../src/promptMyene.ts';
 import { etiquetteSource, TITRES_EXCLUS, TITRES_MYENE, TITRES_PHRASES_V3, TITRES_REGLES } from '../src/ia.ts';
 import { controlerMyene, AUTEURS } from '../../../packages/noyau/src/graphieV3.ts';
 
-test('prompt : version v3.3, aucune référence, aucune lettre v2 dans les exemples', () => {
-  assert.match(VERSION_GRAMMAIRE, /^DONDO v3\.[3-6]/);
+test('prompt : version v3.3 à v3.13, aucune référence, aucune lettre v2 dans les exemples', () => {
+  assert.match(VERSION_GRAMMAIRE, /^DONDO v3\.([3-9]|1[0-3])\b/);
   assert.ok(!AUTEURS.test(GRAMMAIRE_MYENE), 'aucun nom d\'auteur');
   assert.ok(!/\bp\. ?\d/.test(GRAMMAIRE_MYENE), 'aucun numéro de page');
   // Les lettres v2 n'apparaissent que dans les sections qui expliquent comment lire un texte ancien et les erreurs à éviter.
@@ -44,7 +44,8 @@ test('contrôleur : les phrases de référence de Capp passent, les erreurs du �
 
 test('budget : le prompt de base reste court et le contexte est coupé au budget (modèle à 8 192 jetons)', async () => {
   const { CONFIG_IA_DEFAUT, PROMPT_DEFAUT } = await import('../src/ia.ts');
-  assert.ok(GRAMMAIRE_MYENE.length + PROMPT_DEFAUT.length < 12000, `grammaire ${GRAMMAIRE_MYENE.length} + prompt ${PROMPT_DEFAUT.length}`);
+  // v3.13 (30 déc. 2026) : calendrier et pluriel ajoutés ; ≈ 85 jetons de plus, pris sur le lexique coupé au budget.
+  assert.ok(GRAMMAIRE_MYENE.length + PROMPT_DEFAUT.length < 12500, `grammaire ${GRAMMAIRE_MYENE.length} + prompt ${PROMPT_DEFAUT.length}`);
   assert.ok(CONFIG_IA_DEFAUT.budgetSysteme <= 20000, '≈ 3,4 caractères par jeton : 19 000 caractères laissent la place à l\'historique et à la réponse');
 });
 
@@ -57,4 +58,13 @@ test('v3.4 (Capp, 22 nov. 2026, soir) : salutations et réponses, re… pa, Iban
   for (const p of ['Incango mbiambie.', 'Myê re vôvô. Akewa.', 'Du vôvô. Go nduani. Akewa.', 'Ibanga we. Ka mênê !', 'Mere tolapa.']) assert.deepEqual(controlerMyene(p), { ok: true, ecarts: [] }, p);
   const { MYENE } = await import('../../../packages/noyau/src/lexique.ts');
   assert.equal(MYENE.KA_MENE.mot, 'Ibanga we. Ka mênê !');
+});
+
+test('v3.13 (Capp, 30 déc. 2026) : calendrier, jour = ncugu, pluriel, nkomi', () => {
+  assert.equal(VERSION_GRAMMAIRE, 'DONDO v3.13 (30 déc. 2026)');
+  for (const x of ['Ncuno, Ncumba, Ncura, Ncuna, Ncunta, Ncuro (ou Satade), Sônô', 'Osorya, Erogo, Okônjô, Nkôra, Orenya, Igota, Ompêmbê, Okongo, Iruwa, Aba, Ncanja, Nanga',
+    'Jour = ncugu', "ncugu y'incaro", 'ncuru, ntyugu → ncugu', 'consonne → i-', 'ez- → iy-', 'i- → a- (ikoko / akoko)', 'aliko → akoko', 'jamais par analogie', 'sauf myê → mi'])
+    assert.ok(GRAMMAIRE_MYENE.includes(x), x);
+  assert.ok(!/\bntyugu\b(?! → )/i.test(GRAMMAIRE_MYENE.replace('ncuru, ntyugu → ncugu', '')), 'plus de ntyugu');
+  assert.ok(!/\baliko\b/.test(GRAMMAIRE_MYENE.replace('aliko → akoko', '')), 'plus de aliko');
 });

@@ -40,7 +40,7 @@ village.appeler,Appeler,Gồka,"TD kôka (appeler) ; RW mbela ; impératif (Capp
 village.horaires,Horaires,Igôla,"Capp nkôla (heure), pluriel igôla (règles § 9)"
 village.village,Village,Nkala,Leçons ; TD
 village.ouvert_2,Ouvert,Zange,Leçons « Nago yi re zange » (la maison est ouverte)
-village.categories,Catégories,Onongo,"TD ônongo (espèce, sorte)"
+village.categories,Catégories,Anôngô,"RW v3 Onôngô (genre, espèce) ; pluriel anongo (TD) ; règles § 5.1 bis o- > a-"
 village.produits,Produits,Igumba,TD igumba (marchandise) ; RW (igumba)
 village.agrandir,Agrandir,Vòguna,"RW v3 Poguna (élargir) ; impératif (Capp 30 déc. 2026, règles § 6.5) — forme non relevée dans le corpus, à relire"
 village.modifier,Modifier,Gàluna,"RW v3 Kaluna (changer, modifier, transformer) ; impératif (Capp 30 déc. 2026, règles § 6.5) — forme attestée dans le corpus"
@@ -121,7 +121,7 @@ annonces.fermer,Fermer,Nùnja,"Leçons go nunja ; RW v3 Nunja ; impératif (Capp
 annonces.emplacement,Emplacement,Mbora,"TD mbora (place, endroit) ; RW (mbora)"
 annonces.annonce,Annonce,Osambo,RW v3 Osambo (annonce publique)
 annonces.compris,Compris,He,Règles § 6.3 (oui) : équivalent d'acquiescement
-annonces.categories,Catégories,Onongo,"TD ônongo (espèce, sorte)"
+annonces.categories,Catégories,Anôngô,"RW v3 Onôngô (genre, espèce) ; pluriel anongo (TD) ; règles § 5.1 bis o- > a-"
 annonces.annonces,Annonces,Osambo,RW v3 Osambo
 annonces.effacer,Effacer,Zàza,"RW v3 Saza ; impératif (Capp 30 déc. 2026, règles § 6.5) — forme non relevée dans le corpus, à relire"
 annonces.itineraire,Itinéraire,Mpônô,"RW v3 Mpônô (chemin, route) ; règles § 9"
@@ -142,7 +142,7 @@ annonces.non_merci,Non merci,Ezele. Akewa.,Règles § 6.3 et § 10
 annonces.oui,Oui,He,Règles § 6.3
 annonces.non,Non,Ezele,Règles § 6.3
 annonces.abandonner,Abandonner,Rìga,"RW v3 Tiga (abandonner, laisser, cesser) ; impératif (Capp 30 déc. 2026, règles § 6.5) — forme attestée dans le corpus"
-annonces.categorie,Catégorie,Onongo,"TD ônongo (espèce, sorte), ô de TD lu o"
+annonces.categorie,Catégorie,Onôngô,"TD ônongo (espèce, sorte), ô de TD lu o ; orthographe RW v3 Onôngô (règles § 1.2)"
 annonces.titre,Titre,Ina,TD ina (nom) ; Leçons in'ibia
 annonces.description,Description,Atakwê,"RW v3 Atakwê (détails, récit circonstancié)"
 annonces.ville,Ville,Nkala,"TD nkala (village, ville)"
@@ -324,7 +324,7 @@ coursdistance.rejoindre,Rejoindre,Làta,"RW v3 Data (rejoindre) ; impératif (Ca
 coursdistance.moi,Moi,Myê,Règles § 6.1
 coursdistance.hote,hôte,ogênda,RW v3 Ogênda
 coursdistance.fermer,Fermer,Nùnja,"Leçons go nunja ; RW v3 Nunja ; impératif (Capp 30 déc. 2026, règles § 6.5) — forme attestée dans le corpus"
-coursdistance.jour,Jour,Ntyugu,Capp (règles § 9)
+coursdistance.jour,Jour,Ncugu,"Capp 30 déc. 2026 (règles § 7.5 : jour = ncugu, jamais ntyugu)"
 coursdistance.heure,Heure,Nkôla,Capp (règles § 9)
 coursdistance.partager,Partager,Gera,"RW v3 Kera ; TD ; impératif (Capp 30 déc. 2026, règles § 6.5) — forme attestée dans le corpus"
 coursdistance.paiement,Paiement,Ikola,"RW v3 Ikola (achat, vente, commerce)"
@@ -339,3 +339,16 @@ ontci.retirer,Retirer,Zồduna,"RW v3 Sôduna (enlever, ôter, retirer) ; impér
 ontci.paroles,Paroles,Agamba,TD ; Leçons
 ontci.precedent,Précédent,Ifina,RW v3 Ifina (retour) : équivalent de Retour
 ontci.suivant,Suivant,Zồlina,"RW v3 Sôlina (poursuivre) : équivalent de Continuer ; impératif (Capp 30 déc. 2026, règles § 6.5) — forme non relevée dans le corpus, à relire"
+azeva.les_salles,Les salles,Inghanja,"TD nghanja (salle) ; règles § 5.1 bis : consonne > i-, avec i- = « les »"
+accueil.nb_jours_one,{{count}} jour,Ncugu {{count}},Capp ncugu ; règles § 7.2 nom + nombre (ncugu môri) ; à relire
+accueil.nb_jours_other,{{count}} jours,Ncugu {{count}},règles § 5.1 bis : sans i- = « des » ; § 7.2 nom + nombre (ncugw'araro) ; à relire
+azeva.nb_mots_one,{{count}} mot,Igamba {{count}},Leçons igamba ; règles § 7.2 nom + nombre ; à relire
+azeva.nb_mots_other,{{count}} mots,Agamba {{count}},règles § 5.1 bis i- > a- (igamba / agamba) ; § 7.2 ; à relire
+onenji.fiches_one,{{count}} fiche,Ezango {{count}},RW v3 Ezango ; règles § 7.2 nom + nombre ; à relire
+onenji.fiches_other,{{count}} fiches,Iyango {{count}},règles § 5.1 bis ez- > iy- (ezango / iyango) ; § 7.2 ; à relire
+kakigonjo.nb_messages_one,{{count}} message,Igonda {{count}},RW v3 Igonda (message) ; règles § 7.2 ; à relire
+kakigonjo.nb_messages_other,{{count}} messages,Agonda {{count}},règles § 5.1 bis i- > a- (igonda / agonda) ; § 7.2 ; à relire
+azeva.nb_questions_one,{{count}} question,Kôtê {{count}},RW v3 Kôtê (question) ; règles § 7.2 ; à relire
+azeva.nb_questions_other,{{count}} questions,Kôtê {{count}},règles § 5.1 bis : sans i- = « des » ; § 7.2 ; à relire
+village.lundi_a_vendredi,Lundi à vendredi,Pakilyaga Ncuno kuanga Ncunta,Capp jours (règles § 7.5) ; construction sur le modèle « pakilyaga 18 kuanga 19 novembre » (règles § 8.5) ; à valider par Capp
+village.lundi_a_samedi,Lundi à samedi,Pakilyaga Ncuno kuanga Ncuro,Capp jours (règles § 7.5) ; construction sur le modèle « pakilyaga 18 kuanga 19 novembre » (règles § 8.5) ; à valider par Capp
