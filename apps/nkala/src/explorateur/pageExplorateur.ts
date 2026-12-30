@@ -9,7 +9,6 @@
  * { t: 'depl', e, n, cap } (espace marchand : mètres parcourus depuis l'ouverture, et direction du regard)
  */
 import { SCRIPT_SPHERE } from '../logement/sphere360';
-import { i18n, t as tr } from '../langues';
 
 export interface RepereRA {
   id: string; titre: string; sous: string; metres: string; azimut: number; etage: number; couleur: string;
@@ -157,8 +156,10 @@ const couleur = (c: string, defaut: string) => (/^#[0-9a-f]{3,8}$/i.test(c) ? c 
 const html = (x: string) => x.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const attr = (x: string) => html(x).replace(/"/g, '&quot;');
 
-export function htmlExplorateur(o: { accent: string; surAccent: string; natif: boolean }): string {
-  return `<!doctype html><html lang="${attr(i18n.language || 'fr')}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+/** `tr` et `langue` viennent de l'app (module langues) ; la page ne l'importe pas, pour rester compilable par les tests du serveur. */
+export function htmlExplorateur(o: { accent: string; surAccent: string; natif: boolean; tr?: (cle: string) => string; langue?: string }): string {
+  const tr = o.tr ?? ((cle: string) => cle);
+  return `<!doctype html><html lang="${attr(o.langue || 'fr')}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <style>:root{--accent:${couleur(o.accent, '#F59E0B')};--sur:${couleur(o.surAccent, '#170D08')}}${STYLE}</style></head><body>
 ${o.natif ? '<canvas id="img"></canvas>' : '<video id="v" playsinline muted autoplay></video>'}<canvas id="sol" aria-hidden="true"></canvas><div id="r"></div><canvas id="radar" role="img" aria-label="${attr(tr('explorateur.page_radar'))}"></canvas><div id="aide" role="status"><span></span></div>
 <div class="voile cache" id="attente"><p>${html(tr('explorateur.page_ouverture'))}</p></div>

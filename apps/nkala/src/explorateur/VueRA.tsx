@@ -6,6 +6,7 @@ import { capteurEspace, demarrerEspace } from '../logement/capteurEspace';
 import { MiseAJourNecessaire, moduleRnPresent } from '../natif';
 import { useTheme } from '../Prefs';
 import { htmlExplorateur, type ConfigRA } from './pageExplorateur';
+import { i18n, t as tr } from '../langues';
 
 let WebViewCharge: typeof WebViewT | null | undefined;
 function webView(): typeof WebViewT | null {
@@ -24,7 +25,7 @@ export function VueRA({ config, onChoix, onVide, onErreur, onDeplacement }: VueR
   const [natif] = useState(() => { const m = capteurEspace()?.module; return m && typeof m.boussole === 'function' ? m : null; });
   const vue = useRef<WebViewT | null>(null);
   const pret = useRef(false), dernier = useRef(config); dernier.current = config;
-  const source = useMemo(() => ({ html: htmlExplorateur({ accent: c.accent, surAccent: c.surAccent, natif: !!natif }), baseUrl: 'https://nkala.local/' }), []); // eslint-disable-line react-hooks/exhaustive-deps
+  const source = useMemo(() => ({ html: htmlExplorateur({ accent: c.accent, surAccent: c.surAccent, natif: !!natif, tr, langue: i18n.language }), baseUrl: 'https://nkala.local/' }), []); // eslint-disable-line react-hooks/exhaustive-deps
   const js = (s: string) => vue.current?.injectJavaScript(`${s};true;`);
   const appeler = (f: string, e: unknown) => js(`window.${f}&&${f}(${JSON.stringify(e)})`);
   const envoyerConfig = () => js(`window.nkalaRA&&nkalaRA.maj(${JSON.stringify(dernier.current).replace(/</g, '\\u003c').replace(/\u2028|\u2029/g, ' ')})`);

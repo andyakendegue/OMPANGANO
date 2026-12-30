@@ -2,7 +2,7 @@
 import { createElement, useEffect, useRef } from 'react';
 import { useTheme } from '../Prefs';
 import { htmlExplorateur, type ConfigRA } from './pageExplorateur';
-import { useTexte } from '../langues';
+import { i18n, t as tr, useTexte } from '../langues';
 
 export interface VueRAProps { config: ConfigRA; onChoix: (id: string) => void; onVide: () => void; onErreur: (m: string) => void; onDeplacement?: (e: number, n: number, cap: number) => void }
 
@@ -10,7 +10,7 @@ export function VueRA({ config, onChoix, onVide, onErreur, onDeplacement }: VueR
   const t = useTexte();
   const { c } = useTheme();
   const cadre = useRef<HTMLIFrameElement | null>(null);
-  const html = useRef(htmlExplorateur({ accent: c.accent, surAccent: c.surAccent, natif: false })).current;
+  const html = useRef(htmlExplorateur({ accent: c.accent, surAccent: c.surAccent, natif: false, tr, langue: i18n.language })).current;
   const dernier = useRef(config); dernier.current = config;
   const envoyerConfig = () => cadre.current?.contentWindow?.postMessage(JSON.stringify({ source: 'nkala-app', t: 'maj', cfg: dernier.current }), '*');
   const cle = JSON.stringify(config);
