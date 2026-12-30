@@ -127,12 +127,15 @@ export function ecartsTextes(reference: Textes, langue: Textes): { manquantes: s
   const ref = aPlat(reference), l = aPlat(langue);
   const base = (k: string) => k.replace(/_(zero|one|two|few|many|other)$/, '');
   const cles = new Set(Object.keys(l).map(base));
+  // Rangées une fois par clé de base : sans cela, chaque texte relisait toute la langue (plusieurs minutes pour le contrôle).
+  const parBase = new Map<string, [string, string][]>();
+  for (const [kk, t] of Object.entries(l)) { const b = base(kk), g = parBase.get(b); if (g) g.push([kk, String(t)]); else parBase.set(b, [[kk, String(t)]]); }
   const manquantes: string[] = [], variables: string[] = [];
   for (const [k, v] of Object.entries(ref)) {
     const b = base(k);
     // Pluriels : une langue peut avoir d'autres formes que le français (_few, _many) ; il suffit qu'une forme existe.
     // Une clé simple ne se compare qu'à elle-même ; une clé de pluriel, à toutes les formes de pluriel de la langue.
-    const formes = Object.entries(l).filter(([kk]) => kk === k || k !== b && base(kk) === b && b !== kk);
+    const formes = (parBase.get(b) ?? []).filter(([kk]) => kk === k || k !== b && b !== kk);
     if (!cles.has(b) || !formes.some(([, t]) => String(t).trim())) { manquantes.push(k); continue; }
     // Dans un pluriel, {{count}} peut manquer à une forme (« le premier niveau ») : on le laisse de côté.
     const vars = (t: string) => variablesDe(t).filter(x => k === b || x !== 'count').join(',');

@@ -268,7 +268,7 @@ export function registerBoutiques({ app, db, fail, acteur, env, notify }: Ctx, s
   /** Code reçu en main propre : il ouvre la reprise, il ne donne pas la boutique. Un administrateur la valide après le paiement. */
   app.post('/v1/boutiques/rejoindre', { config: { rateLimit: { max: 10, timeWindow: '10 minutes' } } }, async (req) => {
     const a = await personne(req), code = normaliserCode((req.body as { code?: unknown } | null)?.code);
-    const refus = () => fail(404, 'Code inconnu ou expiré. Demandez-en un nouveau au contributeur.');
+    const refus = () => fail(404, 'Code inconnu ou expiré. Demandez-en un nouveau à l\'agent de l\'annuaire.');
     if (!code) return refus();
     const b = await db.tx(async q => {
       const x = (await q.query<any>(`UPDATE boutiques b SET code_empreinte = NULL, code_expire = NULL FROM contenus k WHERE k.collection = 'lieux' AND k.id = b.lieu_id AND k.publie AND k.deleted_at IS NULL
@@ -489,7 +489,7 @@ export function registerBoutiques({ app, db, fail, acteur, env, notify }: Ctx, s
   app.post('/v1/admin/boutiques/:id/abonnement', async (req, reply) => {
     const a = await admin(req), i = id(req), b = (req.body || {}) as { produitId?: unknown; mois?: unknown; motif?: unknown; montant?: unknown };
     const uid = (await ouverte(i)).commercant ?? (await db.query<any>(`SELECT user_id FROM boutiques_demandes WHERE lieu_id = $1 AND statut = 'en_attente' AND code_le IS NOT NULL ORDER BY code_le LIMIT 1`, [i]))[0]?.user_id;
-    if (!uid) return fail(409, 'Le commerçant doit d\'abord entrer le code remis par un contributeur.');
+    if (!uid) return fail(409, 'Le commerçant doit d\'abord entrer le code remis par un agent de l\'annuaire.');
     const mois = Number(b.mois), montant = Number(b.montant ?? 0);
     if (!Number.isInteger(mois) || mois < 1 || mois > 24) return fail(400, 'Durée attendue : 1 à 24 mois.');
     if (b.motif !== 'liquide' && b.motif !== 'offert') return fail(400, 'Motif attendu : liquide ou offert.');

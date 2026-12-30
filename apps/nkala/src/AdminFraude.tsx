@@ -4,7 +4,7 @@ import {
   chargerBadges, chargerUtilisateurs, LIBELLE_COMPTE, modifierUtilisateur, niveauPourXp, profilsSuspects, USER_LEVELS,
   type AccountStatus, type Badge, type ProfilSuspect, type UserProfile,
 } from '@nkala/noyau';
-import { Moderation } from './Admin';
+import { ValidationContributions } from './ValidationContributions';
 import { couleursSombres as couleurs } from './theme';
 
 const avertir = (t: string, m: string) => (Platform.OS === 'web' ? (globalThis as any).alert?.(`${t}\n${m}`) : Alert.alert(t, m));
@@ -20,7 +20,7 @@ export function GroupeModeration() {
           <Pressable key={id} onPress={() => setR(id)} style={[s.puce, r === id && s.puceActive]}><Text style={[s.puceTexte, r === id && s.puceTexteActif]}>{nom}</Text></Pressable>
         ))}
       </ScrollView>
-      {r === 'voix' ? <Moderation /> : <AntiFraude />}
+      {r === 'voix' ? <ValidationContributions /> : <AntiFraude />}
     </View>
   );
 }

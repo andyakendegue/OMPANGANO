@@ -465,21 +465,14 @@
   "bravo": "Mbiambie !",
   "precedent_2": "‹ Ifina",
   "suivant": "Zồlina ›",
-  "theme_proverbes_contes": "📜 Inkogo"
+  "theme_proverbes_contes": "📜 Inkogo",
+  "ethnie_nom": "Inôngô {{tribu}}"
  },
  "contribuer": {
-  "expression": "Igamba",
-  "ethnie": "Inôngô",
   "pause": "Ijôwa",
   "ecouter": "Vòganyo",
   "reessayer": "Lemba",
-  "contribuer": "Và",
-  "valider": "Mềkêlya",
-  "retour": "Ifina",
-  "arreter": "Zìmbya",
-  "reecouter": "Vòganyo",
-  "recommencer": "Vàkilia",
-  "defis": "Idungu"
+  "contribuer": "Và"
  },
  "coursdistance": {
   "rejoindre": "Làta",

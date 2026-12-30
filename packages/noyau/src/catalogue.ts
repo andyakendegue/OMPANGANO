@@ -37,6 +37,10 @@ export interface RechercheCatalogue {
   categorie?: string | null;
   /** Dialectes d'une tribu (filtre de tribu). */
   dialectes?: string[];
+  /** Fiches à ne pas montrer (déjà enregistrées par la personne). */
+  exclure?: string[];
+  /** Dialectes retenus en plus du texte cherché (recherche par nom d'ethnie, ex. « orungu »). */
+  dialectesDuTexte?: string[];
   limite: number;
   decalage: number;
 }

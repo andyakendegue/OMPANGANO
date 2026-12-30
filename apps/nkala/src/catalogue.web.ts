@@ -1,14 +1,15 @@
-import { melanger, normaliserRecherche, texteRecherche, type QuestionnaireItem, type StockageCatalogue } from '@nkala/noyau';
+import { melanger, normaliserRecherche, texteRecherche, type QuestionnaireItem, type RechercheCatalogue, type StockageCatalogue } from '@nkala/noyau';
 
 // Sur le web, l'application d'origine (src/) garde IndexedDB ; ici une copie en mémoire suffit à l'aperçu.
 const fiches = new Map<string, QuestionnaireItem>();
 let etat: { curseur: string | null; epoque: string | null } = { curseur: null, epoque: null };
 
-function trier({ dialecte, texte, categorie, dialectes }: { dialecte?: string | null; texte?: string; categorie?: string | null; dialectes?: string[] }) {
+function trier({ dialecte, texte, categorie, dialectes, exclure, dialectesDuTexte }: Omit<RechercheCatalogue, 'limite' | 'decalage'>) {
+  const sans = new Set(exclure);
   const q = normaliserRecherche(texte || '');
   return [...fiches.keys()].sort().map(id => fiches.get(id)!).filter(f =>
     (!dialecte || f.dialect === dialecte) && (!dialectes?.length || dialectes.includes(String(f.dialect))) &&
-    (!categorie || (f.category || f.theme || 'general') === categorie) && (!q || texteRecherche(f).includes(q)));
+    (!categorie || (f.category || f.theme || 'general') === categorie) && (!q || texteRecherche(f).includes(q) || !!dialectesDuTexte?.includes(String(f.dialect))) && !sans.has(f.id));
 }
 
 export const catalogue: StockageCatalogue = {
@@ -28,8 +29,8 @@ export const catalogue: StockageCatalogue = {
     }
     return null;
   },
-  async rechercher({ dialecte, texte, categorie, dialectes, limite, decalage }) {
-    return trier({ dialecte, texte, categorie, dialectes }).slice(decalage, decalage + limite);
+  async rechercher({ limite, decalage, ...req }) {
+    return trier(req).slice(decalage, decalage + limite);
   },
   async compterRecherche(req) { return trier(req).length; },
   async compteursThemes(dialectes) {

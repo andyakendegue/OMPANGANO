@@ -24,7 +24,7 @@ export function EspacesAdmin() {
   if (!liste) return <Sombre><Chargement /></Sombre>;
   return (
     <Sombre>
-      <T v="petit">Le plan d'un contributeur est en ligne dès qu'il l'envoie. Vous pouvez le voir et le retirer. Pour en relever un, ouvrez la page du marché dans le Village.</T>
+      <T v="petit">Le plan d'un agent de l'annuaire est en ligne dès qu'il l'envoie. Vous pouvez le voir et le retirer. Pour en relever un, ouvrez la page du marché dans le Village.</T>
       {!liste.length && <EtatVide icone="carte" titre="Aucun plan" texte="Aucun espace marchand n'a encore été relevé." />}
       {liste.map(p => (
         <Carte key={p.site_id} plat><View style={{ padding: 14, gap: 10 }}>

@@ -4,7 +4,7 @@ import { chargerStatsModeration, type StatsModeration } from '@nkala/noyau';
 import { couleursSombres as couleurs } from './theme';
 import { useTexte, t as tr } from './langues';
 
-const LIBELLES: [string, string][] = [
+const LIBELLES = (): [string, string][] => [
   ['approved', tr('compte.100_valides')], ['audio_approved_text_revision', tr('compte.voix_bonne_ecrit_a_corriger')],
   ['text_approved_audio_revision', tr('compte.ecrit_bon_voix_a_refaire')], ['rejected', tr('compte.rejetes')],
 ];
@@ -21,14 +21,14 @@ export function StatsModeration_() {
     <View style={{ gap: 12 }}>
       <Text style={s.titre}>{tx('compte.mes_moderations')}</Text>
       <View style={s.grille}>
-        <Stat n={st.total} t="Total" accent /><Stat n={st.aujourdhui} t="Aujourd’hui" /><Stat n={st.septJours} t="7 jours" /><Stat n={st.trenteJours} t="30 jours" />
+        <Stat n={st.total} t={tx('compte.total')} accent /><Stat n={st.aujourdhui} t={tx('validation.aujourd_hui')} /><Stat n={st.septJours} t={tx('validation.jours_7')} /><Stat n={st.trenteJours} t={tx('validation.jours_30')} />
       </View>
       <View style={s.carte}>
-        {LIBELLES.map(([id, nom]) => (
+        {LIBELLES().map(([id, nom]) => (
           <View key={id} style={s.ligne}><Text style={s.texte}>{nom}</Text><Text style={s.valeur}>{st.counts[id as keyof typeof st.counts] || 0}</Text></View>
         ))}
         <View style={s.ligne}><Text style={s.texte}>{tx('compte.en_attente_d_examen_file_commune')}</Text><Text style={s.valeur}>{st.enAttente}</Text></View>
-        {st.derniere && <Text style={s.discret}>{tx('compte.derniere_moderation')} {new Date(st.derniere).toLocaleString('fr-FR')}</Text>}
+        {st.derniere && <Text style={s.discret}>{tx('compte.derniere_moderation')} {new Date(st.derniere).toLocaleString()}</Text>}
       </View>
     </View>
   );

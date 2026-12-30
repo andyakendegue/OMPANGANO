@@ -34,7 +34,7 @@ export function AccueilEcran() {
   usePartie('accueil');
   useModules();
   const { c } = useTheme();
-  const { profil, invite } = useAuth();
+  const { profil, invite, deconnexion } = useAuth(); // « Créer un compte » : quitter le mode sans compte ouvre l'écran de connexion (app/_layout.tsx)
   const { prefs } = usePrefs();
   const routeur = useRouter();
   const [a, setA] = useState<Accueil | null>(null), [erreur, setErreur] = useState(false);
@@ -68,7 +68,7 @@ export function AccueilEcran() {
       {enfant && <View style={{ flexDirection: 'row', gap: 14 }}>
         {[['apprendre', tx('accueil.apprendre'), '/apprendre', 'onenji'], ['jouer', tx('accueil.jouer'), '/azeva', 'azeva'], ['village', tx('accueil.village'), '/village', 'nkala']].filter(x => moduleActif(x[3] as ModuleId)).slice(0, 2).map(([i, l, r]) => <Pressable key={l} accessibilityRole="button" accessibilityLabel={l} onPress={() => routeur.push(r as never)} style={{ flex: 1, height: 150, borderRadius: 28, backgroundColor: c.carte, borderWidth: 2, borderColor: c.accent, alignItems: 'center', justifyContent: 'center', gap: 10 }}><Ic nom={i} taille={56} couleur={c.accent} /><T v="sousTitre">{l}</T></Pressable>)}
       </View>}
-      {invite && !profil && <Carte accent={c.accent}><View style={{ padding: 16, gap: 8 }}><T v="carte">{t('accueil.tu_essaies_sans_compte')}</T><T v="petit">{t('accueil.cree_un_compte_pour_publier_une')}</T><Bouton label={t('accueil.creer_un_compte')} petit large={false} onPress={() => routeur.push('/connexion' as never)} /></View></Carte>}
+      {invite && !profil && <Carte accent={c.accent}><View style={{ padding: 16, gap: 8 }}><T v="carte">{t('accueil.tu_essaies_sans_compte')}</T><T v="petit">{t('accueil.cree_un_compte_pour_publier_une')}</T><Bouton label={t('accueil.creer_un_compte')} petit large={false} onPress={() => { deconnexion().catch(() => {}); }} /></View></Carte>}
     </Ecran>
   );
 }

@@ -1,9 +1,9 @@
-/** Contributeurs de l'annuaire : nommés et retirés par un administrateur (décision de Capp, 23 déc. 2026). */
+/** Agents de l'annuaire (table « contributeurs ») : nommés et retirés par un administrateur (décision de Capp, 23 déc. 2026). */
 import type { FastifyInstance } from 'fastify';
 import type { Db, Queryable } from './db.ts';
 import { journaliser, str } from './ctx.ts';
 
-export const MESSAGE_CONTRIBUTEUR = 'Seuls les contributeurs choisis par l\'équipe et les administrateurs ajoutent ou corrigent un lieu.';
+export const MESSAGE_CONTRIBUTEUR = 'Seuls les agents de l\'annuaire choisis par l\'équipe et les administrateurs ajoutent ou corrigent un lieu.';
 
 export const estContributeur = async (q: Queryable, uid: string) => (await q.query(`SELECT 1 FROM contributeurs WHERE user_id = $1`, [uid])).length > 0;
 

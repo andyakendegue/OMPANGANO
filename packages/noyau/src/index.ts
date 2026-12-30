@@ -8,6 +8,7 @@ export * from './contribution';
 export * from './classement';
 export * from './profil';
 export * from './admin';
+export * from './ompangano';
 export * from './contenu';
 export * from './recompenses';
 export * from './niveaux';

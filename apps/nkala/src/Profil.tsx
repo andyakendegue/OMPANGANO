@@ -173,7 +173,7 @@ export function ProfilContributeur() {
             {favoris.length === 0 && (
               <>
                 <Text style={s.discret}>{tx('compte.vous_n_avez_pas_encore_ajoute')}</Text>
-                <Pressable style={s.petit} onPress={() => { demanderOnglet('ezango'); routeur.push('/(tabs)'); }}><Text style={s.petitTexte}>{tx('compte.parcourir_le_vocabulaire_myene')}</Text></Pressable>
+                <Pressable style={s.petit} onPress={() => { demanderOnglet('ezango'); routeur.push('/(tabs)/contribuer'); }}><Text style={s.petitTexte}>{tx('compte.parcourir_le_vocabulaire_myene')}</Text></Pressable>
               </>
             )}
             {favoris.map(f => (

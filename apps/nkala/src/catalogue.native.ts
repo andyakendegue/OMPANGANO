@@ -1,5 +1,5 @@
 import * as SQLite from 'expo-sqlite';
-import { normaliserRecherche, texteRecherche, type QuestionnaireItem, type StockageCatalogue } from '@nkala/noyau';
+import { normaliserRecherche, texteRecherche, type QuestionnaireItem, type RechercheCatalogue, type StockageCatalogue } from '@nkala/noyau';
 
 // Même schéma que le web (itemStore) : fiches indexées par dialecte, curseur de reprise dans « meta ».
 let dbp: Promise<SQLite.SQLiteDatabase> | null = null;
@@ -14,13 +14,15 @@ const ouvrir = () => (dbp ??= (async () => {
   return db;
 })());
 
-function filtre({ dialecte, texte, categorie, dialectes }: { dialecte?: string | null; texte?: string; categorie?: string | null; dialectes?: string[] }) {
+function filtre({ dialecte, texte, categorie, dialectes, exclure, dialectesDuTexte }: Omit<RechercheCatalogue, 'limite' | 'decalage'>) {
   const c: string[] = []; const params: (string | number)[] = [];
   if (dialecte) { c.push('dialect = ?'); params.push(dialecte); }
   if (dialectes?.length) { c.push(`dialect IN (${dialectes.map(() => '?').join(',')})`); params.push(...dialectes); }
   if (categorie) { c.push(`COALESCE(json_extract(data, '$.category'), json_extract(data, '$.theme'), 'general') = ?`); params.push(categorie); }
   const q = normaliserRecherche(texte || '');
-  if (q) { c.push('instr(txt, ?) > 0'); params.push(q); }
+  if (q && dialectesDuTexte?.length) { c.push(`(instr(txt, ?) > 0 OR dialect IN (${dialectesDuTexte.map(() => '?').join(',')}))`); params.push(q, ...dialectesDuTexte); }
+  else if (q) { c.push('instr(txt, ?) > 0'); params.push(q); }
+  if (exclure?.length) { c.push('id NOT IN (SELECT value FROM json_each(?))'); params.push(JSON.stringify(exclure)); }
   return { sql: c.length ? `WHERE ${c.join(' AND ')}` : '', params };
 }
 
@@ -58,9 +60,9 @@ export const catalogue: StockageCatalogue = {
     );
     return row ? (JSON.parse(row.data) as QuestionnaireItem) : null;
   },
-  async rechercher({ dialecte, texte, categorie, dialectes, limite, decalage }) {
+  async rechercher({ limite, decalage, ...req }) {
     const db = await ouvrir();
-    const { sql, params } = filtre({ dialecte, texte, categorie, dialectes });
+    const { sql, params } = filtre(req);
     const rows = await db.getAllAsync<{ data: string }>(`SELECT data FROM items ${sql} ORDER BY id LIMIT ? OFFSET ?`, [...params, limite, decalage]);
     return rows.map(r => JSON.parse(r.data) as QuestionnaireItem);
   },

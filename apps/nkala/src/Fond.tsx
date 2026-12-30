@@ -47,5 +47,6 @@ const s = stylesDyn(() => ({
   // Logo posé sur le fond, sans cadre blanc, comme sur l'écran de lancement (demande de Capp, 22 nov. 2026)
   cadre: { backgroundColor: 'transparent', overflow: 'hidden' },
   marque: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  nom: { color: couleurs.texteClair, fontSize: 18, fontWeight: '900', letterSpacing: 1 },
+  // Blanc fixe : la marque n'est affichée que dans l'en-tête sombre d'Ompangano (Section.tsx)
+  nom: { color: '#ffffff', fontSize: 18, fontWeight: '900', letterSpacing: 1 },
 }));

@@ -24,25 +24,6 @@ export interface StatsModeration {
 /** Statistiques des modérations du validateur connecté. */
 export const chargerStatsModeration = () => api<StatsModeration>('GET', '/v1/me/moderation-stats');
 
-export type VerdictOrthographe = 'correct' | 'incorrect';
-export type VerdictPrononciation = 'correct' | 'incorrect' | 'no_audio';
-
-/** Statut final selon les deux verdicts (mêmes règles que ValidatorWorkspace sur le web). */
-export function statutDepuisVerdicts(o: VerdictOrthographe, p: VerdictPrononciation): ContributionStatus {
-  if (o === 'correct' && (p === 'correct' || p === 'no_audio')) return 'approved';
-  if (o === 'incorrect' && p === 'correct') return 'audio_approved_text_revision';
-  if (o === 'correct' && p === 'incorrect') return 'text_approved_audio_revision';
-  return 'rejected';
-}
-
-export const evaluerContribution = (id: string, o: VerdictOrthographe, p: VerdictPrononciation, notes = '') =>
-  api('POST', `/v1/contributions/${encodeURIComponent(id)}/validate`, {
-    status: statutDepuisVerdicts(o, p),
-    spellingVerdict: o,
-    pronunciationVerdict: p,
-    validatorNotes: notes,
-  });
-
 // ------------------------------------------------------------------ utilisateurs
 
 export const chargerUtilisateurs = () => api<UserProfile[]>('GET', '/v1/users');
