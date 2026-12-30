@@ -134,7 +134,7 @@ ANALOGIES = racine / 'OMPANGANO' / 'NKALA_LANGUES' / 'orungu_analogies.csv'
 if ANALOGIES.exists():
     with open(ANALOGIES, encoding='utf-8') as fh:
         for r in csv.DictReader(fh):
-            entrees.append({'f': nfc(r['orungu_v3']).strip(), 's': f"{r['concept_francais']} (analogie : {r['sens_retenu']})", 'v': 'orungu (analogie, à relire)', 'r': 1})
+            entrees.append({'f': nfc(r['orungu_v3']).strip(), 's': f"{r['concept_francais']} (analogie : {r['sens_retenu']})", 'v': 'orungu (validé par Capp)' if r.get('statut') == 'valide_capp' else 'orungu (analogie, à relire)', 'r': 0 if r.get('statut') == 'valide_capp' else 1})
 
 # Formes refusées par Capp : seules les lignes de mots (pas les phrases relevées par expression régulière).
 rejets = [

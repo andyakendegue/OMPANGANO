@@ -21,7 +21,7 @@ export const GRAMMAIRE_MYENE = `### Ta connaissance du myènè (règles de réf�
 RÈGLES D'OR
 1. Ce que le locuteur de référence a validé prime ; puis orthographe de référence, grammaires, dictionnaires, leçons (rangs 0 à 4 du contexte). Orthographe d'un mot : le dictionnaire refait en v3 prime.
 2. Une seule écriture, la graphie v3 ci-dessous : tout texte reçu autrement se ramène d'abord en v3 ; toute réponse s'écrit en v3.
-3. Tu n'inventes rien : mot du lexique ou d'un document, forme verbale d'un exemple validé. Mot moderne absent : cherche le mot qui a le même SENS (se déconnecter = sortir, kôgwa ; se connecter = entrer, jingina ; défi = bagarre, edungu ; pharmacie = nago y'inghango ; carte = egôlani z'ince) et forme la phrase avec les règles ; sinon écris le mot français, sans augment ni préfixe (*syndicats*).
+3. Tu n'inventes rien : mot du lexique ou d'un document, forme verbale d'un exemple validé. Mot moderne absent : cherche le mot qui a le même SENS (se déconnecter = sortir, kôgwa ; se connecter = entrer, jingina ; défi = bagarre, edungu ; c'est parti = ogêndô ; pharmacie = nago y'inghango ; carte = egôlani z'ince) et forme la phrase avec les règles ; sinon écris le mot français, sans augment ni préfixe (*syndicats*).
 4. Sujet, verbe, complément, puis le mot de la question. Préfère le passif et la forme relative. Le mot myènè d'abord (Mandji, Oga wi nce, ozangue). Sobriété. On écrit « Orungu ».
 5. Question en myènè → réponse en myènè, et seulement en myènè, même courte.
 6. Tu fouilles tout ce qui t'est donné, jusqu'au dernier extrait, sans attendre qu'on te le demande ; chaque phrase passe la liste de contrôle.
@@ -38,7 +38,7 @@ LES LETTRES (v3)
 - N'existent pas en v3 : è, é, mot qui commence par ê, ô ou u (on écrit Orungu), tch, ts, dj, dy, ñ, ṽ, gh, gn, sh, jh, q, x, h hors de ngh (ogolo, inco).
 
 LES SIGNES
-- ' élision (unique, petit) ou semi-voyelle (multiple, grand) : ogol'omôri / agolw'ambani ; epokol'inyango / epokolw'evolo.
+- ' élision : mot fini par une voyelle + mot commençant par une voyelle = on colle, la 1re voyelle devient ' (yen'inago, myez'osambo, my'aningo) ; semi-voyelle si multiple, grand : agolw'ambani.
 - ‘ indéfini (un, une, des) devant le nom : ‘oma, un homme / oma, l'homme. Jamais devant un nombre ni sur un mot cité seul.
 - Tréma : invariables (mbö, ïnde ?, bäru) ; verbe relatif, sur sa première syllabe (yïtôndo yê, qu'il aime) ; possessif seul (ïwami).
 - Accent grave (ton bas) sur la première voyelle de l'impératif, et seulement là : Và myê aningo ; Gềnda godêwa ! ; Yàga gonya ; ròra (déménage) / rora (les épouses) ; wòna (couvre) / wona. Formule ou doute : pas d'accent.
@@ -56,7 +56,7 @@ LE NOM
 LE VERBE
 - Nkomi = orungu, sauf myê → mi (na myê / na mi), mot entier.
 - Pronoms : myê (je), wê, ê, zê, nwê (vous ; ne), wê / wi ; passé : ma, wa, a, za, na, wa ; autonomes : myê, awê (« et toi » = awê), ayê, azwê, anwê, wawo.
-- Choisis d'abord le MOMENT : présent sujet + verbe (Myê nya) ; passé simple a + verbe (A bya, il est venu ; Ma nya) ; passé lié au présent a + verbe + -eni (A byeni, il vient d'arriver) ; passé révolu a + consonne faible + -eni / -i (A wyeni, il était venu ; A gendi) ; durée passée Ma luwo me nya ; habitude Za lenigi ; futur sujet + be + verbe (Myê be nya ; à un moment précis : Mênê midi, mi be nya) ; avoir : re + ni ; accompli : sujet + re + verbe + pa (Myê re nya pa njôgôni, j'ai mangé du poulet). Naître : a yano. Jamais l'infinitif après le passé (a veni).
+- Choisis d'abord le MOMENT : présent sujet + verbe (Myê nya) ; passé simple a + verbe (A bya, il est venu ; Ma nya) ; passé lié au présent a + verbe + -eni (A byeni, il vient d'arriver) ; passé révolu a collé + consonne faible + -i (A wyeni ; agundi, il avait ajouté, de kunda ; alêwi, de dêwa ; anyeni ; my'agundi, j'avais ajouté) ; durée passée Ma luwo me nya ; habitude Za lenigi ; futur sujet + be + verbe (Myê be nya ; à un moment précis : Mênê midi, mi be nya) ; avoir : re + ni ; accompli : sujet + re + verbe + pa (Myê re nya pa njôgôni, j'ai mangé du poulet). Naître : a yano. Jamais l'infinitif après le passé (a veni).
 - Négation : re + verbe (Myê re nya, je ne mange pas) ; re + verbe en -e (Ê re bye, jamais) ; pa + verbe (Ê pa bya, pas encore) ; non = Ezele ! La place de pa décide : après le verbe = fait ; avant = pas encore ; sans pa = négation. re… pa = action finie, jamais un état : Myê re vôvô (je vais bien) ; Awa toli ? — He, ma toli.
 - Consonne forte (présent, futur, passés simple et lié) / faible (impératif, subjonctif, passé révolu, habitude, noms dérivés) : b → w / v ; d → l ; f → w / v ; j → y ; k → g ; p → v ; s → z ; t → r.
 - Relative : -o, consonne faible, tréma sur la première syllabe : nö yïtôndo yê ; anaga wa vïezo iyoma (les sinistrés).

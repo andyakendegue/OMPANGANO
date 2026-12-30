@@ -7,14 +7,14 @@ pharmacie,maison des remèdes,nago y'inghango,"TD nghangô (remède, médicament
 carte (géographique),image du pays,egôlani z'ince,"RW Egôlani (image) ; ince (le pays, règles § 5.2)",analogie_a_relire_capp
 fiche,"livre, papier",ezango,"TD ezangô (livre, lettre) ; RW Ezango",analogie_a_relire_capp
 voir,voir,jêna (impératif Yềna),Leçons go jêna ; règles § 6.5,analogie_a_relire_capp
-ajouter,joindre,jonga (impératif Yònga),"RW Jonga (joindre, ajouter)",analogie_a_relire_capp
+ajouter,"ajouter, augmenter","kunda (impératif Gùnda) ; myê kunda, j'ajoute ; my'agundi, j'avais ajouté ; Gùndina my'aningo, ajoute-moi de l'eau","Capp, 30 déc. 2026 ; TD kunda (augmenter, additionner, ajouter)",valide_capp
 "publier, mettre en ligne",crier sur les toits,sanda (impératif Zànda),RW Sanda (publier),analogie_a_relire_capp
 "cacher, masquer",cacher,jumbuna (impératif Yùmbuna),TD jumbuna (cacher qq. ch.),analogie_a_relire_capp
-afficher,faire voir,jeniza (impératif Yeniza),RW Jeniza (faire voir),analogie_a_relire_capp
-"explorer, visiter","faire le tour, visiter",pingwaga ; jeniza,"RW Pingwaga, Ponina (visiter)",analogie_a_relire_capp
-s'entraider,s'aider l'un l'autre,nungunana (impératif Nùngunana),RW Nunguna (aider) + -an- (règles § 6.7),analogie_a_relire_capp
+afficher,montrer,teviza (impératif Rèviza),"Capp, 30 déc. 2026 : synonyme de montrer",valide_capp
+"explorer, visiter",explorer,"vona (impératif Vòna) ; Vòna pyêrê na myê, explorer autour de moi","Capp, 30 déc. 2026",valide_capp
+s'entraider,s'aider l'un l'autre,nunguana (impératif Nùnguana),"Capp, 30 déc. 2026",valide_capp
 "découvrir, trouver",trouver,dênga (impératif Lềnga),"TD dênga (trouver, obtenir)",analogie_a_relire_capp
-chercher,chercher,buta (impératif Wùta),RW Buta,analogie_a_relire_capp
+chercher,chercher,"buta (impératif Wùta) ; ibuta, la recherche","Capp, 30 déc. 2026 ; TD buta",valide_capp
 près de moi,"près, avec moi",pyêrê na myê,"Capp pyêrê (près de) ; na myê (avec moi, règles § 6.1)",analogie_a_relire_capp
 autour,autour,vyencô,RW Vyencô,analogie_a_relire_capp
 "notification, nouvelle",nouvelle,ncango ; incango (les nouvelles),RW Ncango ; règles § 9,analogie_a_relire_capp
@@ -62,3 +62,10 @@ rue,rue de village,igala,"RW Igala (cour, rue de village)",analogie_a_relire_cap
 maintenant,actuellement,gotêvônô,RW Gotêvônô (actuellement),analogie_a_relire_capp
 réfléchir,réfléchir,pikilya,RW Pikilya ; règles § 6.3,analogie_a_relire_capp
 catégorie,"genre, espèce",onôngô (pluriel anôngô),RW Onôngô ; TD ônongo / anongo,analogie_a_relire_capp
+c'est parti,"le voyage, le départ",Ogêndô,"Capp, 30 déc. 2026",valide_capp
+question,question,kôtê (pluriel ikôtê),"Capp, 30 déc. 2026 ; RW Kôtê ; TD ikotê",valide_capp
+quartier,quartier,"ncombo ; Ncombo nco igala, quartier ou rue","Capp, 30 déc. 2026",valide_capp
+effacer,"effacer, essuyer",siza (impératif Zìza),"Capp, 30 déc. 2026 ; TD siza (essuyer)",valide_capp
+recherche,la recherche,ibuta,"Capp, 30 déc. 2026",valide_capp
+retirer,"enlever, ôter",tomba (impératif à confirmer par Capp),"Capp, 30 déc. 2026 ; TD tomba (enlever, ôter)",a_confirmer_capp
+publier,"dévoiler, annoncer","verbe à confirmer par Capp (sanda en attendant, RW Sanda)","Capp, 30 déc. 2026",a_confirmer_capp
