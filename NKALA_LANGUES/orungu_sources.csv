@@ -32,7 +32,7 @@ reglages.titre,Réglages,Gekiza,"Leçons go kekiza (arranger) ; impératif (Capp
 reglages.affichage,Affichage,Reviza,"Capp teviza ; impératif (Capp 30 déc. 2026, règles § 6.5) — forme attestée dans le corpus"
 reglages.langue,Langue,Inôngô,Leçons « Wê kamb'inongô ? » (parles-tu la langue) ; Inôngô = ethnie
 langue.changer,Changer,Gàluna,"RW v3 Kaluna ; impératif (Capp 30 déc. 2026, règles § 6.5) — forme attestée dans le corpus"
-village.annonces,Annonces,Osambo,RW v3 Osambo
+village.annonces,Annonces,Asambo,"RW v3 Osambo ; pluriel asambo (Capp, 30 déc. 2026)"
 village.actualites,Actualités,Incango,Capp (règles § 9)
 village.ferme,Fermé,Nunjo pa,Leçons « Nago yi re nunjo pa » (la maison est fermée)
 village.itineraire,Itinéraire,Mpônô,"RW v3 Mpônô (chemin, route) ; règles § 9"
@@ -122,7 +122,7 @@ annonces.emplacement,Emplacement,Mbora,"TD mbora (place, endroit) ; RW (mbora)"
 annonces.annonce,Annonce,Osambo,RW v3 Osambo (annonce publique)
 annonces.compris,Compris,He,Règles § 6.3 (oui) : équivalent d'acquiescement
 annonces.categories,Catégories,Anôngô,"RW v3 Onôngô (genre, espèce) ; pluriel anongo (TD) ; règles § 5.1 bis o- > a-"
-annonces.annonces,Annonces,Osambo,RW v3 Osambo
+annonces.annonces,Annonces,Asambo,"RW v3 Osambo ; pluriel asambo (Capp, 30 déc. 2026)"
 annonces.effacer,Effacer,Zàza,"RW v3 Saza ; impératif (Capp 30 déc. 2026, règles § 6.5) — forme non relevée dans le corpus, à relire"
 annonces.itineraire,Itinéraire,Mpônô,"RW v3 Mpônô (chemin, route) ; règles § 9"
 annonces.publier,Publier,Zànda,"RW v3 Sanda (publier, crier sur les toits) ; impératif (Capp 30 déc. 2026, règles § 6.5) — forme attestée dans le corpus"
@@ -162,7 +162,7 @@ logement.photo,Photo,Egôlani,RW v3 Egôlani (portrait)
 logement.ouvrir,Ouvrir,Nùnguna,"Leçons go nunguna ; RW v3 Nunguna ; impératif (Capp 30 déc. 2026, règles § 6.5) — forme attestée dans le corpus"
 logement.logement,Logement,Elumba,"RW v3 Elumba (habitation, logement)"
 logement.pieces,Pièces,Inônce,"Leçons nônce, pluriel i-"
-logement.conditions,Conditions,Ompangano,"RW v3 Ompangano (accord, engagement, contrat)"
+logement.conditions,Conditions,Ampangano,"RW v3 Ompangano ; pluriel ampangano (Capp, 30 déc. 2026, règles § 5.1 bis o- > a-)"
 logement.emplacement,Emplacement,Mbora,"TD mbora (place, endroit) ; RW (mbora)"
 logement.compris,Compris,He,Règles § 6.3 (oui) : équivalent d'acquiescement
 logement.appeler,Appeler,Gồka,"TD kôka (appeler) ; RW mbela ; impératif (Capp 30 déc. 2026, règles § 6.5) — forme non relevée dans le corpus, à relire"
