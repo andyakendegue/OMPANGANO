@@ -130,7 +130,7 @@ with open(DONNEES / 'pluriel' / 'pluriels_orungu.csv', encoding='utf-8') as fh:
             entrees.append({'f': p, 's': f"{fr}, au pluriel" + (f" (singulier : {sg})" if sg else ' (toujours au pluriel)'), 'v': 'orungu (validé)', 'r': 0})
 
 # Analogies par le sens (Capp, 30 déc. 2026) : mots modernes rendus par un mot du corpus de même sens, à relire par Capp.
-ANALOGIES = racine / 'OMPANGANO' / 'NKALA_LANGUES' / 'orungu_analogies.csv'
+ANALOGIES = racine / '07_donnees' / 'orungu_interface' / 'orungu_analogies.csv'
 if ANALOGIES.exists():
     with open(ANALOGIES, encoding='utf-8') as fh:
         for r in csv.DictReader(fh):

@@ -57,3 +57,6 @@ Une langue passe à `publie: true` quand tous ses textes publics sont remplis et
 Script `npm run controle:langues`, lancé avant chaque livraison : échoue si un texte visible est écrit en dur, si une clé manque dans une langue publiée ou si une variable diffère. Essais : téléphone en anglais, en arabe, dans une langue non prise en charge, puis choix manuel conservé après redémarrage.
 
 **Ne rien déployer sans l'accord de Capp.**
+
+## Travail de langue orungu : dans DONDO (Capp, 30 déc. 2026)
+Les analogies, listes à traduire et à relire sont dans `DONDO/07_donnees/orungu_interface/` (voir son `00_LISEZMOI.md`). N'en recréer aucune ici.
