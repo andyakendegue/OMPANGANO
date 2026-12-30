@@ -452,9 +452,19 @@ export function Entete({ titre, sous, retour, droite, recherche = true }: { titr
       {retour && <BoutonIcone nom="retour" label={tx('commun.retour')} onPress={retour} />}
       <View style={{ flex: 1 }}><T v="sousTitre" numberOfLines={1}>{titre}</T>{!!sous && <T v="petit" numberOfLines={1}>{sous}</T>}</View>
       {droite}
+      {recherche && <BoutonLangue />}
       {recherche && <BoutonRecherche />}
     </View>
   );
+}
+
+/** Choix de la langue, à côté de la recherche sur chaque écran (mêmes exceptions). Chargé à l'usage : Selecteur dépend du kit. */
+export function BoutonLangue() {
+  const chemin = usePathname();
+  const { prefs } = usePrefs();
+  if (prefs.mode === 'enfant' || /^\/(recherche|admin|validation)/.test(chemin)) return null;
+  const { PastilleLangue } = require('./langues/Selecteur') as typeof import('./langues/Selecteur');
+  return <PastilleLangue />;
 }
 
 /** Recherche globale, présente dans l'en-tête de chaque écran (sauf la recherche elle-même, la console et le mode enfant). */

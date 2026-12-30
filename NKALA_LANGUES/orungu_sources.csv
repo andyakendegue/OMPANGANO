@@ -20,7 +20,7 @@ commun.recherche,Recherche,Isana,RW v3 Isana (action de chercher)
 commun.confirmer,Confirmer,Mềkêlya,"RW v3 Mêkêlya ; impératif (Capp 30 déc. 2026, règles § 6.5) — forme attestée dans le corpus"
 commun.decouvrir,Découvrir,Lềnga,"RW v3 Dênga (trouver) ; Leçons ; impératif (Capp 30 déc. 2026, règles § 6.5) — forme attestée dans le corpus"
 commun.compris,Compris,He,Règles § 6.3 (oui) : équivalent d'acquiescement
-compte.niveau,Niveau,Iyarino,"RW v3 Iyarino (degré, échelon)"
+compte.niveau,Niveau,Okao,"Capp, 30 déc. 2026 : niveau = okao (remplace Iyarino)"
 compte.apercu,Aperçu,Reviza,"Capp teviza (montrer) ; impératif (Capp 30 déc. 2026, règles § 6.5) — forme attestée dans le corpus"
 compte.quotidien,Quotidien,Owenjedu,"RW v3 Owenja (owenjedu, chaque jour)"
 compte.ethnie,Ethnie,Inôngô,Leçons (Inôngô = ethnie)
@@ -352,3 +352,5 @@ azeva.nb_questions_one,{{count}} question,Kôtê {{count}},RW v3 Kôtê (questio
 azeva.nb_questions_other,{{count}} questions,Kôtê {{count}},règles § 5.1 bis : sans i- = « des » ; § 7.2 ; à relire
 village.lundi_a_vendredi,Lundi à vendredi,Pakilyaga Ncuno kuanga Ncunta,Capp jours (règles § 7.5) ; construction sur le modèle « pakilyaga 18 kuanga 19 novembre » (règles § 8.5) ; à valider par Capp
 village.lundi_a_samedi,Lundi à samedi,Pakilyaga Ncuno kuanga Ncuro,Capp jours (règles § 7.5) ; construction sur le modèle « pakilyaga 18 kuanga 19 novembre » (règles § 8.5) ; à valider par Capp
+azeva.niveau,Niveau {{niveau}},Okao {{niveau}},Capp okao ; règles § 7.2 nom + nombre ; à relire
+azeva.niv,Niv. {{niveau}},Okao {{niveau}},Capp okao ; règles § 7.2 nom + nombre ; à relire

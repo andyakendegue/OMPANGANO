@@ -25,7 +25,7 @@
   "compris": "He"
  },
  "compte": {
-  "niveau": "Iyarino",
+  "niveau": "Okao",
   "apercu": "Reviza",
   "quotidien": "Owenjedu",
   "ethnie": "Inôngô",
@@ -361,7 +361,9 @@
   "nb_mots_one": "Igamba {{count}}",
   "nb_mots_other": "Agamba {{count}}",
   "nb_questions_one": "Kôtê {{count}}",
-  "nb_questions_other": "Kôtê {{count}}"
+  "nb_questions_other": "Kôtê {{count}}",
+  "niveau": "Okao {{niveau}}",
+  "niv": "Okao {{niveau}}"
  },
  "bibliotheque": {
   "livre": "Ezango",
