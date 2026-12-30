@@ -4,6 +4,7 @@ import { Directory, File, Paths } from 'expo-file-system';
 import { resoudreMedia } from '@nkala/noyau';
 import type { Piste } from './Lecteur';
 
+import { t as tl } from './langues';
 /**
  * Écoute sans réseau : les titres en accès libre sont copiés dans le dossier privé de l'application (invisible hors de Nkala).
  * Les titres protégés (abonnement, niveau) ne se téléchargent pas encore : leur lecture hors ligne demandera une licence conservée
@@ -25,9 +26,9 @@ export async function uriLocale(id: string): Promise<string | null> {
   try { return new File(t.fichier).exists ? t.fichier : null; } catch { return null; }
 }
 export async function telecharger(p: Piste): Promise<Telecharge> {
-  if (!telechargeable(p)) throw new Error('Ce titre ne peut pas être téléchargé.');
+  if (!telechargeable(p)) throw new Error(tl('bibliotheque.titre_non_telechargeable'));
   const url = /^https?:\/\//.test(p.audio_url!) ? p.audio_url! : await resoudreMedia(p.audio_url!);
-  if (!url) throw new Error('Adresse du titre indisponible.');
+  if (!url) throw new Error(tl('bibliotheque.adresse_titre_indisponible'));
   const ext = (/\.(mp3|m4a|aac|wav|ogg|flac)(\?|$)/i.exec(url)?.[1] || 'mp3').toLowerCase();
   const cible = new File(dossier(), `${p.id.replace(/[^A-Za-z0-9_-]/g, '_')}.${ext}`);
   if (cible.exists) cible.delete();

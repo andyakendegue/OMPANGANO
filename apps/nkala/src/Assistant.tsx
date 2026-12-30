@@ -20,7 +20,7 @@ import { Barre, Ic, T } from './kit';
 import { useLecteur } from './Lecteur';
 import { usePrefs, useTheme } from './Prefs';
 import { degrades, marque, ombres, polices, rayons } from './theme';
-import { nombre, t as tr, useTexte } from './langues';
+import { nombre, t as tr, useTexte, t as tl } from './langues';
 
 // ------------------------------------------------------------------ ouverture depuis un autre écran
 const ecouteurs = new Set<() => void>();
@@ -90,14 +90,14 @@ export const NOM_ASSISTANT = "Kak'Igonjo";
  * Message de bienvenue (formule donnée par Capp). Modifiable depuis la console : collection « Messages », type « kakigonjo »
  * (le premier publié) ; {prénom} y est remplacé par le prénom de l'utilisateur, ou retiré s'il est inconnu.
  */
-export const ACCUEIL_KAKIGONJO = "Mbolo {prénom} ! Myê no Kak'Igonjo. Wulinya myê, de quoi as-tu besoin ?";
+export const accueilKakIgonjo = () => tl('kakigonjo.accueil_modele');
 export function texteAccueil(modele: string | null | undefined, prenom?: string | null): string {
   const p = (prenom ?? '').trim().split(/\s+/)[0];
   return (modele?.trim() || tr('kakigonjo.accueil')).replace(/\s*\{\s*pr[ée]nom\s*\}/gi, p ? ` ${p}` : '');
 }
 /** Modèle d'accueil publié sur le serveur (ou la formule par défaut tant qu'il n'est pas chargé). */
 export function useAccueilKakIgonjo(): string {
-  const [modele, setModele] = useState(ACCUEIL_KAKIGONJO);
+  const [modele, setModele] = useState(accueilKakIgonjo);
   useEffect(() => {
     let annule = false;
     chargerContenu<{ id: string; type?: string; texte?: string; publie?: boolean }>('messages')

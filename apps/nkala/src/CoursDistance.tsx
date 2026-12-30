@@ -6,7 +6,7 @@
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Platform, Pressable, Share, View } from 'react-native';
-import { ACHAT_MOBILE_BIENTOT, PAIEMENT_LOCAL } from './paiementLocal';
+import { achatMobileBientot, PAIEMENT_LOCAL } from './paiementLocal';
 import { adminProfesseurs, chargerModesPaiement, creerPaiement, creerSalle, declarerPaiement, entrerCoursPrevu, envoyerSignal, inscrireCoursPrevu, lireCoursPrevu, lirePaiement, lireSalle, mesCoursPrevus, moiCoursDistance, normaliserTelephone, fourchetteOuverte, planifierCours, prixSeance, quitterCoursPrevu, quitterSalle, rejoindreSalle, serveursIce, simulerPaiement, type CoursPrevu, type MembreAppel, type Paiement } from '@nkala/noyau';
 import { useAuth } from './AuthProvider';
 import { Bouton, Carte, Champ, Ecran, Entete, EtatVide, Feuille, Ic, Puce, T, useToast } from './kit';
@@ -165,7 +165,7 @@ export function CoursDistance({ retour }: { retour: () => void }) {
       <Planning entrer={s => setSalle(s)} droits={droitsCours} />
       {aPayer && <PaiementSeance cours={aPayer} onFermer={() => setAPayer(null)} onPaye={() => { setAPayer(null); evenementPlanning(); }} />}
       <T v="libelle">{droitsCours?.admin ? tx('coursdistance.tout_de_suite') : tx('coursdistance.rejoindre_avec_un_code')}</T>
-      {!rtcDisponible && <Carte plat><View style={{ padding: 14, flexDirection: 'row', gap: 10 }}><Ic nom="alerte" taille={20} couleur={c.accent} /><T v="petit" style={{ flex: 1 }}>{rtcAbsent}</T></View></Carte>}
+      {!rtcDisponible && <Carte plat><View style={{ padding: 14, flexDirection: 'row', gap: 10 }}><Ic nom="alerte" taille={20} couleur={c.accent} /><T v="petit" style={{ flex: 1 }}>{rtcAbsent()}</T></View></Carte>}
       {/* Salle immédiate hors planning : administrateurs seulement (essais, assistance). */}
       {droitsCours?.admin && <>
         <Champ valeur={titre} onChange={setTitre} placeholder={tx('coursdistance.nom_de_la_salle_d_essai')} maxLength={80} />
@@ -195,7 +195,7 @@ export function CoursDistance({ retour }: { retour: () => void }) {
   return (
     <Ecran bas={30}>
       <Entete titre={salle.titre} sous={tx('coursdistance.code', { id: salle.id, n: rtc.membres.length, maxGroupe: ice.maxGroupe })} retour={sortir} recherche={false} />
-      {!rtcDisponible && <T v="petit" couleur={c.accent}>{rtcAbsent}</T>}
+      {!rtcDisponible && <T v="petit" couleur={c.accent}>{rtcAbsent()}</T>}
       {!!rtc.erreurMedia && <T v="petit" couleur={c.accent} accessibilityRole="alert">{rtc.erreurMedia}</T>}
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
         {places.map((m, i) => {
@@ -339,7 +339,7 @@ function PaiementSeance({ cours, onFermer, onPaye }: { cours: CoursPrevu; onFerm
     <Feuille visible onClose={onFermer} titre={tx('coursdistance.payer_ma_place')}>
       <T v="carte">{PAIEMENT_LOCAL ? tx('coursdistance.titre_prix', { titre: cours.titre, prixFcfa: cours.prixFcfa }) : tx('coursdistance.titre_cours', { titre: cours.titre })}</T>
       <T v="petit">{tx(PAIEMENT_LOCAL ? 'coursdistance.date_duree_avec_prix' : 'coursdistance.date_duree_avec', { date: dateHeure(cours.debut), duree: cours.dureeMin, hote: cours.hoteNom })}</T>
-      {!PAIEMENT_LOCAL ? <T v="corps" style={{ marginTop: 10 }}>{ACHAT_MOBILE_BIENTOT}</T> : !pay ? <View style={{ gap: 10, marginTop: 10 }}>
+      {!PAIEMENT_LOCAL ? <T v="corps" style={{ marginTop: 10 }}>{achatMobileBientot()}</T> : !pay ? <View style={{ gap: 10, marginTop: 10 }}>
         <View style={{ flexDirection: 'row', gap: 8 }}>{(modes?.operateurs ?? []).map(o => <Puce key={o.id} label={o.nom} actif={op === o.id} onPress={() => setOp(o.id)} />)}</View>
         <Champ valeur={tel} onChange={setTel} placeholder={tx('coursdistance.numero_mobile_money')} clavier="phone-pad" icone="telephone" />
         <Bouton label={tx('coursdistance.payer_fcfa', { prixFcfa: cours.prixFcfa })} variante="ambre" charge={occupe} desactive={!tel.trim() || !op} onPress={payer} />

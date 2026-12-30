@@ -7,6 +7,7 @@ import { usePrefs, useTheme } from '../Prefs';
 import { capteurEspace, demarrerEspace } from './capteurEspace';
 import { htmlCapture360, type ResultatCapture } from './pageCapture360';
 
+import { t as tl } from '../langues';
 let WebViewCharge: typeof WebViewT | null | undefined;
 function webView(): typeof WebViewT | null {
   if (WebViewCharge === undefined) {
@@ -67,8 +68,8 @@ export function PageCapture({ onFini, onErreur }: PageCaptureProps) {
           } catch { /* message étranger */ }
         }}
         onError={e => onErreur(e.nativeEvent.description || 'Capture impossible.')}
-        onContentProcessDidTerminate={() => onErreur('Le téléphone manque de mémoire. Fermez d\'autres applications, puis recommencez.')}
-        onRenderProcessGone={() => onErreur('Le téléphone manque de mémoire. Fermez d\'autres applications, puis recommencez.')}
+        onContentProcessDidTerminate={() => onErreur(tl('commun.memoire_insuffisante'))}
+        onRenderProcessGone={() => onErreur(tl('commun.memoire_insuffisante'))}
       />
     </View>
   );

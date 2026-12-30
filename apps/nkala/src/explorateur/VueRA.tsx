@@ -50,11 +50,11 @@ export function VueRA({ config, onChoix, onVide, onErreur, onDeplacement }: VueR
               if (m.action === 'image') natif.imageAffichee();
               else if (m.action === 'demarrer') { natif.apercu?.(960); demarrerEspace(natif).then(() => natif.boussole?.(true)).catch((x: Error) => onErreur(x.message)); }
             } else if (m.t === 'pret') { pret.current = true; envoyerConfig(); }
-            else if (m.t === 'choix') onChoix(m.id); else if (m.t === 'vide') onVide(); else if (m.t === 'depl') onDeplacement?.(m.e, m.n, m.cap); else if (m.t === 'erreur') onErreur(m.message || 'Caméra indisponible.');
+            else if (m.t === 'choix') onChoix(m.id); else if (m.t === 'vide') onVide(); else if (m.t === 'depl') onDeplacement?.(m.e, m.n, m.cap); else if (m.t === 'erreur') onErreur(m.message || tr('commun.camera_indisponible'));
           } catch { /* message étranger */ }
         }}
-        onContentProcessDidTerminate={() => onErreur('Le téléphone manque de mémoire. Fermez d\'autres applications, puis recommencez.')}
-        onRenderProcessGone={() => onErreur('Le téléphone manque de mémoire. Fermez d\'autres applications, puis recommencez.')} />
+        onContentProcessDidTerminate={() => onErreur(tr('commun.memoire_insuffisante'))}
+        onRenderProcessGone={() => onErreur(tr('commun.memoire_insuffisante'))} />
     </View>
   );
 }

@@ -13,7 +13,7 @@ import { couleurAnnonce, iconeAnnonce, imageAnnonce, prixDe, quartierAnnonce, ti
 import { CarteExplorateur } from '../explorateur/Explorateur';
 import { PropositionAlerte } from './PropositionAlerte';
 import { useRafraichir, useRecharge } from '../rafraichir';
-import { useTexte } from '../langues';
+import { useTexte, t as tl } from '../langues';
 
 const CLE_RECENTS = 'nkala_annonces_recents';
 const lieuDe = (a: Ligne) => [quartierAnnonce(a), a.ville].filter(Boolean).join(', ');
@@ -93,7 +93,7 @@ export function ResultatsAnnonces({ q, cats, retour, onOuvrir, onCarte }: { q: s
   const presentes = cats.filter(k => liste?.some(a => a.categorie_id === k.id)), vues = (liste ?? []).filter(a => !cat || a.categorie_id === cat);
   return (
     <Ecran bas={90}>
-      <Entete titre={tx('annonces.annonces')} sous={liste ? `${vues.length} résultat${vues.length > 1 ? 's' : ''}` : undefined} retour={retour} />
+      <Entete titre={tx('annonces.annonces')} sous={liste ? tl('annonces.nb_resultats', { count: vues.length }) : undefined} retour={retour} />
       <Champ valeur={texte} onChange={t => { setTexte(t); setCat(undefined); }} placeholder={tx('annonces.voiture_studio_plombier')} icone="chercher" />
       {presentes.length > 1 && <Rangee><Puce label={tx('annonces.toutes')} actif={!cat} onPress={() => setCat(undefined)} />{presentes.map(k => <Puce key={k.id} label={k.titre} icone={k.icone} actif={cat === k.id} onPress={() => setCat(cat === k.id ? undefined : k.id)} />)}</Rangee>}
       {vues.length > 0 && <Bouton label={tx('annonces.voir_sur_la_carte')} icone="carte" petit variante="fantome" onPress={() => onCarte(texte.trim(), cat)} />}

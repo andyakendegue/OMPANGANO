@@ -10,7 +10,7 @@ import type { Ligne, ReglesManche } from '@nkala/noyau';
 import { FeuDeBois } from './FeuDeBois';
 import { Bouton, T } from './kit';
 import { useTheme } from './Prefs';
-import { useTexte, nombre } from './langues';
+import { useTexte, nombre, t as tl } from './langues';
 
 type Schema = 'feu' | 'cercle' | 'grille' | 'croises' | 'cartes' | 'syllabes' | 'ecoute' | 'choix' | 'ordre' | 'de' | 'paires' | 'categories' | 'trou' | 'compter' | 'tambours' | 'corps' | 'formes' | 'chemin' | 'images' | 'lettre' | 'bulles' | 'paniers' | 'compter_images';
 interface Aide { schema: Schema; but: string; etapes: string[] }
@@ -123,7 +123,7 @@ function SchemaAnime({ schema }: { schema: Schema }) {
     case 'categories': { const k = pas % 3; return (
       <View style={{ alignItems: 'center', gap: 10 }}>
         {tuile('Ogô', true, 'm', 70)}
-        {rangee(['Le corps', 'La maison'].map((x, i) => <View key={i} style={{ alignItems: 'center' }}><View style={{ width: 96, height: 54, borderRadius: 12, borderWidth: 1.5, borderStyle: 'dashed', borderColor: k === 2 && i === 0 ? c.succes : c.bord, backgroundColor: k === 2 && i === 0 ? c.succes + '33' : 'transparent', alignItems: 'center', justifyContent: 'center' }}><T v="petit" fort>{x}</T>{k === 2 && i === 0 && <T v="petit">{tx('azeva.ogo')}</T>}</View>{doigt(k === 1 && i === 0)}</View>), 10)}
+        {rangee([tl('azeva.aide_le_corps'), tl('azeva.aide_la_maison')].map((x, i) => <View key={i} style={{ alignItems: 'center' }}><View style={{ width: 96, height: 54, borderRadius: 12, borderWidth: 1.5, borderStyle: 'dashed', borderColor: k === 2 && i === 0 ? c.succes : c.bord, backgroundColor: k === 2 && i === 0 ? c.succes + '33' : 'transparent', alignItems: 'center', justifyContent: 'center' }}><T v="petit" fort>{x}</T>{k === 2 && i === 0 && <T v="petit">{tx('azeva.ogo')}</T>}</View>{doigt(k === 1 && i === 0)}</View>), 10)}
       </View>); }
     case 'trou': { const k = pas % 3; return (
       <View style={{ alignItems: 'center', gap: 10 }}>
@@ -181,7 +181,7 @@ function SchemaAnime({ schema }: { schema: Schema }) {
     case 'paniers': { const k = pas % 3; return (
       <View style={{ alignItems: 'center', gap: 8 }}>
         <T style={{ fontSize: 34, lineHeight: 40, opacity: k === 2 ? 0.3 : 1 }}>🐢</T>
-        {rangee([['🐾', 'Animaux'], ['🍽️', 'À manger']].map(([x, t], i) => <View key={i} style={{ alignItems: 'center' }}><View style={{ width: 80, height: 62, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: k === 2 && i === 0 ? c.succes + '55' : c.carte, borderWidth: 2, borderColor: jaune }}><T style={{ fontSize: 24, lineHeight: 30 }}>{x}</T><T v="petit">{t}</T></View>{doigt(k === 1 && i === 0)}</View>), 12)}
+        {rangee([['🐾', tl('azeva.aide_animaux')], ['🍽️', tl('azeva.aide_a_manger')]].map(([x, t], i) => <View key={i} style={{ alignItems: 'center' }}><View style={{ width: 80, height: 62, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: k === 2 && i === 0 ? c.succes + '55' : c.carte, borderWidth: 2, borderColor: jaune }}><T style={{ fontSize: 24, lineHeight: 30 }}>{x}</T><T v="petit">{t}</T></View>{doigt(k === 1 && i === 0)}</View>), 12)}
       </View>); }
     case 'chemin': { const k = pas % 3; return (
       <View style={{ alignItems: 'center', gap: 8 }}>

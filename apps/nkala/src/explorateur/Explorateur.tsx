@@ -20,7 +20,7 @@ import { Panneau } from '../PanneauCarte';
 import { useTheme } from '../Prefs';
 import { useFonction } from '../useModules';
 import { VueRA } from './VueRA';
-import { useTexte } from '../langues';
+import { useTexte, t as tl } from '../langues';
 
 type Point = { lat: number; lng: number };
 interface Suivi { pos: Point | null; vitesse: number; refus: boolean }
@@ -50,7 +50,7 @@ function useSuivi(essai: number): Suivi {
 }
 
 export type Genre = 'lieux' | 'annonces';
-const TITRES: Record<Genre, string> = { lieux: 'Commerces et services', annonces: 'Annonces' };
+const TITRES = (): Record<Genre, string> => ({ lieux: tl('explorateur.commerces_et_services'), annonces: tl('explorateur.annonces') });
 export function Explorateur({ genre: g, D, retour, onCarte, onItineraire, onLieu, onAnnonce }: {
   genre: Genre; D: { cats: Ligne[]; lieux: Ligne[]; catAnn: Ligne[]; deGarde: Map<string, { fin: string }> }; retour: () => void; onCarte: () => void; /** Ouvre la carte de Nkala, chemin tracé. */ onItineraire: (id: string) => void; onLieu: (id: string) => void; onAnnonce: (id: string) => void;
 }) {
@@ -87,7 +87,7 @@ export function Explorateur({ genre: g, D, retour, onCarte, onItineraire, onLieu
 
   if (erreur || refus) return (
     <Ecran><Entete titre={t('explorateur.explorer_autour_de_moi')} retour={retour} />
-      <EtatVide icone={erreur ? 'camera' : 'maPosition'} titre={erreur ? t('explorateur.la_camera_ne_s_ouvre_pas') : t('explorateur.position_necessaire')} texte={erreur ?? t('explorateur.autorisez_la_localisation_pour_voir_ce')} action="Réessayer" onAction={relancer} />
+      <EtatVide icone={erreur ? 'camera' : 'maPosition'} titre={erreur ? t('explorateur.la_camera_ne_s_ouvre_pas') : t('explorateur.position_necessaire')} texte={erreur ?? t('explorateur.autorisez_la_localisation_pour_voir_ce')} action={tl('commun.reessayer')} onAction={relancer} />
       {Platform.OS !== 'web' && <Bouton label={t('explorateur.ouvrir_les_reglages_du_telephone')} variante="fantome" petit onPress={() => { Linking.openSettings().catch(() => {}); }} />}
     </Ecran>
   );
@@ -100,7 +100,7 @@ export function Explorateur({ genre: g, D, retour, onCarte, onItineraire, onLieu
       <View pointerEvents="box-none" style={{ position: 'absolute', top: ins.top + 10, left: 12, right: 12, gap: 10 }}>
         <View pointerEvents="box-none" style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}>
           <BoutonIcone nom="retour" label={t('explorateur.fermer_l_explorateur')} rond taille={48} onPress={retour} />
-          <View pointerEvents="none" style={{ flex: 1, minWidth: 0, alignItems: 'center' }}><Pastille label={TITRES[g]} couleur={c.fort} fond={c.fond2} /></View>
+          <View pointerEvents="none" style={{ flex: 1, minWidth: 0, alignItems: 'center' }}><Pastille label={TITRES()[g]} couleur={c.fort} fond={c.fond2} /></View>
           <BoutonIcone nom="carte" label={t('explorateur.voir_sur_la_carte')} rond taille={48} onPress={onCarte} />
         </View>
         <Rangee>{RAYONS_AUTOUR.map(x => <Puce key={x} label={formaterDistance(x).replace(',0', '')} actif={r === x} onPress={() => { setRayon(x); fermer(); }} />)}</Rangee>

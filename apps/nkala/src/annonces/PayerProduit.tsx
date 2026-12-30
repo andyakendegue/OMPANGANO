@@ -8,7 +8,7 @@ import { chargerModesPaiement, cleNkr, creerPaiement, declarerPaiement, depenser
 import { Bouton, Champ, Chargement, Puce, Rangee, T, useToast } from '../kit';
 import { useTheme } from '../Prefs';
 import { BoutonMagasin, useOffreMagasin } from '../OffreMagasin';
-import { ACHAT_MOBILE_BIENTOT, PAIEMENT_LOCAL } from '../paiementLocal';
+import { achatMobileBientot, PAIEMENT_LOCAL } from '../paiementLocal';
 import { useTexte } from '../langues';
 
 export function PayerProduit({ produit, famille, prix, prixNkr, succes, attente, onPaye }: { produit: string; /** Abonnement d'une boutique. */ famille?: 'boutique'; prix: number; prixNkr?: number | null; /** Message une fois payé. */ succes: string; /** Phrase affichée pendant la vérification. */ attente: string; onPaye: () => void }) {
@@ -40,7 +40,7 @@ export function PayerProduit({ produit, famille, prix, prixNkr, succes, attente,
   return (
     <View style={{ gap: 12 }}>
       {!!prixNkr && !pay && <Bouton label={tx('annonces.payer_nkoruna', { prixNkr })} icone="jeton" charge={occupe} onPress={enNkr} />}
-      {!PAIEMENT_LOCAL ? magasin ? <BoutonMagasin offre={magasin} onAchete={finir} /> : (!prixNkr && <T v="petit">{ACHAT_MOBILE_BIENTOT}</T>) : !pay ? (!modes ? <Chargement lignes={1} /> : modes.operateurs.length === 0 ? <T v="petit">{tx('annonces.le_paiement_mobile_money_n_est')}</T> : <>
+      {!PAIEMENT_LOCAL ? magasin ? <BoutonMagasin offre={magasin} onAchete={finir} /> : (!prixNkr && <T v="petit">{achatMobileBientot()}</T>) : !pay ? (!modes ? <Chargement lignes={1} /> : modes.operateurs.length === 0 ? <T v="petit">{tx('annonces.le_paiement_mobile_money_n_est')}</T> : <>
         <T v="libelle">{tx('annonces.mobile_money')}</T>
         <Rangee>{modes.operateurs.map(o => <Puce key={o.id} label={o.nom} actif={op === o.id} onPress={() => setOp(o.id)} />)}</Rangee>
         <Champ valeur={tel} onChange={setTel} placeholder={tx('annonces.votre_numero_241')} clavier="phone-pad" />

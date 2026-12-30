@@ -5,7 +5,7 @@ import * as WebBrowser from 'expo-web-browser';
 import { useAuth } from './AuthProvider';
 import config from './firebaseConfig';
 import { couleurs, stylesDyn } from './theme';
-import { t as tr, useTexte } from './langues';
+import { t as tr, useTexte, t as tl } from './langues';
 
 WebBrowser.maybeCompleteAuthSession();
 
@@ -51,7 +51,7 @@ function useFinAttente(etape: Etape, setEtape: (e: Etape) => void, surErreur: (m
   // Garde-fou : jamais plus de 45 s d'attente silencieuse.
   useEffect(() => {
     if (!etape) return;
-    const t = setTimeout(() => { setEtape(null); surErreur('La connexion prend trop de temps. Vérifie ta connexion et réessaie.'); }, 45_000);
+    const t = setTimeout(() => { setEtape(null); surErreur(tl('connexion.google_trop_long')); }, 45_000);
     return () => clearTimeout(t);
   }, [etape]); // eslint-disable-line react-hooks/exhaustive-deps
 }
@@ -105,7 +105,7 @@ function GoogleAndroid({ surErreur }: Props) {
       const r = await GoogleSignin.signIn();
       if (!isSuccessResponse(r)) { setEtape(null); return; }
       const jeton = r.data.idToken;
-      if (!jeton) { setEtape(null); surErreur('Connexion Google impossible. Réessaie.'); return; }
+      if (!jeton) { setEtape(null); surErreur(tl('connexion.google_impossible')); return; }
       setEtape('connexion');
       await googleJeton(jeton);
       setEtape('profil');

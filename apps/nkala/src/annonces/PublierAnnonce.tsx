@@ -22,9 +22,9 @@ import {
 import { VueAnnonce } from './DetailAnnonce';
 import { PaiementAnnonce } from './PaiementAnnonce';
 import { ChampNombre, ListeErreurs } from './Saisies';
-import { useTexte } from '../langues';
+import { useTexte, t as tl } from '../langues';
 
-const ETAPES = ['Type', 'Caractéristiques', 'Médias', 'Prix', 'Emplacement', 'Contact et aperçu'];
+const ETAPES = () => [tl('annonces.etape_type'), tl('annonces.etape_caracteristiques'), tl('annonces.etape_medias'), tl('annonces.etape_prix'), tl('annonces.etape_emplacement'), tl('annonces.etape_contact_apercu')];
 const entier = (t: string) => { const n = Number(t.replace(/[^\d]/g, '')); return t.trim() === '' || !Number.isFinite(n) ? undefined : n; };
 type FicheBrouillon = Partial<FicheAnnonce> & { champs: Record<string, ValeurChamp> };
 
@@ -106,7 +106,7 @@ export function PublierAnnonce({ categorie, retour, aModifier }: { categorie: st
   const setFiche = (p: Partial<FicheBrouillon>) => maj(x => ({ ...x, fiche: { ...x.fiche, ...p } as never }));
   const setChamp = (id: string, v: ValeurChamp | undefined) => maj(x => { const ch = { ...((x.fiche as unknown as FicheBrouillon).champs ?? {}) }; if (v === undefined) delete ch[id]; else ch[id] = v; return { ...x, fiche: { ...x.fiche, champs: ch } as never }; });
   const setBase = (p: Partial<BrouillonLogement['base']>) => maj(x => ({ ...x, base: { ...x.base, ...p } }));
-  const aller = (e: number) => { maj(x => ({ ...x, etape: Math.max(0, Math.min(ETAPES.length - 1, e)) }), true); setErreurs([]); };
+  const aller = (e: number) => { maj(x => ({ ...x, etape: Math.max(0, Math.min(ETAPES().length - 1, e)) }), true); setErreurs([]); };
   const prix = entier(b.base.prix) ?? 0;
   const champs = champsPour(cat, f.sousCategorie);
   const completude = completudeAnnonce({ ...f, medias: b.medias }, { titre: b.base.titre, description: b.base.description, prix, telephone: b.base.telephone });
@@ -136,7 +136,7 @@ export function PublierAnnonce({ categorie, retour, aModifier }: { categorie: st
     const fiche = ficheEnvoi();
     const v = validerFicheAnnonce(fiche, uid, b.connus);
     const manque: string[] = [];
-    if (b.base.titre.trim().length < 3) manque.push('Titre : trois lettres au moins.');
+    if (b.base.titre.trim().length < 3) manque.push(tl('annonces.titre_trois_lettres'));
     if (b.base.telephone.replace(/\D/g, '').length < 6) manque.push('Téléphone : numéro incomplet.');
     if (!v.ok) manque.push(...v.erreurs);
     if (manque.length) { setErreurs(manque); return; }
@@ -145,13 +145,13 @@ export function PublierAnnonce({ categorie, retour, aModifier }: { categorie: st
       await vider();
       if (!tousEnvoyes(await lireBrouillon()) && !(await lancerEnvoi())) {
         const enErreur = ((await lireBrouillon())?.medias ?? []).filter(m => m.erreur).length;
-        setErreurs([enErreur ? `Médias : ${enErreur} fichier${enErreur > 1 ? 's' : ''} en erreur. Renvoyez-les, ou retirez-les.` : `Médias : l'envoi n'est pas terminé. ${motifArret()} Réessayez quand le réseau est bon.`]);
+        setErreurs([enErreur ? tl('annonces.medias_en_erreur', { count: enErreur }) : tl('annonces.medias_envoi_non_termine', { motif: motifArret() })]);
         return;
       }
       const base = { titre: b.base.titre.trim(), description: b.base.description.trim(), prix, ville: b.base.ville.trim(), telephone: b.base.telephone.trim() };
       const recu = b.annonceId ? await modifierAnnonceFiche(b.annonceId, base, fiche) : await publierAnnonceFiche({ ...base, categorie_id: categorie }, fiche);
       oublier(); await effacerBrouillon(b);
-      toast(b.annonceId && recu.statut === 'publie' ? 'Annonce mise à jour : elle est en ligne.' : b.annonceId ? 'Modification envoyée : l\'annonce sera de nouveau visible après relecture.' : 'Annonce envoyée : elle sera visible après relecture.', 'succes');
+      toast(b.annonceId && recu.statut === 'publie' ? tl('annonces.maj_en_ligne') : b.annonceId ? tl('annonces.modif_envoyee_relecture') : tl('annonces.envoyee_relecture'), 'succes');
       retour();
     } catch (e) {
       const corps = (e as { corps?: { code?: string; erreurs?: string[]; absents?: string[]; quota?: QuotaAnnonces } }).corps;
@@ -166,8 +166,8 @@ export function PublierAnnonce({ categorie, retour, aModifier }: { categorie: st
   const e = b.etape;
   return (
     <Ecran tirer={false} bas={40}>
-      <Entete titre={`${b.annonceId ? tx('annonces.modifier') : tx('annonces.publier')} : ${cat.label}`} sous={tx('annonces.etape', { v1: e + 1, length: ETAPES.length, v3: ETAPES[e] })} retour={retour} />
-      <Barre valeur={(e + 1) / ETAPES.length} />
+      <Entete titre={`${b.annonceId ? tx('annonces.modifier') : tx('annonces.publier')} : ${cat.label}`} sous={tx('annonces.etape', { v1: e + 1, length: ETAPES().length, v3: ETAPES()[e] })} retour={retour} />
+      <Barre valeur={(e + 1) / ETAPES().length} />
       <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
         <T v="petit">{tx('annonces.completude')} <T v="petit" fort couleur={completude >= 70 ? c.succes : c.accent}>{completude} / 100</T></T>
         {quota && <T v="petit" couleur={gratuitRestant ? c.discret : c.accent}>{gratuitRestant ? tx('annonces.annonces_disponibles', { count: gratuitRestant }) : tx('annonces.annonce_payante_f', { v1: quota.prix_fcfa ?? 500 })}</T>}
@@ -215,15 +215,15 @@ export function PublierAnnonce({ categorie, retour, aModifier }: { categorie: st
         <VueAnnonce a={{ titre: b.base.titre, description: b.base.description, prix, ville: b.base.ville, categorie_id: categorie, fiche: { ...f, medias: b.medias, positionPublique: f.position } as never }} />
       </>}
 
-      <ListeErreurs erreurs={erreurs} etapeDe={etapeDe} etapes={ETAPES} onAller={k => { maj(x => ({ ...x, etape: k }), true); }} />
+      <ListeErreurs erreurs={erreurs} etapeDe={etapeDe} etapes={ETAPES()} onAller={k => { maj(x => ({ ...x, etape: k }), true); }} />
       <View style={{ flexDirection: 'row', gap: 10, marginTop: 6 }}>
         {e > 0 && <Bouton label={tx('annonces.retour')} variante="fantome" icone="retour" onPress={() => aller(e - 1)} style={{ flex: 1 }} />}
-        {e < ETAPES.length - 1
+        {e < ETAPES().length - 1
           ? <Bouton label={tx('annonces.suivant')} onPress={() => aller(e + 1)} desactive={e === 0 && (!f.sousCategorie || !f.transaction || !b.base.titre.trim())} style={{ flex: 1 }} />
           : <Bouton label={b.agent ? tx('annonces.enregistrer') : tx('annonces.envoyer_pour_relecture')} icone="envoyer" charge={occupe} onPress={envoyer} style={{ flex: 1 }} />}
       </View>
       {e === 0 && (!f.sousCategorie || !f.transaction || !b.base.titre.trim()) && <T v="petit">{tx('annonces.choisissez_le_type_la_categorie_et')}</T>}
-      <Rangee>{ETAPES.map((l, i) => <Puce key={l} label={`${i + 1}. ${l}`} actif={i === e} onPress={() => aller(i)} />)}</Rangee>
+      <Rangee>{ETAPES().map((l, i) => <Puce key={l} label={`${i + 1}. ${l}`} actif={i === e} onPress={() => aller(i)} />)}</Rangee>
       <Bouton label={b.annonceId ? tx('annonces.annuler_les_modifications') : tx('annonces.abandonner_le_brouillon')} variante="fantome" petit onPress={abandonner} />
       <PaiementAnnonce quota={quota} visible={payer} onClose={() => setPayer(false)} onPaye={() => { setPayer(false); chargerQuotaAnnonces().then(setQuota).catch(() => {}); envoyer(); }} />
       {dialogue}

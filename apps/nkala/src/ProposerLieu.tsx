@@ -19,7 +19,7 @@ import { useTheme } from './Prefs';
 import { useContenus } from './useContenu';
 import { familles } from './familles';
 import { imageLieu } from './imageLieu';
-import { useTexte } from './langues';
+import { useTexte, t as tl } from './langues';
 
 interface Brouillon {
   brouillonId: string; categorie_id?: string; types: string[]; typesLibres: string[]; libresCats?: Record<string, string>; siteId?: string; nom: string; description: string; adresse: string; quartier: string; ville: string;
@@ -106,7 +106,7 @@ export function ProposerLieu({ retour, corriger, type, cat, site, onPublie }: { 
     positionDejaAutorisee().then(ok => (ok ? positionActuelle() : null)).then(p => { if (p) placer(p, true); }).catch(() => {});
   }, [pret]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const titre = corriger ? 'Corriger cette fiche' : 'Ajouter un lieu';
+  const titre = corriger ? tl('village.corriger_cette_fiche') : tl('village.ajouter_un_lieu_titre');
   if (!uid) return <Ecran tirer={false}><Entete titre={titre} retour={retour} /><EtatVide icone="verrou" titre={tx('village.un_compte_est_necessaire')} texte={tx('village.connectez_vous_pour_ajouter_un_commerce')} /></Ecran>;
   if (!peutAjouterLieu(profil)) return <Ecran tirer={false}><Entete titre={titre} retour={retour} /><EtatVide icone="verrou" titre={tx('village.reserve_aux_contributeurs')} texte={tx('village.les_lieux_sont_ajoutes_par_les')} /></Ecran>;
   if (!b || chargement) return <Ecran tirer={false}><Entete titre={titre} retour={retour} /><Chargement /></Ecran>;
@@ -132,7 +132,7 @@ export function ProposerLieu({ retour, corriger, type, cat, site, onPublie }: { 
     };
     const v = validerPropositionLieu(lieu, uid);
     if (!v.ok) { setErreurs(v.erreurs); return; }
-    if (preuves.incomplet && !estServicePublic(b.categorie_id)) { setErreurs(['Justificatif : indiquez le type de document et sa date de fin, ou retirez les photos.']); return; }
+    if (preuves.incomplet && !estServicePublic(b.categorie_id)) { setErreurs([tl('village.justificatif_incomplet')]); return; }
     setErreurs([]); setOccupe(true);
     try {
       if (b.photo && !b.photo.envoyee && !sansPhoto(b.categorie_id)) {
@@ -148,7 +148,7 @@ export function ProposerLieu({ retour, corriger, type, cat, site, onPublie }: { 
       const perdues = autres.attente.length > 0 && !sansPhoto(b.categorie_id) && r.lieu_id ? await autres.envoyer(r.lieu_id).then(() => false, () => true) : false;
       if (perdues) toast(tx('village.fiche_enregistree_mais_des_photos_ne'), 'erreur');
       if (manque) toast(tx('village.fiche_enregistree_mais_le_justificatif_n'), 'erreur');
-      else if (!perdues) toast(corriger ? 'Fiche corrigée, merci.' : 'Lieu ajouté à l\'annuaire, merci.', 'succes');
+      else if (!perdues) toast(corriger ? tl('village.fiche_corrigee_merci') : tl('village.lieu_ajoute_merci'), 'succes');
       // Annuaire et carte à jour avant de quitter l'écran, quel que soit l'onglet d'où l'on vient
       await Promise.all(['lieux', 'types_commerces'].map(k => chargerContenu(k, true)));
       if (r.lieu_id) onPublie(r.lieu_id); else retour();

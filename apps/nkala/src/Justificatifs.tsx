@@ -10,7 +10,7 @@ import { Bouton, Carte, Champ, Feuille, Ic, Pastille, Puce, SectionTitre, T, use
 import { copierDurable, envoyerFichier, motifArret } from './logement/fileMediasAnnonce';
 import { choisirImages, nouvelId, preparerImage, type Source } from './logement/medias';
 import { useTheme } from './Prefs';
-import { useTexte } from './langues';
+import { useTexte, t as tl } from './langues';
 
 const GENRES = Object.entries(GENRES_JUSTIFICATIF) as [GenreJustificatif, string][];
 const jour = (d: string) => new Date(d).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
@@ -109,7 +109,7 @@ function Controler({ j, fait, avecLieu }: { j: JustificatifAdmin; fait: () => vo
   const [motif, setMotif] = useState<string | null>(null);
   const [occupe, setOccupe] = useState(false);
   const ouvrir = () => { adminVoirJustificatif(j.id).then(setVue).catch(e => toast((e as Error).message, 'erreur')); };
-  const agir = async (action: 'controler' | 'retirer') => { setOccupe(true); try { await adminDeciderJustificatif(j.id, { action, ...(motif ? { motif } : {}) }); toast(action === 'controler' ? 'Document confirmé.' : 'Document retiré.', 'succes'); setMotif(null); fait(); } catch (e) { toast((e as Error).message, 'erreur'); } finally { setOccupe(false); } };
+  const agir = async (action: 'controler' | 'retirer') => { setOccupe(true); try { await adminDeciderJustificatif(j.id, { action, ...(motif ? { motif } : {}) }); toast(action === 'controler' ? tl('village.document_confirme') : tl('village.document_retire'), 'succes'); setMotif(null); fait(); } catch (e) { toast((e as Error).message, 'erreur'); } finally { setOccupe(false); } };
   return <View style={{ gap: 8, borderTopWidth: avecLieu ? 0 : 1, borderColor: c.bord, paddingTop: avecLieu ? 0 : 10 }}>
     {avecLieu && <T v="carte">{j.nom}{j.ville ? ` · ${j.ville}` : ''}</T>}
     <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}><T v="corps" fort style={{ flex: 1 }}>{GENRES_JUSTIFICATIF[j.genre]}</T><Pastille label={j.retire_le ? tx('village.retire') : j.perime ? tx('village.perime') : j.controle_le ? tx('village.controle') : tx('village.a_controler')} couleur={j.retire_le || j.perime ? c.erreur : j.controle_le ? c.succes : c.accent} /></View>

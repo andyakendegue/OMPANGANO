@@ -413,7 +413,7 @@ export function LeconRunner({ titre, exercices, onFin, onQuitter, notes }: { tit
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
         <T v="libelle" style={{ flex: 1 }}>{titre} · {ETAPES_UNITE.find(x => x.id === etapeDe(ex))?.label}</T>
         {ia.raison !== 'enfant' && <Pressable accessibilityRole="button" accessibilityLabel={tx('onenji.demander_de_l_aide_a_kak')} hitSlop={8}
-          onPress={() => setAide({ titre: tx('onenji.kak_igonjo_t_aide'), consigne: consignes.question(titre, ex), affiche: 'Aide-moi sur cet exercice, sans me donner la réponse.' })}
+          onPress={() => setAide({ titre: tx('onenji.kak_igonjo_t_aide'), consigne: consignes.question(titre, ex), affiche: tx('onenji.aide_moi_exercice') })}
           style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 999, borderWidth: 1, borderColor: c.bord, backgroundColor: c.carte }}>
           <Mascotte taille={22} humeur="parle" /><T v="petit" fort>{tx('onenji.aide')}</T>
         </Pressable>}
@@ -421,7 +421,7 @@ export function LeconRunner({ titre, exercices, onFin, onQuitter, notes }: { tit
       {!enfant && !!ex.consigne && <T v="sousTitre">{ex.consigne}</T>}
       {!enfant && !!ex.conseil && ex.type !== 'culture' && <Conseil texte={ex.conseil} />}
       {derniereErreur && ia.raison !== 'enfant' && (
-        <Pressable accessibilityRole="button" onPress={() => { setAide({ titre: tx('onenji.pourquoi'), consigne: consignes.expliquer(titre, derniereErreur), affiche: `Pourquoi la réponse était « ${(derniereErreur.reponse ?? '').split('/')[0].trim()} » ?` }); setDerniereErreur(null); }}
+        <Pressable accessibilityRole="button" onPress={() => { setAide({ titre: tx('onenji.pourquoi'), consigne: consignes.expliquer(titre, derniereErreur), affiche: tx('onenji.pourquoi_la_reponse', { reponse: (derniereErreur.reponse ?? '').split('/')[0].trim() }) }); setDerniereErreur(null); }}
           style={{ flexDirection: 'row', alignItems: 'center', gap: 8, padding: 10, borderRadius: 14, backgroundColor: c.carte, borderWidth: 1, borderColor: c.bordAmbre }}>
           <Mascotte taille={28} humeur="parle" /><T v="petit" style={{ flex: 1 }}>{tx('onenji.tu_t_es_trompe_juste_avant')}</T><Ic nom="suivant" taille={16} couleur={c.accent} />
         </Pressable>
@@ -456,7 +456,7 @@ export function FinLecon({ lecon, resultat, xpGagne, onSuite, exercices = [] }: 
         </View></Carte>
       )}
       <Bouton label={tx('onenji.continuer')} variante="ambre" onPress={onSuite} />
-      {pratique && <KakIgonjoFeuille visible onClose={() => setPratique(false)} titre={tx('onenji.pratiquer_avec_kak_igonjo')} consigne={consignes.pratiquer(lecon.titre, exercices)} affiche="Fais-moi pratiquer les mots de cette leçon." />}
+      {pratique && <KakIgonjoFeuille visible onClose={() => setPratique(false)} titre={tx('onenji.pratiquer_avec_kak_igonjo')} consigne={consignes.pratiquer(lecon.titre, exercices)} affiche={tx('onenji.fais_moi_pratiquer')} />}
     </Ecran>
   );
 }

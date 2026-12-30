@@ -15,6 +15,7 @@ import * as Crypto from 'expo-crypto';
 import { Platform } from 'react-native';
 import { estEquirectangulaire, IMAGE_MAX_OCTETS, VIDEO_MAX_OCTETS, VIDEO_MAX_S, type MediaAnnonce, type TypeMedia } from '@nkala/noyau';
 
+import { t as tl } from '../langues';
 /** Média tel qu'il vit dans le brouillon : fichiers locaux + état d'envoi de chaque partie. */
 export interface MediaLocal extends MediaAnnonce {
   mime: string;
@@ -50,7 +51,7 @@ export const messageErreurMedia = (e: unknown) => {
   const m = (e as Error)?.message || '';
   if (/mettez l'application à jour/i.test(m)) return m;
   if (/camera|cam[ée]ra/i.test(m) && /unavailable|not available|simulator/i.test(m)) return "Aucun appareil photo disponible sur cet appareil.";
-  return m ? `L'appareil photo n'a pas pu s'ouvrir : ${m}` : "L'appareil photo n'a pas pu s'ouvrir.";
+  return m ? tl('logement.camera_ne_s_ouvre_pas_motif', { motif: m }) : tl('logement.camera_ne_s_ouvre_pas');
 };
 
 /** La localisation est-elle déjà permise ? Ne montre jamais de demande. */
@@ -103,14 +104,14 @@ async function permission(source: Source, video = false): Promise<string | null>
   if (source === 'camera') {
     if (Platform.OS === 'web') return null;
     if (!(await ImagePicker.getCameraPermissionsAsync()).granted && !(await ImagePicker.getCameraPermissionsAsync()).canAskAgain)
-      return "L'accès à l'appareil photo a été refusé. Autorisez-le dans Réglages > Nkala > Appareil photo.";
+      return tl('logement.acces_camera_refuse_ios');
     const p = await ImagePicker.requestCameraPermissionsAsync();
-    if (!p.granted) return "L'accès à l'appareil photo est refusé. Autorisez-le dans les réglages du téléphone.";
+    if (!p.granted) return tl('logement.acces_camera_refuse');
     if (video) { /* le micro est demandé par le sélecteur lui-même */ }
   } else if (Platform.OS === 'ios') {
     // Android : sélecteur de photos du système, sans autorisation (règle Google Play sur READ_MEDIA_IMAGES / READ_MEDIA_VIDEO, 5 déc. 2026).
     const p = await ImagePicker.requestMediaLibraryPermissionsAsync();
-    if (!p.granted) return "L'accès aux photos est refusé. Autorisez-le dans les réglages du téléphone.";
+    if (!p.granted) return tl('logement.acces_photos_refuse');
   }
   return null;
 }
@@ -157,7 +158,7 @@ export async function preparerImage(img: ImageChoisie, type: Extract<TypeMedia, 
   const principal = await redimensionner(img.uri, img.largeur, type === 'pano360' ? 4096 : 1600, type === 'pano360' ? 0.85 : 0.8);
   const vignette = await redimensionner(principal.uri, principal.largeur, type === 'pano360' ? 800 : 400, 0.7);
   const hd = type === 'pano360' && img.largeur > 4096 ? await redimensionner(img.uri, img.largeur, 6000, 0.85) : null;
-  if (principal.octets > IMAGE_MAX_OCTETS) throw new Error('Photo trop lourde même après compression.');
+  if (principal.octets > IMAGE_MAX_OCTETS) throw new Error(tl('logement.photo_trop_lourde'));
   return {
     id, type, chemin: '', ordre, mime: 'image/jpeg',
     uri: principal.uri, largeur: principal.largeur, hauteur: principal.hauteur, octets: principal.octets,
@@ -182,10 +183,10 @@ async function choisirVideo0(source: Source, ordre: number): Promise<{ media?: M
   if (r.canceled || !r.assets[0]) return {};
   const a = r.assets[0];
   const dureeS = a.duration ? a.duration / 1000 : undefined;
-  if (dureeS !== undefined && dureeS > VIDEO_MAX_S + 1) return { erreur: `Vidéo trop longue (${Math.round(dureeS)} s) : ${VIDEO_MAX_S} secondes au plus.` };
+  if (dureeS !== undefined && dureeS > VIDEO_MAX_S + 1) return { erreur: tl('logement.video_trop_longue', { duree: Math.round(dureeS), max: VIDEO_MAX_S }) };
   const octets = a.fileSize || (await octetsDe(a.uri));
-  if (octets > VIDEO_MAX_OCTETS) return { erreur: `Vidéo trop lourde (${Math.round(octets / 1048576)} Mo) : 50 Mo au plus. Filmez moins longtemps.` };
-  if (!octets) return { erreur: 'Impossible de lire la taille de la vidéo.' };
+  if (octets > VIDEO_MAX_OCTETS) return { erreur: tl('logement.video_trop_lourde', { mo: Math.round(octets / 1048576) }) };
+  if (!octets) return { erreur: tl('logement.taille_video_illisible') };
   const mime = (a.mimeType && /quicktime|mov/.test(a.mimeType)) || a.uri.toLowerCase().endsWith('.mov') ? 'video/quicktime' : 'video/mp4';
   let uriVignette: string | undefined, octetsVignette: number | undefined;
   if (Platform.OS !== 'web') {

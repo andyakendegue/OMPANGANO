@@ -12,7 +12,7 @@ import type { useBoutique } from './donnees';
 import { useBoutique as lireBoutique } from './donnees';
 import { TenirNouvelles } from './Nouvelles';
 import { ListeProduits } from './Produits';
-import { useTexte, dateTexte } from '../langues';
+import { useTexte, dateTexte, t as tl } from '../langues';
 
 type Onglet = 'produits' | 'annonces' | 'fiche' | 'abonnement' | 'commercant';
 export function GererBoutique({ l, retour, relire }: { l: Ligne; retour: () => void; /** La fiche de l'annuaire a changé. */ relire: () => void }) {
@@ -24,7 +24,7 @@ export function GererBoutique({ l, retour, relire }: { l: Ligne; retour: () => v
   const entete = <Entete titre={l.nom} sous={tx('boutiques.tenir_la_boutique')} retour={retour} />;
   if (!profil) return <Ecran>{entete}<EtatVide icone="verrou" titre={tx('boutiques.un_compte_est_necessaire')} texte={tx('boutiques.connectez_vous_pour_tenir_une_boutique')} /></Ecran>;
   if (b.chargement) return <Ecran>{entete}<Chargement /></Ecran>;
-  if (!b.boutique || !b.moi) return <Ecran>{entete}<EtatVide icone="alerte" titre={tx('boutiques.boutique_indisponible')} texte={tx('boutiques.verifiez_votre_connexion_puis_reessayez')} action="Réessayer" onAction={b.recharger} /></Ecran>;
+  if (!b.boutique || !b.moi) return <Ecran>{entete}<EtatVide icone="alerte" titre={tx('boutiques.boutique_indisponible')} texte={tx('boutiques.verifiez_votre_connexion_puis_reessayez')} action={tl('commun.reessayer')} onAction={b.recharger} /></Ecran>;
   const { boutique, moi } = b;
   if (!moi.role) return <Ecran bas={40}>{entete}<Demande l={l} moi={moi} recharger={b.recharger} /></Ecran>;
   if (!boutique.ouverte) return <Ecran bas={40}>{entete}<Ouvrir l={l} fait={async () => { await b.recharger(); relire(); }} /></Ecran>;
@@ -113,7 +113,7 @@ function Commercant({ l, b, retour }: { l: Ligne; b: ReturnType<typeof useBoutiq
       {code && <Carte plat accent={c.accent}><View style={{ padding: 16, gap: 6, alignItems: 'center' }}><T v="titre" selectable>{code.code}</T><T v="petit" style={{ textAlign: 'center' }}>{tx('boutiques.code_unique_jusqu_au', { date: dateTexte(code.expire, { day: 'numeric', month: 'long' }) })}</T></View></Carte>}
       <Bouton label={code ? tx('boutiques.faire_un_nouveau_code') : tx('boutiques.faire_un_code_pour_le_commercant')} petit onPress={() => { creerCodeBoutique(l.id).then(setCode).catch(e => toast((e as Error).message, 'erreur')); }} />
     </>}
-    <Bouton label={tx('boutiques.fermer_la_boutique')} petit variante="fantome" onPress={() => confirmer({ titre: tx('boutiques.fermer_la_boutique_2'), texte: tx('boutiques.les_annonces_et_les_alertes_s'), action: tx('boutiques.fermer'), onOk: () => faire(fermerBoutiqueLieu(l.id), 'Boutique fermée.', retour) })} />
+    <Bouton label={tx('boutiques.fermer_la_boutique')} petit variante="fantome" onPress={() => confirmer({ titre: tx('boutiques.fermer_la_boutique_2'), texte: tx('boutiques.les_annonces_et_les_alertes_s'), action: tx('boutiques.fermer'), onOk: () => faire(fermerBoutiqueLieu(l.id), tl('boutiques.boutique_fermee'), retour) })} />
     {dialogue}
   </>;
 }

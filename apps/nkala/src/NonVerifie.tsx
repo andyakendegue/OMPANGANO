@@ -7,7 +7,7 @@ import { View } from 'react-native';
 import { estServicePublic, publierContenu, type Ligne } from '@nkala/noyau';
 import { Bouton, Carte, Champ, Feuille, Ic, Pastille, Puce, T, useToast } from './kit';
 import { useTheme } from './Prefs';
-import { useTexte } from './langues';
+import { useTexte, t as tl } from './langues';
 
 /** Lieux publics ou de soins : la mention reste, sans conseiller de les éviter (une pharmacie de garde, un hôpital, une mairie…). */
 const SANS_MISE_EN_GARDE = new Set(['sante', 'pharmacie', 'marches', 'ecoles', 'cultes']);
@@ -34,7 +34,8 @@ export function MiseEnGarde({ l }: { l: Ligne }) {
   );
 }
 
-const MOTIFS = ['Argent demandé sans livraison', 'Faux commerce', 'Produit faux ou dangereux', 'Numéro qui n\'est pas le sien', 'Autre'];
+const MOTIFS = ['Argent demandé sans livraison', 'Faux commerce', 'Produit faux ou dangereux', 'Numéro qui n\'est pas le sien', 'Autre']; // langues-ok : valeur enregistrée (lue par les modérateurs), affichée traduite
+const MOTIFS_CLES: Record<string, string> = { 'Argent demandé sans livraison': 'village.motif_argent_sans_livraison', 'Faux commerce': 'village.motif_faux_commerce', 'Produit faux ou dangereux': 'village.motif_produit_faux', 'Numéro qui n\'est pas le sien': 'village.motif_numero_pas_le_sien', Autre: 'village.motif_autre' };
 /** Signalement d'une fraude : lu par les modérateurs seulement, jamais affiché. */
 export function SignalerFraude({ l }: { l: Ligne }) {
   const t = useTexte();
@@ -56,7 +57,7 @@ export function SignalerFraude({ l }: { l: Ligne }) {
       <Bouton label={t('village.signaler_une_fraude_ou_une_arnaque')} variante="fantome" petit icone="alerte" onPress={() => setOuvert(true)} />
       <Feuille visible={ouvert} onClose={() => setOuvert(false)} titre={t('village.signaler_une_fraude')}>
         <T v="corps" fort>{l.nom}</T>
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{MOTIFS.map(m => <Puce key={m} label={m} actif={motif === m} onPress={() => setMotif(m)} />)}</View>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{MOTIFS.map(m => <Puce key={m} label={tl(MOTIFS_CLES[m])} actif={motif === m} onPress={() => setMotif(m)} />)}</View>
         <Champ valeur={texte} onChange={setTexte} placeholder={t('village.que_s_est_il_passe_date')} lignes={4} maxLength={1000} />
         <T v="petit">{t('village.seule_l_equipe_de_nkala_lit')}</T>
         <Bouton label={t('village.envoyer_le_signalement')} icone="envoyer" charge={occupe} desactive={!motif || (motif === 'Autre' && !texte.trim())} onPress={envoyer} />

@@ -38,7 +38,7 @@ export function EtapeMedias({ medias, ajouter, modifier, retirer, deplacer, prog
 
   const traiter = async (imgs: ImageChoisie[], type: 'photo' | 'pano360') => {
     if (!imgs.length) return;
-    setOccupe(type === 'photo' ? 'Préparation des photos…' : 'Préparation de la photo 360°…');
+    setOccupe(type === 'photo' ? tx('logement.preparation_photos') : tx('logement.preparation_photo_360'));
     try {
       const prets: MediaLocal[] = [];
       let ordre = medias.length;
@@ -55,13 +55,13 @@ export function EtapeMedias({ medias, ajouter, modifier, retirer, deplacer, prog
     if (type === 'pano360' && !aAvantage(droits, 'photos_360')) { toast(tx('logement.les_photos_360_sont_incluses_dans'), 'info'); ouvrirBoutique(); return; }
     if (reste(type) <= 0) { toast(tx('logement.au_plus', { type: LIBELLES[type], n: limites[type] }), 'erreur'); return; }
     if (type === 'video') {
-      setOccupe('Préparation de la vidéo…');
+      setOccupe(tx('logement.preparation_video'));
       try { const r = await choisirVideo(src, medias.length); if (r.erreur) toast(r.erreur, 'erreur'); if (r.media) await ajouter([r.media]); }
       finally { setOccupe(null); }
       return;
     }
     if (type === 'pano360' && src === 'camera') { setCapture360(true); return; }
-    setOccupe(src === 'camera' ? 'Ouverture de l\'appareil photo…' : 'Ouverture de la galerie…');
+    setOccupe(src === 'camera' ? tx('logement.ouverture_appareil_photo') : tx('logement.ouverture_galerie'));
     const r = await choisirImages(src, reste(type)).finally(() => setOccupe(null));
     if (r.erreur) { toast(r.erreur, 'erreur'); return; }
     if (type === 'pano360') {

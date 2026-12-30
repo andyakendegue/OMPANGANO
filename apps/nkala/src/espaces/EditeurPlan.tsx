@@ -19,13 +19,13 @@ import { nouvelId, positionActuelle } from '../logement/medias';
 import { useTheme } from '../Prefs';
 import { PlanVue } from './PlanVue';
 import { useMarche } from './useMarche';
-import { useTexte } from '../langues';
+import { useTexte, t as tl } from '../langues';
 
 type Outil = 'voir' | 'allee' | 'boutique';
 type Choix = { t: 'noeud' | 'boutique'; id: string } | null;
 const cleLocale = (site: string) => `nkala_plan_releve_${site}`;
 const court = () => nouvelId().replace(/[^A-Za-z0-9]/g, '').slice(-14);
-const STATUTS = { brouillon: 'Brouillon', relecture: 'En relecture', publie: 'En ligne', refuse: 'À corriger' } as const;
+const STATUTS = () => ({ brouillon: tl('espaces.statut_brouillon'), relecture: tl('espaces.statut_en_relecture'), publie: tl('espaces.statut_en_ligne'), refuse: tl('espaces.statut_a_corriger') });
 /** Distance à laquelle un nouveau point rejoint un point ou une allée déjà là. */
 const AIMANT_M = 1.5;
 
@@ -92,7 +92,7 @@ function Atelier({ site, commerces, cats, depart, local, retour }: { site: Ligne
       const x = await enregistrerPlan(site.id, { plan, revision, envoyer });
       setRevision(x.revision); setStatut(x.statut); setChange(false); setRecup(null); setEnvoi(false);
       await AsyncStorage.removeItem(cleLocale(site.id)).catch(() => {});
-      toast(envoyer ? 'Plan en ligne, merci.' : 'Plan enregistré.', 'succes');
+      toast(envoyer ? tl('espaces.plan_en_ligne_merci') : tl('espaces.plan_enregistre'), 'succes');
       if (envoyer) retour();
     } catch (e) { toast((e as Error).message, 'erreur'); } finally { setOccupe(null); }
   };
@@ -120,7 +120,7 @@ function Atelier({ site, commerces, cats, depart, local, retour }: { site: Ligne
       <View pointerEvents="box-none" style={{ position: 'absolute', top: ins.top + 10, left: 12, right: 12, gap: 10 }}>
         <View pointerEvents="box-none" style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}>
           <BoutonIcone nom="retour" label={tx('espaces.quitter_le_plan')} rond taille={48} onPress={() => (change ? confirmer({ titre: tx('espaces.quitter_sans_enregistrer'), texte: tx('espaces.votre_travail_reste_sur_ce_telephone'), action: tx('espaces.quitter'), onOk: retour }) : retour())} />
-          <View pointerEvents="none" style={{ flex: 1, minWidth: 0, alignItems: 'center' }}><Pastille label={`${site.nom} · ${change ? tx('espaces.non_enregistre') : STATUTS[statut]}`} couleur={c.fort} fond={c.fond2} /></View>
+          <View pointerEvents="none" style={{ flex: 1, minWidth: 0, alignItems: 'center' }}><Pastille label={`${site.nom} · ${change ? tx('espaces.non_enregistre') : STATUTS()[statut]}`} couleur={c.fort} fond={c.fond2} /></View>
           <BoutonIcone nom="arrow-undo" label={tx('espaces.annuler_le_dernier_geste')} rond taille={48} couleur={passe.length ? undefined : c.discret} onPress={annuler} />
         </View>
         <Rangee espace={8}>

@@ -7,6 +7,7 @@ import { useRef, useState } from 'react';
 import { calculerItineraire, distanceM, dureeLisible, formaterDistance, itineraireOuvert, type ApiError } from '@nkala/noyau';
 import { positionActuelle } from '../logement/medias';
 
+import { t as tl } from '../langues';
 type Point = { lat: number; lng: number };
 export interface Trajet { cle: string; titre: string; points: [number, number][]; de: Point; vers: Point; texte: string }
 /** Chemin des grandes cartes, retrouvé en revenant d'une fiche ou de l'explorateur ; oublié en quittant la carte. */
@@ -30,10 +31,10 @@ export function useTrajet(carte?: string) {
       try {
         if (!(await itineraireOuvert()).ouvert) throw new Error('fermé');
         const r = await calculerItineraire(de, vers);
-        garder(() => setTrajet({ cle, titre, points: r.trajet, de, vers, texte: `${formaterDistance(r.metres)} par la route, environ ${dureeLisible(Math.max(60, r.secondes))} en voiture` }));
+        garder(() => setTrajet({ cle, titre, points: r.trajet, de, vers, texte: tl('annonces.trajet_route', { distance: formaterDistance(r.metres), duree: dureeLisible(Math.max(60, r.secondes)) }) }));
       } catch (e) {
-        const pourquoi = (e as ApiError).status === 404 ? 'Aucune route connue jusque-là' : 'Le chemin par la route est indisponible pour le moment';
-        garder(() => setTrajet({ cle, titre, points: [], de, vers, texte: `${pourquoi}. C'est à ${formaterDistance(distanceM(de, vers))} à vol d'oiseau.` }));
+        const pourquoi = (e as ApiError).status === 404 ? tl('annonces.aucune_route') : tl('annonces.chemin_indisponible');
+        garder(() => setTrajet({ cle, titre, points: [], de, vers, texte: tl('annonces.vol_d_oiseau', { pourquoi, distance: formaterDistance(distanceM(de, vers)) }) }));
       }
     } finally { garder(() => setCherche(null)); }
   };

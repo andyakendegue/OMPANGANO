@@ -12,6 +12,7 @@ import { AudioModule, RecordingPresets, setAudioModeAsync, useAudioRecorder } fr
 import { File } from 'expo-file-system';
 import { api, ApiError } from '@nkala/noyau';
 
+import { t as tl } from './langues';
 type ModuleDictee = {
   start(o: Record<string, unknown>): void;
   stop(): void;
@@ -29,11 +30,11 @@ const Dictee = moduleParesseux<ModuleDictee>(
 
 /** Messages lisibles pour les erreurs de la reconnaissance. */
 function messageErreur(code?: string): string {
-  if (code === 'not-allowed') return 'Autorise le micro et la reconnaissance vocale dans les réglages du téléphone.';
-  if (code === 'no-speech' || code === 'speech-timeout') return 'Je n\'ai rien entendu. Réessaie en parlant près du téléphone.';
-  if (code === 'language-not-supported' || code === 'service-not-allowed') return 'La dictée en français n\'est pas disponible sur cet appareil.';
-  if (code === 'network') return 'La dictée demande une connexion sur cet appareil.';
-  return 'La dictée n\'a pas marché. Réessaie ou écris ta question.';
+  if (code === 'not-allowed') return tl('kakigonjo.dictee_autorise_micro_reco');
+  if (code === 'no-speech' || code === 'speech-timeout') return tl('kakigonjo.dictee_rien_entendu');
+  if (code === 'language-not-supported' || code === 'service-not-allowed') return tl('kakigonjo.dictee_langue_indisponible');
+  if (code === 'network') return tl('kakigonjo.dictee_demande_connexion');
+  return tl('kakigonjo.dictee_echec');
 }
 
 /**
@@ -106,10 +107,10 @@ export function useParoleMyene(onEcrit: (r: ReconnaissanceMyene) => void) {
       const uri = recorder.uri;
       if (!uri) throw new Error('vide');
       const r = await api<ReconnaissanceMyene>('POST', '/v1/voix/reconnaitre', { audio_base64: await versBase64(uri) });
-      if (r.vide || !r.ecrit) setErreur('Je n\'ai rien reconnu. Parle un peu plus fort, près du téléphone.');
+      if (r.vide || !r.ecrit) setErreur(tl('kakigonjo.dictee_rien_reconnu'));
       else onEcrit(r);
     } catch (e) {
-      setErreur(e instanceof ApiError ? e.message : 'La reconnaissance du myènè n\'a pas marché. Réessaie.');
+      setErreur(e instanceof ApiError ? e.message : tl('kakigonjo.dictee_myene_echec'));
     } finally { setEtat('repos'); }
   };
 
@@ -117,13 +118,13 @@ export function useParoleMyene(onEcrit: (r: ReconnaissanceMyene) => void) {
     setErreur(null);
     try {
       const perm = await AudioModule.requestRecordingPermissionsAsync();
-      if (!perm.granted) { setErreur('Autorise le micro dans les réglages du téléphone.'); return; }
+      if (!perm.granted) { setErreur(tl('kakigonjo.dictee_autorise_micro')); return; }
       await setAudioModeAsync({ allowsRecording: true, playsInSilentMode: true });
       await recorder.prepareToRecordAsync();
       recorder.record();
       setEtat('ecoute');
       minuterie.current = setTimeout(() => { void arreter(); }, 30_000);
-    } catch { setErreur('Impossible d\'utiliser le micro.'); setEtat('repos'); }
+    } catch { setErreur(tl('kakigonjo.dictee_micro_impossible')); setEtat('repos'); }
   };
   return { etat, erreur, demarrer, arreter };
 }

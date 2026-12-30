@@ -8,7 +8,7 @@ import { Logo } from '../src/Fond';
 import { usePrefs, type ModeUsage } from '../src/Prefs';
 import { PastilleLangue } from '../src/langues/Selecteur';
 import { useApprendreOuJouer } from '../src/useModules';
-import { useTexte, t as tr } from '../src/langues';
+import { useTexte, t as tr, t as tl } from '../src/langues';
 
 /** Pages selon ce qui est ouvert : au lancement, le village, les annonces et l'assistant ; les cours et les jeux quand ils ouvrent (Capp, 26 déc. 2026). */
 const pages = (): Omit<Etape, 'contenu'>[] => [
@@ -51,7 +51,7 @@ export default function Entree() {
   const MODES: [ModeUsage, string, string][] = [
     ['adulte', tx('entree.adulte_ou_ado'), tx('entree.toutes_les_fonctions_de_nkala')],
     // Le mode enfant ne montre que les cours et les jeux : proposé quand ils sont ouverts.
-    ...(apprendre ? [['enfant', 'Enfant', 'Icônes, sons et grands boutons, sans lecture. Choisi par un parent. Pas de publicité, durée de jeu limitée.'] as [ModeUsage, string, string]] : []),
+    ...(apprendre ? [['enfant', 'Enfant', tl('entree.mode_enfant_desc')] as [ModeUsage, string, string]] : []),
     ['facile', tx('entree.lecture_facile'), tx('entree.gros_caracteres_et_ecrans_plus_simples')],
   ];
   return <View style={{ flex: 1 }}><Etapes etapes={[...pages(), {

@@ -14,7 +14,7 @@ import { choisirImages, nouvelId, preparerImage, type ImageChoisie, type Source 
 import { Visionneuse360 } from './logement/Visionneuse360';
 import { useTheme } from './Prefs';
 import { useFonction } from './useModules';
-import { useTexte } from './langues';
+import { useTexte, t as tl } from './langues';
 
 interface Attente { id: string; type: TypePhotoLieu; fichiers: { uri: string; octets: number; chemin: string }[] }
 type Compte = Record<TypePhotoLieu, number>;
@@ -64,7 +64,7 @@ export function usePhotosLieu(enLigne: Compte = { photo: 0, pano360: 0 }, aussit
 function Vignette({ uri, type, numero, onPress, onRetirer }: { uri: string; type: TypePhotoLieu; numero: number; onPress?: () => void; onRetirer?: () => void }) {
   const tx = useTexte();
   const { c } = useTheme();
-  const nom = type === 'pano360' ? `la photo 360° ${numero}` : `la photo ${numero}`;
+  const nom = type === 'pano360' ? tl('village.la_photo_360_n', { numero }) : tl('village.la_photo_n', { numero });
   return <View>
     <Pressable accessibilityRole="imagebutton" accessibilityLabel={onPress ? tx('village.ouvrir', { nom }) : nom} disabled={!onPress} onPress={onPress}><Visuel uri={uri} largeur={132} hauteur={100} rayon={14} /></Pressable>
     {type === 'pano360' && <View pointerEvents="none" style={{ position: 'absolute', bottom: 6, left: 6 }}><Pastille label="360°" couleur="#170D08" fond="#F59E0B" /></View>}

@@ -10,7 +10,7 @@ import { MAGASIN, NOM_MAGASIN, acheterMagasin, achatsPossibles, gererAbonnement,
 import { useAuth } from './AuthProvider';
 import { ConditionsModale } from './Conditions';
 import { Bouton, Carte, T, useToast } from './kit';
-import { useTexte, dateTexte } from './langues';
+import { useTexte, dateTexte, t as tl } from './langues';
 
 const CONFIDENTIALITE = 'https://essaka.engineering/nkala/confidentialite/';
 const PERIODE: Record<string, string> = { mois: ' par mois', an: ' par an' };
@@ -67,7 +67,7 @@ export function PiedMagasin({ produits, abonnements, onChange, version, famille 
   const restaurer = async () => {
     if (!profil) { toast(t('formules.connecte_toi_pour_restaurer_tes_achats'), 'info'); return; }
     setOccupe(true);
-    try { const n = await restaurerAchats(); toast(n ? 'Tes achats sont restaurés.' : `Aucun achat en cours sur ce compte ${NOM_MAGASIN}.`, n ? 'succes' : 'info'); if (n) { lire(); onChange(); } }
+    try { const n = await restaurerAchats(); toast(n ? tl('formules.achats_restaures') : tl('formules.aucun_achat_en_cours', { magasin: NOM_MAGASIN }), n ? 'succes' : 'info'); if (n) { lire(); onChange(); } }
     catch (e) { toast((e as Error).message, 'erreur'); } finally { setOccupe(false); }
   };
   const produit = produits.find(p => p.id === abo?.produit_id), ici = abo?.magasin === MAGASIN;

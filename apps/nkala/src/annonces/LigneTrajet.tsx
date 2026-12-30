@@ -3,10 +3,10 @@ import { Pressable, View } from 'react-native';
 import { Bouton, BoutonIcone, Ic, T } from '../kit';
 import { useTheme } from '../Prefs';
 import type { EtatTrajet } from './useTrajet';
-import { useTexte } from '../langues';
+import { useTexte, t as tl } from '../langues';
 
 export interface Cible { cle: string; titre: string; lat: number; lng: number }
-const REFUS = 'Position indisponible : autorisez la localisation pour tracer le chemin.';
+const REFUS = () => tl('annonces.position_indisponible_chemin');
 
 export function BoutonItineraire({ t, vers, flex }: { t: EtatTrajet; vers: Cible | null; flex?: boolean }) {
   const tx = useTexte();
@@ -15,7 +15,7 @@ export function BoutonItineraire({ t, vers, flex }: { t: EtatTrajet; vers: Cible
     onPress={() => { if (la) t.effacer(); else if (vers) t.tracer(vers.cle, vers.titre, { lat: vers.lat, lng: vers.lng }); }} style={flex ? { flex: 1 } : undefined} />;
 }
 export function TexteTrajet({ t, cle }: { t: EtatTrajet; cle?: string }) {
-  if (t.refus && t.refus === cle) return <T v="petit">{REFUS}</T>;
+  if (t.refus && t.refus === cle) return <T v="petit">{REFUS()}</T>;
   return t.trajet && t.trajet.cle === cle ? <T v="petit" fort>{t.trajet.texte}</T> : null;
 }
 /** Sous une carte posée dans une page. */
@@ -34,7 +34,7 @@ export function BarreTrajet({ t, onOuvrir }: { t: EtatTrajet; onOuvrir: (cle: st
         <Ic nom="itineraire" taille={20} couleur={c.accent} />
         <View style={{ flex: 1, minWidth: 0 }}>
           {!t.cherche && !t.refus && <T v="carte" numberOfLines={1}>{t.trajet!.titre}</T>}
-          <T v="petit" numberOfLines={2}>{t.cherche ? tx('annonces.recherche_du_chemin') : t.refus ? REFUS : t.trajet!.texte}</T>
+          <T v="petit" numberOfLines={2}>{t.cherche ? tx('annonces.recherche_du_chemin') : t.refus ? REFUS() : t.trajet!.texte}</T>
         </View>
       </Pressable>
       <BoutonIcone nom="fermer" label={tx('annonces.effacer_le_chemin')} rond taille={40} onPress={t.effacer} />

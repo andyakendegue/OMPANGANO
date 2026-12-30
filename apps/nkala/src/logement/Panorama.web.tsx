@@ -4,7 +4,7 @@
  */
 import { createElement, forwardRef, useEffect, useImperativeHandle, useMemo, useRef } from 'react';
 import { htmlPanorama } from './pannellumHtml';
-import { useTexte } from '../langues';
+import { useTexte, t as tl } from '../langues';
 
 export interface PanoramaRef { gyro: (on: boolean) => void; zoom: (d: number) => void }
 export interface PanoramaProps { url: string; apercu?: string; pano?: { haov: number; vaov: number; vOffset?: number }; onCharge?: () => void; onErreur?: (m: string) => void }
@@ -16,7 +16,7 @@ export const Panorama = forwardRef<PanoramaRef, PanoramaProps>(function Panorama
   useEffect(() => {
     const ecoute = (ev: MessageEvent) => {
       if (ev.source !== cadre.current?.contentWindow) return;
-      try { const m = typeof ev.data === 'string' ? JSON.parse(ev.data) : ev.data; if (m?.source !== 'nkala360') return; if (m.t === 'chargee') onCharge?.(); else if (m.t === 'erreur') onErreur?.(m.message || 'Erreur de la visionneuse.'); } catch { /* étranger */ }
+      try { const m = typeof ev.data === 'string' ? JSON.parse(ev.data) : ev.data; if (m?.source !== 'nkala360') return; if (m.t === 'chargee') onCharge?.(); else if (m.t === 'erreur') onErreur?.(m.message || tl('logement.erreur_visionneuse')); } catch { /* étranger */ }
     };
     window.addEventListener('message', ecoute);
     return () => window.removeEventListener('message', ecoute);

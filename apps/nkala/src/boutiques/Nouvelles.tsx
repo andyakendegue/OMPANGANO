@@ -7,7 +7,7 @@ import { Bouton, Carte, Champ, Ic, Puce, T, useConfirmer, useToast, Visuel } fro
 import { useTheme } from '../Prefs';
 import { ChampPhoto, usePhoto } from './ChampPhoto';
 import { ChoixJour } from './ChoixJour';
-import { useTexte } from '../langues';
+import { useTexte, t as tl } from '../langues';
 
 export function CarteNouvelle({ n, commerce, largeur, onPress, children }: { n: NouvelleBoutique; /** Nom de la boutique, hors de sa fiche. */ commerce?: string; largeur?: number; onPress?: () => void; children?: React.ReactNode }) {
   const { c } = useTheme();
@@ -56,16 +56,16 @@ function FormNouvelle({ lieu, n, alertes, suivie, fermer, recharger }: { lieu: s
   const min = n && n.debut < auj ? n.debut : auj;
   const enregistrer = async () => {
     setOccupe(true);
-    try { await publierNouvelle(lieu, { ...f, ...(n ? { id: n.id } : {}), alerter: alerter && possible, ...(await photo.envoyer()) }); await recharger(); toast(alerter && possible ? 'Annonce en ligne. L\'alerte part dans quelques minutes.' : 'Annonce en ligne.', 'succes'); fermer(); }
+    try { await publierNouvelle(lieu, { ...f, ...(n ? { id: n.id } : {}), alerter: alerter && possible, ...(await photo.envoyer()) }); await recharger(); toast(alerter && possible ? tl('boutiques.nouvelle_en_ligne_alerte') : tl('boutiques.nouvelle_en_ligne'), 'succes'); fermer(); }
     catch (e) { toast((e as Error).message, 'erreur'); setOccupe(false); }
   };
-  const pourquoi = n && n.alerte !== 'aucune' ? 'Une alerte a déjà été demandée pour cette annonce.' : alertes?.aujourdhui ? 'Une alerte est déjà partie aujourd\'hui : une seule par jour, pour ne pas lasser vos clients.' : alertes?.max === 0 ? 'Votre abonnement ne comprend pas d\'alertes.' : 'Les alertes du mois sont toutes utilisées.';
+  const pourquoi = n && n.alerte !== 'aucune' ? tl('boutiques.alerte_deja_demandee') : alertes?.aujourdhui ? tl('boutiques.alerte_deja_partie') : alertes?.max === 0 ? tl('boutiques.abonnement_sans_alertes') : tl('boutiques.alertes_du_mois_utilisees');
   return <Carte plat accent={c.accent}><View style={{ padding: 14, gap: 12 }}>
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{(Object.keys(GENRES_NOUVELLE) as GenreNouvelle[]).map(g => <Puce key={g} label={GENRES_NOUVELLE[g][0]} icone={GENRES_NOUVELLE[g][1]} actif={f.genre === g} onPress={() => setF({ ...f, genre: g })} />)}</View>
     <Champ label={t('boutiques.titre')} valeur={f.titre} onChange={titre => setF({ ...f, titre })} placeholder={t('boutiques.ex_deballage_de_vetements')} auto="sentences" maxLength={80} />
     <Champ label={t('boutiques.details')} valeur={f.texte} onChange={texte => setF({ ...f, texte })} placeholder={t('boutiques.ce_qu_on_y_trouve_les')} auto="sentences" lignes={3} maxLength={600} />
-    <ChoixJour titre={t('boutiques.premier_jour')} jour={f.debut} min={min} max={plusJours(auj, AVANCE_NOUVELLE_MAX_JOURS)} depuis={auj} ecarts={[['Aujourd\'hui', 0], ['Demain', 1], ['Dans 1 semaine', 7]]} onChange={debut => setF({ ...f, debut, fin: f.fin < debut ? debut : f.fin })} />
-    <ChoixJour titre={t('boutiques.dernier_jour')} jour={f.fin} min={f.debut > auj ? f.debut : auj} max={plusJours(f.debut, DUREE_NOUVELLE_MAX_JOURS - 1)} depuis={f.debut} ecarts={[['Le même jour', 0], ['3 jours', 2], ['1 semaine', 6], ['2 semaines', 13]]} onChange={fin => setF({ ...f, fin })} />
+    <ChoixJour titre={t('boutiques.premier_jour')} jour={f.debut} min={min} max={plusJours(auj, AVANCE_NOUVELLE_MAX_JOURS)} depuis={auj} ecarts={[[tl('boutiques.ecart_aujourd_hui'), 0], [tl('boutiques.ecart_demain'), 1], [tl('boutiques.ecart_dans_1_semaine'), 7]]} onChange={debut => setF({ ...f, debut, fin: f.fin < debut ? debut : f.fin })} />
+    <ChoixJour titre={t('boutiques.dernier_jour')} jour={f.fin} min={f.debut > auj ? f.debut : auj} max={plusJours(f.debut, DUREE_NOUVELLE_MAX_JOURS - 1)} depuis={f.debut} ecarts={[[tl('boutiques.ecart_meme_jour'), 0], [tl('boutiques.ecart_3_jours'), 2], [tl('boutiques.ecart_1_semaine'), 6], [tl('boutiques.ecart_2_semaines'), 13]]} onChange={fin => setF({ ...f, fin })} />
     <T v="libelle">{t('boutiques.photo')}</T>
     <ChampPhoto p={photo} />
     {possible ? <View style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}>

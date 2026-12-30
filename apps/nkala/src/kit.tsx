@@ -16,7 +16,7 @@ import { degrades, marque, ombres, polices, rayons, texte as styles } from './th
 import { FAMILLES_API, FAMILLES_GRAPHIE, LETTRES_MYENE, SIGNES_LECTURE, insererSon, normaliserSaisieMyene, type FamilleSons } from '@nkala/noyau';
 import { VieilOrungu } from './KakIgonjo';
 import { ICONES_NKALA } from './iconesNkala';
-import { useTexte } from './langues';
+import { useTexte, t as tl } from './langues';
 
 // ------------------------------------------------------------------ icônes sémantiques → Ionicons
 const ICONES: Record<string, keyof typeof Ionicons.glyphMap> = {
@@ -384,7 +384,7 @@ export function EtatVide({ icone = 'info', titre, texte, action, onAction, masco
   );
 }
 
-export function EtatErreur({ texte = 'Rien n\'est perdu. Vérifie ta connexion et réessaie.', onRetry }: { texte?: string; onRetry?: () => void }) {
+export function EtatErreur({ texte = tl('commun.rien_n_est_perdu'), onRetry }: { texte?: string; onRetry?: () => void }) {
   const tx = useTexte();
   return <EtatVide icone="alerte" titre={tx('commun.quelque_chose_a_coince')} texte={texte} action={onRetry ? 'Réessayer' : undefined} onAction={onRetry} />;
 }

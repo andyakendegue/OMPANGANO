@@ -23,7 +23,7 @@ import { iconeAnnonce } from './annonces/categoriesAnnonces';
 import { couleurAnnonce, iconeCategorie } from './iconesNkala';
 import { EntreeLangue, PastilleLangue } from './langues/Selecteur';
 import { CarrouselVedettes } from './annonces/CarrouselVedettes';
-import { useTexte, descriptionRang } from './langues';
+import { useTexte, descriptionRang, t as tl } from './langues';
 
 const prenom = (n?: string) => (n ?? '').trim().split(/\s+/)[0] || '';
 
@@ -57,7 +57,7 @@ export function AccueilEcran() {
       </View>
       <BandeauHorsLigne />
       {!a && !erreur && <Chargement />}
-      {!a && erreur && <EtatVide icone="reseau" titre={t('accueil.l_accueil_n_a_pas_pu')} texte={t('accueil.verifie_ta_connexion_puis_reessaie')} action="Réessayer" onAction={() => { void lire(); }} />}
+      {!a && erreur && <EtatVide icone="reseau" titre={t('accueil.l_accueil_n_a_pas_pu')} texte={t('accueil.verifie_ta_connexion_puis_reessaie')} action={tl('commun.reessayer')} onAction={() => { void lire(); }} />}
       {une.length > 0 && <><SectionTitre titre={t('accueil.a_la_une')} />
         <CarrouselVedettes sponsorise={false} onOuvrir={id => { const k = une.find(x => x.cle === id); if (k) ouvrirCarte(k); }}
           diapos={une.map(k => ({ id: k.cle, titre: k.titre, sous: k.accroche || k.sous, image: imageLieu(k.image), couleur: couleur(k), icone: iconeUne(k), etiquette: INFOS_UNE[k.genre].titre }))} /></>}

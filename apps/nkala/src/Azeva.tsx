@@ -25,7 +25,7 @@ import { useTempsOnglet } from './Mesure';
 import { usePartie } from './Usage';
 import type { PartieUsage } from '@nkala/noyau';
 import { useRecharge } from './rafraichir';
-import { useTexte, texteRefusNiveau } from './langues';
+import { useTexte, texteRefusNiveau, t as tl } from './langues';
 
 type E =
   | { t: 'hall' } | { t: 'salle'; id: string } | { t: 'niveaux'; jeu: Ligne } | { t: 'jeu'; jeu: Ligne; niveau: number; defiId?: string; decouverte?: boolean }
@@ -187,7 +187,7 @@ function Niveaux({ jeu, pile, dialecte }: { jeu: Ligne; pile: Pile; dialecte: st
     return { prochain: pr, acces: etat.paliers.find(p => p.id === pa.id)!.acces, bloque: etat.invite && pr > NIVEAUX_INVITE };
   })() : null;
   useEffect(() => { if (suite && suite.acces.ok && !suite.bloque) pile.remplacer({ t: 'jeu', jeu, niveau: suite.prochain }); }, [suite?.prochain, suite?.acces.ok, suite?.bloque]); // eslint-disable-line react-hooks/exhaustive-deps
-  if (erreur) return <Ecran><Entete titre={String(jeu.titre)} retour={pile.retour} /><EtatVide icone="reseau" titre={erreur === 'reseau' ? tx('azeva.pas_de_connexion') : tx('azeva.jeu_indisponible')} texte={erreur === 'reseau' ? tx('azeva.ce_jeu_n_a_encore_jamais') : erreur} action="Réessayer" onAction={charger} /></Ecran>;
+  if (erreur) return <Ecran><Entete titre={String(jeu.titre)} retour={pile.retour} /><EtatVide icone="reseau" titre={erreur === 'reseau' ? tx('azeva.pas_de_connexion') : tx('azeva.jeu_indisponible')} texte={erreur === 'reseau' ? tx('azeva.ce_jeu_n_a_encore_jamais') : erreur} action={tl('commun.reessayer')} onAction={charger} /></Ecran>;
   if (!etat) return <Ecran><Entete titre={String(jeu.titre)} retour={pile.retour} /><Chargement /></Ecran>;
   if (!suite || (suite.acces.ok && !suite.bloque)) return <Ecran><Entete titre={String(jeu.titre)} retour={pile.retour} /><Chargement /></Ecran>;
   return (

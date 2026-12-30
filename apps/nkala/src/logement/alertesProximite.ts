@@ -13,6 +13,7 @@ import { moduleNatifPresent, moduleParesseux } from '../natif';
 import { Platform } from 'react-native';
 import { chargerAnnoncesFiltrees, distanceM, formaterPrix, idRecherche, rechercheActive, zonesASurveiller, ZONES_MAX, type RechercheSuivie, type ZoneAnnonce } from '@nkala/noyau';
 
+import { t as tl } from '../langues';
 export const TACHE_GEOFENCE = 'nkala-geofence';
 const CLE = 'nkala_alertes_logement';
 const CLE_RECHERCHES = 'nkala_recherches_suivies';
@@ -49,17 +50,17 @@ async function zonesDe(filtres: RechercheSuivie['filtres'], rayonM: number, avan
   });
 }
 export async function suivreRecherche(nom: string, filtres: RechercheSuivie['filtres'], rayonM: number): Promise<{ ok: boolean; message: string }> {
-  if (!alertesDisponibles) return { ok: false, message: "Disponible dans l'application mobile." };
+  if (!alertesDisponibles) return { ok: false, message: tl('logement.dispo_app_mobile') };
   const id = idRecherche(filtres), autres = (await lireRecherches()).filter(r => r.id !== id);
-  if (autres.filter(r => rechercheActive(r)).length >= MAX_RECHERCHES) return { ok: false, message: `${MAX_RECHERCHES} recherches suivies au plus : retirez-en une dans « Mes alertes ».` };
+  if (autres.filter(r => rechercheActive(r)).length >= MAX_RECHERCHES) return { ok: false, message: tl('logement.max_recherches', { n: MAX_RECHERCHES }) };
   let zones: ZoneAnnonce[];
-  try { zones = await zonesDe(filtres, rayonM); } catch { return { ok: false, message: 'Pas de réseau : réessayez dans un instant.' }; }
+  try { zones = await zonesDe(filtres, rayonM); } catch { return { ok: false, message: tl('logement.pas_de_reseau_instant') }; }
   await ecrireRecherches([...autres, { id, nom, filtres, rayonM, actif: true, creeLe: Date.now(), majLe: Date.now(), zones }]);
   const p = await demanderPermissions();
   await reenregistrerZones();
-  if (p === 'refusee') return { ok: true, message: "Recherche suivie, mais la localisation est refusée : l'alerte ne fonctionnera qu'après l'avoir autorisée." };
-  if (p === 'app_ouverte') return { ok: true, message: "Recherche suivie, mais seulement quand l'application est ouverte (localisation « toujours » refusée)." };
-  return { ok: true, message: 'C\'est noté : vous serez prévenu en passant près d\'une de ces annonces, pendant 30 jours.' };
+  if (p === 'refusee') return { ok: true, message: tl('logement.recherche_suivie_loc_refusee') };
+  if (p === 'app_ouverte') return { ok: true, message: tl('logement.recherche_suivie_app_ouverte') };
+  return { ok: true, message: tl('logement.recherche_suivie_ok') };
 }
 export async function basculerRecherche(id: string, actif: boolean) {
   // Réactiver relance les 30 jours
@@ -100,7 +101,7 @@ async function notifierEntree(annonceId: string) {
   if (seule) await ecrire(alertes);
   if (trouvees.length) await ecrireRecherches(recherches);
   await Notifications.scheduleNotificationAsync({
-    content: { title: 'Vous êtes à proximité', body: [a.titre, a.quartier].filter(Boolean).join(', ') + (a.prixLabel ? ` — ${a.prixLabel}` : ''), data: { type: 'logement', annonceId } },
+    content: { title: tl('logement.vous_etes_a_proximite'), body: [a.titre, a.quartier].filter(Boolean).join(', ') + (a.prixLabel ? ` — ${a.prixLabel}` : ''), data: { type: 'logement', annonceId } },
     trigger: null,
   }).catch(() => {});
 }
@@ -147,18 +148,18 @@ export async function reenregistrerZones() {
 }
 
 export async function ajouterAlerte(a: Omit<AlerteLogement, 'actif' | 'creeLe'>, masquee = false): Promise<{ ok: boolean; message: string }> {
-  if (!alertesDisponibles) return { ok: false, message: "Disponible dans l'application mobile." };
+  if (!alertesDisponibles) return { ok: false, message: tl('logement.dispo_app_mobile') };
   const liste = await lireAlertes();
   const autres = liste.filter(x => x.annonceId !== a.annonceId);
-  if (autres.filter(x => x.actif).length >= MAX_ALERTES) return { ok: false, message: `${MAX_ALERTES} alertes actives au plus : désactivez-en une dans « Mes alertes ».` };
+  if (autres.filter(x => x.actif).length >= MAX_ALERTES) return { ok: false, message: tl('logement.max_alertes', { n: MAX_ALERTES }) };
   // Emplacement masqué : le point public est décalé de 100 à 300 m, le rayon ne descend pas sous 300 m.
   const rayonM = masquee ? Math.max(300, a.rayonM) : a.rayonM;
   await ecrire([...autres, { ...a, rayonM, actif: true, creeLe: Date.now() }]);
   const p = await demanderPermissions();
   await reenregistrerZones();
-  if (p === 'refusee') return { ok: true, message: "Alerte enregistrée, mais la localisation est refusée : elle ne fonctionnera qu'après l'avoir autorisée." };
-  if (p === 'app_ouverte') return { ok: true, message: "Alerte activée, mais seulement quand l'application est ouverte (localisation « toujours » refusée)." };
-  return { ok: true, message: `Alerte activée : vous serez prévenu à ${rayonM} m.` };
+  if (p === 'refusee') return { ok: true, message: tl('logement.alerte_loc_refusee') };
+  if (p === 'app_ouverte') return { ok: true, message: tl('logement.alerte_app_ouverte') };
+  return { ok: true, message: tl('logement.alerte_activee_rayon', { rayon: rayonM }) };
 }
 
 export async function basculerAlerte(annonceId: string, actif: boolean) {

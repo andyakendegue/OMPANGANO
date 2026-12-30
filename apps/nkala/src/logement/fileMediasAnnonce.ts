@@ -11,6 +11,7 @@ import { Platform } from 'react-native';
 import { demanderUrlEnvoi, isPermanentApiError, prefixeMediasAnnonce, type FicheLogement } from '@nkala/noyau';
 import { nouvelId, type MediaLocal } from './medias';
 
+import { t as tl } from '../langues';
 let CLE = 'nkala_brouillon_logement';
 /** Choisit le brouillon actif : logement (par défaut) ou annonce d'une autre catégorie (un seul formulaire ouvert à la fois). */
 export const utiliserBrouillon = (cle: 'nkala_brouillon_logement' | 'nkala_brouillon_modification' | `nkala_brouillon_annonce_${string}`) => { CLE = cle; };
@@ -162,18 +163,18 @@ export async function envoyerFichier(uri: string, chemin: string, mime: string, 
     let taille = octets;
     let blob: Blob | null = null;
     if (Platform.OS === 'web') { blob = await (await fetch(uri)).blob(); taille = blob.size; }
-    else { const i = await FileSystem.getInfoAsync(uri); if (!i.exists) { motif = 'Fichier perdu sur ce téléphone : retirez-le et ajoutez-le de nouveau.'; return 'refus'; } taille = ('size' in i && i.size) || octets; }
+    else { const i = await FileSystem.getInfoAsync(uri); if (!i.exists) { motif = tl('logement.fichier_perdu'); return 'refus'; } taille = ('size' in i && i.size) || octets; }
     const { uploadUrl, headers } = await demanderUrlEnvoi(chemin, mime, taille);
     if (Platform.OS === 'web') {
       const r = await fetch(uploadUrl, { method: 'PUT', headers, body: blob });
-      if (!r.ok) motif = `Le stockage a refusé le fichier (${r.status}).`;
+      if (!r.ok) motif = tl('logement.stockage_refuse', { code: r.status });
       return r.ok ? 'ok' : r.status >= 400 && r.status < 500 && r.status !== 408 && r.status !== 429 ? 'refus' : 'reessayer';
     }
     const r = await FileSystem.uploadAsync(uploadUrl, uri, { httpMethod: 'PUT', headers, uploadType: FileSystem.FileSystemUploadType.BINARY_CONTENT });
-    if (r.status >= 300) motif = `Le stockage a refusé le fichier (${r.status}).`;
+    if (r.status >= 300) motif = tl('logement.stockage_refuse', { code: r.status });
     return r.status >= 200 && r.status < 300 ? 'ok' : r.status >= 400 && r.status < 500 && r.status !== 408 && r.status !== 429 ? 'refus' : 'reessayer';
   } catch (e) {
-    motif = (e as Error).message || 'Réseau indisponible.';
+    motif = (e as Error).message || tl('logement.reseau_indisponible');
     return isPermanentApiError(e) ? 'refus' : 'reessayer';
   }
 }
@@ -220,7 +221,7 @@ export function envoyerMedias(onMaj?: (b: BrouillonLogement) => void): Promise<b
 async function passe(): Promise<boolean> {
   const cle = CLE;
   const net = await NetInfo.fetch().catch(() => null);
-  if (net && net.isConnected === false) { motif = 'Pas de réseau.'; return false; }
+  if (net && net.isConnected === false) { motif = tl('logement.pas_de_reseau'); return false; }
   const b0 = await lireBrouillon(cle);
   if (!b0) return true;
   for (const m0 of b0.medias) {
@@ -234,7 +235,7 @@ async function passe(): Promise<boolean> {
         const mm = x.medias.find(y => y.id === m0.id);
         if (!mm) return;
         if (r === 'ok') mm.envoye = { ...mm.envoye, [p.cle]: true };
-        else mm.erreur = p.uri ? motif || 'Envoi refusé (format ou taille).' : 'Fichier perdu sur cet appareil : retirez-le et ajoutez-le de nouveau.';
+        else mm.erreur = p.uri ? motif || tl('logement.envoi_refuse_format') : tl('logement.fichier_perdu');
       }, cle);
       if (b) ecouteur?.(b);
     }

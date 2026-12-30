@@ -4,10 +4,10 @@ import { View } from 'react-native';
 import { deciderDemandeBoutique, type DemandeBoutique } from '@nkala/noyau';
 import { Bouton, Carte, Champ, Pastille, T, useToast } from '../kit';
 import { useTheme } from '../Prefs';
-import { useTexte } from '../langues';
+import { useTexte, t as tl } from '../langues';
 
 const date = (d: string) => new Date(d).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' });
-const ETAPES = { code: 'À vérifier', paiement: 'Paiement attendu', validation: 'À valider' } as const;
+const ETAPES = () => ({ code: tl('boutiques.reprise_a_verifier'), paiement: tl('boutiques.reprise_paiement_attendu'), validation: tl('boutiques.reprise_a_valider') });
 export function Reprise({ d, admin, fait, onLieu, children }: { d: DemandeBoutique; admin: boolean; fait: () => void; onLieu?: (id: string) => void; /** Console : abonnement payé en liquide. */ children?: React.ReactNode }) {
   const t = useTexte();
   const { c } = useTheme();
@@ -15,11 +15,11 @@ export function Reprise({ d, admin, fait, onLieu, children }: { d: DemandeBoutiq
   const [motif, setMotif] = useState<string | null>(null);
   const [arreter, setArreter] = useState(true);
   const [occupe, setOccupe] = useState(false);
-  const decider = async (accepter: boolean) => { setOccupe(true); try { await deciderDemandeBoutique(d.id, { accepter, ...(motif ? { motif } : {}), ...(!accepter && d.fin && !d.magasin ? { arreter } : {}) }); toast(accepter ? 'Reprise validée.' : 'Reprise refusée.', 'succes'); fait(); } catch (e) { toast((e as Error).message, 'erreur'); setOccupe(false); } };
+  const decider = async (accepter: boolean) => { setOccupe(true); try { await deciderDemandeBoutique(d.id, { accepter, ...(motif ? { motif } : {}), ...(!accepter && d.fin && !d.magasin ? { arreter } : {}) }); toast(accepter ? tl('boutiques.reprise_validee') : tl('boutiques.reprise_refusee'), 'succes'); fait(); } catch (e) { toast((e as Error).message, 'erreur'); setOccupe(false); } };
   const peutRefuser = admin || d.etape === 'code';
   return <Carte plat accent={d.etape === 'validation' ? c.accent : undefined}><View style={{ padding: 14, gap: 8 }}>
-    <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}><T v="carte" style={{ flex: 1 }}>{d.nom}</T><Pastille label={ETAPES[d.etape]} couleur={d.etape === 'validation' ? c.succes : c.accent} /></View>
-    <T v="petit">{[d.ville, `demande de ${d.demandeur}`, `le ${date(d.cree)}`].filter(Boolean).join(' · ')}</T>
+    <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}><T v="carte" style={{ flex: 1 }}>{d.nom}</T><Pastille label={ETAPES()[d.etape]} couleur={d.etape === 'validation' ? c.succes : c.accent} /></View>
+    <T v="petit">{[d.ville, tl('boutiques.demande_de', { nom: d.demandeur }), tl('boutiques.quand_le', { date: date(d.cree) })].filter(Boolean).join(' · ')}</T>
     {!!d.message && <T v="corps">{d.message}</T>}
     {d.etape === 'code' ? <T v="petit">{d.telephone_lieu ? t('boutiques.verifiez_reprise_tel', { telephone: d.telephone_lieu }) : t('boutiques.verifiez_reprise')}</T> : <>
       <T v="petit">{d.code_par ? t('boutiques.code_recu_le_par', { date: date(d.code_le!), nom: d.code_par }) : t('boutiques.code_recu_le_date', { date: date(d.code_le!) })}</T>

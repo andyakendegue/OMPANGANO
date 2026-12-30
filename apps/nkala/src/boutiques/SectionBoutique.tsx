@@ -9,7 +9,7 @@ import { usePrefs } from '../Prefs';
 import { useBoutique } from './donnees';
 import { CarteNouvelle } from './Nouvelles';
 import { ListeProduits } from './Produits';
-import { useTexte } from '../langues';
+import { useTexte, t as tl } from '../langues';
 
 export function SectionBoutique({ l, secours, onGerer }: { l: Ligne; /** Prix gardés sur le téléphone, sans réseau. */ secours: ProduitCommerce[]; onGerer: () => void }) {
   const t = useTexte();
@@ -23,7 +23,7 @@ export function SectionBoutique({ l, secours, onGerer }: { l: Ligne; /** Prix ga
   const suivre = async () => {
     if (!profil) { toast(t('boutiques.connectez_vous_pour_suivre_cette_boutiqu'), 'info'); return; }
     setOccupe(true);
-    try { const { suivie } = await suivreBoutique(l.id, !moi?.suivie); await recharger(); const ok = !suivie || (prefs.mode !== 'enfant' && await autoriserNotifications()); toast(!suivie ? 'Vous ne suivez plus cette boutique.' : ok ? 'Vous serez prévenu des promotions et des événements.' : 'Boutique suivie. Pour recevoir ses alertes, autorisez les notifications de Nkala dans les réglages du téléphone.', suivie ? 'succes' : 'info'); }
+    try { const { suivie } = await suivreBoutique(l.id, !moi?.suivie); await recharger(); const ok = !suivie || (prefs.mode !== 'enfant' && await autoriserNotifications()); toast(!suivie ? tl('boutiques.ne_suivez_plus') : ok ? tl('boutiques.serez_prevenu') : tl('boutiques.suivie_autorisez_notifications'), suivie ? 'succes' : 'info'); }
     catch (e) { toast((e as Error).message, 'erreur'); } finally { setOccupe(false); }
   };
   return <>

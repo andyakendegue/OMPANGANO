@@ -8,7 +8,7 @@ import { CaseAccord, ChampTitre } from './CaseAccord';
 import { ConditionsModale } from './Conditions';
 import { DECORS, EnSavoirPlus, Essentiel, Etapes, LienTexte, Reponses, type Etape } from './Etapes';
 import { T } from './kit';
-import { useTexte } from './langues';
+import { useTexte, t as tl } from './langues';
 
 const AUTRE_LIEN = '__autre';
 // La valeur enregistrée reste en français (donnée du compte) ; seul le libellé suit la langue.
@@ -114,7 +114,7 @@ export default function Inscription({ modifier, onTermine }: { modifier?: boolea
     {
       cle: 'ia', images: ['idee', 'ordinateur'], couleurs: O.nuit, titre: t('inscription.une_ia_qui_parle_myene'), texte: t('inscription.kak_igonjo_le_vieux_sage_apprend'),
       contenu: <View style={{ gap: 14 }}>
-        <Essentiel couleur={O.nuit[0]} lignes={[['crayon', mineur ? 'Seuls les textes qu\'il propose sont utilisés.' : 'Seuls les textes que tu proposes sont utilisés.'], ['bouclier', tx('inscription.rien_n_est_vendu_la_voix')], ['reglages', tx('inscription.tu_peux_changer_d_avis_dans')]]} />
+        <Essentiel couleur={O.nuit[0]} lignes={[['crayon', mineur ? tl('inscription.seuls_textes_qu_il_propose') : tl('inscription.seuls_textes_que_tu_proposes')], ['bouclier', tx('inscription.rien_n_est_vendu_la_voix')], ['reglages', tx('inscription.tu_peux_changer_d_avis_dans')]]} />
         <EnSavoirPlus label={t('inscription.tout_savoir')} titre={ACCORD_IA_TITRE}>{ACCORD_IA_EXPLICATIONS.map(l => <T key={l} v="corps">{l}</T>)}</EnSavoirPlus>
         <CaseAccord texte={TEXTES_ACCORDS.ia[cle]} coche={ia} onChange={setIa} obligatoire />
       </View>,

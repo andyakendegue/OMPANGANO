@@ -4,6 +4,7 @@ import { Platform } from 'react-native';
 import { definirSync, lireSync } from './syncEtat';
 import { cheminEnregistrement, envoyerContribution, isPermanentApiError, televerserMedia, type Contribution } from '@nkala/noyau';
 
+import { t as tl } from './langues';
 const CLE = 'nkala_file_contributions';
 
 interface Element { contribution: Contribution; audioUri?: string; mime?: string }
@@ -66,7 +67,7 @@ export async function soumettre(contribution: Contribution, audioUri?: string, m
     const r = await envoyerUn(el);
     if (r === 'ok') return 'envoye';
     if (r === 'refus') return 'refuse';
-    throw new Error('Impossible de sauvegarder sur l’appareil (espace insuffisant ?)');
+    throw new Error(tl('horsligne.sauvegarde_impossible'));
   }
   const r = await envoyerUn(el);
   if (r === 'ok' || r === 'refus') {

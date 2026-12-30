@@ -6,6 +6,7 @@
  */
 import { PermissionsAndroid, Platform } from 'react-native';
 
+import { t as tl } from '../langues';
 export interface PhotoEspace { j: string; f: number; c: number[]; p: number[]; o: number[]; q: number; z?: number[]; dw?: number; dh?: number }
 interface Etat { suivi: boolean; lidar: boolean; /** Android : Google n'a pas encore répondu. */ verification?: boolean; /** Android : compatible, mais « Services Google Play pour la RA » manque. */ installer?: boolean }
 export interface CapteurEspace {
@@ -61,11 +62,11 @@ export const installerEspace = async () => { try { await charger()?.installer?.(
 
 export async function demarrerEspace(m: CapteurEspace) {
   if (Platform.OS === 'android' && (await PermissionsAndroid.request(PermissionsAndroid.PERMISSIONS.CAMERA)) !== PermissionsAndroid.RESULTS.GRANTED)
-    throw new Error("L'accès à l'appareil photo est refusé. Autorisez-le dans les réglages du téléphone.");
+    throw new Error(tl('logement.acces_camera_refuse'));
   try { await m.demarrer(); }
   catch (e) {
     if (Platform.OS !== 'android' || /refus/i.test((e as Error).message)) throw e;
     coupe = true;
-    throw new Error('Le suivi de position ne démarre pas sur ce téléphone. Touchez « Réessayer » : la capture se fera sans lui.');
+    throw new Error(tl('logement.suivi_position_ne_demarre_pas'));
   }
 }

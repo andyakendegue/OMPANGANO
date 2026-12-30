@@ -4,10 +4,10 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { MYENE, TEXTES_GUIDE } from '@nkala/noyau';
 import { BlocsTexte, EcranModal } from './ui';
 import { couleurs, stylesDyn } from './theme';
-import { useTexte } from './langues';
+import { useTexte, t as tl } from './langues';
 
 export const CLE_GUIDE_VU = 'nkala_guide_visuel_vu_v1';
-const ONGLETS = ['1. Objectifs', '2. Contribuer (3 étapes)', '3. Ethnies & Hors-ligne', '4. Badges & Défis'];
+const ONGLETS = () => [tl('aide.guide_onglet_1'), tl('aide.guide_onglet_2'), tl('aide.guide_onglet_3'), tl('aide.guide_onglet_4')];
 
 /** Guide visuel et objectifs : quatre pages, textes repris du site web. */
 export function GuideModale({ visible, prenom, apresInscription, onClose, onAller }: {
@@ -26,14 +26,14 @@ export function GuideModale({ visible, prenom, apresInscription, onClose, onAlle
       sousTitre={apresInscription ? tx('aide.bienvenue_a_bord_guide_visuel_objectifs', { mot: MYENE.SALE.mot }) : tx('aide.guide_visuel_interactif_objectifs_nkala')}
       onClose={() => terminer()}>
       <View style={s.onglets}>
-        {ONGLETS.map((o, i) => (
+        {ONGLETS().map((o, i) => (
           <Pressable key={o} onPress={() => setPage(i)} style={[s.onglet, page === i && s.ongletActif]}><Text style={[s.ongletTexte, page === i && { color: '#fff' }]}>{o}</Text></Pressable>
         ))}
       </View>
       <BlocsTexte blocs={TEXTES_GUIDE[String(page)] || []} onBouton={t => terminer(t.includes('Ethnie') ? 'ezango' : 'contribuer')} />
       <View style={s.pied}>
         <Pressable disabled={page === 0} onPress={() => setPage(p => p - 1)} style={[s.nav, page === 0 && { opacity: 0.4 }]}><Text style={s.navTexte}>{tx('aide.etape_precedente')}</Text></Pressable>
-        {page < ONGLETS.length - 1
+        {page < ONGLETS().length - 1
           ? <Pressable onPress={() => setPage(p => p + 1)} style={[s.nav, s.navPlein]}><Text style={[s.navTexte, { color: '#fff' }]}>{tx('aide.etape_suivante')}</Text></Pressable>
           : <Pressable onPress={() => terminer('contribuer')} style={[s.nav, s.navPlein]}><Text style={[s.navTexte, { color: '#fff' }]}>{tx('aide.c_est_compris_commencer')}</Text></Pressable>}
       </View>

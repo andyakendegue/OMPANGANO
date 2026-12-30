@@ -7,6 +7,7 @@ import { Animated, Easing, View } from 'react-native';
 import Svg, { Circle, Defs, Ellipse, G, LinearGradient, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
 import { usePrefs } from './Prefs';
 
+import { t as tl } from './langues';
 /** Emplacements des bûches (centre, angle, longueur) dans un dessin de 240 × 210 : les trois premières forment le socle, les suivantes s'appuient dessus. */
 const PLACES: { x: number; y: number; a: number; l: number; devant: boolean }[] = [
   { x: 120, y: 184, a: 0, l: 168, devant: true },
@@ -77,7 +78,7 @@ export function FeuDeBois({ total, restant, largeur = 240 }: { total: number; re
   const hF = 46 + 108 * part, lF = hF * 0.74, piedF = 172;
   const echelle = largeur / 240;
   return (
-    <View accessible accessibilityRole="image" accessibilityLabel={r === 0 ? 'Le feu de bois est éteint' : `Feu de bois : ${r} bûche${r > 1 ? 's' : ''} sur ${n}`}
+    <View accessible accessibilityRole="image" accessibilityLabel={r === 0 ? tl('azeva.feu_eteint') : tl('azeva.feu_buches', { count: r, n })}
       style={{ width: largeur, height: 210 * echelle }}>
       <View style={{ width: 240, height: 210, transform: [{ scale: echelle }], transformOrigin: 'top left' as never }}>
         <Svg width={240} height={210} viewBox="0 0 240 210" style={{ position: 'absolute' }}>

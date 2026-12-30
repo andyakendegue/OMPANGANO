@@ -1,4 +1,5 @@
-/**
+
+import { t as tl } from '../langues';/**
  * Visionneuse 360° : Pannellum 2.5.7 (licence MIT, (c) 2011-2026 Matthew Petroff, https://pannellum.org) embarqué tel quel,
  * sans CDN (hors ligne, réseaux filtrés). Fichier généré à partir de pannellum.js et pannellum.css du paquet npm ;
  * pour mettre à jour : remplacer PANNELLUM_JS et PANNELLUM_CSS par les fichiers d'une nouvelle version.
@@ -39,10 +40,10 @@ try{
 v=pannellum.viewer('p',{type:'equirectangular',panorama:cfg.url,preview:cfg.apercu||undefined,autoLoad:true,showControls:false,showZoomCtrl:false,showFullscreenCtrl:false,
 compass:false,orientationOnByDefault:false,mouseZoom:true,draggable:true,keyboardZoom:true,hfov:100,minHfov:35,maxHfov:120,yaw:cfg.yaw,
 crossOrigin:'anonymous',friction:0.15,haov:cfg.haov,vaov:cfg.vaov,vOffset:cfg.vOffset,minPitch:cfg.vaov<180?cfg.vOffset-cfg.vaov/2:-90,maxPitch:cfg.vaov<180?cfg.vOffset+cfg.vaov/2:90,
-strings:{loadButtonLabel:'Toucher pour charger la photo 360°',loadingLabel:'Chargement…',bylineLabel:'par %s',
-noPanoramaError:'Aucune image 360° indiquée.',fileAccessError:'Le fichier %s est inaccessible.',malformedURLError:'Adresse de l\\'image incorrecte.',
-iOS8WebGLError:'Ce téléphone ne peut pas afficher les photos 360°.',genericWebGLError:'Votre appareil ne peut pas afficher les photos 360° (WebGL indisponible).',
-textureSizeError:'Image trop grande pour cet appareil (%s px de large ; au plus %s px).',unknownError:'Erreur inconnue. Vérifiez votre connexion.'}});
+strings:{loadButtonLabel:${echapper(tl('logement.pano_toucher_pour_charger'))},loadingLabel:${echapper(tl('logement.pano_chargement'))},bylineLabel:${echapper(tl('logement.pano_par'))},
+noPanoramaError:${echapper(tl('logement.pano_aucune_image'))},fileAccessError:${echapper(tl('logement.pano_fichier_inaccessible'))},malformedURLError:${echapper(tl('logement.pano_adresse_incorrecte'))},
+iOS8WebGLError:${echapper(tl('logement.pano_telephone_incompatible'))},genericWebGLError:${echapper(tl('logement.pano_webgl'))},
+textureSizeError:${echapper(tl('logement.pano_image_trop_grande'))},unknownError:${echapper(tl('logement.pano_erreur_inconnue'))}}});
 // Panorama partiel (capture guidée) : l'angle de vue s'adapte pour que la bande remplisse l'écran, sans fond noir.
 function ajuster(){if(!v||cfg.vaov>=180)return;var el=document.getElementById('p');var a=el.clientWidth/Math.max(1,el.clientHeight);
 var hm=2*Math.atan(Math.tan(cfg.vaov*Math.PI/360)*a)*180/Math.PI;hm=Math.min(120,hm);try{v.setHfovBounds([Math.min(35,hm*0.5),hm]);}catch(e){}v.setHfov(hm,false);}

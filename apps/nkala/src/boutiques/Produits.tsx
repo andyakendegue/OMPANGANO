@@ -7,12 +7,12 @@ import { Bouton, Carte, Champ, EtatVide, Pastille, Puce, SectionTitre, T, useCon
 import { useTheme } from '../Prefs';
 import { ChampPhoto, usePhoto } from './ChampPhoto';
 import { ChoixJour } from './ChoixJour';
-import { useTexte } from '../langues';
+import { useTexte, t as tl, dateTexte } from '../langues';
 
 const francs = (n: number) => `${n.toLocaleString('fr-FR').replace(/\u202f/g, ' ')} F`;
 export function releveLe(p: ProduitCommerce): string {
-  const j = Math.floor((Date.now() - Date.parse(p.confirme_le)) / 86_400_000), qui = p.par_commerce ? 'Prix du commerçant' : 'Prix relevé';
-  return `${qui} ${j <= 0 ? 'aujourd\'hui' : j === 1 ? 'hier' : j < 30 ? `il y a ${j} jours` : `le ${new Date(p.confirme_le).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}`}`;
+  const j = Math.floor((Date.now() - Date.parse(p.confirme_le)) / 86_400_000), qui = p.par_commerce ? tl('boutiques.prix_du_commercant') : tl('boutiques.prix_releve');
+  return `${qui} ${j <= 0 ? tl('boutiques.quand_aujourd_hui') : j === 1 ? tl('boutiques.quand_hier') : j < 30 ? tl('boutiques.quand_il_y_a_jours', { count: j }) : tl('boutiques.quand_le', { date: dateTexte(p.confirme_le, { day: 'numeric', month: 'long', year: 'numeric' }) })}`;
 }
 /** Prix du jour, avec l'ancien prix barré pendant une promotion. */
 export function Prix({ p }: { p: ProduitCommerce }) {
@@ -67,7 +67,7 @@ function FormProduit({ lieu, p, fermer, recharger }: { lieu: string; p?: Produit
   const faire = async (x: () => Promise<unknown>, ok: string) => { setOccupe(true); try { await x(); await recharger(); toast(ok, 'succes'); fermer(); } catch (e) { toast((e as Error).message, 'erreur'); setOccupe(false); } };
   const enregistrer = () => faire(async () => releverProduit(lieu, {
     ...(p ? { id: p.id } : {}), nom: f.nom, prix: f.prix ? Number(f.prix) : null, disponible: f.disponible, description: f.description, prix_promo: f.promo && f.prixPromo ? Number(f.prixPromo) : null, promo_fin: f.promo && f.prixPromo ? f.fin : null, ...(await photo.envoyer()),
-  }), p ? 'Produit mis à jour.' : 'Produit ajouté.');
+  }), p ? tl('boutiques.produit_mis_a_jour') : tl('boutiques.produit_ajoute'));
   return <Carte plat accent={c.accent}><View style={{ padding: 14, gap: 10 }}>
     <T v="libelle">{tx('boutiques.produit')}</T>
     <Champ label={tx('boutiques.produit')} valeur={f.nom} onChange={nom => setF({ ...f, nom })} placeholder={tx('boutiques.mouchoirs_en_papier')} maxLength={80} auto="sentences" />
@@ -86,7 +86,7 @@ function FormProduit({ lieu, p, fermer, recharger }: { lieu: string; p?: Produit
     <T v="libelle">{tx('boutiques.photo')}</T>
     <ChampPhoto p={photo} />
     <View style={{ flexDirection: 'row', gap: 10 }}><Bouton label={tx('boutiques.enregistrer')} petit charge={occupe} desactive={f.nom.trim().length < 2} onPress={enregistrer} style={{ flex: 1 }} /><Bouton label={tx('boutiques.annuler')} petit variante="fantome" desactive={occupe} onPress={fermer} style={{ flex: 1 }} /></View>
-    {p && <Bouton label={tx('boutiques.retirer_ce_produit')} petit variante="fantome" icone="supprimer" desactive={occupe} onPress={() => confirmer({ titre: tx('boutiques.retirer_ce_produit_2'), texte: tx('boutiques.il_disparaitra_de_la_fiche_pour'), action: tx('boutiques.retirer'), onOk: () => { faire(() => retirerProduit(lieu, p.id), 'Produit retiré.'); } })} />}
+    {p && <Bouton label={tx('boutiques.retirer_ce_produit')} petit variante="fantome" icone="supprimer" desactive={occupe} onPress={() => confirmer({ titre: tx('boutiques.retirer_ce_produit_2'), texte: tx('boutiques.il_disparaitra_de_la_fiche_pour'), action: tx('boutiques.retirer'), onOk: () => { faire(() => retirerProduit(lieu, p.id), tl('boutiques.produit_retire')); } })} />}
     {dialogue}
   </View></Carte>;
 }

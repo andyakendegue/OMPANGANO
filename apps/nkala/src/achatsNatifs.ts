@@ -12,6 +12,7 @@ import { useAuth } from './AuthProvider';
 import { oublierDroits } from './Droits';
 import { MiseAJourNecessaire, moduleNatifPresent } from './natif';
 
+import { t as tl } from './langues';
 type Iap = typeof import('expo-iap');
 export interface OffreMagasin { produit: Produit; /** Prix écrit par le magasin, dans la monnaie de la personne. */ prix: string; offre?: string }
 
@@ -82,7 +83,7 @@ export async function acheterMagasin(p: Produit): Promise<'fait' | 'attente' | '
   const m = await connecter();
   const prep = await preparerAchat(MAGASIN!, p.id);
   const offre = (await offresMagasin([p])).get(p.id);
-  if (!offre) throw new Error(`Cette offre n'est pas disponible dans ${NOM_MAGASIN} pour le moment.`);
+  if (!offre) throw new Error(tl('formules.offre_indisponible_magasin', { magasin: NOM_MAGASIN }));
   const sku = prep.identifiant, abonnement = estAbonnement(prep.type);
   let ancien: Purchase | undefined;
   if (abonnement && prep.remplace && MAGASIN === 'google') ancien = (await m.getAvailablePurchases()).find(x => x.productId === prep.remplace);
@@ -92,11 +93,11 @@ export async function acheterMagasin(p: Produit): Promise<'fait' | 'attente' | '
       // Formule moins chère chez Apple : la formule en cours continue jusqu'à la fin de la période, puis la nouvelle commence.
       if (abonnement && a.productId !== sku && a.productId === prep.remplace) { fin(() => resoudre('plusTard')); return; }
       if (a.productId !== sku) return;
-      remettre(m, a).then(s => fin(() => (s === 'attente' ? resoudre('attente') : ['actif', 'grace'].includes(s) ? resoudre('fait') : rejeter(new Error('Cet achat a été annulé ou remboursé.')))), e => fin(() => rejeter(e)));
+      remettre(m, a).then(s => fin(() => (s === 'attente' ? resoudre('attente') : ['actif', 'grace'].includes(s) ? resoudre('fait') : rejeter(new Error(tl('formules.achat_annule_rembourse'))))), e => fin(() => rejeter(e)));
     });
     const ko = m.purchaseErrorListener(e => {
       const code = String(e.code);
-      fin(() => (ANNULATIONS.includes(code) ? resoudre('annule') : ATTENTES.includes(code) ? resoudre('attente') : rejeter(new Error(code === 'already-owned' ? 'Tu as déjà cet achat : touche « Restaurer mes achats ».' : `${NOM_MAGASIN} n'a pas pu terminer l'achat. Rien n'est ouvert ; réessaie dans un moment.`))));
+      fin(() => (ANNULATIONS.includes(code) ? resoudre('annule') : ATTENTES.includes(code) ? resoudre('attente') : rejeter(new Error(code === 'already-owned' ? tl('formules.deja_cet_achat') : tl('formules.achat_non_termine', { magasin: NOM_MAGASIN })))));
     });
     const demande = abonnement
       ? m.requestPurchase({ type: 'subs', request: {

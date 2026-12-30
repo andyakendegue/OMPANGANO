@@ -6,8 +6,9 @@
  */
 import { Platform, TurboModuleRegistry, NativeModules } from 'react-native';
 
+import { t as tl } from './langues';
 export class MiseAJourNecessaire extends Error {
-  constructor() { super('Cette fonction demande la dernière version de Nkala : mettez l\'application à jour depuis le magasin.'); }
+  constructor() { super(tl('commun.fonction_demande_maj')); }
 }
 
 /** true si le module natif Expo `nom` est présent dans cette version installée (toujours true sur le web). */

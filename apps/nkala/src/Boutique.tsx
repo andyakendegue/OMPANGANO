@@ -5,7 +5,7 @@
  */
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
-import { ACHAT_MOBILE_BIENTOT, PAIEMENT_LOCAL } from './paiementLocal';
+import { achatMobileBientot, PAIEMENT_LOCAL } from './paiementLocal';
 import { activerCarte, avantagesFormule, chargerDroits, chargerModesPaiement, chargerPortefeuilleNkr, chargerProduits, cleNkr, creerPaiement, depenserNkr, declarerPaiement, lirePaiement, normaliserTelephone, simulerPaiement, type DroitsServeur, type Paiement, type PortefeuilleNkr, type Produit, type ReglagesFormule } from '@nkala/noyau';
 import { PortefeuilleNkorouna, formatNkr } from './Nkorouna';
 import { useAuth } from './AuthProvider';
@@ -17,9 +17,9 @@ import { Bouton, Carte, Champ, Chargement, EtatVide, Feuille, Ic, Pastille, Puce
 import { useTheme } from './Prefs';
 import { useContenus } from './useContenu';
 import { useFeuilleUsage } from './Usage';
-import { useTexte } from './langues';
+import { useTexte, t as tl } from './langues';
 
-const prix = (p: Produit) => (p.prix_fcfa ? `${p.prix_fcfa.toLocaleString('fr-FR')} FCFA${p.periode === 'mois' ? ' / mois' : p.periode === 'an' ? ' / an' : ''}` : 'Prix à venir');
+const prix = (p: Produit) => (p.prix_fcfa ? `${p.prix_fcfa.toLocaleString('fr-FR')} FCFA${p.periode === 'mois' ? tl('formules.par_mois_court') : p.periode === 'an' ? tl('formules.par_an_court') : ''}` : tl('formules.prix_a_venir'));
 
 export function BoutiqueFeuille() {
   const tx = useTexte();
@@ -47,7 +47,7 @@ export function BoutiqueFeuille() {
   const [op, setOp] = useState(''), [tel, setTel] = useState(''), [trans, setTrans] = useState('');
   const [pay, setPay] = useState<Paiement | null>(null);
   const ouvrirPaiement = (p: Produit) => {
-    if (!PAIEMENT_LOCAL) { toast(ACHAT_MOBILE_BIENTOT, 'info'); return; }
+    if (!PAIEMENT_LOCAL) { toast(achatMobileBientot(), 'info'); return; }
     if (!profil) { toast(tx('formules.connecte_toi_pour_acheter'), 'info'); return; }
     setFlux(p); setPay(null); setTrans(''); chargerModesPaiement().then(m => { setModes(m); setOp(m.operateurs[0]?.id ?? ''); }).catch(() => toast(tx('formules.paiement_indisponible_pour_le_moment'), 'erreur'));
   };
@@ -100,7 +100,7 @@ export function BoutiqueFeuille() {
             </View></Carte>))}
         </View>
       </>}
-      {erreur ? <EtatVide icone="alerte" titre={tx('formules.offres_indisponibles')} texte={tx('formules.reessaie_avec_du_reseau')} action="Réessayer" onAction={charger} /> : !offres ? <Chargement lignes={2} /> : autres.length === 0 && packs.length === 0 ? <EtatVide icone="cadeau" titre={tx('formules.les_offres_arrivent_bientot')} /> :
+      {erreur ? <EtatVide icone="alerte" titre={tx('formules.offres_indisponibles')} texte={tx('formules.reessaie_avec_du_reseau')} action={tl('commun.reessayer')} onAction={charger} /> : !offres ? <Chargement lignes={2} /> : autres.length === 0 && packs.length === 0 ? <EtatVide icone="cadeau" titre={tx('formules.les_offres_arrivent_bientot')} /> :
         autres.map(p => {
           const possede = p.type === 'abonnement' ? (droits?.historique ?? []).some(h => h.produit_id === p.id && h.statut === 'actif' && (!h.fin || new Date(h.fin).getTime() > Date.now())) : (droits?.achats ?? []).some(a => (p.donne_acces ?? [p.id]).includes(a));
           const magasin = enMagasin.get(p.id);
@@ -115,7 +115,7 @@ export function BoutiqueFeuille() {
                 {PAIEMENT_LOCAL && (!p.prix_nkr || p.prix_fcfa) && <Bouton label={p.prix_nkr ? tx('formules.payer_en_fcfa') : tx('formules.acheter')} variante="ambre" charge={occupe === p.id} onPress={() => { setEnNkr(null); acheter(p); }} />}
                 {magasin && <BoutonMagasin offre={magasin} onAchete={apresAchat} />}
                 {!!p.prix_nkr && <Bouton label={tx('formules.payer', { prix_nkr: formatNkr(p.prix_nkr) })} icone="piece" variante={fcfa(p) || magasin ? 'fantome' : 'ambre'} onPress={() => ouvrirNkr(p)} />}
-                {!PAIEMENT_LOCAL && !magasin && !p.prix_nkr && <Bouton label={ACHAT_MOBILE_BIENTOT} variante="ambre" desactive onPress={() => {}} />}
+                {!PAIEMENT_LOCAL && !magasin && !p.prix_nkr && <Bouton label={achatMobileBientot()} variante="ambre" desactive onPress={() => {}} />}
               </>}
             </View></Carte>);
         })}

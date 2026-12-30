@@ -17,7 +17,7 @@ import { Son } from './OnenjiLecon';
 import { useTheme } from './Prefs';
 import { jouerSon } from './sons';
 import { JeuPetits } from './AzevaJeux3';
-import { useTexte, t as tr } from './langues';
+import { useTexte, t as tr, t as tl } from './langues';
 
 const titre = (p: PropsJeu) => String(p.jeu.titre);
 const son = (ok: boolean) => { try { jouerSon(ok ? 'succes' : 'erreur'); } catch { /* son facultatif */ } };
@@ -214,7 +214,7 @@ function Questions(p: PropsJeu & { genre: 'quiz' | 'trous' | 'compter' | 'suites
         </View>
       )}
       {p.genre === 'quiz' && <T v="sousTitre">{it.enonce}</T>}
-      {ecrire ? (!k.retour && <><Champ valeur={texte} onChange={setTexte} placeholder={tx('azeva.ecris_le_mot_qui_manque')} onSubmit={() => texte.trim() && k.noter(reponseEcriteJuste(it.reponse, texte), it.indice || `Réponse : ${it.reponse}`)} /><Bouton label={tx('azeva.verifier')} desactive={!texte.trim()} onPress={() => k.noter(reponseEcriteJuste(it.reponse, texte), it.indice || `Réponse : ${it.reponse}`)} /></>)
+      {ecrire ? (!k.retour && <><Champ valeur={texte} onChange={setTexte} placeholder={tx('azeva.ecris_le_mot_qui_manque')} onSubmit={() => texte.trim() && k.noter(reponseEcriteJuste(it.reponse, texte), it.indice || tl('azeva.reponse_est', { reponse: it.reponse }))} /><Bouton label={tx('azeva.verifier')} desactive={!texte.trim()} onPress={() => k.noter(reponseEcriteJuste(it.reponse, texte), it.indice || tl('azeva.reponse_est', { reponse: it.reponse }))} /></>)
         : <View style={p.genre === 'suites' || p.genre === 'trous' ? { flexDirection: 'row', flexWrap: 'wrap', gap: 10, justifyContent: 'center' } : { gap: 10 }}>
           {q.options.map((o, i) => { const etat = k.retour ? (i === q.bonne ? 'ok' : choisi === i ? 'ko' : 'neutre') : 'neutre'; return (
             <Choix key={i} label={o} etat={etat} desactive={!!k.retour} onPress={() => repondre(i)}>{p.genre === 'suites' && estJetonForme(o) ? <Forme j={lireJeton(o)} taille={52} /> : undefined}</Choix>); })}

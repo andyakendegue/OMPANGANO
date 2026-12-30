@@ -9,6 +9,7 @@ import { MiseAJourNecessaire, moduleRnPresent } from '../natif';
 import * as FileSystem from 'expo-file-system/legacy';
 import { htmlPanorama } from './pannellumHtml';
 
+import { t as tl } from '../langues';
 // react-native-webview est absent des versions 0.1.0 (vc3, vc4) : son import plante dès le chargement (getEnforcing).
 // Il est donc chargé seulement au premier affichage d'un panorama, et seulement s'il est présent (règle M2).
 let WebViewCharge: typeof WebViewT | null | undefined;
@@ -39,7 +40,7 @@ async function enDataUri(url: string): Promise<string> {
     const i = await FileSystem.getInfoAsync(fichier);
     if (!i.exists) {
       const r = await FileSystem.downloadAsync(url, fichier);
-      if (r.status < 200 || r.status >= 300) { await FileSystem.deleteAsync(fichier, { idempotent: true }); throw new Error(`Téléchargement impossible (${r.status}).`); }
+      if (r.status < 200 || r.status >= 300) { await FileSystem.deleteAsync(fichier, { idempotent: true }); throw new Error(tl('logement.telechargement_impossible', { code: r.status })); }
     }
   }
   const b64 = await FileSystem.readAsStringAsync(fichier, { encoding: FileSystem.EncodingType.Base64 });
@@ -77,7 +78,7 @@ export const Panorama = forwardRef<PanoramaRef, PanoramaProps>(function Panorama
       overScrollMode="never"
       style={{ flex: 1, backgroundColor: '#170D08' }}
       onMessage={e => {
-        try { const m = JSON.parse(e.nativeEvent.data); if (m.t === 'chargee') onCharge?.(); else if (m.t === 'erreur') onErreur?.(m.message || 'Erreur de la visionneuse.'); } catch { /* message étranger */ }
+        try { const m = JSON.parse(e.nativeEvent.data); if (m.t === 'chargee') onCharge?.(); else if (m.t === 'erreur') onErreur?.(m.message || tl('logement.erreur_visionneuse')); } catch { /* message étranger */ }
       }}
       onError={e => onErreur?.(e.nativeEvent.description || 'Visionneuse indisponible.')}
     />

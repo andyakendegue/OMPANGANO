@@ -7,7 +7,8 @@
  */
 import { Platform } from 'react-native';
 
+import { t as tl } from './langues';
 export const PAIEMENT_LOCAL = Platform.OS === 'web';
 
 /** Texte neutre quand le magasin du téléphone ne propose pas (encore) ce produit : ne cite ni le site ni un autre moyen de paiement. */
-export const ACHAT_MOBILE_BIENTOT = 'L\'achat dans l\'application arrive bientôt.';
+export const achatMobileBientot = () => tl('formules.achat_mobile_bientot');

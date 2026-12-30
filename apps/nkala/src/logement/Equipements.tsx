@@ -3,7 +3,7 @@ import { Pressable, View } from 'react-native';
 import { CATALOGUE_LOGEMENT, equipementsGroupes, type ItemEquipement } from '@nkala/noyau';
 import { Carte, Ic, Puce, T } from '../kit';
 import { useTheme } from '../Prefs';
-import { useTexte } from '../langues';
+import { useTexte, t as tl } from '../langues';
 
 type Valeurs = Record<string, true | number | string>;
 
@@ -15,7 +15,7 @@ function Compteur({ valeur, onChange, label }: { valeur: number; onChange: (n: n
       <T v="carte">{txt}</T>
     </Pressable>
   );
-  return <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>{b('−', -1, `Moins de ${label}`)}<T v="carte" style={{ minWidth: 24, textAlign: 'center' }}>{valeur}</T>{b('+', 1, `Plus de ${label}`)}</View>;
+  return <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>{b('−', -1, tl('logement.moins_de', { label }))}<T v="carte" style={{ minWidth: 24, textAlign: 'center' }}>{valeur}</T>{b('+', 1, tl('logement.plus_de', { label }))}</View>;
 }
 
 function Ligne({ it, v, set }: { it: ItemEquipement; v: true | number | string | undefined; set: (x: true | number | string | undefined) => void }) {

@@ -2,6 +2,7 @@ import { Modal, Pressable, SafeAreaView, ScrollView, StyleSheet, Text, View } fr
 import { MYENE, type BlocTexte } from '@nkala/noyau';
 import { couleurs, stylesDyn } from './theme';
 
+import { t as tl } from './langues';
 /** Fenêtre plein écran avec titre, bouton Fermer et contenu défilant (équivalent des modales du site web). */
 export function EcranModal({ visible, titre, sousTitre, onClose, children }: {
   visible: boolean; titre: string; sousTitre?: string; onClose: () => void; children: React.ReactNode;
@@ -14,7 +15,7 @@ export function EcranModal({ visible, titre, sousTitre, onClose, children }: {
             <Text style={s.titre}>{titre}</Text>
             {!!sousTitre && <Text style={s.sous}>{sousTitre}</Text>}
           </View>
-          <Pressable onPress={onClose} hitSlop={12} accessibilityLabel="Fermer"><Text style={s.fermer}>✕</Text></Pressable>
+          <Pressable onPress={onClose} hitSlop={12} accessibilityLabel={tl('commun.fermer')}><Text style={s.fermer}>✕</Text></Pressable>
         </View>
         <ScrollView contentContainerStyle={{ padding: 16, gap: 12, paddingBottom: 48 }}>{children}</ScrollView>
       </SafeAreaView>

@@ -4,14 +4,14 @@ import { useGlobale } from './Globale';
 import { Bouton, Carte, Ic, T } from './kit';
 import { useTheme } from './Prefs';
 import { View } from 'react-native';
-import { useTexte } from './langues';
+import { useTexte, t as tl } from './langues';
 
-const MESSAGES: Record<MotifRefus, string> = {
-  abonnement_requis: 'Ce contenu est réservé aux abonnés.',
-  achat_requis: 'Ce contenu s\'achète à l\'unité.',
-  role_requis: 'Ce contenu est réservé à certains profils.',
-  expire: 'Ton accès à ce contenu a expiré.',
-};
+const MESSAGES = (): Record<MotifRefus, string> => ({
+  abonnement_requis: tl('formules.verrou_abonnes'),
+  achat_requis: tl('formules.verrou_achat'),
+  role_requis: tl('formules.verrou_role'),
+  expire: tl('formules.verrou_expire'),
+});
 
 /**
  * Cadenas des contenus à accès payant (NKALA_AUDIT_COMPLET.md §10bis.2, écran 98). Affiche le contenu si le droit existe, sinon une proposition.
@@ -42,7 +42,7 @@ export function Verrou({ contenu, children, onVoirOffres, regle }: { contenu: Co
     <Carte style={{ padding: 20, gap: 14, alignItems: 'center' }}>
       <View accessibilityRole="alert" style={{ alignItems: 'center', gap: 10 }}>
         <View style={{ width: 64, height: 64, borderRadius: 32, backgroundColor: c.fond2, borderWidth: 1, borderColor: c.bordAmbre, alignItems: 'center', justifyContent: 'center' }}><Ic nom="verrou" taille={28} couleur={c.accent} /></View>
-        <T v="sousTitre" style={{ textAlign: 'center' }}>{MESSAGES[decision.motif]}</T>
+        <T v="sousTitre" style={{ textAlign: 'center' }}>{MESSAGES()[decision.motif]}</T>
         {!achatsOuverts && <T v="petit" style={{ textAlign: 'center' }}>{t('commun.les_offres_arrivent_bientot')}</T>}
       </View>
       {decision.motif !== 'role_requis' && <Bouton label={achatsOuverts ? t('commun.voir_les_offres') : t('commun.bientot_disponible')} desactive={!achatsOuverts} onPress={onVoirOffres ?? ouvrirBoutique} variante="ambre" />}

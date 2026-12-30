@@ -22,9 +22,9 @@ import {
   attribuerChemins, copierDurable, effacerBrouillon, ecrireBrouillon, envoyerMedias, lireBrouillon, nouveauBrouillon, progressionDe,
   motifArret, relancerAuRetourDuReseau, remettreEnFile, tousEnvoyes, utiliserBrouillon, type BrouillonLogement, type Progression,
 } from './fileMediasAnnonce';
-import { useTexte } from '../langues';
+import { useTexte, t as tl } from '../langues';
 
-const ETAPES = ['Le bien', 'Pièces', 'Équipements', 'Conditions', 'Médias', 'Emplacement', 'Contact et aperçu'];
+const ETAPES = () => [tl('logement.etape_le_bien'), tl('logement.etape_pieces'), tl('logement.etape_equipements'), tl('logement.etape_conditions'), tl('annonces.etape_medias'), tl('annonces.etape_emplacement'), tl('annonces.etape_contact_apercu')];
 const entier = (t: string) => { const n = Number(t.replace(/[^\d]/g, '')); return t.trim() === '' || !Number.isFinite(n) ? undefined : n; };
 
 function Compteur({ label, valeur, onChange, max = 20 }: { label: string; valeur?: number; onChange: (n: number | undefined) => void; max?: number }) {
@@ -115,7 +115,7 @@ export function PublierLogement({ retour, aModifier }: { retour: () => void; aMo
   const setBase = (p: Partial<BrouillonLogement['base']>) => maj(x => ({ ...x, base: { ...x.base, ...p } }));
   const setPieces = (p: Partial<PiecesLogement>) => maj(x => ({ ...x, fiche: { ...x.fiche, pieces: { ...x.fiche.pieces, ...p } } }));
   const setCond = (p: Partial<ConditionsLogement>) => maj(x => ({ ...x, fiche: { ...x.fiche, conditions: { ...x.fiche.conditions, ...p } } }));
-  const aller = (e: number) => { maj(x => ({ ...x, etape: Math.max(0, Math.min(ETAPES.length - 1, e)) }), true); setErreurs([]); };
+  const aller = (e: number) => { maj(x => ({ ...x, etape: Math.max(0, Math.min(ETAPES().length - 1, e)) }), true); setErreurs([]); };
 
   if (!profil || !uid) return <Ecran tirer={false}><Entete titre={tx('logement.publier_un_logement')} retour={retour} /><EtatVide icone="verrou" titre={tx('logement.un_compte_est_necessaire')} texte={tx('logement.connectez_vous_pour_publier_votre_brouil')} /></Ecran>;
   if (!b) return <Ecran tirer={false}><Entete titre={tx('logement.publier_un_logement')} retour={retour} /></Ecran>;
@@ -144,7 +144,7 @@ export function PublierLogement({ retour, aModifier }: { retour: () => void; aMo
     const v = validerFicheLogement(fiche, uid, b.connus);
     const manque: string[] = [];
     if (!b.base.titre.trim()) manque.push('Titre : obligatoire.');
-    if (!prix) manque.push('Prix ou loyer : obligatoire.');
+    if (!prix) manque.push(tl('logement.prix_obligatoire'));
     if (b.base.telephone.replace(/\D/g, '').length < 6) manque.push('Téléphone : numéro incomplet.');
     if (!v.ok) manque.push(...v.erreurs);
     if (manque.length) { setErreurs(manque); return; }
@@ -153,13 +153,13 @@ export function PublierLogement({ retour, aModifier }: { retour: () => void; aMo
       await vider();
       if (!tousEnvoyes(await lireBrouillon()) && !(await lancerEnvoi())) {
         const enErreur = ((await lireBrouillon())?.medias ?? []).filter(m => m.erreur).length;
-        setErreurs([enErreur ? `Médias : ${enErreur} fichier${enErreur > 1 ? 's' : ''} en erreur. Renvoyez-les, ou retirez-les.` : `Médias : l'envoi n'est pas terminé. ${motifArret()} Réessayez quand le réseau est bon.`]);
+        setErreurs([enErreur ? tl('annonces.medias_en_erreur', { count: enErreur }) : tl('annonces.medias_envoi_non_termine', { motif: motifArret() })]);
         return;
       }
       const base = { titre: b.base.titre.trim(), description: b.base.description.trim(), prix, ville: b.base.ville.trim(), telephone: b.base.telephone.trim() };
       const recu = b.annonceId ? await modifierLogement(b.annonceId, base, fiche) : await publierLogement(base, fiche);
       oublier(); await effacerBrouillon(b);
-      toast(b.annonceId && recu.statut === 'publie' ? 'Annonce mise à jour : elle est en ligne.' : b.annonceId ? 'Modification envoyée : l\'annonce sera de nouveau visible après relecture.' : 'Annonce envoyée : elle sera visible après relecture.', 'succes');
+      toast(b.annonceId && recu.statut === 'publie' ? tl('annonces.maj_en_ligne') : b.annonceId ? tl('annonces.modif_envoyee_relecture') : tl('annonces.envoyee_relecture'), 'succes');
       retour();
     } catch (e) {
       const corps = (e as { corps?: { code?: string; erreurs?: string[]; absents?: string[]; quota?: QuotaAnnonces } }).corps;
@@ -175,8 +175,8 @@ export function PublierLogement({ retour, aModifier }: { retour: () => void; aMo
   const e = b.etape;
   return (
     <Ecran tirer={false} bas={40}>
-      <Entete titre={b.annonceId ? tx('logement.modifier_le_logement') : tx('logement.publier_un_logement')} sous={tx('logement.etape', { v1: e + 1, length: ETAPES.length, v3: ETAPES[e] })} retour={retour} />
-      <Barre valeur={(e + 1) / ETAPES.length} />
+      <Entete titre={b.annonceId ? tx('logement.modifier_le_logement') : tx('logement.publier_un_logement')} sous={tx('logement.etape', { v1: e + 1, length: ETAPES().length, v3: ETAPES()[e] })} retour={retour} />
+      <Barre valeur={(e + 1) / ETAPES().length} />
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
         <T v="petit">{tx('logement.completude')} <T v="petit" fort couleur={completude >= 70 ? c.succes : c.accent}>{completude} / 100</T></T>
         {!b.annonceId && quota && <T v="petit" couleur={disponibles ? c.discret : c.accent}>{disponibles ? tx('logement.annonces_disponibles', { count: disponibles }) : tx('logement.annonce_payante_f', { v1: quota.prix_fcfa ?? 500 })}</T>}
@@ -273,15 +273,15 @@ export function PublierLogement({ retour, aModifier }: { retour: () => void; aMo
           logement: { ...(f as Partial<FicheLogement>), medias: b.medias, positionPublique: f.position, completude, certifiee: f.position ? calculerCertification({ position: f.position, medias: b.medias }) : false } }} />
       </>}
 
-      <ListeErreurs erreurs={erreurs} etapeDe={etapeDe} etapes={ETAPES} onAller={k => { maj(x => ({ ...x, etape: k }), true); }} />
+      <ListeErreurs erreurs={erreurs} etapeDe={etapeDe} etapes={ETAPES()} onAller={k => { maj(x => ({ ...x, etape: k }), true); }} />
       <View style={{ flexDirection: 'row', gap: 10, marginTop: 6 }}>
         {e > 0 && <Bouton label={tx('logement.retour')} variante="fantome" icone="retour" onPress={() => aller(e - 1)} style={{ flex: 1 }} />}
-        {e < ETAPES.length - 1
+        {e < ETAPES().length - 1
           ? <Bouton label={tx('logement.suivant')} onPress={() => aller(e + 1)} desactive={e === 0 && (!f.typeBien || !b.base.titre.trim())} style={{ flex: 1 }} />
           : <Bouton label={b.agent ? tx('logement.enregistrer') : tx('logement.envoyer_pour_relecture')} icone="envoyer" charge={occupe} desactive={f.consentementOccupants !== true} onPress={envoyer} style={{ flex: 1 }} />}
       </View>
       {e === 0 && (!f.typeBien || !b.base.titre.trim()) && <T v="petit">{tx('logement.choisissez_le_type_de_bien_et')}</T>}
-      <Rangee>{ETAPES.map((l, i) => <Puce key={l} label={`${i + 1}. ${l}`} actif={i === e} onPress={() => aller(i)} />)}</Rangee>
+      <Rangee>{ETAPES().map((l, i) => <Puce key={l} label={`${i + 1}. ${l}`} actif={i === e} onPress={() => aller(i)} />)}</Rangee>
       <Bouton label={b.annonceId ? tx('logement.annuler_les_modifications_2') : tx('logement.abandonner_le_brouillon')} variante="fantome" petit onPress={abandonner} />
       <PaiementAnnonce quota={quota} visible={payer} onClose={() => setPayer(false)} onPaye={() => { setPayer(false); chargerQuotaAnnonces().then(setQuota).catch(() => {}); envoyer(); }} />
       {dialogue}

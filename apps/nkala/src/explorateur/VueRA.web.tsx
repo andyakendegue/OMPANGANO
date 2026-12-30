@@ -21,7 +21,7 @@ export function VueRA({ config, onChoix, onVide, onErreur, onDeplacement }: VueR
       try {
         const m = typeof ev.data === 'string' ? JSON.parse(ev.data) : ev.data;
         if (m?.source !== 'nkala-ra') return;
-        if (m.t === 'pret') envoyerConfig(); else if (m.t === 'choix') onChoix(m.id); else if (m.t === 'vide') onVide(); else if (m.t === 'depl') onDeplacement?.(m.e, m.n, m.cap); else if (m.t === 'erreur') onErreur(m.message || 'Caméra indisponible.');
+        if (m.t === 'pret') envoyerConfig(); else if (m.t === 'choix') onChoix(m.id); else if (m.t === 'vide') onVide(); else if (m.t === 'depl') onDeplacement?.(m.e, m.n, m.cap); else if (m.t === 'erreur') onErreur(m.message || tr('commun.camera_indisponible'));
       } catch { /* étranger */ }
     };
     window.addEventListener('message', ecoute);

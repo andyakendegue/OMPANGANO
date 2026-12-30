@@ -16,7 +16,7 @@ import { MonCompte } from './MonCompte';
 import { useVersionDonnees } from './donnees';
 import { contributionsEnFile, nombreEnAttente, retirerDeLaFile } from './fileAttente';
 import { couleurs, stylesDyn } from './theme';
-import { useTexte, t as tr, nombre } from './langues';
+import { useTexte, t as tr, nombre, t as tl } from './langues';
 
 type Section = 'apercu' | 'activite' | 'compte';
 type Plage = '7d' | '30d' | 'all';
@@ -100,8 +100,8 @@ export function ProfilContributeur() {
 
   if (!profil) return null;
   const statut = (c: Contribution) =>
-    c.offlineQueued ? 'Sur l’appareil (envoi en attente)' : c.status === 'pending' ? 'En attente de validation'
-    : c.status === 'approved' ? `Validée${c.rewardedXp ? ` · +${c.rewardedXp} XP` : ''}` : c.status === 'rejected' ? 'Refusée' : 'À revoir';
+    c.offlineQueued ? tl('compte.contrib_sur_appareil') : c.status === 'pending' ? tl('compte.contrib_en_attente')
+    : c.status === 'approved' ? `${tl('compte.contrib_validee')}${c.rewardedXp ? ` · +${c.rewardedXp} XP` : ''}` : c.status === 'rejected' ? tl('compte.contrib_refusee') : tl('compte.contrib_a_revoir');
 
   return (
     <View style={{ gap: 12 }}>
@@ -144,7 +144,7 @@ export function ProfilContributeur() {
           <View style={s.grille}>
             <Stat v={profil.xp || 0} t="Points XP" c={couleurs.ambre} />
             <Stat v={total} t="Contributions" c={couleurs.terre} />
-            <Stat v={voix} t="Voix données" c="#22c55e" />
+            <Stat v={voix} t={tl('compte.voix_donnees')} c="#22c55e" />
           </View>
 
           <View style={s.carte}>

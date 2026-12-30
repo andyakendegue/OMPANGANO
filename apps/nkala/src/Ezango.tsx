@@ -16,7 +16,7 @@ import { catalogue } from './catalogue';
 import { useVersionDonnees } from './donnees';
 import { couleurs, stylesDyn } from './theme';
 import { MelodieDuMot } from './OnenjiImmersif';
-import { useTexte, t as tr } from './langues';
+import { useTexte, t as tr, t as tl } from './langues';
 
 const PAGE = 40; // même taille de page que le site web
 
@@ -125,7 +125,7 @@ export function Ezango({ onContribuer }: { onContribuer?: (id: string) => void }
       <Text style={s.texte}>{tx('bibliotheque.explorez_les_expressions_du_corpus_class')}</Text>
       <View style={s.ligne}>
         <Pressable onPress={() => { setSeulementFavoris(!seulementFavoris); setPage(1); }} style={[s.petit, seulementFavoris && s.petitActif]}><Text style={[s.petitTexte, seulementFavoris && { color: '#180d07' }]}>{tx('bibliotheque.mes_favoris', { n: favoris.length })}</Text></Pressable>
-        <Text style={s.discret}>{charge || (enChargement && total === 0) ? tx('bibliotheque.chargement') : `${total} résultat(s)`}</Text>
+        <Text style={s.discret}>{charge || (enChargement && total === 0) ? tx('bibliotheque.chargement') : tl('bibliotheque.nb_resultats', { count: total })}</Text>
       </View>
 
       {enChargement && total === 0 && <Chargement compact />}

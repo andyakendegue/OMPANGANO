@@ -22,7 +22,7 @@ import { Verrou } from './Verrou';
 import { usePartie } from './Usage';
 import type { PartieUsage } from '@nkala/noyau';
 import { useRecharge } from './rafraichir';
-import { useTexte } from './langues';
+import { useTexte, t as tl } from './langues';
 
 type E = { t: 'etagere' } | { t: 'livre'; id: string } | { t: 'lire'; livreId: string; idx: number } | { t: 'mots' } | { t: 'dico' };
 interface Mot { mot: string; sens: string; livre: string; le: number }
@@ -344,7 +344,7 @@ function Lecteur({ l, chap, ch, idx, pile, r, regler }: { l: Livre; chap: Chap[]
     <Ecran contenu={{ alignItems: 'center' }}>
       <Mascotte taille={120} humeur={bilan.sur === 0 || bilan.bonnes / Math.max(1, bilan.sur) >= 0.5 ? 'content' : 'parle'} />
       <T v="titre" style={{ textAlign: 'center' }}>{tx('bibliotheque.chapitre_termine')}</T>
-      {bilan.sur > 0 && <T v="corps" style={{ textAlign: 'center' }}>{bilan.bonnes} bonne{bilan.bonnes > 1 ? 's' : ''} réponse{bilan.bonnes > 1 ? 's' : ''} sur {bilan.sur}</T>}
+      {bilan.sur > 0 && <T v="corps" style={{ textAlign: 'center' }}>{tl('bibliotheque.bilan_bonnes', { count: bilan.bonnes, sur: bilan.sur })}</T>}
       <T v="sousTitre" couleur={c.accent}>{bilan.xp > 0 ? tx('bibliotheque.xp', { xp: bilan.xp }) : bilan.premiere ? '' : tx('bibliotheque.deja_lu_pas_d_xp_en')}</T>
       <Bouton label={suite ? tx('bibliotheque.chapitre_suivant') : tx('bibliotheque.terminer_le_livre')} variante="ambre" onPress={() => (suite ? pile.remplacer({ t: 'lire', livreId: l.id, idx: idx + 1 }) : pile.retour())} />
       <Bouton label={tx('bibliotheque.revenir_au_livre')} variante="fantome" onPress={pile.retour} />

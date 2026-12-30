@@ -54,7 +54,7 @@ import { useTempsOnglet } from './Mesure';
 import { usePartie } from './Usage';
 import { ecouterOuvertureAnnonce, prendreAnnonceEnAttente } from './logement/alertesProximite';
 import { chercherProduitsPartout, GENRES_NOUVELLE, type GenreNouvelle, type NouvelleBoutique, type PartieUsage, type ProduitCommerce } from '@nkala/noyau';
-import { useTexte, t as tr } from './langues';
+import { useTexte, t as tr, t as tl } from './langues';
 
 type Section = 'chercher' | 'annonces' | 'actus' | 'commune' | 'magazine' | 'services';
 type E =
@@ -263,12 +263,12 @@ function Resultats({ q, cat, type, D, pile, P }: Ctx & { q: string; cat?: string
   if (P.pos) liste = [...liste].sort((a, b) => distanceKm(P.pos!, { latitude: num(a.latitude), longitude: num(a.longitude) }) - distanceKm(P.pos!, { latitude: num(b.latitude), longitude: num(b.longitude) }));
   return (
     <Ecran bas={90}>
-      <Entete titre={mot || typeChoisi?.titre || avecGarde(D.cats).find(k => k.id === c0)?.titre || tx('village.tous_les_lieux')} sous={`${liste.length + vendus.length} résultat${liste.length + vendus.length > 1 ? 's' : ''}`} retour={pile.retour} />
+      <Entete titre={mot || typeChoisi?.titre || avecGarde(D.cats).find(k => k.id === c0)?.titre || tx('village.tous_les_lieux')} sous={tl('village.nb_resultats', { count: liste.length + vendus.length })} retour={pile.retour} />
       <Rangee><Puce label={tx('village.ouvert')} actif={ouvert} onPress={() => setOuvert(!ouvert)} /><Puce label={P.pos ? tx('village.pres_de_moi') : tx('village.pres')} icone="itineraire" actif={!!P.pos} onPress={P.localiser} /></Rangee>
       <Rangee>{avecGarde(D.cats).map(k => <Puce key={k.id} label={k.titre} actif={c0 === k.id} onPress={() => { setC0(c0 === k.id ? undefined : k.id); setMetier(undefined); setMot(''); }} />)}</Rangee>
       {metiers.length > 0 && <Rangee>{metiers.map(t => <Puce key={t.id} label={t.titre} actif={metier === t.id} onPress={() => { setMetier(metier === t.id ? undefined : t.id); setMot(''); }} />)}</Rangee>}
       {vendus.length > 0 && <><SectionTitre titre={tx('village.produits')} />{vendus.map(({ p, l }) => <LigneProduit key={p.id} p={p} sous={[l.nom, l.quartier].filter(Boolean).join(' · ')} onPress={() => pile.pousser({ t: 'lieu', id: l.id })} />)}{liste.length > 0 && <SectionTitre titre={tx('village.commerces_et_lieux')} />}</>}
-      {liste.length === 0 && vendus.length > 0 ? null : liste.length === 0 && c0 === GARDE ? <EtatVide icone="croix" titre={tx('village.pas_de_garde_publiee')} texte={tx('village.le_planning_n_est_pas_encore')} action="Voir les pharmacies" onAction={() => { setC0('pharmacie'); setOuvert(false); }} /> :
+      {liste.length === 0 && vendus.length > 0 ? null : liste.length === 0 && c0 === GARDE ? <EtatVide icone="croix" titre={tx('village.pas_de_garde_publiee')} texte={tx('village.le_planning_n_est_pas_encore')} action={tl('village.voir_les_pharmacies')} onAction={() => { setC0('pharmacie'); setOuvert(false); }} /> :
         liste.length === 0 ? <EtatVide icone="chercher" titre={typeChoisi ? tx('village.pas_encore_d_adresse', { titre: typeChoisi.titre }) : tx('village.aucun_resultat')} texte={!ajout ? tx('village.essayez_un_autre_mot_ou_une') : typeChoisi ? tx('village.vous_en_connaissez_un_ajoutez_le') : tx('village.essayez_un_autre_mot_ou_ajoutez')} {...(ajout ? { action: tx('village.ajouter_un_lieu'), onAction: () => pile.pousser({ t: 'ajouterLieu', type: metier, cat: c0 === GARDE ? 'pharmacie' : c0 }) } : {})} /> :
         <FilAvecPubs items={liste} zone="carte_partenaire" cle={l => l.id} rendu={l => <CarteLieu l={l} garde={D.deGarde.get(l.id)} cat={D.cats.find(k => k.id === l.categorie_id)} pos={P.pos} onPress={() => pile.pousser({ t: 'lieu', id: l.id })} />} />}
     </Ecran>
@@ -381,7 +381,7 @@ function Garde({ D, pile, P }: Ctx) {
       <Entete titre={tx('village.gardes')} sous={new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })} retour={pile.retour} />
       <Carte plat onPress={() => { const n = !alerte; setAlerte(n); programmerAlerteGarde(n); }} label={tx('village.alerte_pharmacie_de_garde')}><View style={{ padding: 14, flexDirection: 'row', gap: 12, alignItems: 'center' }}><Ic nom="cloche" taille={22} couleur={alerte ? c.accent : c.discret} /><View style={{ flex: 1 }}><T v="carte">{tx('village.prevenez_moi_chaque_semaine')}</T><T v="petit">{alerte ? tx('village.alerte_activee') : tx('village.alerte_desactivee')}</T></View></View></Carte>
       <T v="petit">{tx('village.ouvertes_jour_et_nuit_pendant_leur')}</T>
-      {liste.length === 0 ? <EtatVide icone="croix" titre={tx('village.pas_de_garde_publiee')} texte={tx('village.le_planning_n_est_pas_encore_2')} action="Voir les pharmacies" onAction={() => pile.remplacer({ t: 'resultats', q: '', cat: 'pharmacie' })} /> : liste.map(l => <CarteLieu key={l.id} l={l} garde={D.deGarde.get(l.id)} cat={D.cats.find(k => k.id === 'pharmacie')} pos={P.pos} onPress={() => pile.pousser({ t: 'lieu', id: l.id })} />)}
+      {liste.length === 0 ? <EtatVide icone="croix" titre={tx('village.pas_de_garde_publiee')} texte={tx('village.le_planning_n_est_pas_encore_2')} action={tl('village.voir_les_pharmacies')} onAction={() => pile.remplacer({ t: 'resultats', q: '', cat: 'pharmacie' })} /> : liste.map(l => <CarteLieu key={l.id} l={l} garde={D.deGarde.get(l.id)} cat={D.cats.find(k => k.id === 'pharmacie')} pos={P.pos} onPress={() => pile.pousser({ t: 'lieu', id: l.id })} />)}
     </Ecran>
   );
 }
@@ -432,7 +432,7 @@ function DetailAnnonce({ a: recue, pile }: { a: Ligne; pile: Pile }) {
       {modifier}
       {num(a.prix) > 0 && <T v="titre" couleur={c.accent}>{num(a.prix).toLocaleString('fr-FR')} {tx('village.fcfa')}</T>}
       <T v="corps">{a.description}</T>
-      <T v="petit">{[a.ville, `Par ${a.auteur ?? 'un habitant'}`].filter(Boolean).join(' · ')}</T>
+      <T v="petit">{[a.ville, tl('village.par_auteur', { auteur: a.auteur ?? tl('village.un_habitant') })].filter(Boolean).join(' · ')}</T>
       <Bouton label={tx('village.appeler')} icone="telephone" desactive={!a.telephone} onPress={() => Linking.openURL(`tel:${a.telephone}`).catch(() => {})} />
       <Bouton label={tx('village.signaler_cette_annonce')} variante="fantome" petit onPress={async () => { try { await publierContenu('signalements', { titre: tx('village.annonce', { id: a.id }), description: tx('village.annonce_signalee', { titre: a.titre }), categorie: 'annonce' }); } catch { /* */ } pile.retour(); }} />
     </Ecran>
@@ -535,9 +535,9 @@ function Formulaire({ titre, pile, collection, champs, intro, categories, bouton
     </Ecran>
   );
 }
-const Signaler = ({ pile }: { pile: Pile }) => <Formulaire titre={tr('village.signaler_un_probleme')} pile={pile} collection="signalements" categories={['Route', 'Éclairage', 'Déchets', 'Eau', 'Autre']} champs={[{ cle: 'description', placeholder: tr('village.que_se_passe_t_il_ou'), lignes: 4 }, { cle: 'lieu', placeholder: tr('village.quartier_ou_rue') }]} intro="Votre signalement est transmis à l'équipe, qui le relaie à la mairie." bouton={tr('village.envoyer_le_signalement')} />;
+const Signaler = ({ pile }: { pile: Pile }) => <Formulaire titre={tr('village.signaler_un_probleme')} pile={pile} collection="signalements" categories={['Route', 'Éclairage', 'Déchets', 'Eau', 'Autre']} champs={[{ cle: 'description', placeholder: tr('village.que_se_passe_t_il_ou'), lignes: 4 }, { cle: 'lieu', placeholder: tr('village.quartier_ou_rue') }]} intro={tr('village.signalement_transmis')} bouton={tr('village.envoyer_le_signalement')} />;
 const Idee = ({ pile }: { pile: Pile }) => <Formulaire titre={tr('village.proposer_une_idee')} pile={pile} collection="idees" champs={[{ cle: 'titre', placeholder: tr('village.votre_idee_en_une_phrase') }, { cle: 'description', placeholder: tr('village.expliquez_nous'), lignes: 4 }]} bouton={tr('village.envoyer_l_idee')} />;
-const Taxi = ({ pile }: { pile: Pile }) => <Formulaire titre={tr('village.taxi')} pile={pile} collection="taxi_demandes" champs={[{ cle: 'depart', placeholder: tr('village.depart') }, { cle: 'arrivee', placeholder: tr('village.arrivee') }, { cle: 'prix', placeholder: tr('village.votre_prix_pour_la_course_fcfa'), clavier: 'number-pad' }]} intro="Vous fixez le prix de la course : les chauffeurs acceptent ou non." bouton={tr('village.demander_une_course')} />;
+const Taxi = ({ pile }: { pile: Pile }) => <Formulaire titre={tr('village.taxi')} pile={pile} collection="taxi_demandes" champs={[{ cle: 'depart', placeholder: tr('village.depart') }, { cle: 'arrivee', placeholder: tr('village.arrivee') }, { cle: 'prix', placeholder: tr('village.votre_prix_pour_la_course_fcfa'), clavier: 'number-pad' }]} intro={tr('village.vous_fixez_le_prix')} bouton={tr('village.demander_une_course')} />;
 
 function Services({ D, pile, setSection }: Ctx) {
   const tx = useTexte();

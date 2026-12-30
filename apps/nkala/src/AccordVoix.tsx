@@ -9,7 +9,7 @@ import { useAuth } from './AuthProvider';
 import { CaseAccord, ChampTitre } from './CaseAccord';
 import { DECORS, Essentiel, Etapes, type Etape } from './Etapes';
 import { Bouton, T } from './kit';
-import { useTexte } from './langues';
+import { useTexte, t as tl } from './langues';
 
 type Type = 'voix' | 'image';
 
@@ -28,7 +28,7 @@ function Fenetres({ type, fermer }: { type: Type; fermer: () => void }) {
     if (e) return;
     setOccupe(true);
     try { appliquerProfil(await donnerAccordVoix(f)); fermer(); }
-    catch (err) { setErreur((err as Error).message || 'Enregistrement impossible. Vérifie ta connexion.'); setOccupe(false); }
+    catch (err) { setErreur((err as Error).message || tl('accords.enregistrement_impossible')); setOccupe(false); }
   };
   const etapes: Etape[] = [
     {
@@ -40,12 +40,12 @@ function Fenetres({ type, fermer }: { type: Type; fermer: () => void }) {
         {type === 'voix' && <CaseAccord texte={TEXTES_ACCORDS.voix[cle]} coche={voix} onChange={setVoix} obligatoire />}
         {!profil?.consentImageUsage && <CaseAccord texte={TEXTES_ACCORDS.image[cle]} coche={image} onChange={setImage} obligatoire={type === 'image'} />}
       </View>,
-      verifier: () => ((type === 'voix' ? voix : image) ? null : type === 'voix' ? 'Coche l\'accord pour enregistrer, ou ferme cette fenêtre.' : 'Coche l\'accord, ou ferme cette fenêtre.'),
+      verifier: () => ((type === 'voix' ? voix : image) ? null : type === 'voix' ? tl('accords.coche_pour_enregistrer') : tl('accords.coche_ou_ferme')),
     },
     {
       cle: 'signature', images: ['crayon'], couleurs: DECORS.soleil, titre: t('accords.signe_et_c_est_pret'), texte: mineur ? t('accords.le_parent_ecrit_son_nom') : t('accords.ecris_ton_nom_pour_confirmer'),
       contenu: <ChampTitre label={mineur ? t('accords.signature_le_parent_ecrit_son_nom') : t('accords.signature_ecris_ton_nom')} valeur={signature} onChange={setSignature} auto="words" maxLength={200} />,
-      verifier: () => (signature.trim().length >= 2 ? null : 'Écris le nom pour signer.'), bouton: t('accords.j_accepte'),
+      verifier: () => (signature.trim().length >= 2 ? null : tl('accords.ecris_le_nom')), bouton: t('accords.j_accepte'),
     },
   ];
   return <Etapes etapes={etapes} onFin={valider} onQuitter={fermer} quitter="Fermer" charge={occupe} erreur={erreur} />;

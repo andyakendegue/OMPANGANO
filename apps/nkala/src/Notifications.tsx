@@ -11,6 +11,7 @@ import { chargerContenu, enregistrerJetonPush } from '@nkala/noyau';
 import { useAuth } from './AuthProvider';
 import { usePrefs } from './Prefs';
 
+import { t as tl } from './langues';
 export const CLE_GARDE = 'nkala_garde_alerte';
 const ID_RAPPEL = 'nkala-rappel', ID_GARDE = 'nkala-garde';
 
@@ -36,7 +37,7 @@ export async function programmerRappel(heure: string | null) {
   if (!heure || !(await permis())) return;
   const [h, m] = heure.split(':').map(Number);
   const textes = (await chargerContenu('messages').catch(() => ({ lignes: [] as { type?: string; texte?: string }[] }))).lignes.filter(x => x.type === 'rappel' && x.texte);
-  const corps = textes.length ? String(textes[Math.floor(Math.random() * textes.length)].texte) : 'Ta série t\'attend. Une leçon de trois minutes ?';
+  const corps = textes.length ? String(textes[Math.floor(Math.random() * textes.length)].texte) : tl('alertes.ta_serie_t_attend');
   await Notifications.scheduleNotificationAsync({ identifier: ID_RAPPEL, content: { title: 'Nkala', body: corps }, trigger: { type: Notifications.SchedulableTriggerInputTypes.DAILY, hour: h, minute: m } });
 }
 
@@ -46,7 +47,7 @@ export async function programmerAlerteGarde(actif: boolean) {
   if (Platform.OS === 'web') return;
   try { await Notifications.cancelScheduledNotificationAsync(ID_GARDE); } catch { /* aucune */ }
   if (!actif || !(await permis())) return;
-  await Notifications.scheduleNotificationAsync({ identifier: ID_GARDE, content: { title: 'Pharmacies de garde', body: 'Le planning de la semaine est dans Village.' }, trigger: { type: Notifications.SchedulableTriggerInputTypes.WEEKLY, weekday: 2, hour: 18, minute: 0 } });
+  await Notifications.scheduleNotificationAsync({ identifier: ID_GARDE, content: { title: tl('alertes.pharmacies_de_garde'), body: tl('alertes.planning_dans_village') }, trigger: { type: Notifications.SchedulableTriggerInputTypes.WEEKLY, weekday: 2, hour: 18, minute: 0 } });
 }
 
 export function Notifications_() {

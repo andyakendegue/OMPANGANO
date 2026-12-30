@@ -14,7 +14,7 @@ import { couleurAnnonce } from '../iconesNkala';
 import { AffichageEquipements } from './Equipements';
 import { Visionneuse360, type Pano } from './Visionneuse360';
 import { ajouterAlerte, alertesDisponibles, basculerAlerte, basculerRecherche, lireAlertes, lireRecherches, supprimerRecherche, RAYONS_ALERTE, supprimerAlerte, type AlerteLogement } from './alertesProximite';
-import { useTexte } from '../langues';
+import { useTexte, dateTexte } from '../langues';
 
 /** Média avec adresses lisibles : URL signée (serveur) ou fichier local (aperçu du brouillon). */
 export type MediaVu = MediaAnnonce & { url?: string; urlVignette?: string; urlHd?: string; uri?: string; uriVignette?: string; uriHd?: string };
@@ -62,7 +62,7 @@ export function Galerie({ medias }: { medias: MediaVu[] }) {
   const { width } = useWindowDimensions();
   const larg = Math.min(width, 640) - 32;
   const photos = medias.filter(m => m.type === 'photo'), videos = medias.filter(m => m.type === 'video'), panos = medias.filter(m => m.type === 'pano360');
-  const onglets = ([['photo', `Photos · ${photos.length}`], ['video', `Vidéos · ${videos.length}`], ['pano360', `360° · ${panos.length}`]] as const).filter(([t]) => medias.some(m => m.type === t));
+  const onglets = ([['photo', tx('logement.onglet_photos', { n: photos.length })], ['video', tx('logement.onglet_videos', { n: videos.length })], ['pano360', `360° · ${panos.length}`]] as const).filter(([t]) => medias.some(m => m.type === t));
   const [onglet, setOnglet] = useState<string>(onglets[0]?.[0] ?? 'photo');
   const [i, setI] = useState(0);
   const [plein, setPlein] = useState<number | null>(null);
@@ -133,18 +133,18 @@ export function VueLogement({ a, pos }: { a: AnnonceVue; pos?: { lat: number; ln
   const medias = useMemo(() => [...(L.medias ?? [])].sort((x, y) => x.ordre - y.ordre), [L.medias]);
   const pt = L.positionPublique ?? L.position;
   const dist = a.distance_m ?? (pos && pt ? distanceM(pos, pt) : undefined);
-  const cuisine = ({ interieure: 'Cuisine intérieure', exterieure: 'Cuisine extérieure', americaine: 'Cuisine américaine', aucune: 'Sans cuisine' } as Record<string, string>)[p.cuisine ?? ''] ?? '';
-  const meuble = ({ non: 'Non meublé', partiel: 'Partiellement meublé', oui: 'Meublé' } as Record<string, string>)[p.meuble ?? ''] ?? '';
+  const cuisine = ({ interieure: tx('logement.cuisine_interieure'), exterieure: tx('logement.cuisine_exterieure'), americaine: tx('logement.cuisine_americaine'), aucune: tx('logement.sans_cuisine') } as Record<string, string>)[p.cuisine ?? ''] ?? '';
+  const meuble = ({ non: tx('logement.non_meuble'), partiel: tx('logement.partiellement_meuble'), oui: tx('logement.meuble') } as Record<string, string>)[p.meuble ?? ''] ?? '';
   const conditions: [string, string][] = [
     co.cautionMois !== undefined ? ['Caution', `${co.cautionMois} mois`] : null,
-    co.avanceMois !== undefined ? ['Avance de loyer', `${co.avanceMois} mois`] : null,
+    co.avanceMois !== undefined ? [tx('logement.avance_de_loyer'), tx('logement.n_mois', { n: co.avanceMois })] : null,
     co.fraisAgence !== undefined ? ["Frais d'agence", formaterPrix(co.fraisAgence)] : null,
-    co.fraisVisite !== undefined ? ['Frais de visite', formaterPrix(co.fraisVisite)] : null,
+    co.fraisVisite !== undefined ? [tx('logement.frais_de_visite'), formaterPrix(co.fraisVisite)] : null,
     co.charges !== undefined ? ['Charges', formaterPrix(co.charges, 'mois')] : null,
     co.chargesComprises?.length ? ['Charges comprises', co.chargesComprises.map(x => CHARGES_COMPRISES.find(k => k.id === x)?.label ?? x).join(', ')] : null,
-    co.disponibleLe ? ['Disponible le', new Date(co.disponibleLe).toLocaleDateString('fr-FR')] : null,
-    co.dureeMinMois !== undefined ? ['Durée minimale', `${co.dureeMinMois} mois`] : null,
-    co.animaux !== undefined ? ['Animaux', co.animaux ? 'Acceptés' : 'Non acceptés'] : null,
+    co.disponibleLe ? [tx('logement.disponible_le'), dateTexte(co.disponibleLe)] : null,
+    co.dureeMinMois !== undefined ? [tx('logement.duree_minimale'), tx('logement.n_mois', { n: co.dureeMinMois })] : null,
+    co.animaux !== undefined ? [tx('logement.animaux'), co.animaux ? tx('logement.acceptes') : tx('logement.non_acceptes')] : null,
   ].filter(Boolean) as [string, string][];
   return (
     <>

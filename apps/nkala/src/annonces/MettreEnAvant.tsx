@@ -5,14 +5,14 @@ import {
   annulerVedette, chargerOffreVedettes, chargerPlacesVedettes, formaterPrix, jourGabon, mesVedettes, plusJours, reserverVedette, type Ligne, type OffreVedettes, type PlaceVue, type SupportVedette, type Vedette,
 } from '@nkala/noyau';
 import { Bouton, BoutonIcone, Carte, Chargement, Ecran, Entete, EtatVide, Ic, Pastille, Puce, Rangee, SectionTitre, T, useConfirmer, useToast } from '../kit';
-import { ACHAT_MOBILE_BIENTOT, PAIEMENT_LOCAL } from '../paiementLocal';
+import { achatMobileBientot, PAIEMENT_LOCAL } from '../paiementLocal';
 import { useTheme } from '../Prefs';
 import { PayerProduit } from './PayerProduit';
-import { useTexte, dateTexte } from '../langues';
+import { useTexte, dateTexte, t as tl } from '../langues';
 
 const dire = (j: string, long = false) => new Date(`${j}T12:00:00`).toLocaleDateString('fr-FR', long ? { weekday: 'long', day: 'numeric', month: 'long' } : { day: 'numeric', month: 'short' });
-const periode = (v: { debut: string; fin: string }) => (v.debut === v.fin ? `le ${dire(v.debut)}` : `du ${dire(v.debut)} au ${dire(v.fin)}`);
-const ETATS: Record<Vedette['statut'], string> = { a_payer: 'À payer', verification: 'Paiement en vérification', a_venir: 'À venir', en_cours: 'En ligne', terminee: 'Terminée', annulee: 'Annulée', expiree: 'Réservation expirée' };
+const periode = (v: { debut: string; fin: string }) => (v.debut === v.fin ? tl('annonces.periode_le', { jour: dire(v.debut) }) : tl('annonces.periode_du_au', { debut: dire(v.debut), fin: dire(v.fin) }));
+const ETATS = (): Record<Vedette['statut'], string> => ({ a_payer: tl('annonces.etat_a_payer'), verification: tl('annonces.etat_verification'), a_venir: tl('annonces.etat_a_venir'), en_cours: tl('annonces.etat_en_ligne'), terminee: tl('annonces.etat_terminee'), annulee: tl('annonces.etat_annulee'), expiree: tl('annonces.etat_expiree') });
 
 export function MettreEnAvant({ a, retour }: { a: Ligne; retour: () => void }) {
   const tx = useTexte();
@@ -64,7 +64,7 @@ export function MettreEnAvant({ a, retour }: { a: Ligne; retour: () => void }) {
         <T v="titre" couleur={c.accent}>{PAIEMENT_LOCAL ? formaterPrix(resa.prix_fcfa) : resa.prix_nkr ? tx('annonces.nkoruna', { prix_nkr: resa.prix_nkr }) : ''}</T>
         {resa.expire_at && <T v="petit">{tx('annonces.place_gardee', { heure: dateTexte(resa.expire_at, { hour: '2-digit', minute: '2-digit' }) })}</T>}
       </View></Carte>
-      <PayerProduit produit={resa.produit} prix={resa.prix_fcfa} prixNkr={resa.prix_nkr} succes={resa.debut <= jourGabon() ? 'C\'est payé : votre annonce est en avant.' : `C'est payé : votre annonce sera en avant ${periode(resa)}.`} attente="Votre annonce sera mise en avant dès la confirmation." onPaye={() => { setResa(null); relire(); voirPlaces(); }} />
+      <PayerProduit produit={resa.produit} prix={resa.prix_fcfa} prixNkr={resa.prix_nkr} succes={resa.debut <= jourGabon() ? tl('annonces.paye_en_avant') : tl('annonces.paye_sera_en_avant', { periode: periode(resa) })} attente={tl('annonces.en_avant_des_confirmation')} onPaye={() => { setResa(null); relire(); voirPlaces(); }} />
       <Bouton label={tx('annonces.liberer_la_place')} petit variante="fantome" onPress={() => annuler(resa)} />
       {dialogue}
     </Ecran>
@@ -73,7 +73,7 @@ export function MettreEnAvant({ a, retour }: { a: Ligne; retour: () => void }) {
     <Ecran bas={40}>
       <Entete titre={tx('annonces.mettre_en_avant')} sous={a.titre} retour={retour} />
       {miennes.map(v => <Carte key={v.id} plat><View style={{ padding: 14, gap: 8 }}>
-        <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}><T v="carte" style={{ flex: 1 }}>{v.support === 'pub' ? tx('annonces.publicite') : tx('annonces.a_la_une_place', { place: v.place })}</T><Pastille label={ETATS[v.statut]} couleur={v.statut === 'en_cours' ? c.succes : c.accent} fond={c.carte} /></View>
+        <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}><T v="carte" style={{ flex: 1 }}>{v.support === 'pub' ? tx('annonces.publicite') : tx('annonces.a_la_une_place', { place: v.place })}</T><Pastille label={ETATS()[v.statut]} couleur={v.statut === 'en_cours' ? c.succes : c.accent} fond={c.carte} /></View>
         <T v="petit">{periode(v)}</T>
         {v.statut === 'en_cours' && v.visible === false && <T v="petit">{tx('annonces.votre_annonce_est_en_relecture_elle')}</T>}
         {v.statut === 'a_payer' && <View style={{ flexDirection: 'row', gap: 10 }}><Bouton label={tx('annonces.payer')} petit onPress={() => setResa(v)} style={{ flex: 1 }} /><Bouton label={tx('annonces.liberer')} petit variante="fantome" onPress={() => annuler(v)} style={{ flex: 1 }} /></View>}
@@ -103,7 +103,7 @@ export function MettreEnAvant({ a, retour }: { a: Ligne; retour: () => void }) {
               {p.libre ? <T v="petit" couleur={c.succes}>{tx('annonces.libre')}</T> : p.prochaine ? <T v="petit">{tx('annonces.prise_libre_periode', { periode: periode(p.prochaine) })}</T> : <T v="petit">{tx('annonces.complet_sur_toute_la_periode_ouverte')}</T>}</View>
             <T v="sousTitre" couleur={p.libre ? c.accent : c.discret}>{prixDit(p)}</T>
           </Pressable>))}
-        {places && !payable ? <T v="petit">{ACHAT_MOBILE_BIENTOT}</T> : <Bouton label={choix?.libre ? prixDit(choix) ? tx('annonces.reserver_prix', { prix: prixDit(choix) }) : tx('annonces.reserver') : tx('annonces.choisissez_une_place_libre')} variante="ambre" charge={occupe} desactive={!choix?.libre} onPress={reserver} />}
+        {places && !payable ? <T v="petit">{achatMobileBientot()}</T> : <Bouton label={choix?.libre ? prixDit(choix) ? tx('annonces.reserver_prix', { prix: prixDit(choix) }) : tx('annonces.reserver') : tx('annonces.choisissez_une_place_libre')} variante="ambre" charge={occupe} desactive={!choix?.libre} onPress={reserver} />}
         <T v="petit">{tx('annonces.si_vous_modifiez_l_annonce_pendant')}</T>
       </>}
       {dialogue}

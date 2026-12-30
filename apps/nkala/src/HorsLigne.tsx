@@ -6,7 +6,7 @@ import { catalogue } from './catalogue';
 import { listerFile, rejouerFile } from './fileAttente';
 import { EcranModal } from './ui';
 import { couleurs, stylesDyn } from './theme';
-import { useTexte } from './langues';
+import { useTexte, t as tl } from './langues';
 
 type Bandeau = { type: 'error' | 'success'; text: string } | null;
 
@@ -26,23 +26,23 @@ export function HorsLigneModale({ visible, onClose, onChange }: { visible: boole
   useEffect(() => { if (visible) { setBandeau(null); setConfirmerVidage(false); charger(); } }, [visible, charger]);
 
   const telecharger = async () => {
-    if (!enLigne) return setBandeau({ type: 'error', text: 'Une connexion internet active est requise pour télécharger le pack complet.' });
+    if (!enLigne) return setBandeau({ type: 'error', text: tl('horsligne.connexion_requise') });
     setBandeau(null); setOccupe(true); setProgres(0);
     const r = await synchroniserCatalogue(catalogue, p => setProgres(Math.round((p.fait / Math.max(1, p.total)) * 100)));
     setProgres(null); setOccupe(false); await charger(); onChange?.();
     setBandeau(r.ok
-      ? { type: 'success', text: 'Pack hors-ligne téléchargé et prêt pour le mode avion.' }
-      : { type: 'error', text: 'Erreur lors du téléchargement du pack hors-ligne : connexion interrompue (la reprise se fera là où elle s’est arrêtée).' });
+      ? { type: 'success', text: tl('horsligne.pack_pret') }
+      : { type: 'error', text: tl('horsligne.pack_erreur') });
   };
   const synchroniser = async () => {
-    if (!enLigne) return setBandeau({ type: 'error', text: 'Impossible de synchroniser sans connexion internet. Vos données restent en sécurité sur cet appareil.' });
+    if (!enLigne) return setBandeau({ type: 'error', text: tl('horsligne.synchro_sans_connexion') });
     setBandeau(null); setOccupe(true);
     await rejouerFile();
     const restant = (await listerFile()).length;
     setOccupe(false); await charger(); onChange?.();
-    setBandeau(restant === 0 ? { type: 'success', text: 'Synchronisation terminée avec succès !' } : { type: 'error', text: 'Certaines données restent en attente de réseau.' });
+    setBandeau(restant === 0 ? { type: 'success', text: tl('horsligne.synchro_terminee') } : { type: 'error', text: tl('horsligne.donnees_en_attente') });
   };
-  const vider = async () => { await catalogue.vider(); setConfirmerVidage(false); await charger(); onChange?.(); setBandeau({ type: 'success', text: 'Le pack hors-ligne a été vidé.' }); };
+  const vider = async () => { await catalogue.vider(); setConfirmerVidage(false); await charger(); onChange?.(); setBandeau({ type: 'success', text: tl('horsligne.pack_vide') }); };
 
   return (
     <EcranModal visible={visible} titre={t('horsligne.mode_hors_ligne_synchronisation')} sousTitre={t('horsligne.contribuez_sans_interruption_meme_sans_r')} onClose={onClose}>

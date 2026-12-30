@@ -6,7 +6,7 @@ import { positionActuelle } from '../logement/medias';
 import { useTheme } from '../Prefs';
 import { rafraichirTout } from '../rafraichir';
 import { useFonction } from '../useModules';
-import { useTexte } from '../langues';
+import { useTexte, t as tl } from '../langues';
 
 export function BoutonPosition({ bas, onPosition }: { bas: number; onPosition: (p: { lat: number; lng: number }) => void }) {
   const t = useTexte();
@@ -33,7 +33,7 @@ export function BoutonActualiser({ bas }: { bas: number }) {
   const toast = useToast();
   const explorateur = useFonction('realiteAugmentee').ouverte;
   const [charge, setCharge] = useState(false);
-  const lancer = async () => { if (charge) return; setCharge(true); const ok = await rafraichirTout(); setCharge(false); toast(ok ? 'Carte à jour.' : 'Pas de réseau : la dernière version connue reste affichée.', ok ? 'succes' : 'erreur'); };
+  const lancer = async () => { if (charge) return; setCharge(true); const ok = await rafraichirTout(); setCharge(false); toast(ok ? tl('annonces.carte_a_jour') : tl('annonces.carte_pas_de_reseau'), ok ? 'succes' : 'erreur'); };
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={t('annonces.actualiser_la_carte')} accessibilityState={{ busy: charge }} hitSlop={6} onPress={lancer}
       style={({ pressed }) => ({ position: 'absolute', right: 12, bottom: bas + (explorateur ? 120 : 60), width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center', backgroundColor: c.fond2, borderWidth: 1, borderColor: c.bord, opacity: pressed ? 0.8 : 1 })}>

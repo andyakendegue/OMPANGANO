@@ -4,7 +4,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Notifications from 'expo-notifications';
 import { EcranModal } from './ui';
 import { couleurs, stylesDyn } from './theme';
-import { useTexte } from './langues';
+import { useTexte, t as tl } from './langues';
 
 // Historique des alertes de l'application (équivalent de NotificationService.addInAppNotification du site web).
 const CLE = 'nkala_inapp_alerts';
@@ -47,7 +47,7 @@ export function AlertesModale({ visible, onClose, onChange }: { visible: boolean
   useEffect(() => { if (visible) charger(); }, [visible, charger]);
 
   const activer = async () => { if (Platform.OS !== 'web') setAutorisee((await Notifications.requestPermissionsAsync()).granted); };
-  const tester = () => notifierLocal('Nkala', 'Les notifications fonctionnent. Akewa !');
+  const tester = () => notifierLocal('Nkala', tl('alertes.notifications_fonctionnent'));
 
   const programmer = async () => {
     const [h, m] = heure.split(':').map(n => parseInt(n, 10));
@@ -56,7 +56,7 @@ export function AlertesModale({ visible, onClose, onChange }: { visible: boolean
       await Notifications.cancelAllScheduledNotificationsAsync();
       if (actif && Number.isFinite(h) && Number.isFinite(m)) {
         await Notifications.scheduleNotificationAsync({
-          content: { title: t('alertes.nkala'), body: 'Validez 2 expressions et enregistrez votre voix pour maintenir votre série active.' },
+          content: { title: t('alertes.nkala'), body: tl('alertes.rappel_serie') },
           trigger: { type: Notifications.SchedulableTriggerInputTypes.DAILY, hour: h, minute: m },
         });
       }

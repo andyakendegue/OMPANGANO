@@ -7,7 +7,7 @@ import { useTheme } from '../Prefs';
 import { couleurAnnonce } from '../iconesNkala';
 import { EmplacementCarte } from './EmplacementCarte';
 import { ActionsLogement, Galerie, type MediaVu } from '../logement/DetailLogement';
-import { useTexte } from '../langues';
+import { useTexte, t as tl } from '../langues';
 
 export type FicheVue = Partial<AnnoncePublique> & { medias?: MediaVu[]; couvertureUrl?: string; positionReelle?: { lat: number; lng: number } };
 export interface AnnonceGeneriqueVue { id?: string; titre?: string; description?: string; prix?: number; ville?: string; telephone?: string; auteur?: string; categorie_id?: string; distance_m?: number; fiche: FicheVue }
@@ -17,7 +17,7 @@ export function prixAnnonceGenerique(a: AnnonceGeneriqueVue): string {
   const cat = categorieAnnonce(a.fiche.categorie ?? a.categorie_id);
   const par = (a.fiche.champs?.periode_salaire ?? a.fiche.champs?.tarif_par) as string | undefined;
   if (par === 'devis') return 'Sur devis';
-  if (!a.prix) return a.fiche.transaction === 'don' ? 'Gratuit' : cat?.prixLabel ? `${cat.prixLabel} à discuter` : 'Prix sur demande';
+  if (!a.prix) return a.fiche.transaction === 'don' ? tl('annonces.gratuit') : cat?.prixLabel ? tl('annonces.prix_a_discuter', { prix: cat.prixLabel }) : tl('annonces.prix_sur_demande');
   const p = ({ mois: 'mois', jour: 'jour', heure: 'heure', prestation: 'prestation', mission: 'mission' } as Record<string, string>)[par ?? ''];
   return `${formaterPrix(a.prix)}${p ? ` / ${p}` : a.fiche.transaction === 'location' ? ' / jour' : ''}`;
 }

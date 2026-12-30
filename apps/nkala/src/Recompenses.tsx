@@ -6,7 +6,7 @@ import { chargerBadges, chargerDefis, conditionBadge, defisEnCours, MYENE, progr
 import { ajouterAlerte, notifierLocal } from './Alertes';
 import { useAuth } from './AuthProvider';
 import { couleurs, stylesDyn } from './theme';
-import { useTexte } from './langues';
+import { useTexte, t as tl } from './langues';
 
 /** Défi hebdomadaire en cours et progression. La progression est comptée par le serveur à la validation des contributions. */
 export function BandeauDefi() {
@@ -103,9 +103,9 @@ export function CelebrationDefi({ defis }: { defis: WeeklyChallenge[] }) {
         if (ch) setDefi(ch);
         const gagne = (profil.xp || 0) - (avant.xp || 0);
         if (gagne > 0) {
-          const message = `+${gagne} XP depuis votre dernière visite. ${MYENE.AKEWA.mot} !`;
+          const message = tl('compte.xp_depuis_visite', { xp: gagne, merci: MYENE.AKEWA.mot });
           await ajouterAlerte({ userId: profil.id, type: 'reward', title: t('compte.contributions_validees', { mot: MYENE.MBIAMBIE.mot }), message });
-          notifierLocal(`${MYENE.MBIAMBIE.mot} ! Contributions validées`, message);
+          notifierLocal(tl('compte.contributions_validees_titre', { bravo: MYENE.MBIAMBIE.mot }), message);
         }
       }
       await AsyncStorage.setItem(cle, JSON.stringify({ xp: profil.xp || 0, faits }));

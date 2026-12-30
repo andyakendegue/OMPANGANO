@@ -5,7 +5,7 @@ import { useAuth } from './AuthProvider';
 import { useVersionDonnees } from './donnees';
 import { MesBadges } from './Recompenses';
 import { couleurs, stylesDyn } from './theme';
-import { useTexte } from './langues';
+import { useTexte, t as tl } from './langues';
 
 if (Platform.OS === 'android') UIManager.setLayoutAnimationEnabledExperimental?.(true);
 
@@ -123,7 +123,7 @@ export function Classement() {
           <View key={u.id} style={[s.ligne, moi && s.moi, r?.rangGagne ? s.hausse : null]}>
             <Text style={s.rang}>{rang <= 3 ? ['🥇', '🥈', '🥉'][rang - 1] : `#${rang}`}</Text>
             <View style={{ flex: 1 }}>
-              <Text style={s.nom} numberOfLines={1}>{nomDe(u)}{moi ? '  (Vous)' : ''}</Text>
+              <Text style={s.nom} numberOfLines={1}>{nomDe(u)}{moi ? tl('compte.vous_entre_parentheses') : ''}</Text>
               <Text style={s.discret} numberOfLines={1}>{u.level}</Text>
               {r && <Text style={s.retour}>{r.rangGagne > 0 ? tx('compte.rangs', { count: r.rangGagne }) : ''}{r.xpGagne > 0 ? tx('compte.xp_2', { xpGagne: r.xpGagne }) : ''}</Text>}
             </View>

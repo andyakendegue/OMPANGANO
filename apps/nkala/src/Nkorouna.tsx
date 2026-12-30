@@ -9,18 +9,18 @@ import { Bouton, Carte, Chargement, Ic, Pastille, T } from './kit';
 import { useGlobale } from './Globale';
 import { useTheme } from './Prefs';
 import { PAIEMENT_LOCAL } from './paiementLocal';
-import { useTexte } from './langues';
+import { useTexte, t as tl } from './langues';
 
 export const formatNkr = (n: number) => `${n.toLocaleString('fr-FR')} NKR`;
 
-const LIBELLES: Record<MouvementNkr['nature'], string> = {
-  achat: 'Achat de Nkoruna', depense: 'Dépense', transfert: 'Envoi', bonus: 'Cadeau', correction: 'Correction', annulation: 'Annulation',
-};
+const LIBELLES = (): Record<MouvementNkr['nature'], string> => ({
+  achat: tl('compte.nkr_achat'), depense: tl('compte.nkr_depense'), transfert: tl('compte.nkr_envoi'), bonus: tl('compte.nkr_cadeau'), correction: tl('compte.nkr_correction'), annulation: tl('compte.nkr_annulation'),
+});
 const libelle = (m: MouvementNkr) => {
   const nom = typeof m.meta?.titre === 'string' && m.meta.titre ? m.meta.titre : m.meta?.produit;
   const produit = typeof nom === 'string' && m.nature !== 'achat' ? ` · ${nom}` : '';
   const motif = typeof m.meta?.motif === 'string' ? ` · ${m.meta.motif}` : '';
-  return (m.nature === 'transfert' ? (m.montant > 0 ? 'Reçu' : 'Envoi') : LIBELLES[m.nature] ?? m.nature) + produit + motif;
+  return (m.nature === 'transfert' ? (m.montant > 0 ? tl('compte.nkr_recu') : tl('compte.nkr_envoi')) : LIBELLES()[m.nature] ?? m.nature) + produit + motif;
 };
 
 export function PortefeuilleNkorouna({ portefeuille, erreur }: { portefeuille: PortefeuilleNkr | null; erreur?: boolean }) {
@@ -67,7 +67,7 @@ export function PortefeuilleNkorouna({ portefeuille, erreur }: { portefeuille: P
         <View style={{ gap: 4 }}>
           <T v="petit">{t('compte.en_circulation')} {formatNkr(registre.enCirculation)} {t('compte.depenses')} {formatNkr(registre.depenses)}</T>
           <T v="petit">{registre.chaine.mouvements.toLocaleString('fr-FR')} {t('compte.mouvements_chacun_scelle_au_precedent_em')} {registre.chaine.derniereEmpreinte.slice(0, 12)}…).</T>
-          <T v="petit">{registre.ancrages[0] ? t('compte.dernier_sceau_mouvements_a', { de: registre.ancrages[0].de, jusqua: registre.ancrages[0].jusqua, v3: new Date(registre.ancrages[0].le).toLocaleDateString('fr-FR'), v4: registre.ancrages[0].transaction ? ` · publié sur ${registre.ancrages[0].reseau}` : '' }) : t('compte.aucun_sceau_publie_pour_l_instant')}</T>
+          <T v="petit">{registre.ancrages[0] ? t('compte.dernier_sceau_mouvements_a', { de: registre.ancrages[0].de, jusqua: registre.ancrages[0].jusqua, v3: new Date(registre.ancrages[0].le).toLocaleDateString('fr-FR'), v4: registre.ancrages[0].transaction ? tl('compte.publie_sur', { reseau: registre.ancrages[0].reseau }) : '' }) : t('compte.aucun_sceau_publie_pour_l_instant')}</T>
         </View>))}
     </View></Carte>
   );

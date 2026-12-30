@@ -12,7 +12,7 @@ import { partagerFichier } from './partage';
 import { Bouton } from './kit';
 import { MesReleves } from './MesReleves';
 import { couleurs } from './theme';
-import { useTexte, t as tr } from './langues';
+import { useTexte, t as tr, t as tl } from './langues';
 
 const message = (m: string) => (Platform.OS === 'web' ? (globalThis as any).alert?.(m) : Alert.alert(tr('compte.nkala'), m));
 
@@ -36,7 +36,7 @@ export function MonCompte() {
 
   const deconnecterPartout = async () => {
     setCharge('sessions');
-    try { await revoquerMesSessions(); await deconnexion(); message('Tous vos appareils sont déconnectés.'); }
+    try { await revoquerMesSessions(); await deconnexion(); message(tl('compte.appareils_deconnectes')); }
     catch (e) { message((e as Error).message); } finally { setCharge(''); }
   };
 
@@ -48,7 +48,7 @@ export function MonCompte() {
       if (auth.currentUser) await deleteUser(auth.currentUser).catch(() => {});
       setOuvert(false);
       await deconnexion();
-      message('Votre compte et vos données ont été supprimés.');
+      message(tl('compte.compte_supprime'));
     } catch (e) {
       if (e instanceof ApiError && e.status === 409) setSoldeNkr(e.message);
       else message((e as Error).message);
