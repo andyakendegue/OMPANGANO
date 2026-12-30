@@ -79,5 +79,10 @@ try { execFileSync(process.execPath, ['--no-warnings', path.join(APP, 'scripts/l
 catch (e) { erreurs.push(String(e.stderr || e.message).trim()); }
 
 console.log(`Écrans traduits : ${traduits.length} ; textes en dur restants dans les autres écrans publics : ${restants.length}`);
+if (process.argv.includes('--detail')) {
+  const parFichier = {};
+  for (const r of restants) { const f = r.split(':')[0]; parFichier[f] = (parFichier[f] || 0) + 1; }
+  for (const [f, n] of Object.entries(parFichier).sort((a, b) => b[1] - a[1])) console.log(`  ${String(n).padStart(4)}  ${f}`);
+}
 if (erreurs.length) { console.error(`\nContrôle des langues : ${erreurs.length} erreur(s)\n- ` + erreurs.slice(0, 200).join('\n- ')); process.exit(1); }
 console.log('Contrôle des langues réussi.');

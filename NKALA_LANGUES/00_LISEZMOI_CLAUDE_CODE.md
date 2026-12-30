@@ -25,7 +25,7 @@ Traductions faites par IA, **non relues**. Le français est la référence.
 - Au premier lancement seulement : bandeau discret de 5 secondes, « English · Change », sans bloquer.
 - Pastille globe + code (`FR`, `EN`) en haut à droite de l'entrée, de la connexion et de l'accueil. **Nulle part ailleurs** : ni en leçon, ni en jeu, ni en lecture.
 - Entrée permanente : Réglages › Langue.
-- Un appui ouvre une feuille en bas de l'écran : « Langue du téléphone », puis français et anglais en accès direct, « Langues du Gabon », puis « Autres langues » avec recherche.
+- Un appui ouvre une feuille en bas de l'écran : « Langue du téléphone », puis **le français**, puis « Langues du Gabon » (**Orungu, Nkomi**), puis « Autres langues » : **l'anglais en tête**, puis les autres avec recherche (ordre voulu par Capp, 30 déc. 2026).
 - Chaque langue est écrite dans sa langue. **Pas de drapeau** : une langue n'est pas un pays.
 - Application immédiate, sans perdre l'écran ni une saisie en cours. Zone d'appui de 44 points, libellés pour lecteur d'écran.
 - N'afficher que les langues `publie: true`.

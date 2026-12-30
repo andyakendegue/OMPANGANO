@@ -13,6 +13,7 @@ import { Bouton, Carte, Ic, T, Visuel, useBloquerDefilement } from './kit';
 import { Picto } from './Picto';
 import { useMedia } from './OnenjiHorsLigne';
 import { usePrefs, useTheme } from './Prefs';
+import { useTexte } from './langues';
 
 // ------------------------------------------------------------------ outils d'animation
 /** Horloge en secondes (≈ 30 images par seconde), arrêtée si les animations sont coupées. */
@@ -87,21 +88,24 @@ function CoupeBouche({ nom, taille, legende, label }: { nom: string; taille: num
 }
 /** Voyelle : la coupe la plus proche (bouche ouverte pour les voyelles ouvertes, arrondie à l'arrière, étirée à l'avant). */
 export function Bouche({ aperture = 2, serie = 'antérieure', taille = 170 }: { aperture?: number; serie?: Phoneme['serie']; taille?: number }) {
+  const tx = useTexte();
   const nom = aperture >= 3 || serie === 'centrale' ? 'voyelle_a' : serie === 'postérieure' ? 'voyelle_u' : 'voyelle_i';
-  const legende = aperture >= 3 ? 'Bouche ouverte' : serie === 'postérieure' ? 'Lèvres arrondies' : 'Lèvres étirées';
-  return <CoupeBouche nom={nom} taille={taille} legende={legende} label={`Position de la bouche : ${legende.toLowerCase()}`} />;
+  const legende = aperture >= 3 ? tx('onenji.bouche_ouverte') : serie === 'postérieure' ? tx('onenji.levres_arrondies') : tx('onenji.levres_etirees');
+  return <CoupeBouche nom={nom} taille={taille} legende={legende} label={tx('onenji.position_de_la_bouche', { position: legende })} />;
 }
 /** Consonne : la coupe du lieu d'articulation ; l'air entre (implosive) ou souffle (aspirée), dit sous l'image. */
 export function SchemaArticulation({ p, taille = 220 }: { p: Phoneme; taille?: number }) {
+  const tx = useTexte();
   const nom = p.lieu ? LIEU_IMAGE[p.lieu] : 'alveolaire';
-  const air = p.air === 'implosif' ? 'L\'air entre' : p.air === 'aspiré' ? 'On souffle' : undefined;
-  return <CoupeBouche nom={nom} taille={Math.min(taille, 200)} legende={air} label={`Lieu d'articulation : ${p.lieu ?? 'non précisé'}${air ? `, ${air.toLowerCase()}` : ''}`} />;
+  const air = p.air === 'implosif' ? tx('onenji.l_air_entre') : p.air === 'aspiré' ? tx('onenji.on_souffle') : undefined;
+  return <CoupeBouche nom={nom} taille={Math.min(taille, 200)} legende={air} label={(air ? tx('onenji.lieu_d_articulation_air', { lieu: p.lieu ?? tx('onenji.non_precise'), air }) : tx('onenji.lieu_d_articulation', { lieu: p.lieu ?? tx('onenji.non_precise') }))} />;
 }
 
 // ------------------------------------------------------------------ mélodie tonale
 const HAUT: Record<Hauteur, [number, number]> = { H: [0.15, 0.15], A: [0.48, 0.48], B: [0.82, 0.82], HB: [0.15, 0.82], AB: [0.48, 0.82] };
 /** Mélodie d'une transcription : chaque syllabe à sa hauteur (haut, haut-abaissé, bas) ; les tons modulés glissent ; un point balaie la phrase. */
 export function MelodieTonale({ transcription, largeur = 300 }: { transcription: string; largeur?: number }) {
+  const tx = useTexte();
   const { c } = useTheme();
   const t = useHorloge();
   const syl = useMemo(() => melodie(transcription), [transcription]);
@@ -110,7 +114,7 @@ export function MelodieTonale({ transcription, largeur = 300 }: { transcription:
   syl.forEach((s, i) => { const [a, b] = HAUT[s.ton ?? 'A']; pts.push({ x: 15 + i * pas + pas * 0.25, y: 12 + a * (hh - 30) }); pts.push({ x: 15 + i * pas + pas * 0.75, y: 12 + b * (hh - 30) }); });
   const k = Math.floor(((t * 0.6) % 1) * n);
   return (
-    <Svg width={largeur} height={hh + 26} accessibilityLabel={`Mélodie : ${syl.map(s => `${s.syllabe} ${s.ton ?? 'sans ton noté'}`).join(', ')}`}>
+    <Svg width={largeur} height={hh + 26} accessibilityLabel={tx('onenji.melodie', { syllabes: syl.map(s => `${s.syllabe} ${s.ton ?? tx('onenji.sans_ton_note')}`).join(', ') })}>
       {[['haut', 0.15], ['abaissé', 0.48], ['bas', 0.82]].map(([nom, y]) => <Line key={String(nom)} x1={10} x2={largeur - 10} y1={12 + Number(y) * (hh - 30)} y2={12 + Number(y) * (hh - 30)} stroke={c.bord} strokeDasharray="3 4" />)}
       <Polyline points={pts.map(p => `${p.x},${p.y}`).join(' ')} fill="none" stroke={c.accent} strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" />
       {syl.map((s, i) => (
@@ -128,6 +132,7 @@ export function MelodieTonale({ transcription, largeur = 300 }: { transcription:
  * table des tons. Jamais de symbole ni de crochet pour l'apprenant ; un ton non attesté est dit « ton à vérifier ».
  */
 export function MelodieDuMot({ mot, transcription, largeur = 220 }: { mot?: string | null; transcription?: string | null; largeur?: number }) {
+  const tx = useTexte();
   const { c } = useTheme();
   const tr = useMemo(() => {
     if (transcription) return transcription;
@@ -135,7 +140,7 @@ export function MelodieDuMot({ mot, transcription, largeur = 220 }: { mot?: stri
     const p = phonieDepuisGraphie(mot);
     return p.mots.every(m => !m.aVerifier) ? p.api : null;
   }, [mot, transcription]);
-  if (!tr) return mot?.trim() ? <T v="petit" style={{ color: c.discret }}>Ton à vérifier</T> : null;
+  if (!tr) return mot?.trim() ? <T v="petit" style={{ color: c.discret }}>{tx('onenji.ton_a_verifier')}</T> : null;
   return <MelodieTonale transcription={tr} largeur={largeur} />;
 }
 
@@ -146,6 +151,7 @@ export function MelodieDuMot({ mot, transcription, largeur = 220 }: { mot?: stri
  * la transcription ne sert qu'à dessiner la ligne de la mélodie.
  */
 export function CarteSon({ ex, enfant, onSuite, Son }: { ex: Exercice; enfant: boolean; onSuite: () => void; Son: React.ComponentType<{ audio?: string | null; lent?: boolean; auto?: boolean; grand?: boolean }> }) {
+  const tx = useTexte();
   const { c } = useTheme();
   const p = phonemeDe(ex.graphie);
   const exemples = exemplesSon(ex.options);
@@ -159,7 +165,7 @@ export function CarteSon({ ex, enfant, onSuite, Son }: { ex: Exercice; enfant: b
     <View style={{ gap: 14, alignItems: 'center' }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
         <View style={{ width: 120, height: 120, borderRadius: 30, backgroundColor: c.accent, alignItems: 'center', justifyContent: 'center' }}>
-          <T style={{ fontSize: p && p.graphie.length > 4 ? 26 : 54, lineHeight: p && p.graphie.length > 4 ? 32 : 64, color: c.surAccent, textAlign: 'center' }} accessibilityLabel={`Lettre ${p?.graphie ?? ex.graphie}`}>{p?.graphie ?? ex.graphie}</T>
+          <T style={{ fontSize: p && p.graphie.length > 4 ? 26 : 54, lineHeight: p && p.graphie.length > 4 ? 32 : 64, color: c.surAccent, textAlign: 'center' }} accessibilityLabel={tx('onenji.lettre', { lettre: p?.graphie ?? ex.graphie })}>{p?.graphie ?? ex.graphie}</T>
         </View>
         {!!ex.audio && <Son audio={ex.audio} lent grand />}
       </View>
@@ -178,13 +184,14 @@ export function CarteSon({ ex, enfant, onSuite, Son }: { ex: Exercice; enfant: b
           </View></Carte>
         ))}
       </View>
-      <Bouton label="J'ai compris" onPress={onSuite} />
+      <Bouton label={tx('onenji.j_ai_compris')} onPress={onSuite} />
     </View>
   );
 }
 
 /** Carte des tons : la mélodie de la transcription, puis la consigne ou l'explication. */
 export function CarteTon({ ex, onSuite }: { ex: Exercice; onSuite: () => void }) {
+  const tx = useTexte();
   const { c } = useTheme();
   const [w, setW] = useState(300);
   const paires = exemplesSon(ex.options);
@@ -200,7 +207,7 @@ export function CarteTon({ ex, onSuite }: { ex: Exercice; onSuite: () => void })
           {!!p.phonetique && <MelodieTonale transcription={p.phonetique} largeur={Math.min(w - 24, 280)} />}
         </View></Carte>
       ))}
-      <Bouton label="Continuer" onPress={onSuite} />
+      <Bouton label={tx('onenji.continuer')} onPress={onSuite} />
     </View>
   );
 }
@@ -208,6 +215,7 @@ export function CarteTon({ ex, onSuite }: { ex: Exercice; onSuite: () => void })
 // ------------------------------------------------------------------ écrire au doigt
 /** Écrire la lettre au doigt sur un modèle en pointillés. Entraînement : la trace doit couvrir assez la zone du modèle. */
 export function Tracer({ ex, onSuite }: { ex: Exercice; onSuite: () => void }) {
+  const tx = useTexte();
   const { c } = useTheme();
   const T_ = 260;
   const [traits, setTraits] = useState<{ x: number; y: number }[][]>([]);
@@ -241,7 +249,7 @@ export function Tracer({ ex, onSuite }: { ex: Exercice; onSuite: () => void }) {
   const assez = longueur > T_ * 1.4;
   return (
     <View style={{ gap: 12, alignItems: 'center' }}>
-      <T v="petit">Écris « {lettre} » avec le doigt, en suivant le modèle.</T>
+      <T v="petit">{tx('onenji.ecris_avec_le_doigt', { lettre })}</T>
       <View ref={zone} {...pan.panHandlers} style={[{ width: T_, height: T_, borderRadius: 24, backgroundColor: c.carte, borderWidth: 2, borderColor: assez ? c.succes : c.bord, overflow: 'hidden' }, Platform.OS === 'web' ? ({ touchAction: 'none', userSelect: 'none', cursor: 'crosshair' } as object) : null]}>
         <Svg width={T_} height={T_} pointerEvents="none">
           <SvgText x={T_ / 2} y={T_ * 0.74} fontSize={T_ * 0.62} textAnchor="middle" fill="none" stroke={c.discret} strokeWidth={2} strokeDasharray="6 6">{lettre}</SvgText>
@@ -249,8 +257,8 @@ export function Tracer({ ex, onSuite }: { ex: Exercice; onSuite: () => void }) {
         </Svg>
       </View>
       <View style={{ flexDirection: 'row', gap: 10 }}>
-        <Bouton label="Effacer" variante="fantome" petit large={false} onPress={() => setTraits([])} />
-        <Bouton label={assez ? 'Bien écrit, continuer' : 'Continuer'} petit large={false} variante={assez ? 'ambre' : 'brique'} onPress={onSuite} />
+        <Bouton label={tx('onenji.effacer')} variante="fantome" petit large={false} onPress={() => setTraits([])} />
+        <Bouton label={assez ? tx('onenji.bien_ecrit_continuer') : tx('onenji.continuer')} petit large={false} variante={assez ? 'ambre' : 'brique'} onPress={onSuite} />
       </View>
     </View>
   );
@@ -287,6 +295,7 @@ function Decor({ scene, l, h, t }: { scene: string; l: number; h: number; t: num
 
 /** Scène : on touche chaque élément pour le découvrir (mot, sens, son), puis Kak'Igonjo demande d'en retrouver trois. */
 export function SceneImmersive({ ex, onRepondre, Son }: { ex: Exercice; onRepondre: (juste: boolean) => void; Son: React.ComponentType<SonProps> }) {
+  const tx = useTexte();
   const [tour, setTour] = useState(0);
   const { c } = useTheme();
   const zones = useMemo(() => zonesDe(ex), [ex.id]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -310,18 +319,18 @@ export function SceneImmersive({ ex, onRepondre, Son }: { ex: Exercice; onRepond
     setTour(n => n + 1); setOuvert(i); setVus(v => new Set(v).add(i));
   };
   const lancerQuiz = () => { const ord = [...zones.keys()].sort(() => Math.random() - 0.5).slice(0, Math.min(3, zones.length)); setOuvert(null); setQuiz({ cibles: ord, i: 0, bonnes: 0 }); };
-  if (!zones.length) return <View style={{ gap: 12 }}><T v="corps">Cette scène n'a pas encore d'éléments.</T><Bouton label="Continuer" onPress={() => onRepondre(true)} /></View>;
+  if (!zones.length) return <View style={{ gap: 12 }}><T v="corps">{tx('onenji.cette_scene_n_a_pas_encore')}</T><Bouton label={tx('onenji.continuer')} onPress={() => onRepondre(true)} /></View>;
   const z: ZoneScene | undefined = ouvert !== null ? zones[ouvert] : undefined;
   return (
     <View style={{ gap: 12 }} onLayout={e => setL(Math.min(520, e.nativeEvent.layout.width))}>
-      <T v="petit">{quiz ? `Touche : « ${zones[quiz.cibles[quiz.i]].mot} »  (${quiz.i + 1}/${quiz.cibles.length})` : `Touche ce que tu vois pour l'apprendre (${vus.size}/${zones.length}).`}</T>
+      <T v="petit">{quiz ? tx('onenji.touche', { mot: zones[quiz.cibles[quiz.i]].mot, rang: quiz.i + 1, total: quiz.cibles.length }) : tx('onenji.touche_ce_que_tu_vois_pour', { vus: vus.size, total: zones.length })}</T>
       <View style={{ width: l, height: h, borderRadius: 22, overflow: 'hidden', alignSelf: 'center' }}>
         <Svg width={l} height={h} pointerEvents="none"><Decor scene={ex.scene ?? 'lagune'} l={l} h={h} t={t} /></Svg>
         {zones.map((zo, i) => {
           const flotte = Math.sin(t * 1.8 + i) * 4, taille = Math.max(40, l * 0.12);
           const bord = retour?.z === i ? (retour.ok ? c.succes : c.erreur) : vus.has(i) && !quiz ? c.surAccent : 'transparent';
           return (
-            <Pressable key={i} accessibilityRole="button" accessibilityLabel={quiz ? `Élément ${i + 1}` : `${zo.mot}, ${zo.sens}`} onPress={() => toucher(i)} hitSlop={6}
+            <Pressable key={i} accessibilityRole="button" accessibilityLabel={quiz ? tx('onenji.element', { numero: i + 1 }) : `${zo.mot}, ${zo.sens}`} onPress={() => toucher(i)} hitSlop={6}
               style={{ position: 'absolute', left: (zo.x / 100) * l - taille / 2, top: (zo.y / 100) * h - taille / 2 + flotte, width: taille, height: taille, borderRadius: taille / 2, alignItems: 'center', justifyContent: 'center', borderWidth: 3, borderColor: bord, backgroundColor: 'rgba(255,255,255,0.18)' }}>
               <Picto emoji={zo.illustration ?? '❔'} taille={taille * 0.78} />
             </Pressable>
@@ -329,7 +338,7 @@ export function SceneImmersive({ ex, onRepondre, Son }: { ex: Exercice; onRepond
         })}
       </View>
       {z && !quiz && <CarteElement key={ouvert} zone={z} tour={tour} Son={Son} />}
-      {!quiz && <Bouton label={vus.size >= zones.length ? 'À toi : retrouve-les' : `Encore ${zones.length - vus.size} à découvrir`} variante={vus.size >= zones.length ? 'ambre' : 'fantome'} desactive={vus.size < Math.min(zones.length, 3)} onPress={lancerQuiz} />}
+      {!quiz && <Bouton label={vus.size >= zones.length ? tx('onenji.a_toi_retrouve_les') : tx('onenji.encore_a_decouvrir', { count: zones.length - vus.size })} variante={vus.size >= zones.length ? 'ambre' : 'fantome'} desactive={vus.size < Math.min(zones.length, 3)} onPress={lancerQuiz} />}
     </View>
   );
 }
@@ -371,6 +380,7 @@ export function QuelSon({ ex, onRepondre, Son, opts }: { ex: Exercice; onRepondr
  * Options : émojis (ou adresses d'images) ; réponse : la bonne option.
  */
 export function MontreMoi({ ex, onRepondre, Son, opts }: { ex: Exercice; onRepondre: (juste: boolean) => void; Son: React.ComponentType<{ audio?: string | null; auto?: boolean; lent?: boolean; grand?: boolean }>; opts: string[] }) {
+  const tx = useTexte();
   const { c } = useTheme();
   const [choisi, setChoisi] = useState<string | null>(null);
   const bon = (o: string) => o.trim() === (ex.reponse ?? '').trim();
@@ -384,7 +394,7 @@ export function MontreMoi({ ex, onRepondre, Son, opts }: { ex: Exercice; onRepon
           const etat = choisi ? (bon(o) ? 'ok' : choisi === o ? 'ko' : 'n') : 'n';
           const image = /^(https?:|images\/)/.test(o);
           return (
-            <Pressable key={o} accessibilityRole="button" accessibilityLabel={image ? 'Image' : o} disabled={!!choisi} onPress={() => fin(o)}
+            <Pressable key={o} accessibilityRole="button" accessibilityLabel={image ? tx('onenji.image') : o} disabled={!!choisi} onPress={() => fin(o)}
               style={{ width: 132, height: 132, borderRadius: 28, alignItems: 'center', justifyContent: 'center', borderWidth: 3, backgroundColor: etat === 'ok' ? c.succes + '33' : etat === 'ko' ? c.erreur + '33' : c.carte, borderColor: etat === 'ok' ? c.succes : etat === 'ko' ? c.erreur : c.bord }}>
               {image ? <Illustration image={o} taille={110} /> : <T style={{ fontSize: 72, lineHeight: 84 }}>{o}</T>}
             </Pressable>

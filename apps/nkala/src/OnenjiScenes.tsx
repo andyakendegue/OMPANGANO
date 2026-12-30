@@ -21,6 +21,7 @@ import { Picto } from './Picto';
 import { usePrefs, useTheme } from './Prefs';
 import { CarteElement } from './OnenjiCarte';
 import type { SonProps } from './OnenjiLecon';
+import { useTexte } from './langues';
 
 /* eslint-disable @typescript-eslint/no-require-imports */
 const AMBIANCES: Record<string, number> = {
@@ -29,7 +30,7 @@ const AMBIANCES: Record<string, number> = {
   ciel: require('../assets/ambiance/ciel.m4a'),
 };
 /* eslint-enable @typescript-eslint/no-require-imports */
-const NOMS_LIEUX: Record<string, string> = { lagune: 'Tu es à la lagune.', mer: 'Tu es au bord de la mer.', foret: 'Tu es dans la forêt.', marche: 'Tu es au marché.', village: 'Tu es au village.', maison: 'Tu es dans la maison.', ciel: 'Tu regardes le ciel.' };
+const NOMS_LIEUX: Record<string, string> = { lagune: 'onenji.lieu_lagune', mer: 'onenji.lieu_mer', foret: 'onenji.lieu_foret', marche: 'onenji.lieu_marche', village: 'onenji.lieu_village', maison: 'onenji.lieu_maison', ciel: 'onenji.lieu_ciel' };
 
 // ------------------------------------------------------------------ temps et couleurs
 /** Horloge en secondes à environ 15 images par seconde (assez pour un décor vivant, léger pour un petit téléphone). */
@@ -248,6 +249,7 @@ function Panorama({ scene, zones, liens, l, vus, retour, cibleCachee, jeu, onZon
   scene: string; zones: ZoneScene[]; liens: LienScene[]; l: number; vus: Set<number>; retour: Retour; cibleCachee?: number | null; jeu: boolean;
   onZone: (i: number) => void; onLien?: (i: number) => void;
 }) {
+  const tx = useTexte();
   const { c } = useTheme();
   const t = useTemps();
   const h = Math.round(l * 0.82), W = Math.round(l * 2.6);
@@ -270,7 +272,7 @@ function Panorama({ scene, zones, liens, l, vus, retour, cibleCachee, jeu, onZon
             const flotte = cache ? 0 : Math.sin(t * 1.8 + i) * 3;
             const bord = retour?.z === i ? (retour.ok ? c.succes : c.erreur) : vus.has(i) && !jeu ? 'rgba(253,250,247,0.85)' : 'transparent';
             return (
-              <Pressable key={i} accessibilityRole="button" accessibilityLabel={jeu ? `Élément ${i + 1}` : cache ? 'Quelque chose se cache ici' : `${zo.mot}, ${zo.sens}`} onPress={() => onZone(i)} hitSlop={6}
+              <Pressable key={i} accessibilityRole="button" accessibilityLabel={jeu ? tx('onenji.element', { numero: i + 1 }) : cache ? tx('onenji.quelque_chose_se_cache_ici') : `${zo.mot}, ${zo.sens}`} onPress={() => onZone(i)} hitSlop={6}
                 style={{ position: 'absolute', left: (zo.x / 100) * W - taille / 2, top: (zo.y / 100) * h - taille / 2 + flotte, width: taille, height: taille, borderRadius: taille / 2, alignItems: 'center', justifyContent: 'center', borderWidth: 3, borderColor: bord, backgroundColor: cache ? 'transparent' : 'rgba(255,255,255,0.16)', opacity: cache ? 0.28 : 1 }}>
                 <Picto emoji={zo.illustration ?? '❔'} taille={taille * (cache ? 0.6 : 0.78)} />
               </Pressable>
@@ -285,7 +287,7 @@ function Panorama({ scene, zones, liens, l, vus, retour, cibleCachee, jeu, onZon
         </View>
       </ScrollView>
       {!glisse && <View pointerEvents="none" style={{ position: 'absolute', bottom: 10, alignSelf: 'center', flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: 6, borderRadius: 999, backgroundColor: 'rgba(23,13,8,0.7)', transform: [{ translateX: Math.sin(t * 2) * 8 }] }}>
-        <Ic nom="retour" taille={14} couleur="#FED7AA" /><T v="petit" couleur="#FED7AA">Fais glisser le paysage</T><Ic nom="suivant" taille={14} couleur="#FED7AA" />
+        <Ic nom="retour" taille={14} couleur="#FED7AA" /><T v="petit" couleur="#FED7AA">{tx('onenji.fais_glisser_le_paysage')}</T><Ic nom="suivant" taille={14} couleur="#FED7AA" />
       </View>}
     </View>
   );
@@ -306,6 +308,7 @@ function useAmbiance(scene: string, actif: boolean, voix: boolean) {
 type Jeu = { mode: 'trouve' | 'montre' | 'manque'; cibles: number[]; i: number; bonnes: number; options?: number[]; regarder?: boolean };
 
 export function SceneRiche({ ex, onRepondre, Son }: { ex: Exercice; onRepondre: (juste: boolean) => void; Son: React.ComponentType<SonProps> }) {
+  const tx = useTexte();
   const { c } = useTheme();
   const zones = useMemo(() => zonesDe(ex), [ex.id]); // eslint-disable-line react-hooks/exhaustive-deps
   const liens = useMemo(() => liensDe(ex), [ex.id]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -325,7 +328,7 @@ export function SceneRiche({ ex, onRepondre, Son }: { ex: Exercice; onRepondre: 
   const relancer = useAmbiance(scene, son, voix);
   const minuteur = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => () => { if (minuteur.current) clearTimeout(minuteur.current); }, []);
-  if (!zones.length) return <View style={{ gap: 12 }}><T v="corps">Cette scène n'a pas encore d'éléments.</T><Bouton label="Continuer" onPress={() => onRepondre(true)} /></View>;
+  if (!zones.length) return <View style={{ gap: 12 }}><T v="corps">{tx('onenji.cette_scene_n_a_pas_encore')}</T><Bouton label={tx('onenji.continuer')} onPress={() => onRepondre(true)} /></View>;
 
   const melanger = (a: number[]) => a.map(v => [Math.random(), v] as const).sort((x, y) => x[0] - y[0]).map(v => v[1]);
   const avecVoix = zones.map((z, i) => (z.audio ? i : -1)).filter(i => i >= 0);
@@ -367,11 +370,11 @@ export function SceneRiche({ ex, onRepondre, Son }: { ex: Exercice; onRepondre: 
   };
 
   const cibleJeu = jeu && jeu.mode !== 'manque' ? zones[jeu.cibles[jeu.i]] : null;
-  const consigne = lieu ? `${NOMS_LIEUX[lieu.scene] ?? 'Tu es dans un autre lieu.'} ${lieu.consigne ?? ''}`
-    : jeu?.mode === 'manque' ? (jeu.regarder ? 'Regarde bien la scène…' : 'Qu\'est-ce qui manque ?')
-    : jeu?.mode === 'montre' ? `Écoute, puis touche ce que tu entends (${jeu.i + 1}/${jeu.cibles.length}).`
-    : cibleJeu ? `Touche : « ${cibleJeu.mot} »  (${(jeu?.i ?? 0) + 1}/${jeu?.cibles.length})`
-    : `Touche ce que tu vois pour l'apprendre (${vus.size}/${zones.length}).`;
+  const consigne = lieu ? `${tx(NOMS_LIEUX[lieu.scene] ?? 'onenji.lieu_autre')} ${lieu.consigne ?? ''}`
+    : jeu?.mode === 'manque' ? (jeu.regarder ? tx('onenji.regarde_bien_la_scene') : tx('onenji.qu_est_ce_qui_manque'))
+    : jeu?.mode === 'montre' ? tx('onenji.ecoute_puis_touche', { rang: jeu.i + 1, total: jeu.cibles.length })
+    : cibleJeu ? tx('onenji.touche', { mot: cibleJeu.mot, rang: (jeu?.i ?? 0) + 1, total: jeu?.cibles.length ?? 0 })
+    : tx('onenji.touche_ce_que_tu_vois_pour', { vus: vus.size, total: zones.length });
   const zonesVue = lieu ? lieu.zones : zones;
   const vusVue = lieu ? (vusAilleurs[lieu.scene] ?? new Set<number>()) : vus;
   const cacheManque = jeu?.mode === 'manque' && !jeu.regarder ? jeu.cibles[jeu.i] : null;
@@ -379,7 +382,7 @@ export function SceneRiche({ ex, onRepondre, Son }: { ex: Exercice; onRepondre: 
     <View style={{ gap: 12 }} onLayout={e => setL(Math.min(520, Math.round(e.nativeEvent.layout.width)))}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
         <T v="petit" style={{ flex: 1 }}>{consigne}</T>
-        <Pressable accessibilityRole="button" accessibilityLabel={son ? 'Couper le son d\'ambiance' : 'Remettre le son d\'ambiance'} onPress={() => setSon(s => !s)} hitSlop={8}
+        <Pressable accessibilityRole="button" accessibilityLabel={son ? tx('onenji.couper_le_son_d_ambiance') : tx('onenji.remettre_le_son_d_ambiance')} onPress={() => setSon(s => !s)} hitSlop={8}
           style={{ padding: 6, borderRadius: 999, borderWidth: 1, borderColor: c.bord, backgroundColor: c.carte }}><Ic nom={son ? 'haut_parleur' : 'muet'} taille={18} couleur={c.texte} /></Pressable>
       </View>
       <Panorama key={scene} scene={scene} zones={zonesVue} liens={lieu ? [] : liens} l={l} vus={vusVue} retour={jeu?.mode === 'manque' ? null : retour} jeu={!!jeu && !lieu}
@@ -394,17 +397,17 @@ export function SceneRiche({ ex, onRepondre, Son }: { ex: Exercice; onRepondre: 
         ))}
       </View>}
       {ouvert && !jeu && <CarteElement key={`${scene}-${ouvert.mot}`} zone={ouvert} tour={tour} Son={Son} onVoix={setVoix} />}
-      {fin && !lieu && <Carte><View style={{ padding: 16, gap: 6, alignItems: 'center' }}><T v="sousTitre">{fin.bonnes} / {fin.sur}</T><T v="petit">{fin.bonnes >= fin.sur * 0.6 ? 'Bravo, tu connais bien ce lieu !' : 'Regarde encore la scène, puis rejoue.'}</T></View></Carte>}
-      {lieu ? <Bouton label={`Revenir`} icone="retour" variante="fantome" onPress={() => { setOuvert(null); setVue(null); }} />
+      {fin && !lieu && <Carte><View style={{ padding: 16, gap: 6, alignItems: 'center' }}><T v="sousTitre">{fin.bonnes} / {fin.sur}</T><T v="petit">{fin.bonnes >= fin.sur * 0.6 ? tx('onenji.bravo_tu_connais_bien_ce_lieu') : tx('onenji.regarde_encore_la_scene_puis_rejoue')}</T></View></Carte>}
+      {lieu ? <Bouton label={tx('onenji.revenir')} icone="retour" variante="fantome" onPress={() => { setOuvert(null); setVue(null); }} />
         : !jeu && <>
-          {!assez && <T v="petit" style={{ textAlign: 'center' }}>Découvre encore {Math.ceil(zones.length * 0.7) - vus.size} élément(s) pour jouer. Certains se cachent : cherche bien.</T>}
+          {!assez && <T v="petit" style={{ textAlign: 'center' }}>{tx('onenji.decouvre_encore_pour_jouer', { count: Math.ceil(zones.length * 0.7) - vus.size })}</T>}
           {assez && <View style={{ gap: 8 }}>
-            <Bouton label="Trouve tout" variante="ambre" onPress={() => lancer('trouve')} />
-            <Bouton label={avecVoix.length ? 'Écoute et montre' : 'Écoute et montre (les voix arrivent bientôt)'} variante="fantome" desactive={!avecVoix.length} onPress={() => lancer('montre')} />
-            <Bouton label="Qu'est-ce qui manque ?" variante="fantome" onPress={() => lancer('manque')} />
+            <Bouton label={tx('onenji.trouve_tout')} variante="ambre" onPress={() => lancer('trouve')} />
+            <Bouton label={avecVoix.length ? tx('onenji.ecoute_et_montre') : tx('onenji.ecoute_et_montre_les_voix_arrivent')} variante="fantome" desactive={!avecVoix.length} onPress={() => lancer('montre')} />
+            <Bouton label={tx('onenji.qu_est_ce_qui_manque')} variante="fantome" onPress={() => lancer('manque')} />
           </View>}
-          {fin ? <Bouton label="Continuer" onPress={() => onRepondre(fin.bonnes >= fin.sur * 0.6)} />
-            : assez && <Pressable accessibilityRole="button" onPress={() => onRepondre(true)} hitSlop={8} style={{ alignSelf: 'center', padding: 6 }}><T v="petit" style={{ textDecorationLine: 'underline' }}>Continuer sans jouer</T></Pressable>}
+          {fin ? <Bouton label={tx('onenji.continuer')} onPress={() => onRepondre(fin.bonnes >= fin.sur * 0.6)} />
+            : assez && <Pressable accessibilityRole="button" onPress={() => onRepondre(true)} hitSlop={8} style={{ alignSelf: 'center', padding: 6 }}><T v="petit" style={{ textDecorationLine: 'underline' }}>{tx('onenji.continuer_sans_jouer')}</T></Pressable>}
         </>}
     </View>
   );

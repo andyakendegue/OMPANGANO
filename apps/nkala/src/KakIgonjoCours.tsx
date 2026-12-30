@@ -11,6 +11,7 @@ import { texteAttenteKakIgonjo } from './KakIgonjo';
 import { AppelForfait, estRefusForfait } from './ForfaitIa';
 import { Bouton, Champ, Feuille, Mascotte, T } from './kit';
 import { usePrefs, useTheme } from './Prefs';
+import { useTexte, t as tr } from './langues';
 
 type Bulle = { role: 'user' | 'assistant'; content: string };
 
@@ -30,13 +31,14 @@ export function useIaCours(): { ok: boolean; raison?: string } {
   const { profil } = useAuth();
   const { prefs } = usePrefs();
   if (prefs.mode === 'enfant') return { ok: false, raison: 'enfant' };
-  if (!fonctionActive('assistantIA')) return { ok: false, raison: 'Kak\'Igonjo arrive bientôt dans les cours.' };
-  if (!profil) return { ok: false, raison: 'Connecte-toi pour parler à Kak\'Igonjo.' };
+  if (!fonctionActive('assistantIA')) return { ok: false, raison: tr('onenji.kak_igonjo_arrive_bientot_cours') };
+  if (!profil) return { ok: false, raison: tr('onenji.connecte_toi_pour_parler_a_kak') };
   return { ok: true };
 }
 
 /** Feuille de dialogue avec Kak'Igonjo : la première question part toute seule (consigne invisible + texte affiché). */
 export function KakIgonjoFeuille({ visible, onClose, titre, consigne, affiche }: { visible: boolean; onClose: () => void; titre: string; consigne: string; affiche: string }) {
+  const t = useTexte();
   const { c } = useTheme();
   const ia = useIaCours();
   const [bulles, setBulles] = useState<Bulle[]>([]);
@@ -77,9 +79,9 @@ export function KakIgonjoFeuille({ visible, onClose, titre, consigne, affiche }:
         {occupe && <T v="petit" accessibilityLiveRegion="polite">{texteAttenteKakIgonjo(attente)}</T>}
         {!!forfait && <AppelForfait message={forfait} />}
         {!!erreur && <T v="corps" couleur={c.erreur} accessibilityRole="alert">{erreur}</T>}
-        <Champ valeur={texte} onChange={setTexte} placeholder="Réponds ou pose une question…" auto="sentences" maxLength={1000} onSubmit={() => { const m = texte.trim(); if (m && !occupe) { setTexte(''); envoyer(m, m); } }} />
-        <Bouton label="Envoyer" icone="envoyer" petit charge={occupe} desactive={!texte.trim()} onPress={() => { const m = texte.trim(); if (m) { setTexte(''); envoyer(m, m); } }} />
-        <T v="petit">Kak'Igonjo s'appuie sur les mots vérifiés de la leçon. S'il ne sait pas, il le dit.</T>
+        <Champ valeur={texte} onChange={setTexte} placeholder={t('onenji.reponds_ou_pose_une_question')} auto="sentences" maxLength={1000} onSubmit={() => { const m = texte.trim(); if (m && !occupe) { setTexte(''); envoyer(m, m); } }} />
+        <Bouton label={t('onenji.envoyer')} icone="envoyer" petit charge={occupe} desactive={!texte.trim()} onPress={() => { const m = texte.trim(); if (m) { setTexte(''); envoyer(m, m); } }} />
+        <T v="petit">{t('onenji.kak_igonjo_s_appuie_sur_les')}</T>
       </>}
     </Feuille>
   );

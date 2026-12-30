@@ -38,6 +38,7 @@ import { Verrou } from './Verrou';
 import { useOuvertureDemandee } from './ouvrir';
 import { useMomentCinematique, VeilleesDeLEtape } from './Cinematique';
 import type { PartieUsage } from '@nkala/noyau';
+import { useTexte, t as tr } from './langues';
 
 type E =
   | { t: 'hub' } | { t: 'parcours'; id: string } | { t: 'lecon'; lecon: Lecon; unite: Unite; parcours: Parcours }
@@ -50,6 +51,7 @@ const num = (v: unknown) => Number(v) || 0;
 const tri = <T extends Ligne>(l: T[]) => [...l].sort((a, b) => num(a.ordre) - num(b.ordre));
 
 export function Onenji() {
+  const tx = useTexte();
   const pile = usePile<E>({ t: 'hub' });
   useTempsOnglet('onenji');
   useOuvertureDemandee('onenji', x => pile.pousser(x.collection === 'cours_artisans' ? { t: 'cours', id: x.id } : { t: 'parcours', id: x.id }));
@@ -99,21 +101,21 @@ export function Onenji() {
       return (
         <Ecran contenu={{ alignItems: 'center' }}>
           <Mascotte taille={130} humeur={e.valide ? 'content' : 'triste'} />
-          <T v="titre" style={{ textAlign: 'center' }}>{e.valide ? 'Unité validée !' : 'Pas encore'}</T>
-          <T v="corps" style={{ textAlign: 'center' }}>{e.bonnes} bonne{e.bonnes > 1 ? 's' : ''} réponse{e.bonnes > 1 ? 's' : ''} sur {e.sur}. Il en faut 4 sur 5 pour valider « {e.unite.titre} ».</T>
-          {!e.valide && <T v="petit" style={{ textAlign: 'center' }}>Reprends les leçons de l'unité, puis retente le contrôle quand tu veux. Rien n'est perdu.</T>}
+          <T v="titre" style={{ textAlign: 'center' }}>{e.valide ? tx('onenji.unite_validee') : tx('onenji.pas_encore')}</T>
+          <T v="corps" style={{ textAlign: 'center' }}>{tx('onenji.resultat_controle', { count: e.bonnes, sur: e.sur, titre: e.unite.titre })}</T>
+          {!e.valide && <T v="petit" style={{ textAlign: 'center' }}>{tx('onenji.reprends_les_lecons_de_l_unite')}</T>}
           {suite && premiere && (
-            <Carte accent={suite.parcours.couleur ?? undefined} style={{ alignSelf: 'stretch' }} label={`Unité suivante : ${suite.unite.titre}`}
+            <Carte accent={suite.parcours.couleur ?? undefined} style={{ alignSelf: 'stretch' }} label={tx('onenji.unite_suivante', { titre: suite.unite.titre })}
               onPress={() => pile.remplacer({ t: 'lecon', lecon: premiere, unite: suite.unite, parcours: suite.parcours })}>
-              <View style={{ padding: 16, gap: 4 }}><T v="libelle">Unité suivante</T><T v="sousTitre">{suite.unite.titre}</T><T v="petit">{suite.parcours.titre} · {premiere.titre}</T></View>
+              <View style={{ padding: 16, gap: 4 }}><T v="libelle">{tx('onenji.unite_suivante_2')}</T><T v="sousTitre">{suite.unite.titre}</T><T v="petit">{suite.parcours.titre} · {premiere.titre}</T></View>
             </Carte>
           )}
-          <Bouton label={e.valide ? (suite ? 'Plus tard' : 'Continuer') : 'Revoir les leçons'} variante={suite ? 'fantome' : 'brique'} onPress={() => pile.retour()} />
+          <Bouton label={e.valide ? (suite ? tx('onenji.plus_tard') : tx('onenji.continuer')) : tx('onenji.revoir_les_lecons')} variante={suite ? 'fantome' : 'brique'} onPress={() => pile.retour()} />
         </Ecran>
       );
     }
     case 'certificat': return <Certificat parcours={e.parcours} onFermer={pile.retour} />;
-    case 'artisans': return <Videotheque D={D} pile={pile} entete={<Entete titre="Igôlani" sous="La vidéothèque" retour={pile.retour} />} />;
+    case 'artisans': return <Videotheque D={D} pile={pile} entete={<Entete titre={tx('onenji.igolani')} sous={tx('onenji.la_videotheque')} retour={pile.retour} />} />;
     case 'cours': return <FicheCours id={e.id} D={D} pile={pile} />;
     case 'video': return <LecteurVideo id={e.id} debut={e.debut} D={D} pile={pile} />;
     case 'kakigonjo': return <KakIgonjoChat retour={pile.retour} />;
@@ -135,24 +137,25 @@ const PARTIE: Record<E['t'], PartieUsage | null> = {
 // ------------------------------------------------------------------ accueil : trois onglets sous la recherche (31)
 type SousOnglet = 'inenga' | 'igolani' | 'ezango';
 const SOUS_ONGLETS: { id: SousOnglet; label: string; sous: string; icone: string }[] = [
-  { id: 'inenga', label: 'Inenga', sous: 'Cours', icone: 'apprendre' },
-  { id: 'igolani', label: 'Igôlani', sous: 'Vidéothèque', icone: 'video' },
-  { id: 'ezango', label: 'Ezango', sous: 'Bibliothèque', icone: 'livre' },
+  { id: 'inenga', label: 'onenji.inenga', sous: 'onenji.cours', icone: 'apprendre' },
+  { id: 'igolani', label: 'onenji.igolani', sous: 'onenji.videotheque', icone: 'video' },
+  { id: 'ezango', label: 'onenji.ezango', sous: 'onenji.bibliotheque', icone: 'livre' },
 ];
 /** Dernier onglet ouvert, gardé tant que l'application tourne. */
 let dernierSousOnglet: SousOnglet = 'inenga';
 
 function OngletsApprendre({ actif, choisir }: { actif: SousOnglet; choisir: (o: SousOnglet) => void }) {
+  const tx = useTexte();
   const { c } = useTheme();
   return (
     <View accessibilityRole="tablist" style={{ flexDirection: 'row', gap: 6, padding: 4, borderRadius: 16, backgroundColor: c.carte, borderWidth: 1, borderColor: c.bord }}>
       {SOUS_ONGLETS.map(o => {
         const on = o.id === actif;
         return (
-          <Pressable key={o.id} accessibilityRole="tab" accessibilityState={{ selected: on }} accessibilityLabel={`${o.label}, ${o.sous}`} onPress={() => choisir(o.id)}
+          <Pressable key={o.id} accessibilityRole="tab" accessibilityState={{ selected: on }} accessibilityLabel={`${tx(o.label)}, ${tx(o.sous)}`} /* langues-ok */ onPress={() => choisir(o.id)}
             style={{ flex: 1, alignItems: 'center', paddingVertical: 8, borderRadius: 12, backgroundColor: on ? c.accent : 'transparent' }}>
-            <T v="carte" couleur={on ? c.surAccent : c.fort} style={{ fontStyle: 'italic' }}>{o.label}</T>
-            <T v="petit" couleur={on ? c.surAccent : c.discret}>{o.sous}</T>
+            <T v="carte" couleur={on ? c.surAccent : c.fort} style={{ fontStyle: 'italic' }}>{tx(o.label)}</T>
+            <T v="petit" couleur={on ? c.surAccent : c.discret}>{tx(o.sous)}</T>
           </Pressable>
         );
       })}
@@ -161,6 +164,7 @@ function OngletsApprendre({ actif, choisir }: { actif: SousOnglet; choisir: (o: 
 }
 
 function Hub({ D, pile }: { D: Donnees; pile: Pile }) {
+  const tx = useTexte();
   const [onglet, setOnglet] = useState<SousOnglet>(dernierSousOnglet);
   usePartie(onglet === 'inenga' ? 'apprendre.cours' : onglet === 'igolani' ? 'apprendre.videos' : null);
   const { xp, rang, donnees } = useProgres();
@@ -172,7 +176,7 @@ function Hub({ D, pile }: { D: Donnees; pile: Pile }) {
   // En-tête commun : titre et recherche, puis les trois onglets juste dessous.
   const entete = <>
     {cine.element}
-    <Entete titre="Apprendre" sous={`${rang.rang.nom} · ${xp} XP`} droite={<Pastille label={`🔥 ${donnees.serie ?? 0}`} couleur={c.accent} fond={c.carte} />} />
+    <Entete titre={tx('onenji.apprendre')} sous={tx('onenji.xp', { nom: rang.rang.nom, xp })} droite={<Pastille label={`🔥 ${donnees.serie ?? 0}`} /* langues-ok */ couleur={c.accent} fond={c.carte} />} />
     <OngletsApprendre actif={onglet} choisir={choisir} />
   </>;
   if (onglet === 'ezango') return <Bibliotheque retour={() => choisir('inenga')} entete={entete} />;
@@ -182,6 +186,7 @@ function Hub({ D, pile }: { D: Donnees; pile: Pile }) {
 
 /** Inenga : test de niveau, reprise, étapes de la vie, révision des erreurs, cours à distance. */
 function Inenga({ D, pile, entete }: { D: Donnees; pile: Pile; entete: React.ReactNode }) {
+  const tx = useTexte();
   const { c } = useTheme();
   const { donnees } = useProgres();
   const { prefs } = usePrefs();
@@ -202,57 +207,57 @@ function Inenga({ D, pile, entete }: { D: Donnees; pile: Pile; entete: React.Rea
     <Ecran bas={90}>
       {entete}
       {test.pret && !test.resultat && (
-        <Carte accent={c.accent} onPress={() => pile.pousser({ t: 'test' })} label="Passer le test de niveau"><View style={{ flexDirection: 'row', gap: 14, alignItems: 'center', padding: 16 }}>
+        <Carte accent={c.accent} onPress={() => pile.pousser({ t: 'test' })} label={tx('onenji.passer_le_test_de_niveau')}><View style={{ flexDirection: 'row', gap: 14, alignItems: 'center', padding: 16 }}>
           <Mascotte taille={64} humeur="parle" />
-          <View style={{ flex: 1, gap: 4 }}><T v="libelle">Avant ton premier cours</T><T v="sousTitre">{enfant ? 'On choisit ton étape' : 'Passe le test de niveau'}</T><T v="petit">{enfant ? 'Selon ton âge.' : 'Gratuit, quelques minutes. Il te dit par où commencer.'}</T></View>
+          <View style={{ flex: 1, gap: 4 }}><T v="libelle">{tx('onenji.avant_ton_premier_cours')}</T><T v="sousTitre">{enfant ? tx('onenji.on_choisit_ton_etape') : tx('onenji.passe_le_test_de_niveau')}</T><T v="petit">{enfant ? tx('onenji.selon_ton_age') : tx('onenji.gratuit_quelques_minutes_il_te_dit')}</T></View>
         </View></Carte>
       )}
       {test.resultat && prochaine && uniteDe(prochaine) && parcoursDe(prochaine) && (
-        <Carte accent={parcoursDe(prochaine)?.couleur ?? c.modules.onenji} onPress={() => pile.pousser({ t: 'lecon', lecon: prochaine, unite: uniteDe(prochaine)!, parcours: parcoursDe(prochaine)! })} label="Reprendre la leçon">
+        <Carte accent={parcoursDe(prochaine)?.couleur ?? c.modules.onenji} onPress={() => pile.pousser({ t: 'lecon', lecon: prochaine, unite: uniteDe(prochaine)!, parcours: parcoursDe(prochaine)! })} label={tx('onenji.reprendre_la_lecon')}>
           <View style={{ padding: 18, gap: 8 }}>
-            <T v="libelle">{enfant ? 'Continue' : 'Reprendre là où tu en étais'}</T>
+            <T v="libelle">{enfant ? tx('onenji.continue') : tx('onenji.reprendre_la_ou_tu_en_etais')}</T>
             <T v="sousTitre">{prochaine.titre}</T>
             <T v="petit">{parcoursDe(prochaine)?.titre} · {uniteDe(prochaine)?.titre}</T>
-            <Bouton label="C'est parti" variante="ambre" petit large={false} icone="lecture" onPress={() => pile.pousser({ t: 'lecon', lecon: prochaine, unite: uniteDe(prochaine)!, parcours: parcoursDe(prochaine)! })} />
+            <Bouton label={tx('onenji.c_est_parti')} variante="ambre" petit large={false} icone="lecture" onPress={() => pile.pousser({ t: 'lecon', lecon: prochaine, unite: uniteDe(prochaine)!, parcours: parcoursDe(prochaine)! })} />
           </View>
         </Carte>
       )}
-      <SectionTitre titre="Les étapes de la vie" />
-      {D.parcours.length === 0 ? <EtatVide mascotte titre="Bientôt des parcours" texte="Les premiers parcours arrivent. Reviens vite !" /> :
+      <SectionTitre titre={tx('onenji.les_etapes_de_la_vie')} />
+      {D.parcours.length === 0 ? <EtatVide mascotte titre={tx('onenji.bientot_des_parcours')} texte={tx('onenji.les_premiers_parcours_arrivent_reviens_v')} /> :
         <Rangee>{D.parcours.map(p => {
           const unites = D.unites.filter(u => u.parcours_id === p.id);
           const lecons = D.lecons.filter(l => unites.some(u => u.id === l.unite_id));
           const fait = lecons.filter(l => donnees.leconsTerminees[l.id]).length;
           return (
-            <Carte key={p.id} accent={p.couleur ?? undefined} onPress={() => pile.pousser({ t: 'parcours', id: p.id })} label={`Parcours ${p.titre}${depart?.id === p.id ? ', ton point de départ' : ''}`} style={{ width: 170 }}>
+            <Carte key={p.id} accent={p.couleur ?? undefined} onPress={() => pile.pousser({ t: 'parcours', id: p.id })} label={(depart?.id === p.id ? tx('onenji.parcours_depart', { titre: p.titre }) : tx('onenji.parcours', { titre: p.titre }))} style={{ width: 170 }}>
               <View style={{ padding: 16, gap: 8, minHeight: 150 }}>
                 <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: p.couleur ?? c.accent, alignItems: 'center', justifyContent: 'center' }}><Ic nom="apprendre" taille={22} couleur="#FDFAF7" /></View>
                 <T v="sousTitre" style={{ fontStyle: 'italic' }}>{p.titre}</T>
-                {depart?.id === p.id && <Pastille label="Ton point de départ" couleur={c.succes} fond={c.carte} />}
-                <T v="petit" numberOfLines={2}>{p.description || `${lecons.length} leçons`}</T>
+                {depart?.id === p.id && <Pastille label={tx('onenji.ton_point_de_depart')} couleur={c.succes} fond={c.carte} />}
+                <T v="petit" numberOfLines={2}>{p.description || tx('onenji.lecons_nb', { count: lecons.length })}</T>
                 <Barre valeur={lecons.length ? fait / lecons.length : 0} couleur={p.couleur ?? undefined} />
               </View>
             </Carte>
           );
         })}</Rangee>}
       {aRevoir.length > 0 && (
-        <Carte onPress={() => pile.pousser({ t: 'revision' })} label={`Revoir mes erreurs, ${aRevoir.length}`}><View style={{ flexDirection: 'row', gap: 12, alignItems: 'center', padding: 16 }}>
-          <Ic nom="coupe" taille={26} couleur={c.accent} /><View style={{ flex: 1 }}><T v="carte">Revoir mes erreurs</T><T v="petit">{aRevoir.length} exercice{aRevoir.length > 1 ? 's' : ''} à reprendre. Une bonne réponse l'efface.</T></View><Ic nom="suivant" taille={18} couleur={c.discret} />
+        <Carte onPress={() => pile.pousser({ t: 'revision' })} label={tx('onenji.revoir_mes_erreurs', { length: aRevoir.length })}><View style={{ flexDirection: 'row', gap: 12, alignItems: 'center', padding: 16 }}>
+          <Ic nom="coupe" taille={26} couleur={c.accent} /><View style={{ flex: 1 }}><T v="carte">{tx('onenji.revoir_mes_erreurs_2')}</T><T v="petit">{tx('onenji.exercices_a_reprendre', { count: aRevoir.length })}</T></View><Ic nom="suivant" taille={18} couleur={c.discret} />
         </View></Carte>
       )}
-      {test.resultat && !enfant && test.peutRepasser && <Pressable accessibilityRole="button" onPress={() => pile.pousser({ t: 'test' })}><T v="petit" style={{ textDecorationLine: 'underline' }}>Repasser le test de niveau</T></Pressable>}
+      {test.resultat && !enfant && test.peutRepasser && <Pressable accessibilityRole="button" onPress={() => pile.pousser({ t: 'test' })}><T v="petit" style={{ textDecorationLine: 'underline' }}>{tx('onenji.repasser_le_test_de_niveau')}</T></Pressable>}
       {!enfant && <>
         <EmplacementPub zone="bandeau_apprendre" />
-        <SectionTitre titre="Cours à distance" />
-        <Carte onPress={() => pile.pousser({ t: 'classe' })} label="Cours à distance"><View style={{ flexDirection: 'row', gap: 12, alignItems: 'center', padding: 16 }}>
-          <Ic nom="video" taille={26} couleur={c.accent} /><View style={{ flex: 1 }}><T v="carte">Rejoindre ou créer une salle</T><T v="petit">Avec un enseignant, 4 personnes au plus. Image et son d'appareil à appareil.</T></View><Ic nom="suivant" taille={18} couleur={c.discret} />
+        <SectionTitre titre={tx('onenji.cours_a_distance')} />
+        <Carte onPress={() => pile.pousser({ t: 'classe' })} label={tx('onenji.cours_a_distance')}><View style={{ flexDirection: 'row', gap: 12, alignItems: 'center', padding: 16 }}>
+          <Ic nom="video" taille={26} couleur={c.accent} /><View style={{ flex: 1 }}><T v="carte">{tx('onenji.rejoindre_ou_creer_une_salle')}</T><T v="petit">{tx('onenji.avec_un_enseignant_4_personnes_au')}</T></View><Ic nom="suivant" taille={18} couleur={c.discret} />
         </View></Carte>
       </>}
-      <SectionTitre titre="Mes outils" />
+      <SectionTitre titre={tx('onenji.mes_outils')} />
       <View style={{ flexDirection: 'row', gap: 10, flexWrap: 'wrap' }}>
-        <Outil icone="grammaire" titre="Grammaire" sous={`${D.grammaire.length} fiche${D.grammaire.length > 1 ? 's' : ''}`} onPress={() => pile.pousser({ t: 'grammaire' })} />
-        {!enfant && <Outil icone="diplome" titre="Certificats" sous="Numérotés" onPress={() => pile.pousser({ t: 'certificats' })} />}
-        {!enfant && <Outil icone="langue" titre="Ma variante" sous={libelleDialecte(prefs.variante || 'orungu')} onPress={() => setChoixVariante(true)} />}
+        <Outil icone="grammaire" titre={tx('onenji.grammaire')} sous={tx('onenji.fiches', { count: D.grammaire.length })} onPress={() => pile.pousser({ t: 'grammaire' })} />
+        {!enfant && <Outil icone="diplome" titre={tx('onenji.certificats')} sous={tx('onenji.numerotes')} onPress={() => pile.pousser({ t: 'certificats' })} />}
+        {!enfant && <Outil icone="langue" titre={tx('onenji.ma_variante')} sous={libelleDialecte(prefs.variante || 'orungu')} onPress={() => setChoixVariante(true)} />}
       </View>
       <ChoixVariante visible={choixVariante} onClose={() => setChoixVariante(false)} />
     </Ecran>
@@ -270,18 +275,19 @@ function Outil({ icone, titre, sous, onPress }: { icone: string; titre: string; 
 
 /** Choix de la variante des cours (audit §8.3) : orungu par défaut ; un exercice sans version dans la variante choisie reste en version commune. */
 function ChoixVariante({ visible, onClose }: { visible: boolean; onClose: () => void }) {
+  const tx = useTexte();
   const { prefs, regler } = usePrefs();
   const actuelle = prefs.variante || 'orungu';
-  const liste: [string, string][] = [['orungu', 'Orungu (par défaut)'], ...VARIANTES_TRIBALES.filter(([k]) => k !== 'orungu').map(([k, l]) => [k, l.replace(/^Ethnie /, '')] as [string, string])];
+  const liste: [string, string][] = [['orungu', tx('onenji.orungu_par_defaut')], ...VARIANTES_TRIBALES.filter(([k]) => k !== 'orungu').map(([k, l]) => [k, l.replace(/^Ethnie /, '')] as [string, string])];
   return (
-    <Feuille visible={visible} onClose={onClose} titre="Ma variante">
-      <T v="petit">Les leçons montrent les mots de ta variante quand ils existent ; sinon la forme commune, puis l'orungu. Chaque mot affiche son dialecte et sa source.</T>
+    <Feuille visible={visible} onClose={onClose} titre={tx('onenji.ma_variante')}>
+      <T v="petit">{tx('onenji.les_lecons_montrent_les_mots_de')}</T>
       <View style={{ gap: 8, marginTop: 10 }}>
         {liste.map(([k, l]) => <Puce key={k} label={l} actif={actuelle === k} onPress={() => { regler({ variante: k, varianteChoisie: true }); onClose(); }} />)}
       </View>
-      <T v="petit" fort style={{ marginTop: 14 }}>Signes de lecture</T>
-      <T v="petit">Le tréma et l'apostrophe inversée ‘ aident à lire ; on les apprend à l'étape Ikôkô. Tu peux les masquer dans la barre de lettres.</T>
-      <Puce label={prefs.signesLecture !== false ? 'Affichés' : 'Masqués'} actif={prefs.signesLecture !== false} onPress={() => regler({ signesLecture: prefs.signesLecture === false })} />
+      <T v="petit" fort style={{ marginTop: 14 }}>{tx('onenji.signes_de_lecture')}</T>
+      <T v="petit">{tx('onenji.le_trema_et_l_apostrophe_inversee')}</T>
+      <Puce label={prefs.signesLecture !== false ? tx('onenji.affiches') : tx('onenji.masques')} actif={prefs.signesLecture !== false} onPress={() => regler({ signesLecture: prefs.signesLecture === false })} />
       <LienPourquoiEcriture />
     </Feuille>
   );
@@ -299,27 +305,30 @@ function TestFlux({ D, pile }: { D: Donnees; pile: Pile }) {
     }} />;
 }
 function ResultatTest({ D, pile }: { D: Donnees; pile: Pile }) {
+  const tx = useTexte();
   const { resultat } = useTestNiveau();
   const p = D.parcours.find(x => x.id === resultat?.parcoursId);
   const u = D.unites.find(x => x.id === resultat?.uniteId);
   return (
     <Ecran contenu={{ alignItems: 'center' }}>
       <Mascotte taille={130} humeur="content" />
-      <T v="titre" style={{ textAlign: 'center' }}>Ton point de départ</T>
-      <T v="sousTitre" style={{ textAlign: 'center', fontStyle: 'italic' }}>{p?.titre ?? 'Première étape'}{u ? ` · ${u.titre}` : ''}</T>
-      {!!resultat?.sur && <T v="corps" style={{ textAlign: 'center' }}>{resultat.bonnes} bonne{resultat.bonnes > 1 ? 's' : ''} réponse{resultat.bonnes > 1 ? 's' : ''} sur {resultat.sur}. Les étapes d'avant restent ouvertes si tu veux réviser.</T>}
-      <Bouton label="Commencer" variante="ambre" onPress={() => (p ? pile.remplacer({ t: 'parcours', id: p.id }) : pile.retour())} />
+      <T v="titre" style={{ textAlign: 'center' }}>{tx('onenji.ton_point_de_depart')}</T>
+      <T v="sousTitre" style={{ textAlign: 'center', fontStyle: 'italic' }}>{p?.titre ?? tx('onenji.premiere_etape')}{u ? ` · ${u.titre}` : ''}</T>
+      {!!resultat?.sur && <T v="corps" style={{ textAlign: 'center' }}>{tx('onenji.resultat_test', { count: resultat.bonnes, sur: resultat.sur })}</T>}
+      <Bouton label={tx('onenji.commencer')} variante="ambre" onPress={() => (p ? pile.remplacer({ t: 'parcours', id: p.id }) : pile.retour())} />
     </Ecran>
   );
 }
 function Revision({ D, pile }: { D: Donnees; pile: Pile }) {
+  const tx = useTexte();
   const { ids } = useErreurs();
   const [liste] = useState(() => D.exercices.filter(x => ids.includes(x.id)).slice(0, 10));
-  return <LeconRunner titre="Revoir mes erreurs" exercices={liste} onQuitter={pile.retour} onFin={() => pile.retour()} />;
+  return <LeconRunner titre={tx('onenji.revoir_mes_erreurs_2')} exercices={liste} onQuitter={pile.retour} onFin={() => pile.retour()} />;
 }
 
 // ------------------------------------------------------------------ parcours qui serpente (32)
 function ParcoursEcran({ id, D, pile }: { id: string; D: Donnees; pile: Pile }) {
+  const tx = useTexte();
   const { c } = useTheme();
   const toast = useToast();
   const { donnees } = useProgres();
@@ -332,7 +341,7 @@ function ParcoursEcran({ id, D, pile }: { id: string; D: Donnees; pile: Pile }) 
   // Cinématiques de Kak'Igonjo : la veillée d'ouverture à la première visite de l'étape, celle de clôture quand toutes ses unités sont validées.
   const cine = useMomentCinematique();
   useEffect(() => { if (cine.pret && p) cine.jouer(toutesValidees ? 'etape_cloture' : 'etape_ouverture', { parcoursId: id }); }, [cine.pret, id, toutesValidees]); // eslint-disable-line react-hooks/exhaustive-deps
-  if (!p) return <Ecran><Entete titre="Parcours introuvable" retour={pile.retour} /></Ecran>;
+  if (!p) return <Ecran><Entete titre={tx('onenji.parcours_introuvable')} retour={pile.retour} /></Ecran>;
   const couleur = p.couleur ?? c.accent;
   // Offre (29 nov. 2026) : en production, sans abonnement, seule la partie gratuite (paliers 1 et 2 de Ntina par défaut).
   const payante = (u: Unite) => accesLeconCommercial(null, u, p, offre) === 'abonnement' && !droitsP.abonne;
@@ -342,7 +351,7 @@ function ParcoursEcran({ id, D, pile }: { id: string; D: Donnees; pile: Pile }) 
       <Entete titre={p.titre} sous={p.description ?? undefined} retour={pile.retour} />
       {cine.element}
       <VeilleesDeLEtape parcoursId={id} />
-      {unites.length === 0 && <EtatVide mascotte titre="Parcours en préparation" texte="Les unités arrivent bientôt." />}
+      {unites.length === 0 && <EtatVide mascotte titre={tx('onenji.parcours_en_preparation')} texte={tx('onenji.les_unites_arrivent_bientot')} />}
       {grouperParPalier(unites).map((g, gi) => <View key={g.titre ?? `g${gi}`} style={{ gap: 12 }}>{g.titre && <SectionTitre titre={g.titre} />}{g.unites.map(u => {
         const lecons = D.lecons.filter(l => l.unite_id === u.id);
         const toutes = lecons.length > 0 && lecons.every(l => donnees.leconsTerminees[l.id]);
@@ -350,14 +359,14 @@ function ParcoursEcran({ id, D, pile }: { id: string; D: Donnees; pile: Pile }) 
         return (
           <View key={u.id} style={{ gap: 6 }}>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}><T v="sousTitre">{u.titre}</T>
-              <View style={{ flexDirection: 'row', gap: 6 }}>{test.resultat?.uniteId === u.id && <Pastille label="Départ" couleur={c.accent} fond={c.carte} />}{lecons.length > 0 && payante(u) && <Pastille label="Abonnement" couleur={c.discret} fond={c.carte} />}{valide && <Pastille label="Validée" couleur={c.succes} fond={c.carte} />}</View></View>
+              <View style={{ flexDirection: 'row', gap: 6 }}>{test.resultat?.uniteId === u.id && <Pastille label={tx('onenji.depart')} couleur={c.accent} fond={c.carte} />}{lecons.length > 0 && payante(u) && <Pastille label={tx('onenji.abonnement')} couleur={c.discret} fond={c.carte} />}{valide && <Pastille label={tx('onenji.validee')} couleur={c.succes} fond={c.carte} />}</View></View>
             <Barre valeur={progressionUnite(lecons, donnees)} couleur={couleur} />
             <OutilsUnite unite={u} lecons={lecons} D={D} pile={pile} libre={lecons.length > 0 && !payante(u)} />
             <View style={{ alignItems: 'center', gap: 16, paddingVertical: 12 }}>
               {lecons.map(l => {
                 const fait = !!donnees.leconsTerminees[l.id], ouvert = leconOuverte(lecons, l.id, donnees), decalage = Math.sin(n++ * 1.1) * 56;
                 return (
-                  <Pressable key={l.id} accessibilityRole="button" accessibilityLabel={`${l.titre}${fait ? ', terminée' : ouvert ? '' : ', verrouillée'}`} onPress={() => (ouvert ? pile.pousser({ t: 'lecon', lecon: l, unite: u, parcours: p }) : toast('Termine la leçon précédente.', 'info'))}
+                  <Pressable key={l.id} accessibilityRole="button" accessibilityLabel={fait ? tx('onenji.lecon_terminee', { titre: l.titre }) : ouvert ? l.titre : tx('onenji.lecon_verrouillee', { titre: l.titre })} onPress={() => (ouvert ? pile.pousser({ t: 'lecon', lecon: l, unite: u, parcours: p }) : toast(tx('onenji.termine_la_lecon_precedente'), 'info'))}
                     style={{ transform: [{ translateX: decalage }], alignItems: 'center', gap: 6 }}>
                     <View style={{ width: 72, height: 72, borderRadius: 36, alignItems: 'center', justifyContent: 'center', backgroundColor: fait ? couleur : ouvert ? c.carte : c.squelette, borderWidth: 3, borderColor: ouvert || fait ? couleur : c.bord }}>
                       <Ic nom={fait ? 'ok' : ouvert ? 'lecture' : 'verrou'} taille={28} couleur={fait ? '#FDFAF7' : ouvert ? couleur : c.discret} />
@@ -366,18 +375,19 @@ function ParcoursEcran({ id, D, pile }: { id: string; D: Donnees; pile: Pile }) 
                   </Pressable>
                 );
               })}
-              <Bouton label={valide ? 'Refaire le contrôle' : 'Contrôle de fin d\'unité'} icone="coupe" variante={toutes ? 'ambre' : 'fantome'} petit large={false} desactive={!toutes} onPress={() => pile.pousser({ t: 'controle', unite: u, parcoursId: id })} />
+              <Bouton label={valide ? tx('onenji.refaire_le_controle') : tx('onenji.controle_de_fin_d_unite')} icone="coupe" variante={toutes ? 'ambre' : 'fantome'} petit large={false} desactive={!toutes} onPress={() => pile.pousser({ t: 'controle', unite: u, parcoursId: id })} />
             </View>
           </View>
         );
       })}</View>)}
-      {toutesValidees && <Bouton label="Mon certificat" icone="diplome" variante="ambre" onPress={() => pile.pousser({ t: 'certificat', parcours: p })} />}
+      {toutesValidees && <Bouton label={tx('onenji.mon_certificat')} icone="diplome" variante="ambre" onPress={() => pile.pousser({ t: 'certificat', parcours: p })} />}
     </Ecran>
   );
 }
 
 /** Sous le titre d'une unité : étapes du programme couvertes, fiche de grammaire, téléchargement pour le hors ligne. */
 function OutilsUnite({ unite, lecons, D, pile, libre }: { unite: Unite; lecons: Lecon[]; D: Donnees; pile: Pile; libre: boolean }) {
+  const tx = useTexte();
   const { c } = useTheme();
   const toast = useToast();
   const droits = useDroits();
@@ -391,19 +401,19 @@ function OutilsUnite({ unite, lecons, D, pile, libre }: { unite: Unite; lecons: 
   const permis = libre || peutAcceder({ id: unite.id, acces: 'abonnement' }, droits).ok;
   return (
     <View style={{ gap: 6 }}>
-      {ex.length > 0 && <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 4 }} accessibilityLabel={`Étapes : ${ETAPES_UNITE.filter(x => couvertes.has(x.id)).map(x => x.label).join(', ')}`}>
-        {ETAPES_UNITE.map(x => <View key={x.id} style={{ paddingHorizontal: 7, paddingVertical: 2, borderRadius: 999, borderWidth: 1, borderColor: couvertes.has(x.id) ? c.accent : c.bord, opacity: couvertes.has(x.id) ? 1 : 0.45 }}><T v="petit" style={{ fontSize: 11 }}>{x.label}</T></View>)}
+      {ex.length > 0 && <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 4 }} accessibilityLabel={tx('onenji.etapes', { liste: ETAPES_UNITE.filter(x => couvertes.has(x.id)).map(x => tx(`onenji.etape_${x.id}`)).join(', ') })}>
+        {ETAPES_UNITE.map(x => <View key={x.id} style={{ paddingHorizontal: 7, paddingVertical: 2, borderRadius: 999, borderWidth: 1, borderColor: couvertes.has(x.id) ? c.accent : c.bord, opacity: couvertes.has(x.id) ? 1 : 0.45 }}><T v="petit" style={{ fontSize: 11 }}>{tx(`onenji.etape_${x.id}`)}</T></View>)}
       </View>}
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-        {fiches.map(f => <Puce key={f.id} label={`Grammaire · ${f.titre}`} icone="grammaire" onPress={() => pile.pousser({ t: 'fiche', id: f.id })} />)}
-        {hl.possible && ex.length > 0 && permis && <Puce label={charge ?? (telecharge ? 'Hors ligne ✓' : 'Télécharger')} icone={telecharge ? 'ok' : 'telecharger'} actif={telecharge}
+        {fiches.map(f => <Puce key={f.id} label={tx('onenji.grammaire_2', { titre: f.titre })} icone="grammaire" onPress={() => pile.pousser({ t: 'fiche', id: f.id })} />)}
+        {hl.possible && ex.length > 0 && permis && <Puce label={charge ?? (telecharge ? tx('onenji.hors_ligne') : tx('onenji.telecharger'))} icone={telecharge ? 'ok' : 'telecharger'} actif={telecharge}
           onPress={async () => {
             if (charge) return;
-            if (telecharge) { const autres = D.exercices.filter(x => !ids.has(x.lecon_id) && D.lecons.some(l => l.id === x.lecon_id && hl.unites[l.unite_id])); await supprimerUnite(unite.id, ex, autres); toast('Unité retirée du téléphone.'); return; }
+            if (telecharge) { const autres = D.exercices.filter(x => !ids.has(x.lecon_id) && D.lecons.some(l => l.id === x.lecon_id && hl.unites[l.unite_id])); await supprimerUnite(unite.id, ex, autres); toast(tx('onenji.unite_retiree_du_telephone')); return; }
             setCharge('0 %');
             const r = await telechargerUnite(unite.id, ex, (f, t) => setCharge(`${Math.round((f / Math.max(1, t)) * 100)} %`)).catch(() => null);
             setCharge(null);
-            toast(!r ? 'Téléchargement impossible.' : r.echecs ? `${r.total - r.echecs} fichier(s) sur ${r.total} : réessaie avec du réseau.` : 'Unité disponible hors ligne.', r && !r.echecs ? 'succes' : 'info');
+            toast(!r ? tx('onenji.telechargement_impossible') : r.echecs ? tx('onenji.fichiers_sur', { count: r.total - r.echecs, total: r.total }) : tx('onenji.unite_disponible_hors_ligne'), r && !r.echecs ? 'succes' : 'info');
           }} />}
       </View>
     </View>
@@ -411,6 +421,7 @@ function OutilsUnite({ unite, lecons, D, pile, libre }: { unite: Unite; lecons: 
 }
 
 function LeconFlux({ e, D, pile }: { e: Extract<E, { t: 'lecon' }>; D: Donnees; pile: Pile }) {
+  const tx = useTexte();
   const { terminerLecon } = useProgres();
   const offre = useOffre();
   const test = useTestNiveau();
@@ -431,9 +442,9 @@ function LeconFlux({ e, D, pile }: { e: Extract<E, { t: 'lecon' }>; D: Donnees; 
     <Ecran contenu={{ alignItems: 'center' }}>
       <Entete titre={e.lecon.titre} retour={pile.retour} recherche={false} />
       <Mascotte taille={110} humeur="parle" />
-      <T v="sousTitre" style={{ textAlign: 'center' }}>D'abord, le test de niveau</T>
-      <T v="corps" style={{ textAlign: 'center' }}>Il est gratuit et ne prend que quelques minutes. Il te dit par où commencer.</T>
-      <Bouton label="Passer le test" variante="ambre" onPress={() => pile.remplacer({ t: 'test' })} />
+      <T v="sousTitre" style={{ textAlign: 'center' }}>{tx('onenji.d_abord_le_test_de_niveau')}</T>
+      <T v="corps" style={{ textAlign: 'center' }}>{tx('onenji.il_est_gratuit_et_ne_prend')}</T>
+      <Bouton label={tx('onenji.passer_le_test')} variante="ambre" onPress={() => pile.remplacer({ t: 'test' })} />
     </Ecran>
   );
   // Accès (29 nov. 2026) : partie gratuite pour tous ; le reste avec un abonnement en mode production ; tout ouvert en mode test.
@@ -446,7 +457,7 @@ function LeconFlux({ e, D, pile }: { e: Extract<E, { t: 'lecon' }>; D: Donnees; 
       <LeconRunner titre={e.lecon.titre} exercices={ex} onQuitter={pile.retour} onFin={async res => {
         const r = await terminerLecon(e.lecon, res.bonnes, res.erreurs);
         // « Mes mots » nourri par les leçons : les mots de la leçon rejoignent le carnet (sans doublon).
-        ajouterMesMots(motsDesExercices(ex), `Leçon · ${e.lecon.titre}`).catch(() => 0);
+        ajouterMesMots(motsDesExercices(ex), tx('onenji.source_lecon', { titre: e.lecon.titre })).catch(() => 0);
         cine.jouer('lecon_cloture', cible, () => pile.remplacer({ t: 'fin', lecon: e.lecon, res, xp: r.xpGagne, parcoursId: e.parcours.id }));
       }} />
     </Verrou>
@@ -466,10 +477,11 @@ function ControleFlux({ unite, exercices, pile, parcoursId }: { unite: Unite; ex
 // ------------------------------------------------------------------ Igôlani : la vidéothèque (41-43)
 /** Tous les cours vidéo (collection « cours_artisans ») rangés par catégorie ; les artisans ne sont qu'une catégorie. */
 function Videotheque({ D, pile, entete }: { D: Donnees; pile: Pile; entete: React.ReactNode }) {
+  const tx = useTexte();
   useSurchargeModule('igolani');
   const { prefs } = usePrefs();
   const [cat, setCat] = useState<string | null>(null);
-  const categorieDe = (k: Ligne) => String(k.categorie || (k.artisan ? 'Artisans' : '') || 'Autres');
+  const categorieDe = (k: Ligne) => String(k.categorie || (k.artisan ? tx('onenji.artisans') : '') || tx('onenji.autres'));
   const visibles = D.cours.filter(k => prefs.mode !== 'enfant' || !k.niveau || k.niveau === 'debutant');
   const categories = [...new Set(visibles.map(categorieDe))];
   const liste = visibles.filter(k => !cat || categorieDe(k) === cat);
@@ -477,12 +489,12 @@ function Videotheque({ D, pile, entete }: { D: Donnees; pile: Pile; entete: Reac
     <Ecran bas={90}>
       {entete}
       <EmplacementPub zone="bandeau_apprendre" />
-      {categories.length > 1 && <Rangee>{[<Puce key="t" label="Tout" actif={!cat} onPress={() => setCat(null)} />, ...categories.map(m => <Puce key={m} label={m} actif={cat === m} onPress={() => setCat(m)} />)]}</Rangee>}
-      {liste.length === 0 ? <EtatVide mascotte titre="Bientôt des vidéos" texte="Les premiers cours vidéo arrivent." /> :
+      {categories.length > 1 && <Rangee>{[<Puce key="t" label={tx('onenji.tout')} actif={!cat} onPress={() => setCat(null)} />, ...categories.map(m => <Puce key={m} label={m} actif={cat === m} onPress={() => setCat(m)} />)]}</Rangee>}
+      {liste.length === 0 ? <EtatVide mascotte titre={tx('onenji.bientot_des_videos')} texte={tx('onenji.les_premiers_cours_video_arrivent')} /> :
         <FilAvecPubs items={liste} zone="bandeau_apprendre" cle={k => k.id} rendu={k => <Carte onPress={() => pile.pousser({ t: 'cours', id: k.id })} label={k.titre}>
           <Visuel uri={k.image} hauteur={150} largeur="100%" rayon={0} icone="video" />
           <View style={{ padding: 14, gap: 4 }}><View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}><T v="carte" style={{ flex: 1 }}>{k.titre}</T>{k.niveau_acces && k.niveau_acces !== 'libre' && <Ic nom="verrou" taille={16} />}</View>
-            <T v="petit">{categorieDe(k)}{k.artisan ? ` · ${k.artisan}` : ''}{num(k.duree_min) ? ` · ${k.duree_min} min` : ''}</T></View>
+            <T v="petit">{categorieDe(k)}{k.artisan ? ` · ${k.artisan}` : ''}{num(k.duree_min) ? tx('onenji.min', { duree_min: k.duree_min }) : ''}</T></View>
         </Carte>} />}
     </Ecran>
   );
@@ -490,13 +502,14 @@ function Videotheque({ D, pile, entete }: { D: Donnees; pile: Pile; entete: Reac
 
 /** Fin de la partie gratuite d'une vidéo : la suite s'ouvre avec une formule qui inclut Igôlani (aucune vente à l'unité). */
 function OffreIgolani() {
+  const tx = useTexte();
   const { c } = useTheme();
   const { ouvrirBoutique } = useGlobale();
   return (
     <Carte plat><View style={{ padding: 14, gap: 10 }}>
-      <T v="carte">La suite est dans les formules qui ouvrent Igôlani</T>
-      <T v="petit" couleur={c.discret}>Les vidéos se regardent en streaming avec une formule ; la formule Premium ouvre tous les cours.</T>
-      <Bouton label="Voir les formules" icone="couronne" variante="ambre" onPress={ouvrirBoutique} />
+      <T v="carte">{tx('onenji.la_suite_est_dans_les_formules')}</T>
+      <T v="petit" couleur={c.discret}>{tx('onenji.les_videos_se_regardent_en_streaming')}</T>
+      <Bouton label={tx('onenji.voir_les_formules')} icone="couronne" variante="ambre" onPress={ouvrirBoutique} />
     </View></Carte>
   );
 }
@@ -509,11 +522,12 @@ const mmss = (t: number) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).
  * qui ouvre Igôlani (Premium les ouvre toutes). Aucune vidéo ne se vend à l'unité.
  */
 function FicheCours({ id, D, pile }: { id: string; D: Donnees; pile: Pile }) {
+  const tx = useTexte();
   useSurchargeModule('igolani');
   const { c } = useTheme();
   const droits = useDroits();
   const k = D.cours.find(x => x.id === id);
-  if (!k) return <Ecran><Entete titre="Cours introuvable" retour={pile.retour} /></Ecran>;
+  if (!k) return <Ecran><Entete titre={tx('onenji.cours_introuvable')} retour={pile.retour} /></Ecran>;
   const chapitres = D.chapitres.filter(x => x.cours_id === id);
   const complet = accesCompletVideo(k as any, chapitres as any);
   const toutOuvert = peutRegarderVideo(complet, droits).ok;
@@ -525,17 +539,17 @@ function FicheCours({ id, D, pile }: { id: string; D: Donnees; pile: Pile }) {
       <Entete titre={k.titre} sous={k.artisan} retour={pile.retour} />
       <Visuel uri={k.image} hauteur={180} largeur="100%" icone="video" />
       <T v="corps">{k.description}</T>
-      {!toutOuvert && gratuitJusque !== 0 && <T v="petit" couleur={c.accent}>{gratuitJusque === null ? 'Gratuit, avec publicité.' : 'Le début est gratuit (avec publicité) ; la suite s\'ouvre avec une formule qui inclut Igôlani.'}</T>}
-      {!profil && dispo && <EtatVide icone="verrou" titre="Un compte est nécessaire" texte="Connecte-toi pour regarder les vidéos d'Igôlani (le début reste gratuit)." />}
-      {!!profil && (toutOuvert || gratuitJusque !== 0) && <Bouton label={dispo ? (toutOuvert ? 'Regarder le cours' : 'Regarder le début gratuit') : 'Vidéo bientôt disponible'} icone="lecture" desactive={!dispo} onPress={() => pile.pousser({ t: 'video', id })} />}
-      {chapitres.length > 0 && <><SectionTitre titre="Chapitres" />{chapitres.map((ch, i) => {
+      {!toutOuvert && gratuitJusque !== 0 && <T v="petit" couleur={c.accent}>{gratuitJusque === null ? tx('onenji.gratuit_avec_publicite') : tx('onenji.le_debut_est_gratuit_avec_publicite')}</T>}
+      {!profil && dispo && <EtatVide icone="verrou" titre={tx('onenji.un_compte_est_necessaire')} texte={tx('onenji.connecte_toi_pour_regarder_les_videos')} />}
+      {!!profil && (toutOuvert || gratuitJusque !== 0) && <Bouton label={dispo ? (toutOuvert ? tx('onenji.regarder_le_cours') : tx('onenji.regarder_le_debut_gratuit')) : tx('onenji.video_bientot_disponible')} icone="lecture" desactive={!dispo} onPress={() => pile.pousser({ t: 'video', id })} />}
+      {chapitres.length > 0 && <><SectionTitre titre={tx('onenji.chapitres')} />{chapitres.map((ch, i) => {
         const a = accesChapitreVideo(k as any, chapitres as any, i);
         const ouvert = toutOuvert || peutRegarderVideo(a, droits).ok;
         return (
-          <Carte key={ch.id} plat onPress={() => (dispo && ouvert && profil ? pile.pousser({ t: 'video', id, debut: num(ch.debut_s) }) : undefined)} label={`${ch.titre}${ouvert ? '' : ', réservé'}`}>
+          <Carte key={ch.id} plat onPress={() => (dispo && ouvert && profil ? pile.pousser({ t: 'video', id, debut: num(ch.debut_s) }) : undefined)} label={ouvert ? ch.titre : tx('onenji.chapitre_reserve', { titre: ch.titre })}>
             <View style={{ padding: 14, flexDirection: 'row', gap: 12, alignItems: 'center' }}>
               <T v="carte" style={{ width: 28 }}>{num(ch.ordre) || i + 1}</T><T v="corps" style={{ flex: 1 }} fort>{ch.titre}</T>
-              {a === 'gratuit_avec_pub' && !toutOuvert && <Pastille label="Gratuit" couleur={c.succes} fond={c.carte} />}
+              {a === 'gratuit_avec_pub' && !toutOuvert && <Pastille label={tx('onenji.gratuit')} couleur={c.succes} fond={c.carte} />}
               {!ouvert && <Ic nom="verrou" taille={16} couleur={c.discret} />}
               <T v="petit">{mmss(num(ch.debut_s))}</T>
             </View>
@@ -552,6 +566,7 @@ function FicheCours({ id, D, pile }: { id: string; D: Donnees; pile: Pile }) {
  * Partie gratuite : publicité avant la lecture, puis arrêt au début du premier chapitre réservé (limite donnée par la licence du serveur).
  */
 function LecteurVideo({ id, debut, D, pile }: { id: string; debut?: number; D: Donnees; pile: Pile }) {
+  const tx = useTexte();
   useSurchargeModule('igolani');
   // Minutes regardées (fonds des créateurs) : un battement toutes les 30 s pendant la lecture, pour le passage ouvert par la licence.
   const [passage, setPassage] = useState<string | null>(null);
@@ -606,29 +621,29 @@ function LecteurVideo({ id, debut, D, pile }: { id: string; debut?: number; D: D
     const sub = player.addListener('timeUpdate', ({ currentTime }: { currentTime: number }) => { if (currentTime >= limite) { try { player.pause(); player.currentTime = Math.max(0, limite - 0.5); } catch { /* */ } setFinGratuite(true); } });
     return () => sub.remove();
   }, [player, limite, source]);
-  const motifs: Record<string, string> = { reserve: 'Ce cours s\'ouvre avec une formule qui inclut Igôlani.', compte: 'Connecte-toi pour regarder ce cours.', indisponible: 'La vidéo est indisponible pour le moment.', ecrans: messageEcrans };
+  const motifs: Record<string, string> = { reserve: tx('onenji.motif_reserve'), compte: tx('onenji.motif_compte'), indisponible: tx('onenji.motif_indisponible'), ecrans: messageEcrans };
   return (
     <Ecran bas={30}>
       <Entete titre={k.titre} sous={k.artisan} retour={pile.retour} />
       {avecPub && source && <PubEntreEcrans zone="video_igolani" toujours />}
-      {refus ? <EtatVide icone="verrou" titre="Lecture impossible" texte={motifs[refus] ?? motifs.indisponible} /> : (
+      {refus ? <EtatVide icone="verrou" titre={tx('onenji.lecture_impossible')} texte={motifs[refus] ?? motifs.indisponible} /> : (
         <View style={{ borderRadius: 18, overflow: 'hidden', backgroundColor: '#000', aspectRatio: 16 / 9 }}>
-          {source ? <VideoView player={player} style={{ width: '100%', height: '100%' }} nativeControls allowsFullscreen allowsPictureInPicture={false} /> : <EtatVide icone="video" titre="Chargement…" />}
+          {source ? <VideoView player={player} style={{ width: '100%', height: '100%' }} nativeControls allowsFullscreen allowsPictureInPicture={false} /> : <EtatVide icone="video" titre={tx('onenji.chargement')} />}
           <View pointerEvents="none" style={{ position: 'absolute', left: `${pos.x}%`, top: `${pos.y}%` }}><T v="petit" couleur="rgba(255,255,255,0.35)">{filigrane}</T></View>
         </View>
       )}
-      {limite !== null && limite > 0 && !refus && <T v="petit" couleur={c.accent}>Partie gratuite jusqu'à {mmss(limite)}.</T>}
+      {limite !== null && limite > 0 && !refus && <T v="petit" couleur={c.accent}>{tx('onenji.partie_gratuite_jusqu_a', { temps: mmss(limite) })}</T>}
       {finGratuite && <OffreIgolani />}
       {chapitres.map((ch, i) => {
         const bloque = limite !== null && num(ch.debut_s) >= limite;
         return (
-          <Pressable key={ch.id} accessibilityRole="button" accessibilityLabel={`${ch.titre}${bloque ? ', réservé' : ''}`} disabled={bloque} onPress={() => { try { player.currentTime = num(ch.debut_s); player.play(); } catch { /* */ } }}
+          <Pressable key={ch.id} accessibilityRole="button" accessibilityLabel={bloque ? tx('onenji.chapitre_reserve', { titre: ch.titre }) : ch.titre} disabled={bloque} onPress={() => { try { player.currentTime = num(ch.debut_s); player.play(); } catch { /* */ } }}
             style={{ padding: 12, borderRadius: 12, backgroundColor: c.carte, borderWidth: 1, borderColor: c.bord, flexDirection: 'row', alignItems: 'center', gap: 10, opacity: bloque ? 0.55 : 1 }}>
             <T v="corps" fort style={{ flex: 1 }}>{num(ch.ordre) || i + 1}. {ch.titre}</T>{bloque && <Ic nom="verrou" taille={16} couleur={c.discret} />}<T v="petit">{mmss(num(ch.debut_s))}</T>
           </Pressable>
         );
       })}
-      <T v="petit">Sous-titres omyènè et français : selon les fichiers fournis avec le cours.</T>
+      <T v="petit">{tx('onenji.sous_titres_omyene_et_francais_selon')}</T>
     </Ecran>
   );
 }
@@ -636,6 +651,7 @@ function LecteurVideo({ id, debut, D, pile }: { id: string; debut?: number; D: D
 // ------------------------------------------------------------------ Kak'Igonjo (44)
 type Bulle = { role: 'user' | 'assistant'; content: string; accueil?: boolean };
 function KakIgonjoChat({ retour }: { retour: () => void }) {
+  const tx = useTexte();
   const { c } = useTheme();
   const { profil } = useAuth();
   const modeleAccueil = useAccueilKakIgonjo();
@@ -658,8 +674,8 @@ function KakIgonjoChat({ retour }: { retour: () => void }) {
   };
   return (
     <Ecran bas={30}>
-      <Entete titre="Kak'Igonjo" sous="Le vieux sage du village" retour={retour} />
-      {!profil && <EtatVide icone="verrou" titre="Un compte est nécessaire" texte="Connecte-toi pour parler à Kak'Igonjo." />}
+      <Entete titre={tx('onenji.kak_igonjo')} sous={tx('onenji.le_vieux_sage_du_village')} retour={retour} />
+      {!profil && <EtatVide icone="verrou" titre={tx('onenji.un_compte_est_necessaire')} texte={tx('onenji.connecte_toi_pour_parler_a_kak')} />}
       {profil && <>
         {bulles.map((b, i) => (
           <View key={i} style={{ flexDirection: 'row', gap: 8, justifyContent: b.role === 'user' ? 'flex-end' : 'flex-start' }}>
@@ -669,12 +685,12 @@ function KakIgonjoChat({ retour }: { retour: () => void }) {
         ))}
         {occupe && <T v="petit" accessibilityLiveRegion="polite">{texteAttenteKakIgonjo(attente)}</T>}
         {!!erreur && <T v="corps" couleur={c.erreur} accessibilityRole="alert">{erreur}</T>}
-        {quota?.alerte && <T v="petit" couleur={c.accent}>Il te reste peu de messages aujourd'hui.</T>}
+        {quota?.alerte && <T v="petit" couleur={c.accent}>{tx('onenji.il_te_reste_peu_de_messages')}</T>}
         {!!forfait && <AppelForfait message={forfait} />}
         {!forfait && !!texteQuestionsGratuites(quota?.gratuitesRestantes) && <T v="petit" couleur={c.accent}>{texteQuestionsGratuites(quota?.gratuitesRestantes)}</T>}
-        <Champ valeur={texte} onChange={setTexte} placeholder="Écris ta question…" auto="sentences" onSubmit={envoyer} maxLength={2000} />
-        <Bouton label="Envoyer" icone="envoyer" charge={occupe} desactive={!texte.trim()} onPress={envoyer} />
-        <T v="petit">Kak'Igonjo n'utilise que des mots myènè vérifiés. S'il ne connaît pas un mot, il te le dit.</T>
+        <Champ valeur={texte} onChange={setTexte} placeholder={tx('onenji.ecris_ta_question')} auto="sentences" onSubmit={envoyer} maxLength={2000} />
+        <Bouton label={tx('onenji.envoyer')} icone="envoyer" charge={occupe} desactive={!texte.trim()} onPress={envoyer} />
+        <T v="petit">{tx('onenji.kak_igonjo_n_utilise_que_des')}</T>
       </>}
     </Ecran>
   );

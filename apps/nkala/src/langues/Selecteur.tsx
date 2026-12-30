@@ -29,14 +29,15 @@ function LigneLangue({ l, actif, onPress, sous }: { l: DefLangue; actif: boolean
   );
 }
 
-/** Feuille du bas de l'écran : langue du téléphone, français et anglais, langues du Gabon, puis les autres avec recherche. */
+/** Feuille du bas de l'écran : langue du téléphone, français, langues du Gabon (Orungu, Nkomi), anglais, puis les autres avec recherche (ordre voulu par Capp, 30 déc. 2026). */
 export function ChoixLangue({ visible, onClose }: { visible: boolean; onClose: () => void }) {
   const t = useTexte();
   const { c } = useTheme();
   const { reglage, langue, telephone, changer } = useLangue();
   const [recherche, setRecherche] = useState('');
   const tel = LANGUES_PUBLIEES.find(l => l.code === telephone);
-  const directes = LANGUES_PUBLIEES.filter(l => l.code === 'fr' || l.code === 'en');
+  const francais = LANGUES_PUBLIEES.filter(l => l.code === 'fr');
+  const anglais = LANGUES_PUBLIEES.filter(l => l.code === 'en');
   const gabon = LANGUES_PUBLIEES.filter(l => l.groupe === 'gabon');
   const autres = useMemo(() => {
     const q = sansAccents(recherche.trim());
@@ -49,10 +50,12 @@ export function ChoixLangue({ visible, onClose }: { visible: boolean; onClose: (
     <Feuille visible={visible} onClose={onClose} titre={t('langue.titre')}>
       <View accessibilityRole="radiogroup" style={{ gap: 4 }}>
         {tel && <LigneLangue l={tel} sous={t('langue.telephone')} actif={reglage === 'auto'} onPress={() => choisir('auto')} />}
-        {directes.map(l => <LigneLangue key={l.code} l={l} actif={reglage !== 'auto' && langue === l.code} onPress={() => choisir(l.code)} />)}
+        {francais.map(l => <LigneLangue key={l.code} l={l} actif={reglage !== 'auto' && langue === l.code} onPress={() => choisir(l.code)} />)}
         {gabon.length > 0 && <><Titre k="langue.gabon" />{gabon.map(l => <LigneLangue key={l.code} l={l} actif={reglage !== 'auto' && langue === l.code} onPress={() => choisir(l.code)} />)}</>}
+        {gabon.length > 0 && anglais.length > 0 && <Titre k="langue.autres" />}
+        {anglais.map(l => <LigneLangue key={l.code} l={l} actif={reglage !== 'auto' && langue === l.code} onPress={() => choisir(l.code)} />)}
         {(autres.length > 0 || recherche) && LANGUES_PUBLIEES.length > 4 && <>
-          <Titre k="langue.autres" />
+          {!(gabon.length > 0 && anglais.length > 0) && <Titre k="langue.autres" />}
           <Champ valeur={recherche} onChange={setRecherche} placeholder={t('langue.chercher')} icone="chercher" />
         </>}
         {LANGUES_PUBLIEES.length > 4 && autres.map(l => <LigneLangue key={l.code} l={l} actif={reglage !== 'auto' && langue === l.code} onPress={() => choisir(l.code)} />)}

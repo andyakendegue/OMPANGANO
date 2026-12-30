@@ -17,6 +17,7 @@ import { Bouton, Chargement, Ecran, Entete, Puce, T, useToast } from './kit';
 import { libelleDialecte } from './OnenjiLecon';
 import { autoriserNotifications } from './Notifications';
 import { usePrefs, type Prefs } from './Prefs';
+import { useTexte, t as tr } from './langues';
 
 const NP = JE_NE_SAIS_PAS;
 
@@ -39,8 +40,8 @@ const Varietes = ({ valeur, onChange }: { valeur: string; onChange: (v: string) 
 
 /** Le rappel ne sert qu'aux cours : il se choisit ici, plus au démarrage de l'app (demande de Capp, 26 déc. 2026). */
 const etapeRappel = (valeur: string | null, onChange: (v: string | null) => void, bouton?: string): Etape => ({
-  cle: 'rappel', images: ['calendrier'], couleurs: DECORS.fleur, titre: 'Un petit rappel chaque jour ?', texte: 'Un seul message par jour, à l\'heure choisie. Tu pourras changer dans les réglages.', bouton,
-  contenu: <Reponses valeurs={[['18:00', '18 h'], ['19:00', '19 h'], ['20:00', '20 h'], ['', 'Non merci']]} actif={valeur ?? ''} onChoix={v => onChange(v || null)} couleur={DECORS.fleur[1]} />,
+  cle: 'rappel', images: ['calendrier'], couleurs: DECORS.fleur, titre: tr('onenji.un_petit_rappel_chaque_jour'), texte: tr('onenji.un_seul_message_par_jour_a'), bouton,
+  contenu: <Reponses valeurs={[['18:00', '18 h'], ['19:00', '19 h'], ['20:00', '20 h'], ['', tr('onenji.non_merci')]]} actif={valeur ?? ''} onChoix={v => onChange(v || null)} couleur={DECORS.fleur[1]} />,
 });
 async function choisirRappel(regler: (p: Partial<Prefs>) => void, rappel: string | null, suite: Partial<Prefs>) {
   regler({ ...suite, ...(rappel ? {} : { rappel: null }) });
@@ -49,17 +50,19 @@ async function choisirRappel(regler: (p: Partial<Prefs>) => void, rappel: string
 }
 
 function VarieteInvite({ retour }: { retour: () => void }) {
+  const tx = useTexte();
   useCacherAssistant();
   const { prefs, regler } = usePrefs();
   const [v, setV] = useState('');
   const [rappel, setRappel] = useState<string | null>(prefs.rappel);
   return <Etapes onQuitter={retour} onFin={() => choisirRappel(regler, rappel, { variante: v, varianteChoisie: true })} etapes={[{
-    cle: 'variete', images: ['pirogue'], couleurs: DECORS.lagune, titre: 'Quel myènè veux-tu apprendre ?', texte: 'Il a plusieurs variétés. Tu pourras changer dans « Ma variante ».',
-    contenu: <Varietes valeur={v} onChange={setV} />, verifier: () => (v ? null : 'Choisis une variété.'),
-  }, ...(prefs.mode === 'enfant' ? [] : [etapeRappel(rappel, setRappel, 'C\'est parti')])]} />;
+    cle: 'variete', images: ['pirogue'], couleurs: DECORS.lagune, titre: tx('onenji.quel_myene_veux_tu_apprendre'), texte: tx('onenji.il_a_plusieurs_varietes_tu_pourras'),
+    contenu: <Varietes valeur={v} onChange={setV} />, verifier: () => (v ? null : tx('onenji.choisis_une_variete')),
+  }, ...(prefs.mode === 'enfant' ? [] : [etapeRappel(rappel, setRappel, tx('onenji.c_est_parti'))])]} />;
 }
 
 function Questions({ retour }: { retour: () => void }) {
+  const tx = useTexte();
   useCacherAssistant();
   const { profil, appliquerProfil } = useAuth();
   const { prefs, regler } = usePrefs();
@@ -116,7 +119,7 @@ function Questions({ retour }: { retour: () => void }) {
 
   if (!pret) return <Ecran tirer={false}><Chargement /></Ecran>;
   if (accordParentRequis(profil)) return (
-    <Ecran tirer={false}><Entete titre="Avant ton premier cours" retour={retour} recherche={false} /><T v="corps">Un parent doit d'abord donner son accord : Moi, puis Compte et données, puis « Revoir mes accords ».</T></Ecran>
+    <Ecran tirer={false}><Entete titre={tx('onenji.avant_ton_premier_cours')} retour={retour} recherche={false} /><T v="corps">{tx('onenji.un_parent_doit_d_abord_donner')}</T></Ecran>
   );
 
   const valider = async () => {
@@ -137,76 +140,77 @@ function Questions({ retour }: { retour: () => void }) {
       }
       choisirRappel(regler, rappel, { variante: variete, varianteChoisie: true });
       appliquerProfil(enregistre);
-    } catch (err) { setErreur((err as Error).message || 'Enregistrement impossible. Vérifie ta connexion.'); }
+    } catch (err) { setErreur((err as Error).message || tx('onenji.enregistrement_impossible_connexion')); }
     finally { setOccupe(''); }
   };
   const refuser = async () => {
     setOccupe('refus');
-    try { appliquerProfil(await retirerOrigine()); toast('Tes anciennes réponses sont effacées.'); retour(); }
+    try { appliquerProfil(await retirerOrigine()); toast(tx('onenji.tes_anciennes_reponses_sont_effacees')); retour(); }
     catch (err) { setErreur((err as Error).message); } finally { setOccupe(''); }
   };
 
   const D = DECORS;
-  const secours = listes === 'erreur' && <View style={{ gap: 8, alignItems: 'center' }}><T v="corps" style={{ textAlign: 'center' }}>La liste ne se charge pas. Réessaie, ou écris le nom.</T><Bouton petit large={false} label="Réessayer" variante="fantome" onPress={chargerListes} /></View>;
+  const secours = listes === 'erreur' && <View style={{ gap: 8, alignItems: 'center' }}><T v="corps" style={{ textAlign: 'center' }}>{tx('onenji.la_liste_ne_se_charge_pas')}</T><Bouton petit large={false} label={tx('onenji.reessayer')} variante="fantome" onPress={chargerListes} /></View>;
   const etapes: Etape[] = [
     {
-      cle: 'intro', images: ['pirogue'], couleurs: D.lagune, titre: mineur ? 'Son myènè' : 'Ton myènè à toi',
-      texte: ancien ? 'Voici tes réponses d\'avant. Elles ne sont plus utilisées : vérifie-les, puis donne ton accord.' : 'Chaque famille a sa façon de parler. Quelques questions, et tes cours prennent la bonne variété.',
+      cle: 'intro', images: ['pirogue'], couleurs: D.lagune, titre: mineur ? tx('onenji.son_myene') : tx('onenji.ton_myene_a_toi'),
+      texte: ancien ? tx('onenji.voici_tes_reponses_d_avant_elles') : tx('onenji.chaque_famille_a_sa_facon_de'),
       contenu: <View style={{ gap: 16 }}>
-        {mineur && <T v="corps" fort style={{ textAlign: 'center' }}>Cette page est à remplir par le parent.</T>}
-        <Essentiel couleur={D.lagune[0]} lignes={[['langue', 'Choisir la variété de tes cours'], ['stats', 'Compter, en totaux seulement, ceux qui apprennent la langue'], ['bouclier', 'Jamais transmis à l\'État, ni vendu'], ['info', 'Tu ne sais pas ? « Je ne sais pas » est une bonne réponse']]} />
-        <EnSavoirPlus label="À quoi servent ces réponses ?" titre="À quoi servent ces réponses ?"><Explications /></EnSavoirPlus>
+        {mineur && <T v="corps" fort style={{ textAlign: 'center' }}>{tx('onenji.cette_page_est_a_remplir_par')}</T>}
+        <Essentiel couleur={D.lagune[0]} lignes={[['langue', tx('onenji.choisir_la_variete_de_tes_cours')], ['stats', tx('onenji.compter_en_totaux_seulement_ceux_qui')], ['bouclier', tx('onenji.jamais_transmis_a_l_etat_ni')], ['info', tx('onenji.tu_ne_sais_pas_je_ne')]]} />
+        <EnSavoirPlus label={tx('onenji.a_quoi_servent_ces_reponses')} titre={tx('onenji.a_quoi_servent_ces_reponses')}><Explications /></EnSavoirPlus>
       </View>,
-      bouton: 'C\'est parti',
+      bouton: tx('onenji.c_est_parti'),
     },
     {
-      cle: 'ethnie', images: ['ancien', 'enfant'], couleurs: D.soleil, titre: mineur ? 'Quelle est son ethnie ?' : 'Quelle est ton ethnie ?',
+      cle: 'ethnie', images: ['ancien', 'enfant'], couleurs: D.soleil, titre: mineur ? tx('onenji.quelle_est_son_ethnie') : tx('onenji.quelle_est_ton_ethnie'),
       contenu: <Reponses valeurs={REPONSES_ETHNIE} actif={ethnie} onChoix={choisirEthnie} couleur={D.soleil[1]} />,
-      verifier: () => (ethnie ? null : 'Choisis une réponse, ou « Je ne sais pas ».'),
+      verifier: () => (ethnie ? null : tx('onenji.choisis_une_reponse_ou_je_ne_sais_pas')),
     },
     ...(myene ? [
-      { cle: 'pere', images: ['pere'], couleurs: D.foret, titre: mineur ? 'Le clan de son père' : 'Le clan de ton père', contenu: <View style={{ gap: 16 }}>{secours}<Clan parent="Ethnie du père" clans={clans} pret={listes === 'pret'} v={pere} set={setPere} couleur={D.foret[1]} /></View>, verifier: () => (pere.clan.trim() ? null : MANQUE_CLAN) },
-      { cle: 'mere', images: ['mere'], couleurs: D.fleur, titre: mineur ? 'Le clan de sa mère' : 'Le clan de ta mère', contenu: <View style={{ gap: 16 }}>{secours}<Clan parent="Ethnie de la mère" clans={clans} pret={listes === 'pret'} v={mere} set={setMere} couleur={D.fleur[1]} /></View>, verifier: () => (mere.clan.trim() ? null : MANQUE_CLAN) },
-      { cle: 'village', images: ['village'], couleurs: D.terre, titre: mineur ? 'Son village d\'origine' : 'Ton village d\'origine', contenu: <View style={{ gap: 16 }}>{secours}<Liste valeurs={villagesProposes} valeur={village.nom} nouveau={village.nouveau} ajout="Un autre village" onChange={(nom, nouveau) => setVillage({ nom, nouveau })} couleur={D.terre[1]} /></View>, verifier: () => (village.nom.trim() ? null : 'Choisis un village, « Je ne sais pas », ou écris son nom.') },
+      { cle: 'pere', images: ['pere'], couleurs: D.foret, titre: mineur ? tx('onenji.le_clan_de_son_pere') : tx('onenji.le_clan_de_ton_pere'), contenu: <View style={{ gap: 16 }}>{secours}<Clan parent={tx('onenji.ethnie_du_pere')} clans={clans} pret={listes === 'pret'} v={pere} set={setPere} couleur={D.foret[1]} /></View>, verifier: () => (pere.clan.trim() ? null : MANQUE_CLAN()) },
+      { cle: 'mere', images: ['mere'], couleurs: D.fleur, titre: mineur ? tx('onenji.le_clan_de_sa_mere') : tx('onenji.le_clan_de_ta_mere'), contenu: <View style={{ gap: 16 }}>{secours}<Clan parent={tx('onenji.ethnie_de_la_mere')} clans={clans} pret={listes === 'pret'} v={mere} set={setMere} couleur={D.fleur[1]} /></View>, verifier: () => (mere.clan.trim() ? null : MANQUE_CLAN()) },
+      { cle: 'village', images: ['village'], couleurs: D.terre, titre: mineur ? tx('onenji.son_village_d_origine') : tx('onenji.ton_village_d_origine'), contenu: <View style={{ gap: 16 }}>{secours}<Liste valeurs={villagesProposes} valeur={village.nom} nouveau={village.nouveau} ajout={tx('onenji.un_autre_village')} onChange={(nom, nouveau) => setVillage({ nom, nouveau })} couleur={D.terre[1]} /></View>, verifier: () => (village.nom.trim() ? null : tx('onenji.choisis_un_village')) },
     ] as Etape[] : ethnie ? [
-      { cle: 'variete', images: ['perroquet'], couleurs: D.foret, titre: 'Quel myènè veux-tu apprendre ?', texte: 'Il a plusieurs variétés. Tu pourras changer dans « Ma variante ».', contenu: <Varietes valeur={variete} onChange={setVariete} />, verifier: () => (variete ? null : 'Choisis une variété.') },
+      { cle: 'variete', images: ['perroquet'], couleurs: D.foret, titre: tx('onenji.quel_myene_veux_tu_apprendre'), texte: tx('onenji.il_a_plusieurs_varietes_tu_pourras'), contenu: <Varietes valeur={variete} onChange={setVariete} />, verifier: () => (variete ? null : tx('onenji.choisis_une_variete')) },
     ] as Etape[] : []),
     ...(prefs.mode === 'enfant' ? [] : [etapeRappel(rappel, setRappel)]),
     {
-      cle: 'accord', images: ['accord'], couleurs: D.nuit, titre: mineur ? 'L\'accord du parent' : 'Ton accord',
+      cle: 'accord', images: ['accord'], couleurs: D.nuit, titre: mineur ? tx('onenji.l_accord_du_parent') : tx('onenji.ton_accord'),
       contenu: <View style={{ gap: 14 }}>
-        <Essentiel couleur={D.nuit[0]} lignes={[['bouclier', 'Jamais transmises à l\'État, même en totaux'], ['verrou', 'Ni vendues, ni montrées aux autres'], ['reglages', 'Tu peux tout effacer dans Moi, puis Compte et données']]} />
-        <EnSavoirPlus label="Tout relire" titre="À quoi servent ces réponses ?"><Explications /></EnSavoirPlus>
+        <Essentiel couleur={D.nuit[0]} lignes={[['bouclier', tx('onenji.jamais_transmises_a_l_etat_meme')], ['verrou', tx('onenji.ni_vendues_ni_montrees_aux_autres')], ['reglages', tx('onenji.tu_peux_tout_effacer_dans_moi')]]} />
+        <EnSavoirPlus label={tx('onenji.tout_relire')} titre={tx('onenji.a_quoi_servent_ces_reponses')}><Explications /></EnSavoirPlus>
         <CaseAccord texte={TEXTES_ACCORDS.origine[mineur ? 'parent' : 'adulte']} coche={accord} onChange={setAccord} obligatoire />
       </View>,
-      verifier: () => (accord ? null : 'Coche l\'accord pour ouvrir les cours. Le reste de Nkala reste ouvert sans lui.'),
+      verifier: () => (accord ? null : tx('onenji.coche_l_accord_pour_ouvrir_les_cours')),
     },
     {
-      cle: 'signature', images: ['crayon'], couleurs: D.soleil, titre: 'Signe, et on commence !', texte: mineur ? 'Le parent écrit son nom.' : 'Écris ton nom pour confirmer ton accord.',
-      contenu: <ChampTitre label={mineur ? 'Signature : le parent écrit son nom' : 'Signature : écris ton nom'} valeur={signature} onChange={setSignature} auto="words" maxLength={120} />,
-      verifier: () => (signature.trim().length >= 2 ? null : 'Écris le nom pour signer.'),
-      bouton: 'J\'accepte et je commence',
+      cle: 'signature', images: ['crayon'], couleurs: D.soleil, titre: tx('onenji.signe_et_on_commence'), texte: mineur ? tx('onenji.le_parent_ecrit_son_nom') : tx('onenji.ecris_ton_nom_pour_confirmer_ton'),
+      contenu: <ChampTitre label={mineur ? tx('onenji.signature_le_parent_ecrit_son_nom') : tx('onenji.signature_ecris_ton_nom')} valeur={signature} onChange={setSignature} auto="words" maxLength={120} />,
+      verifier: () => (signature.trim().length >= 2 ? null : tx('onenji.ecris_le_nom_pour_signer')),
+      bouton: tx('onenji.j_accepte_et_je_commence'),
     },
   ];
   return <Etapes etapes={etapes} onFin={valider} onQuitter={retour} charge={occupe === 'envoi'} erreur={erreur}
-    pied={ancien ? <LienTexte label="Refuser et effacer mes anciennes réponses" charge={occupe === 'refus'} onPress={refuser} /> : <LienTexte label="Plus tard" onPress={retour} />} />;
+    pied={ancien ? <LienTexte label={tx('onenji.refuser_et_effacer_mes_anciennes_reponse')} charge={occupe === 'refus'} onPress={refuser} /> : <LienTexte label={tx('onenji.plus_tard')} onPress={retour} />} />;
 }
 
-const MANQUE_CLAN = 'Choisis un clan, « Je ne sais pas », ou écris son nom.';
+const MANQUE_CLAN = () => tr('onenji.choisis_un_clan');
 const Explications = () => <>
   <T v="corps">{ACCORD_ORIGINE_INTRO}</T><Puces lignes={ACCORD_ORIGINE_USAGES} />
-  <T v="sousTitre">Ce que nous ne faisons pas</T><Puces lignes={ACCORD_ORIGINE_LIMITES} />
+  <T v="sousTitre">{tr('onenji.ce_que_nous_ne_faisons_pas')}</T><Puces lignes={ACCORD_ORIGINE_LIMITES} />
 </>;
 const ancienne = (v?: string) => (v?.trim() ? nomSaisi(v, []).nom : '');
 const nomsClans = (clans: ClanRegistry[], ethnie: string) => { const e = ethnieMyene(ethnie); return e ? clans.filter(c => ethnieMyene(c.tribe) === e).map(c => c.name) : []; };
 
 /** Une réponse de la liste, « Je ne sais pas », ou un nom écrit. */
 function Liste({ valeurs, valeur, nouveau, ajout, onChange, couleur }: { valeurs: string[]; valeur: string; nouveau: boolean; ajout: string; onChange: (v: string, nouveau: boolean) => void; couleur: string }) {
+  const tx = useTexte();
   const tous = [...new Set([...valeurs, ...(valeur && !nouveau && valeur !== NP ? [valeur] : [])])];
   return (
     <View style={{ gap: 12 }}>
-      <Reponses valeurs={[...tous.map(v => [v, v] as [string, string]), [NP, 'Je ne sais pas'], [AUTRE, ajout]]} actif={nouveau ? AUTRE : valeur} onChoix={v => (v === AUTRE ? !nouveau && onChange('', true) : onChange(v, false))} couleur={couleur} />
-      {nouveau && <ChampTitre label="Écris son nom" valeur={valeur} onChange={t => onChange(t, true)} maxLength={120} />}
+      <Reponses valeurs={[...tous.map(v => [v, v] as [string, string]), [NP, tx('onenji.je_ne_sais_pas')], [AUTRE, ajout]]} actif={nouveau ? AUTRE : valeur} onChoix={v => (v === AUTRE ? !nouveau && onChange('', true) : onChange(v, false))} couleur={couleur} />
+      {nouveau && <ChampTitre label={tx('onenji.ecris_son_nom')} valeur={valeur} onChange={t => onChange(t, true)} maxLength={120} />}
     </View>
   );
 }
@@ -214,18 +218,19 @@ const AUTRE = '__autre';
 
 type ReponseClan = { ethnie: string; clan: string; nouveau: boolean };
 function Clan({ parent, clans, pret, v, set, couleur }: { parent: string; clans: ClanRegistry[]; pret: boolean; v: ReponseClan; set: (v: ReponseClan) => void; couleur: string }) {
+  const tx = useTexte();
   const autre = !ethnieMyene(v.ethnie);
   const noms = nomsClans(clans, v.ethnie);
   return (
     <View style={{ gap: 14 }}>
       <T v="petit" fort style={{ textAlign: 'center' }}>{parent}</T>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8 }}>
-        {[...MYENE_TRIBES.map(t => [t, t]), [NP, 'Autre']].map(([e, l]) => <Puce key={e} label={l} actif={v.ethnie === e} onPress={() => { if (e !== v.ethnie) set({ ethnie: e, clan: ethnieMyene(e) ? '' : NP, nouveau: false }); }} />)}
+        {[...MYENE_TRIBES.map(t => [t, t]), [NP, tx('onenji.autre')]].map(([e, l]) => <Puce key={e} label={l} actif={v.ethnie === e} onPress={() => { if (e !== v.ethnie) set({ ethnie: e, clan: ethnieMyene(e) ? '' : NP, nouveau: false }); }} />)}
       </View>
-      {autre ? <T v="corps" style={{ textAlign: 'center' }}>Pas de clan à choisir ici. Tu peux continuer.</T> : <>
-        <T v="petit" fort style={{ textAlign: 'center' }}>Clan</T>
-        {pret && !noms.length && <T v="corps" style={{ textAlign: 'center' }}>Aucun clan {v.ethnie} dans la liste pour l'instant. Choisis « Je ne sais pas », ou écris son nom.</T>}
-        <Liste valeurs={noms} valeur={v.clan} nouveau={v.nouveau} ajout="Un autre clan" onChange={(clan, nouveau) => set({ ...v, clan, nouveau })} couleur={couleur} />
+      {autre ? <T v="corps" style={{ textAlign: 'center' }}>{tx('onenji.pas_de_clan_a_choisir_ici')}</T> : <>
+        <T v="petit" fort style={{ textAlign: 'center' }}>{tx('onenji.clan')}</T>
+        {pret && !noms.length && <T v="corps" style={{ textAlign: 'center' }}>{tx('onenji.aucun_clan_dans_la_liste', { ethnie: v.ethnie })}</T>}
+        <Liste valeurs={noms} valeur={v.clan} nouveau={v.nouveau} ajout={tx('onenji.un_autre_clan')} onChange={(clan, nouveau) => set({ ...v, clan, nouveau })} couleur={couleur} />
       </>}
     </View>
   );

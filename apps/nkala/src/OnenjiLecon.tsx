@@ -23,6 +23,7 @@ import { useAuth } from './AuthProvider';
 import { mouvement } from './theme';
 import { consentementDonne, construireContribution, voixAutorisee, type QuestionnaireItem } from '@nkala/noyau';
 import { soumettre } from './fileAttente';
+import { useTexte } from './langues';
 
 /**
  * Lecture d'un son : copie hors ligne, adresse du stockage ou https. Sans fichier, le bouton l'indique (aucune voix de synthèse : elle déformerait le myènè).
@@ -33,6 +34,7 @@ import { soumettre } from './fileAttente';
 export interface SonProps { audio?: string | null; auto?: boolean; grand?: boolean; petit?: boolean; lent?: boolean; rejouer?: number; onLecture?: (enCours: boolean) => void; onFini?: () => void }
 const DELAI_SON_MS = 8000;
 export function Son({ audio, auto, grand, petit, lent, rejouer, onLecture, onFini }: SonProps) {
+  const tx = useTexte();
   const { c } = useTheme();
   const [essai, setEssai] = useState(0);
   const { uri: url, refus } = useMediaEtat(audio, essai);
@@ -59,19 +61,19 @@ export function Son({ audio, auto, grand, petit, lent, rejouer, onLecture, onFin
     return () => suivi.current.onLecture?.(false);
   }, [statut.playing]);
   useEffect(() => { if (statut.didJustFinish) suivi.current.onFini?.(); }, [statut.didJustFinish]);
-  const probleme = !audio ? null : refus === 401 ? 'Connecte-toi pour écouter les voix.' : refus !== null || muet ? 'Le son ne se lit pas. Vérifie ta connexion, puis touche à nouveau.' : null;
+  const probleme = !audio ? null : refus === 401 ? tx('onenji.connecte_toi_pour_ecouter_les_voix') : refus !== null || muet ? tx('onenji.le_son_ne_se_lit_pas') : null;
   const toucher = () => { if (refus !== null || (muet && !charge.current)) setEssai(n => n + 1); if (url) jouer(1); };
   const actif = !!url || refus !== null;
   const t = grand ? 88 : petit ? 40 : 56;
   return (
     <View style={{ alignItems: 'center', gap: 6 }}>
-      <Pressable accessibilityRole="button" accessibilityLabel={audio ? 'Écouter' : 'Audio bientôt disponible'} disabled={!actif} onPress={toucher}
+      <Pressable accessibilityRole="button" accessibilityLabel={audio ? tx('onenji.etape_ecouter') : tx('onenji.audio_bientot_disponible')} disabled={!actif} onPress={toucher}
         style={{ width: t, height: t, borderRadius: t / 2, backgroundColor: url ? c.accent : c.carte, borderWidth: 1, borderColor: c.bord, alignItems: 'center', justifyContent: 'center', opacity: audio ? 1 : 0.5 }}>
         <Ic nom={audio && !probleme ? 'haut_parleur' : 'muet'} taille={t * 0.45} couleur={url ? c.surAccent : c.discret} />
       </Pressable>
       {!!probleme && <T v="petit" accessibilityLiveRegion="polite" style={{ color: c.erreur, textAlign: 'center', maxWidth: 180 }}>{probleme}</T>}
-      {lent && !!url && <Pressable accessibilityRole="button" accessibilityLabel="Écouter lentement" hitSlop={8} onPress={() => jouer(0.7)}
-        style={{ paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999, borderWidth: 1, borderColor: c.bord, backgroundColor: c.carte }}><T v="petit" fort>0,7× lent</T></Pressable>}
+      {lent && !!url && <Pressable accessibilityRole="button" accessibilityLabel={tx('onenji.ecouter_lentement')} hitSlop={8} onPress={() => jouer(0.7)}
+        style={{ paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999, borderWidth: 1, borderColor: c.bord, backgroundColor: c.carte }}><T v="petit" fort>{tx('onenji.0_7_lent')}</T></Pressable>}
     </View>
   );
 }
@@ -138,6 +140,7 @@ function voixPeutPartir(p: NonNullable<ReturnType<typeof useAuth>['profil']>): b
 }
 
 function Dire({ modele, onFini, ex }: { modele?: string | null; onFini: () => void; ex?: Exercice }) {
+  const tx = useTexte();
   const { c } = useTheme();
   const { profil } = useAuth();
   const [envoye, setEnvoye] = useState<'non' | 'envoye' | 'en_attente'>('non');
@@ -159,33 +162,34 @@ function Dire({ modele, onFini, ex }: { modele?: string | null; onFini: () => vo
     if (!uri || !ex?.mot_myene || !profil || !voixPeutPartir(profil) || envoye !== 'non') return;
     try {
       const fiche = { id: `onenji-dire-${ex.id}`, myeneText: ex.mot_myene, frenchText: ex.mot_francais ?? '', dialect: 'orungu' } as unknown as QuestionnaireItem;
-      const contribution = construireContribution(profil, fiche, { orthographeCorrecte: true, sensFrancaisExact: true, commentaire: `Exercice « dire » d'Onênji (${ex.id}) : prononciation à juger.`, dureeAudio: 0, mimeAudio: 'audio/mp4' });
+      const contribution = construireContribution(profil, fiche, { orthographeCorrecte: true, sensFrancaisExact: true, commentaire: `Exercice « dire » d'Onênji (${ex.id}) : prononciation à juger.`, /* langues-ok : note pour les relecteurs */ dureeAudio: 0, mimeAudio: 'audio/mp4' });
       (contribution as { itemId: string }).itemId = '';
       const r = await soumettre(contribution, uri, 'audio/mp4');
       if (r !== 'refuse') setEnvoye(r);
     } catch { /* la leçon continue sans envoi */ }
   };
-  if (etat === 'refus') return (<View style={{ gap: 12 }}><T v="corps">Le micro est refusé. Tu peux l'autoriser dans les réglages du téléphone, ou passer cet exercice.</T><Bouton label="Passer" variante="fantome" onPress={onFini} /></View>);
+  if (etat === 'refus') return (<View style={{ gap: 12 }}><T v="corps">{tx('onenji.le_micro_est_refuse_tu_peux')}</T><Bouton label={tx('onenji.passer')} variante="fantome" onPress={onFini} /></View>);
   return (
     <View style={{ gap: 14, alignItems: 'center' }}>
       <Son audio={modele} />
-      <T v="petit">Écoute le modèle, puis dis-le à voix haute.</T>
+      <T v="petit">{tx('onenji.ecoute_le_modele_puis_dis_le')}</T>
       <Onde actif={etat === 'enreg'} barres={20} module="onenji" />
-      {etat === 'attente' && <Bouton label="Enregistrer ma voix" icone="micro" onPress={commencer} />}
-      {etat !== 'fait' && <Pressable onPress={onFini} accessibilityRole="button" accessibilityLabel="Passer cet exercice" hitSlop={10}><T v="petit" style={{ textDecorationLine: 'underline' }}>Passer cet exercice</T></Pressable>}
-      {etat === 'enreg' && <Bouton label="Arrêter" icone="pause" variante="ambre" onPress={arreter} />}
+      {etat === 'attente' && <Bouton label={tx('onenji.enregistrer_ma_voix')} icone="micro" onPress={commencer} />}
+      {etat !== 'fait' && <Pressable onPress={onFini} accessibilityRole="button" accessibilityLabel={tx('onenji.passer_cet_exercice')} hitSlop={10}><T v="petit" style={{ textDecorationLine: 'underline' }}>{tx('onenji.passer_cet_exercice')}</T></Pressable>}
+      {etat === 'enreg' && <Bouton label={tx('onenji.arreter')} icone="pause" variante="ambre" onPress={arreter} />}
       {etat === 'fait' && <>
-        <Pressable onPress={() => { lecteur.seekTo(0); lecteur.play(); }} accessibilityRole="button" style={{ flexDirection: 'row', gap: 8, alignItems: 'center', padding: 10 }}><Ic nom="lecture" taille={20} couleur={c.accent} /><T v="corps" couleur={c.accent}>Réécouter ma voix</T></Pressable>
-        {!!profil && voixPeutPartir(profil) && <T v="petit" style={{ textAlign: 'center' }}>{envoye === 'non' ? 'En continuant, ta voix part chez un correcteur, qui te dira si c\'est juste.' : envoye === 'envoye' ? 'Ta voix est chez un correcteur.' : 'Ta voix partira chez un correcteur dès que le réseau revient.'}</T>}
-        {!!profil && !voixPeutPartir(profil) && <><T v="petit" style={{ textAlign: 'center' }}>Ta voix reste sur ce téléphone. Un correcteur peut l'écouter si tu donnes ton accord.</T><BoutonAccordVoix label="Faire corriger ma voix" /></>}
-        <Bouton label="Continuer" onPress={() => { void envoyerAuModerateur(); onFini(); }} />
-        <Pressable onPress={() => setEtat('attente')} accessibilityRole="button"><T v="petit" style={{ textDecorationLine: 'underline' }}>Recommencer</T></Pressable>
+        <Pressable onPress={() => { lecteur.seekTo(0); lecteur.play(); }} accessibilityRole="button" style={{ flexDirection: 'row', gap: 8, alignItems: 'center', padding: 10 }}><Ic nom="lecture" taille={20} couleur={c.accent} /><T v="corps" couleur={c.accent}>{tx('onenji.reecouter_ma_voix')}</T></Pressable>
+        {!!profil && voixPeutPartir(profil) && <T v="petit" style={{ textAlign: 'center' }}>{envoye === 'non' ? tx('onenji.en_continuant_ta_voix_part_chez') : envoye === 'envoye' ? tx('onenji.ta_voix_est_chez_un_correcteur') : tx('onenji.ta_voix_partira_chez_un_correcteur')}</T>}
+        {!!profil && !voixPeutPartir(profil) && <><T v="petit" style={{ textAlign: 'center' }}>{tx('onenji.ta_voix_reste_sur_ce_telephone')}</T><BoutonAccordVoix label={tx('onenji.faire_corriger_ma_voix')} /></>}
+        <Bouton label={tx('onenji.continuer')} onPress={() => { void envoyerAuModerateur(); onFini(); }} />
+        <Pressable onPress={() => setEtat('attente')} accessibilityRole="button"><T v="petit" style={{ textDecorationLine: 'underline' }}>{tx('onenji.recommencer')}</T></Pressable>
       </>}
     </View>
   );
 }
 
 export function Question({ ex, onRepondre, enfant }: { ex: Exercice; onRepondre: (juste: boolean) => void; enfant: boolean }) {
+  const tx = useTexte();
   const { c } = useTheme();
   const [choisi, setChoisi] = useState<string | null>(null);
   const [mots, setMots] = useState<string[]>([]);
@@ -203,7 +207,7 @@ export function Question({ ex, onRepondre, enfant }: { ex: Exercice; onRepondre:
       {/* Écriture et sens toujours ensemble : c'est ainsi qu'on mémorise le mot (demande de Capp, 15 nov. 2026). */}
       {!!ex.mot_francais && <T v="corps">« {ex.mot_francais} »</T>}
       <Son audio={ex.audio} auto grand lent={!enfant} />
-      <Bouton label={enfant ? 'Suivant' : 'J\'ai répété'} onPress={() => onRepondre(true)} />
+      <Bouton label={enfant ? tx('onenji.suivant') : tx('onenji.j_ai_repete')} onPress={() => onRepondre(true)} />
     </View>
   );
   if (ex.type === 'dire') return (<View style={{ gap: 14, alignItems: 'center' }}><T v="titre" style={{ fontStyle: 'italic' }}>{ex.mot_myene}</T><T v="corps">{ex.mot_francais}</T><Dire modele={ex.audio} ex={ex} onFini={() => onRepondre(true)} /></View>);
@@ -217,18 +221,18 @@ export function Question({ ex, onRepondre, enfant }: { ex: Exercice; onRepondre:
   if (ex.type === 'montre') return <MontreMoi ex={ex} onRepondre={onRepondre} Son={Son} opts={opts} />;
 
   // étape « cours » : on montre et on fait entendre avant de contrôler
-  if (ex.type === 'cours') return <CarteLecture ex={ex} enfant={enfant} libelle="À découvrir" onSuite={() => onRepondre(true)} bouton="J'ai compris" />;
-  if (ex.type === 'proverbe') return <CarteLecture ex={ex} enfant={enfant} libelle="Un proverbe" onSuite={() => onRepondre(true)} />;
-  if (ex.type === 'culture') return <CarteLecture ex={ex} enfant={enfant} libelle="Bon à savoir" onSuite={() => onRepondre(true)} />;
+  if (ex.type === 'cours') return <CarteLecture ex={ex} enfant={enfant} libelle={tx('onenji.a_decouvrir')} onSuite={() => onRepondre(true)} bouton={tx('onenji.j_ai_compris')} />;
+  if (ex.type === 'proverbe') return <CarteLecture ex={ex} enfant={enfant} libelle={tx('onenji.un_proverbe')} onSuite={() => onRepondre(true)} />;
+  if (ex.type === 'culture') return <CarteLecture ex={ex} enfant={enfant} libelle={tx('onenji.bon_a_savoir')} onSuite={() => onRepondre(true)} />;
 
   // étape « jouer » : un jeu gratuit d'Azeva sur les mots de l'unité (la leçon continue au retour)
   if (ex.type === 'jouer') return (
     <View style={{ gap: 16, alignItems: 'center' }}>
       <Mascotte taille={110} humeur="content" />
-      <T v="sousTitre" style={{ textAlign: 'center' }}>{ex.mot_francais || 'À toi de jouer'}</T>
-      <T v="corps" style={{ textAlign: 'center' }}>Les jeux sont gratuits. Tu reviens ici quand tu as fini.</T>
-      {!!ex.jeu_id && <Bouton label="Jouer maintenant" icone="jouer" variante="ambre" onPress={() => { router.push({ pathname: '/(tabs)/azeva', params: { jeu: ex.jeu_id! } }); }} />}
-      <Bouton label={ex.jeu_id ? 'Plus tard, continuer la leçon' : 'Continuer'} variante={ex.jeu_id ? 'fantome' : 'brique'} onPress={() => onRepondre(true)} />
+      <T v="sousTitre" style={{ textAlign: 'center' }}>{ex.mot_francais || tx('onenji.a_toi_de_jouer')}</T>
+      <T v="corps" style={{ textAlign: 'center' }}>{tx('onenji.les_jeux_sont_gratuits_tu_reviens')}</T>
+      {!!ex.jeu_id && <Bouton label={tx('onenji.jouer_maintenant')} icone="jouer" variante="ambre" onPress={() => { router.push({ pathname: '/(tabs)/azeva', params: { jeu: ex.jeu_id! } }); }} />}
+      <Bouton label={ex.jeu_id ? tx('onenji.plus_tard_continuer_la_lecon') : tx('onenji.continuer')} variante={ex.jeu_id ? 'fantome' : 'brique'} onPress={() => onRepondre(true)} />
     </View>
   );
 
@@ -239,13 +243,13 @@ export function Question({ ex, onRepondre, enfant }: { ex: Exercice; onRepondre:
       <View style={{ gap: 16 }}>
         <View style={{ alignItems: 'center', gap: 8 }}>
           {ex.audio ? <Son audio={ex.audio} auto grand lent /> : <Ic nom="crayon" taille={40} couleur={c.accent} />}
-          <T v="petit">{ex.audio ? 'Écoute autant de fois que tu veux, puis écris ce que tu entends.' : 'Écris le mot en myènè.'}</T>
+          <T v="petit">{ex.audio ? tx('onenji.ecoute_autant_de_fois_que_tu') : tx('onenji.ecris_le_mot_en_myene')}</T>
         </View>
         {!!ex.mot_francais && <T v="sousTitre" style={{ textAlign: 'center' }}>« {ex.mot_francais} »</T>}
-        <Champ valeur={texte} onChange={setTexte} placeholder="Écris en myènè" auto="none" onSubmit={valider} myene />
+        <Champ valeur={texte} onChange={setTexte} placeholder={tx('onenji.ecris_en_myene')} auto="none" onSubmit={valider} myene />
         <LienPourquoiEcriture />
-        {verifie === null ? <Bouton label="Vérifier" desactive={!texte.trim()} onPress={valider} />
-          : <T v="carte" couleur={verifie ? c.succes : c.erreur} accessibilityRole="alert">{verifie ? 'Akewa ! C\'est juste.' : `On écrit : ${(ex.reponse ?? '').split('/')[0].trim()}`}</T>}
+        {verifie === null ? <Bouton label={tx('onenji.etape_verifier')} desactive={!texte.trim()} onPress={valider} />
+          : <T v="carte" couleur={verifie ? c.succes : c.erreur} accessibilityRole="alert">{verifie ? tx('onenji.akewa_c_est_juste') : tx('onenji.on_ecrit', { reponse: (ex.reponse ?? '').split('/')[0].trim() })}</T>}
         {verifie === false && !!ex.indice && <T v="petit">{ex.indice}</T>}
       </View>
     );
@@ -293,14 +297,14 @@ export function Question({ ex, onRepondre, enfant }: { ex: Exercice; onRepondre:
     return (
       <View style={{ gap: 18 }}>
         <Carte plat style={{ minHeight: 92, padding: 14, flexDirection: 'row', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
-          {mots.length === 0 && <T v="petit">Touche les mots dans l'ordre</T>}
+          {mots.length === 0 && <T v="petit">{tx('onenji.touche_les_mots_dans_l_ordre')}</T>}
           {mots.map(i => <Pressable key={i} disabled={verifie !== null} accessibilityRole="button" onPress={() => setMots(m => m.filter(x => x !== i))} style={{ paddingHorizontal: 12, paddingVertical: 8, borderRadius: 12, backgroundColor: c.accent }}><T v="corps" couleur={c.surAccent}>{opts[Number(i)]}</T></Pressable>)}
         </Carte>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
           {opts.map((m, i) => !mots.includes(String(i)) && <Pressable key={i} accessibilityRole="button" disabled={verifie !== null} onPress={() => setMots(a => [...a, String(i)])} style={{ paddingHorizontal: 14, paddingVertical: 10, borderRadius: 12, backgroundColor: c.carte, borderWidth: 1, borderColor: c.bord }}><T v="corps">{m}</T></Pressable>)}
         </View>
-        {restants.length === 0 && verifie === null && <Bouton label="Vérifier" onPress={() => { const ok = jugerReponse(ex, mots.map(i => opts[Number(i)])); setVerifie(ok); setTimeout(() => onRepondre(ok), 900); }} />}
-        {verifie !== null && <T v="carte" couleur={verifie ? c.succes : c.erreur}>{verifie ? 'Akewa ! C\'est juste.' : `La phrase : ${ex.reponse}`}</T>}
+        {restants.length === 0 && verifie === null && <Bouton label={tx('onenji.etape_verifier')} onPress={() => { const ok = jugerReponse(ex, mots.map(i => opts[Number(i)])); setVerifie(ok); setTimeout(() => onRepondre(ok), 900); }} />}
+        {verifie !== null && <T v="carte" couleur={verifie ? c.succes : c.erreur}>{verifie ? tx('onenji.akewa_c_est_juste') : tx('onenji.la_phrase', { reponse: ex.reponse })}</T>}
       </View>
     );
   }
@@ -340,9 +344,9 @@ export function Question({ ex, onRepondre, enfant }: { ex: Exercice; onRepondre:
         {ex.audio && <View style={{ alignItems: 'center' }}><Son audio={ex.audio} auto /></View>}
         {!!ex.mot_francais && <T v="titre" style={{ textAlign: 'center' }}>{ex.mot_francais}</T>}
         {!!ex.mot_myene && <T v="sousTitre" style={{ textAlign: 'center', fontStyle: 'italic' }}>{ex.mot_myene}</T>}
-        <Champ valeur={texte} onChange={setTexte} placeholder="Écris ta réponse" onSubmit={valider} />
-        {verifie === null ? <Bouton label="Vérifier" desactive={!texte.trim()} onPress={valider} />
-          : <T v="carte" couleur={verifie ? c.succes : c.erreur} accessibilityRole="alert">{verifie ? 'Akewa ! C\'est juste.' : `Réponse : ${(ex.reponse ?? '').split('/')[0].trim()}`}</T>}
+        <Champ valeur={texte} onChange={setTexte} placeholder={tx('onenji.ecris_ta_reponse')} onSubmit={valider} />
+        {verifie === null ? <Bouton label={tx('onenji.etape_verifier')} desactive={!texte.trim()} onPress={valider} />
+          : <T v="carte" couleur={verifie ? c.succes : c.erreur} accessibilityRole="alert">{verifie ? tx('onenji.akewa_c_est_juste') : tx('onenji.reponse', { reponse: (ex.reponse ?? '').split('/')[0].trim() })}</T>}
         {verifie === false && !!ex.indice && <T v="petit">{ex.indice}</T>}
       </View>
     );
@@ -377,6 +381,7 @@ export function Question({ ex, onRepondre, enfant }: { ex: Exercice; onRepondre:
  * et une annonce plein écran obligatoire toutes les PUB_LECON_TOUTES_LES étapes, avant de passer à la suite.
  */
 export function LeconRunner({ titre, exercices, onFin, onQuitter, notes }: { titre: string; exercices: Exercice[]; onFin: (e: EtatLecon) => void; onQuitter: () => void; notes?: boolean }) {
+  const tx = useTexte();
   const { prefs } = usePrefs();
   const { c } = useTheme();
   const [etat, setEtat] = useState<EtatLecon>(nouvelleLecon());
@@ -387,7 +392,7 @@ export function LeconRunner({ titre, exercices, onFin, onQuitter, notes }: { tit
   const [pub, setPub] = useState(false);
   const enfant = prefs.mode === 'enfant';
   const ex = exercices[etat.index];
-  if (!ex) { return (<Ecran tirer={false}><T v="corps">Cette leçon n'a pas encore d'exercices.</T><Bouton label="Retour" onPress={onQuitter} /></Ecran>); }
+  if (!ex) { return (<Ecran tirer={false}><T v="corps">{tx('onenji.cette_lecon_n_a_pas_encore')}</T><Bouton label={tx('onenji.retour')} onPress={onQuitter} /></Ecran>); }
   const suite = (juste: boolean) => {
     const note = exerciceNote(ex) ? juste : null;
     if (note !== null) { noterReponse(ex.id, note).catch(() => {}); setDerniereErreur(note ? null : ex); }
@@ -401,24 +406,24 @@ export function LeconRunner({ titre, exercices, onFin, onQuitter, notes }: { tit
     <Ecran tirer={false}>
       {pub && <PubObligatoire onFin={() => setPub(false)} onQuitter={() => { setPub(false); onQuitter(); }} />}
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-        <Pressable accessibilityRole="button" accessibilityLabel="Quitter la leçon" onPress={onQuitter} hitSlop={10}><Ic nom="fermer" taille={26} /></Pressable>
+        <Pressable accessibilityRole="button" accessibilityLabel={tx('onenji.quitter_la_lecon')} onPress={onQuitter} hitSlop={10}><Ic nom="fermer" taille={26} /></Pressable>
         <View style={{ flex: 1 }}><Barre valeur={etat.index / exercices.length} /></View>
         <T v="petit">{etat.index + 1}/{exercices.length}</T>
       </View>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
         <T v="libelle" style={{ flex: 1 }}>{titre} · {ETAPES_UNITE.find(x => x.id === etapeDe(ex))?.label}</T>
-        {ia.raison !== 'enfant' && <Pressable accessibilityRole="button" accessibilityLabel="Demander de l'aide à Kak'Igonjo" hitSlop={8}
-          onPress={() => setAide({ titre: "Kak'Igonjo t'aide", consigne: consignes.question(titre, ex), affiche: 'Aide-moi sur cet exercice, sans me donner la réponse.' })}
+        {ia.raison !== 'enfant' && <Pressable accessibilityRole="button" accessibilityLabel={tx('onenji.demander_de_l_aide_a_kak')} hitSlop={8}
+          onPress={() => setAide({ titre: tx('onenji.kak_igonjo_t_aide'), consigne: consignes.question(titre, ex), affiche: 'Aide-moi sur cet exercice, sans me donner la réponse.' })}
           style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 999, borderWidth: 1, borderColor: c.bord, backgroundColor: c.carte }}>
-          <Mascotte taille={22} humeur="parle" /><T v="petit" fort>Aide</T>
+          <Mascotte taille={22} humeur="parle" /><T v="petit" fort>{tx('onenji.aide')}</T>
         </Pressable>}
       </View>
       {!enfant && !!ex.consigne && <T v="sousTitre">{ex.consigne}</T>}
       {!enfant && !!ex.conseil && ex.type !== 'culture' && <Conseil texte={ex.conseil} />}
       {derniereErreur && ia.raison !== 'enfant' && (
-        <Pressable accessibilityRole="button" onPress={() => { setAide({ titre: 'Pourquoi ?', consigne: consignes.expliquer(titre, derniereErreur), affiche: `Pourquoi la réponse était « ${(derniereErreur.reponse ?? '').split('/')[0].trim()} » ?` }); setDerniereErreur(null); }}
+        <Pressable accessibilityRole="button" onPress={() => { setAide({ titre: tx('onenji.pourquoi'), consigne: consignes.expliquer(titre, derniereErreur), affiche: `Pourquoi la réponse était « ${(derniereErreur.reponse ?? '').split('/')[0].trim()} » ?` }); setDerniereErreur(null); }}
           style={{ flexDirection: 'row', alignItems: 'center', gap: 8, padding: 10, borderRadius: 14, backgroundColor: c.carte, borderWidth: 1, borderColor: c.bordAmbre }}>
-          <Mascotte taille={28} humeur="parle" /><T v="petit" style={{ flex: 1 }}>Tu t'es trompé juste avant. Kak'Igonjo t'explique pourquoi ?</T><Ic nom="suivant" taille={16} couleur={c.accent} />
+          <Mascotte taille={28} humeur="parle" /><T v="petit" style={{ flex: 1 }}>{tx('onenji.tu_t_es_trompe_juste_avant')}</T><Ic nom="suivant" taille={16} couleur={c.accent} />
         </Pressable>
       )}
       <EntreeAnimee cle={ex.id}>{/* key : chaque exercice repart d'un état neuf, même quand deux exercices du même type se suivent */}<Question key={ex.id} ex={ex} onRepondre={suite} enfant={enfant} /></EntreeAnimee>
@@ -429,6 +434,7 @@ export function LeconRunner({ titre, exercices, onFin, onQuitter, notes }: { tit
 }
 
 export function FinLecon({ lecon, resultat, xpGagne, onSuite, exercices = [] }: { lecon: Lecon; resultat: EtatLecon; xpGagne: number; onSuite: () => void; exercices?: Exercice[] }) {
+  const tx = useTexte();
   const ia = useIaCours();
   const [pratique, setPratique] = useState(false);
   const { prefs } = usePrefs();
@@ -439,27 +445,28 @@ export function FinLecon({ lecon, resultat, xpGagne, onSuite, exercices = [] }: 
     <Ecran tirer={false} contenu={{ alignItems: 'center' }}>
       {!prefs.animations.startsWith('a') && <Confettis declencheur nombre={prefs.animations === 'legeres' ? mouvement.confettisModeste : 40} />}
       <Mascotte taille={140} humeur="content" />
-      <T v="titre" style={{ textAlign: 'center' }}>Leçon terminée !</T>
+      <T v="titre" style={{ textAlign: 'center' }}>{tx('onenji.lecon_terminee_2')}</T>
       <T v="corps" style={{ textAlign: 'center' }}>{lecon.titre}</T>
       <View style={{ flexDirection: 'row', gap: 12, alignSelf: 'stretch' }}>
         {[['XP', `+${xpGagne}`], ['Justesse', `${j} %`], ['Série', `${donnees.serie ?? 1} j`]].map(([l, v]) => <Carte key={l} style={{ flex: 1, padding: 14, alignItems: 'center' }}><T v="titre" couleur={c.accent}>{v}</T><T v="petit">{l}</T></Carte>)}
       </View>
       {ia.raison !== 'enfant' && exercices.some(e => e.mot_myene) && (
-        <Carte onPress={() => setPratique(true)} label="Pratiquer avec Kak'Igonjo" style={{ alignSelf: 'stretch' }}><View style={{ flexDirection: 'row', gap: 12, alignItems: 'center', padding: 14 }}>
-          <Mascotte taille={44} humeur="parle" /><View style={{ flex: 1 }}><T v="carte">Pratiquer avec Kak'Igonjo</T><T v="petit">Une petite scène au village avec les mots de la leçon.</T></View><Ic nom="suivant" taille={18} couleur={c.discret} />
+        <Carte onPress={() => setPratique(true)} label={tx('onenji.pratiquer_avec_kak_igonjo')} style={{ alignSelf: 'stretch' }}><View style={{ flexDirection: 'row', gap: 12, alignItems: 'center', padding: 14 }}>
+          <Mascotte taille={44} humeur="parle" /><View style={{ flex: 1 }}><T v="carte">{tx('onenji.pratiquer_avec_kak_igonjo')}</T><T v="petit">{tx('onenji.une_petite_scene_au_village_avec')}</T></View><Ic nom="suivant" taille={18} couleur={c.discret} />
         </View></Carte>
       )}
-      <Bouton label="Continuer" variante="ambre" onPress={onSuite} />
-      {pratique && <KakIgonjoFeuille visible onClose={() => setPratique(false)} titre="Pratiquer avec Kak'Igonjo" consigne={consignes.pratiquer(lecon.titre, exercices)} affiche="Fais-moi pratiquer les mots de cette leçon." />}
+      <Bouton label={tx('onenji.continuer')} variante="ambre" onPress={onSuite} />
+      {pratique && <KakIgonjoFeuille visible onClose={() => setPratique(false)} titre={tx('onenji.pratiquer_avec_kak_igonjo')} consigne={consignes.pratiquer(lecon.titre, exercices)} affiche="Fais-moi pratiquer les mots de cette leçon." />}
     </Ecran>
   );
 }
 
 /** Contrôle de fin d'unité : 5 questions tirées des exercices de l'unité ; 4 bonnes réponses valident. */
 export function ControleUnite({ unite, exercices, onFin, onQuitter }: { unite: Unite; exercices: Exercice[]; onFin: (bonnes: number, sur: number) => void; onQuitter: () => void }) {
+  const tx = useTexte();
   const notes = useMemo(() => melanger(exercices.filter(e => (TYPES_NOTES as readonly string[]).includes(e.type))).slice(0, SEUIL_UNITE.sur), [unite.id]); // eslint-disable-line react-hooks/exhaustive-deps
-  if (notes.length === 0) return (<Ecran tirer={false}><T v="corps">Il n'y a pas encore de questions de contrôle pour cette unité.</T><Bouton label="Retour" onPress={onQuitter} /></Ecran>);
-  return <LeconRunner titre={`Contrôle · ${unite.titre}`} exercices={notes} notes onQuitter={onQuitter} onFin={e => onFin(e.bonnes, notes.length)} />;
+  if (notes.length === 0) return (<Ecran tirer={false}><T v="corps">{tx('onenji.il_n_y_a_pas_encore')}</T><Bouton label={tx('onenji.retour')} onPress={onQuitter} /></Ecran>);
+  return <LeconRunner titre={tx('onenji.controle', { titre: unite.titre })} exercices={notes} notes onQuitter={onQuitter} onFin={e => onFin(e.bonnes, notes.length)} />;
 }
 
 // ------------------------------------------------------------------ test de niveau (avant le premier cours ; décision du 13 nov. 2026)
@@ -471,6 +478,7 @@ export function TestNiveau({ parcours, unites, lecons, exercices, onFini, onQuit
   parcours: Parcours[]; unites: Unite[]; lecons: Lecon[]; exercices: Exercice[];
   onFini: (r: { parcoursId: string; uniteId: string | null; bonnes: number; sur: number; parAge?: boolean; locuteur?: boolean }) => void; onQuitter: () => void;
 }) {
+  const tx = useTexte();
   const { prefs } = usePrefs();
   const { profil } = useAuth();
   const { c } = useTheme();
@@ -491,8 +499,8 @@ export function TestNiveau({ parcours, unites, lecons, exercices, onFini, onQuit
     return (
       <Ecran tirer={false} contenu={{ alignItems: 'center' }}>
         <Mascotte taille={130} humeur="content" />
-        <T v="titre" style={{ textAlign: 'center' }}>On commence par {p?.titre ?? 'Ntina'} !</T>
-        <Bouton label="C'est parti" variante="ambre" onPress={() => onFini({ parcoursId: p?.id ?? '', uniteId: u?.id ?? null, bonnes: 0, sur: 0, parAge: true })} />
+        <T v="titre" style={{ textAlign: 'center' }}>{tx('onenji.on_commence_par', { titre: p?.titre ?? 'Ntina' })}</T>
+        <Bouton label={tx('onenji.c_est_parti')} variante="ambre" onPress={() => onFini({ parcoursId: p?.id ?? '', uniteId: u?.id ?? null, bonnes: 0, sur: 0, parAge: true })} />
       </Ecran>
     );
   }
@@ -500,27 +508,27 @@ export function TestNiveau({ parcours, unites, lecons, exercices, onFini, onQuit
     <Ecran tirer={false}>
       <View style={{ alignItems: 'center', gap: 12 }}>
         <Mascotte taille={120} humeur="parle" />
-        <T v="titre" style={{ textAlign: 'center' }}>Parles-tu déjà {langue} ?</T>
-        <T v="corps" style={{ textAlign: 'center' }}>Si tu le parles déjà, Kak'Igonjo regarde ce que tu sais écrire, puis tu apprends à écrire ce que tu dis.</T>
+        <T v="titre" style={{ textAlign: 'center' }}>{tx('onenji.parles_tu_deja', { langue })}</T>
+        <T v="corps" style={{ textAlign: 'center' }}>{tx('onenji.si_tu_le_parles_deja_kak')}</T>
       </View>
-      <Bouton label="Oui, je le parle" variante="ambre" onPress={() => setLocuteur(true)} />
-      <Bouton label="Non, je débute" onPress={() => setLocuteur(false)} />
-      <Bouton label="Plus tard" variante="fantome" onPress={onQuitter} />
+      <Bouton label={tx('onenji.oui_je_le_parle')} variante="ambre" onPress={() => setLocuteur(true)} />
+      <Bouton label={tx('onenji.non_je_debute')} onPress={() => setLocuteur(false)} />
+      <Bouton label={tx('onenji.plus_tard')} variante="fantome" onPress={onQuitter} />
     </Ecran>
   );
   if (!demarre) return (
     <Ecran tirer={false}>
       <View style={{ alignItems: 'center', gap: 12 }}>
         <Mascotte taille={120} humeur="parle" />
-        <T v="titre" style={{ textAlign: 'center' }}>Le test de niveau</T>
-        <T v="corps" style={{ textAlign: 'center' }}>Avant ton premier cours, Kak'Igonjo veut savoir d'où tu pars. Les questions deviennent de plus en plus difficiles ; le test s'arrête quand tu fais 3 erreurs de suite. Il est gratuit.</T>
-        <T v="petit" style={{ textAlign: 'center' }}>{questions.length ? `${questions.length} questions au plus, environ ${Math.max(2, Math.round(questions.length / 2))} minutes.` : 'Les questions arrivent avec les premières leçons : tu commenceras par la première étape.'}</T>
+        <T v="titre" style={{ textAlign: 'center' }}>{tx('onenji.le_test_de_niveau')}</T>
+        <T v="corps" style={{ textAlign: 'center' }}>{tx('onenji.avant_ton_premier_cours_kak_igonjo')}</T>
+        <T v="petit" style={{ textAlign: 'center' }}>{questions.length ? tx('onenji.questions_au_plus_environ_minutes', { length: questions.length, minutes: Math.max(2, Math.round(questions.length / 2)) }) : tx('onenji.les_questions_arrivent_avec_les_premiere')}</T>
       </View>
-      <Bouton label={questions.length ? 'Commencer le test' : 'Commencer par la première étape'} variante="ambre" onPress={() => {
+      <Bouton label={questions.length ? tx('onenji.commencer_le_test') : tx('onenji.commencer_par_la_premiere_etape')} variante="ambre" onPress={() => {
         if (!questions.length) { const r = placementTest([], [], parcours, unites); onFini({ ...r, bonnes: 0, sur: 0 }); return; }
         setDemarre(true);
       }} />
-      <Bouton label="Plus tard" variante="fantome" onPress={onQuitter} />
+      <Bouton label={tx('onenji.plus_tard')} variante="fantome" onPress={onQuitter} />
     </Ecran>
   );
   const i = reponses.length, q = questions[i];
@@ -534,11 +542,11 @@ export function TestNiveau({ parcours, unites, lecons, exercices, onFini, onQuit
   return (
     <Ecran tirer={false}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-        <Pressable accessibilityRole="button" accessibilityLabel="Quitter le test" onPress={onQuitter} hitSlop={10}><Ic nom="fermer" taille={26} /></Pressable>
+        <Pressable accessibilityRole="button" accessibilityLabel={tx('onenji.quitter_le_test')} onPress={onQuitter} hitSlop={10}><Ic nom="fermer" taille={26} /></Pressable>
         <View style={{ flex: 1 }}><Barre valeur={i / questions.length} /></View>
         <T v="petit">{i + 1}/{questions.length}</T>
       </View>
-      <T v="libelle" couleur={p?.couleur ?? c.accent}>Test de niveau · {p?.titre}</T>
+      <T v="libelle" couleur={p?.couleur ?? c.accent}>{tx('onenji.test_de_niveau', { titre: p?.titre ?? '' })}</T>
       {!!q.ex.consigne && <T v="sousTitre">{q.ex.consigne}</T>}
       <Question key={q.ex.id} ex={q.ex} onRepondre={repondre} enfant={false} />
     </Ecran>
