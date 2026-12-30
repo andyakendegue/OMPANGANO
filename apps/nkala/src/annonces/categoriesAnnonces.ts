@@ -5,11 +5,12 @@ export { couleurAnnonce };
 import { prixAnnonce, type AnnonceVue } from '../logement/DetailLogement';
 import { prixAnnonceGenerique, type AnnonceGeneriqueVue } from './DetailAnnonce';
 import type { PointCarte } from './leafletHtml';
+import { texteContenu } from '../langues/contenu';
 
 export const iconeAnnonce = (id?: string) => iconeCategorie(id ?? '', categorieAnnonce(id)?.icon) ?? 'nk-divers';
 export const avecIcones = (cats: Ligne[]): Ligne[] => cats.map(k => ({ ...k, icone: iconeCategorie(k.id, k.icone) }) as Ligne);
 
-export const titreCategorieAnnonce = (id?: string, cats: Ligne[] = []) => cats.find(k => k.id === id)?.titre ?? (id === 'logement' ? 'Logement' : categorieAnnonce(id)?.label) ?? '';
+export const titreCategorieAnnonce = (id?: string, cats: Ligne[] = []) => cats.find(k => k.id === id)?.titre ?? (id === 'logement' ? texteContenu('categories_annonces.logement', 'Logement') : categorieAnnonce(id)?.label) ?? '';
 export const imageAnnonce = (a: Ligne): string | undefined => (a.logement ?? a.fiche)?.couvertureUrl;
 export const quartierAnnonce = (a: Ligne): string | undefined => (a.logement ?? a.fiche)?.quartier;
 export function prixDe(a: Ligne): string {

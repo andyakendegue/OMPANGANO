@@ -47,6 +47,8 @@ i18n.use(initReactI18next).init({
   react: { useSuspense: false },
   initAsync: false,
 });
+// Catégories, catalogues et étiquettes du noyau traduits à chaque changement de langue (chargé après i18n : il en dépend).
+require('./contenu');
 
 // Le bandeau du premier lancement attend que l'écran de démarrage animé soit parti (sinon il serait caché dessous).
 let ecranVisible = false;

@@ -504,5 +504,30 @@
  },
  "alertes": {
   "pharmacies_de_garde": "Inago y'inghango"
+ },
+ "contenu": {
+  "categories_lieux": {
+   "sante": "Ogandaga",
+   "pharmacie": "Inago y'inghango",
+   "marches": "Ikasa",
+   "commerces": "Issopu n'ezena",
+   "restaurants": "Ezena n'ijônga",
+   "banques": "Sika na Mobile Money"
+  },
+  "categories_annonces": {
+   "logement": "Elumba",
+   "emploi": "Ewilo"
+  },
+  "annonces": {
+   "emploi": {
+    "label": "Ewilo"
+   }
+  },
+  "une": {
+   "lieu": "Mbora",
+   "annonce": "Osambo",
+   "cours": "Inênga",
+   "programme": "Kenjina"
+  }
  }
 }

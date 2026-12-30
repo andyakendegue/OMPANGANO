@@ -10,13 +10,14 @@ import { Bouton, Carte, Feuille, Ic, Puce, Rangee, T, useToast } from '../kit';
 import { alertesDisponibles, lireRecherches, RAYONS_ALERTE, suivreRecherche } from '../logement/alertesProximite';
 import { useTheme } from '../Prefs';
 import { useTexte } from '../langues';
+import { texteContenu } from '../langues/contenu';
 
 const CLE_REFUS = 'nkala_alertes_refus';
 const lireRefus = async (): Promise<string[]> => { try { return JSON.parse((await AsyncStorage.getItem(CLE_REFUS)) || '[]'); } catch { return []; } };
 /** « moto essence », « Emploi · Commerce » : nom lisible de la recherche. */
 export function nomRecherche(f: RechercheSuivie['filtres']): string {
   const cat = categorieAnnonce(f.categorie);
-  return [f.q?.trim(), f.categorie === 'logement' ? 'Logement' : cat?.label, cat?.sousCategories.find(s => s.id === f.sc)?.label].filter(Boolean).join(' · ');
+  return [f.q?.trim(), f.categorie === 'logement' ? texteContenu('categories_annonces.logement', 'Logement') : cat?.label, cat?.sousCategories.find(s => s.id === f.sc)?.label].filter(Boolean).join(' · ');
 }
 
 export function PropositionAlerte({ filtres, nombre }: { filtres: RechercheSuivie['filtres']; nombre: number }) {

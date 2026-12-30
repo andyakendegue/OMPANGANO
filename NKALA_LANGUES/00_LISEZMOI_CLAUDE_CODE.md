@@ -60,3 +60,8 @@ Script `npm run controle:langues`, lancé avant chaque livraison : échoue si un
 
 ## Travail de langue orungu : dans DONDO (Capp, 30 déc. 2026)
 Les analogies, listes à traduire et à relire sont dans `DONDO/07_donnees/orungu_interface/` (voir son `00_LISEZMOI.md`). N'en recréer aucune ici.
+
+## Contenu traduit : catégories, catalogues, étiquettes (30 déc. 2026)
+- Les catégories de lieux et d'annonces, les types de commerces, les cartes de services du Village, les catalogues d'annonces et de logement et les étiquettes de l'accueil s'affichent par `contenu.<…>` des fichiers de langue (`apps/nkala/src/langues/contenu.ts`).
+- La partie `contenu` du français est **produite** à partir des données du noyau : `npm run -s langues:contenu` (et `-- --verifier`). Ne pas l'écrire à la main ; après tout changement de `packages/noyau/contenu/*.json`, relancer, puis traduire les clés nouvelles dans chaque langue.
+- Une catégorie ajoutée depuis la console sans traduction garde le titre du serveur.

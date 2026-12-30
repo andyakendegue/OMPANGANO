@@ -12,7 +12,8 @@
     "lint": "tsc --noEmit",
     "build:all": "eas build --platform all",
     "controle:langues": "node --no-warnings scripts/controle-langues.mjs",
-    "langues:nkomi": "node --no-warnings scripts/langues-nkomi.mjs"
+    "langues:nkomi": "node --no-warnings scripts/langues-nkomi.mjs",
+    "langues:contenu": "node --no-warnings scripts/langues-contenu.mjs"
   },
   "dependencies": {
     "@config-plugins/react-native-webrtc": "13.0.0",
@@ -83,24 +84,26 @@
     "decode-uri-component": "$decode-uri-component",
     "minimatch@^9": "^11.0.31",
     "minimatch@^10": "^11.0.31",
-    "glob@^13": "^14.0.7",
-    "glob@^10": "^14.0.7",
+    "glob@^13": "^15.0.20",
+    "glob@^10": "^15.0.20",
     "image-size": "$image-size",
     "tar": "^8.2.3",
     "cross-spawn": "^7.1.2",
     "minimatch@^11": "^11.0.31",
-    "glob@^14": "^14.0.7",
-    "ws@^6": "^6.2.7",
+    "glob@^14": "^15.0.20",
+    "ws@^6": "^6.2.9",
     "ua-parser-js@^1": "^1.0.42",
     "ua-parser-js@^0.7": "^0.7.42",
-    "ws@^7": "^7.5.14",
-    "ws@^8": "^8.23.1",
+    "ws@^7": "^7.5.16",
+    "ws@^8": "^8.23.4",
     "websocket-driver": "^0.8.3",
     "terser": "^5.51.4",
     "semver@^7": "^7.8.6",
     "semver@^6": "^6.3.2",
     "css-select": "^7.0.0",
     "css-what": "^8.1.0",
-    "domutils": "^4.1.2"
+    "domutils": "^4.1.2",
+    "js-yaml@^3": "^3.15.3",
+    "js-yaml@^4": "^4.3.3"
   }
 }

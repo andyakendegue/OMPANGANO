@@ -4,7 +4,8 @@
 //  1. une langue publiée n'a pas tous les textes du français, ou si une variable {{…}} diffère ;
 //  2. le code appelle t('…') avec une clé absente du français ;
 //  3. un écran déjà traduit (NKALA_LANGUES/ecrans_traduits.json) contient un texte visible écrit en dur ;
-//  4. le nkomi n'est pas à jour avec l'orungu (scripts/langues-nkomi.mjs).
+//  4. le nkomi n'est pas à jour avec l'orungu (scripts/langues-nkomi.mjs) ;
+//  5. la partie « contenu » du français ne suit pas les données du noyau (scripts/langues-contenu.mjs).
 // Les écrans pas encore traduits sont comptés, sans bloquer, jusqu'à la fin du lot 3.
 // Exception ponctuelle (nom propre, symbole) : ajouter le commentaire « langues-ok » sur la ligne.
 import { execFileSync } from 'node:child_process';
@@ -80,6 +81,9 @@ const restants = fichiers.filter(f => !traduits.includes(rel(f)) && !VENDUS.incl
 
 // 4. Nkomi à jour
 try { execFileSync(process.execPath, ['--no-warnings', path.join(APP, 'scripts/langues-nkomi.mjs'), '--verifier'], { stdio: 'pipe' }); }
+catch (e) { erreurs.push(String(e.stderr || e.message).trim()); }
+// 5. Contenu (catégories, catalogues) : le français suit les données du noyau (scripts/langues-contenu.mjs)
+try { execFileSync(process.execPath, ['--no-warnings', path.join(APP, 'scripts/langues-contenu.mjs'), '--verifier'], { stdio: 'pipe' }); }
 catch (e) { erreurs.push(String(e.stderr || e.message).trim()); }
 
 console.log(`Écrans traduits : ${traduits.length} ; textes en dur restants dans les autres écrans publics : ${restants.length}`);
