@@ -120,7 +120,13 @@
   "afficher_le_filtre": "Rèviza",
   "ajouter_un_lieu_titre": "Gùnda ‘mbora",
   "voir_les_pharmacies": "Yền'inago y'inghango",
-  "taxi": "Wambye taxi"
+  "taxi": "Wambye taxi",
+  "gaz_vulcanisateur_couturier_cafe": "Gaz, vulcanisateur, orumisi, café…",
+  "commerces_marches_et_services_autour_de": "Ikita, ikasa ni services vyencô",
+  "mes_boutiques": "Issopu sami",
+  "ajouter_un_commerce_ou_un_lieu": "Gùnd'okita mbö mbora",
+  "ouvertes_jour_et_nuit_one": "{{count}} zange ncugu n'ogwêra gotêvônô",
+  "ouvertes_jour_et_nuit_other": "{{count}} zange ncugu n'ogwêra gotêvônô"
  },
  "circuits": {
   "duree": "Olingo",
@@ -163,7 +169,8 @@
   "mbolo_2": "Mbolo !",
   "rangs": "Okao",
   "me_deconnecter": "Gồgwa",
-  "voir_le_village": "Yềna nkala"
+  "voir_le_village": "Yềna nkala",
+  "le_village_dans_ta_poche": "Nkala go pôketi yô"
  },
  "globale": {
   "moi": "Mi",
@@ -217,7 +224,8 @@
   "ouvrir": "Nùnguna {{nom}}",
   "voir_la_fiche": "Yền'ezango",
   "ecart_aujourd_hui": "Nênô",
-  "ecart_demain": "Mênê"
+  "ecart_demain": "Mênê",
+  "mes_boutiques": "Issopu sami"
  },
  "annonces": {
   "distance": "Ncanjo",
@@ -334,7 +342,9 @@
   "explorer_autour_de_moi": "Vòna pyêrê na mi",
   "voir_la_fiche": "Yền'ezango",
   "voir_l_annonce": "Yền'osambo",
-  "page_ouvrir": "Nùnguna kamera"
+  "page_ouvrir": "Nùnguna kamera",
+  "ouvrez_la_camera_les_commerces_et": "Nùngune kamera : ikita ni services vyencô",
+  "ouvrez_la_camera_les_annonces_apparaisse": "Nùngune kamera : asambo vyencô"
  },
  "espaces": {
   "quitter": "Vòza",
@@ -512,22 +522,47 @@
    "marches": "Ikasa",
    "commerces": "Issopu n'ezena",
    "restaurants": "Ezena n'ijônga",
-   "banques": "Sika na Mobile Money"
+   "banques": "Sika ni Mobile Money",
+   "energie": "Gaz, aningo ni ngulu",
+   "auto": "Loto, moto ni ncone",
+   "telephonie": "Téléphone ni informatique",
+   "mode": "Ingôï",
+   "beaute": "Eranga n'anara",
+   "agriculture": "Incaga, idôwa ni élevage",
+   "artisanat": "Ovani ni lô",
+   "justice": "Oyêkêlyo",
+   "cultes": "Mbora y'ikambina",
+   "autres": "Mbora ngani"
   },
   "categories_annonces": {
    "logement": "Elumba",
-   "emploi": "Ewilo"
+   "emploi": "Ewilo",
+   "auto": "Loto ni moto"
   },
   "annonces": {
    "emploi": {
     "label": "Ewilo"
+   },
+   "auto": {
+    "label": "Loto"
    }
   },
   "une": {
    "lieu": "Mbora",
    "annonce": "Osambo",
    "cours": "Inênga",
-   "programme": "Kenjina"
+   "programme": "Kenjina",
+   "lieu_rubrique": "Lềnga mbora",
+   "annonce_rubrique": "Yền'asambo",
+   "video_rubrique": "Vòna",
+   "programme_rubrique": "Vòganyo",
+   "cours_rubrique": "Nềnga myènè",
+   "jeu_rubrique": "Zeva !"
+  },
+  "services": {
+   "sv_taxi_description": "Wùlya igolo yô.",
+   "sv_signaler": "Myèz'ipêsi",
+   "sv_signaler_description": "Mpônô, ozange, ajuka."
   }
  }
 }
