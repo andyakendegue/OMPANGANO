@@ -122,11 +122,11 @@
   "voir_les_pharmacies": "Yền'inago y'inghango",
   "taxi": "Wambye taxi",
   "gaz_vulcanisateur_couturier_cafe": "Gaz, vulcanisateur, orumisi, café…",
-  "commerces_marches_et_services_autour_de": "Ikita, ikasa ni services vyencô",
+  "commerces_marches_et_services_autour_de": "Ikita, ikasa ni services pyêrê n'awê",
   "mes_boutiques": "Issopu sami",
-  "ajouter_un_commerce_ou_un_lieu": "Gùnd'okita mbö mbora",
-  "ouvertes_jour_et_nuit_one": "{{count}} zange ncugu n'ogwêra gotêvônô",
-  "ouvertes_jour_et_nuit_other": "{{count}} zange ncugu n'ogwêra gotêvônô"
+  "ajouter_un_commerce_ou_un_lieu": "Gùnd'okita cô mbora",
+  "ouvertes_jour_et_nuit_one": "{{count}} zange banga ni nkolo nêga nêga",
+  "ouvertes_jour_et_nuit_other": "{{count}} zange banga ni nkolo nêga nêga"
  },
  "circuits": {
   "duree": "Olingo",
@@ -343,8 +343,8 @@
   "voir_la_fiche": "Yền'ezango",
   "voir_l_annonce": "Yền'osambo",
   "page_ouvrir": "Nùnguna kamera",
-  "ouvrez_la_camera_les_commerces_et": "Nùngune kamera : ikita ni services vyencô",
-  "ouvrez_la_camera_les_annonces_apparaisse": "Nùngune kamera : asambo vyencô"
+  "ouvrez_la_camera_les_commerces_et": "Nùngune kamera : ikita ni services pyêrê n'awê",
+  "ouvrez_la_camera_les_annonces_apparaisse": "Nùngune kamera : asambo pyêrê n'awê"
  },
  "espaces": {
   "quitter": "Vòza",
@@ -526,13 +526,21 @@
    "energie": "Gaz, aningo ni ngulu",
    "auto": "Loto, moto ni ncone",
    "telephonie": "Téléphone ni informatique",
-   "mode": "Ingôï",
-   "beaute": "Eranga n'anara",
+   "mode": "Nkêmbô",
+   "beaute": "Emomi n'anara",
    "agriculture": "Incaga, idôwa ni élevage",
    "artisanat": "Ovani ni lô",
    "justice": "Oyêkêlyo",
    "cultes": "Mbora y'ikambina",
-   "autres": "Mbora ngani"
+   "autres": "Mbora nyênê",
+   "batiment": "Inogina si nago n'inunguna",
+   "maison": "Nago n'idyombuna",
+   "taxis": "Itora n'ituaniza",
+   "fetes": "Igewa n'azeva",
+   "ecoles": "Inênga n'idyoliza",
+   "administration": "Nago y'ampenda",
+   "ministeres": "Ampenda",
+   "securite": "Gôrê n'inunguna"
   },
   "categories_annonces": {
    "logement": "Elumba",
@@ -552,17 +560,17 @@
    "annonce": "Osambo",
    "cours": "Inênga",
    "programme": "Kenjina",
-   "lieu_rubrique": "Lềnga mbora",
-   "annonce_rubrique": "Yền'asambo",
+   "lieu_rubrique": "Imbora sere godyeno",
+   "annonce_rubrique": "Asambo godyeno",
    "video_rubrique": "Vòna",
    "programme_rubrique": "Vòganyo",
-   "cours_rubrique": "Nềnga myènè",
+   "cours_rubrique": "Nềng'egomyani",
    "jeu_rubrique": "Zeva !"
   },
   "services": {
-   "sv_taxi_description": "Wùlya igolo yô.",
-   "sv_signaler": "Myèz'ipêsi",
-   "sv_signaler_description": "Mpônô, ozange, ajuka."
+   "sv_taxi_description": "Wùly'igolo yô.",
+   "sv_signaler": "Myèz'edungu",
+   "sv_signaler_description": "Okili, ozange, ignela."
   }
  }
 }

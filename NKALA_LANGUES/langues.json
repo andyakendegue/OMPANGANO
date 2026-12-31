@@ -14,11 +14,13 @@
   "sens": "ltr",
   "groupe": "gabon",
   "repli": "mye-x-orungu",
-  "statut": "déduit par script de l'orungu validé (myê → mi, mot entier) : apps/nkala/scripts/langues-nkomi.mjs",
+  "statut": "déduit par script de l'orungu validé (myê → mi ; nom du dialecte erungwani → egomyani, Capp 31 déc. 2026 ; mots entiers) : apps/nkala/scripts/langues-nkomi.mjs",
   "publie": true,
   "derive_de": "mye-x-orungu",
   "remplacements": {
-   "myê": "mi"
+   "myê": "mi",
+   "erungwani": "egomyani",
+   "Erungwani": "Egomyani"
   },
   "proteges": [
    "Wulinya myê"
