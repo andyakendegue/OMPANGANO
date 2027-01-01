@@ -1,7 +1,7 @@
 # Service « audio IA » du serveur : exécute sur PROCESSEUR les workers prévus pour RunPod (Seed-VC, Whisper), derrière la même interface
 # que RunPod Serverless (/v2/<point>/run, runsync, status, health). Pour passer plus tard sur RunPod : changer `runpod` et les `ep_…`
 # dans la configuration des workflows n8n, et l'identifiant « RunPod API » ; rien d'autre.
-FROM python:3.10-slim
+FROM python:3.15-slim
 RUN apt-get update && apt-get install -y --no-install-recommends git ffmpeg libsndfile1 build-essential curl && rm -rf /var/lib/apt/lists/*
 RUN pip install --no-cache-dir torch==2.4.0 torchvision==0.19.0 torchaudio==2.4.0 --extra-index-url https://download.pytorch.org/whl/cpu
 # Seed-VC (GPL-3.0) figé sur un commit ; ses dépendances sans les trois lignes torch (version processeur installée ci-dessus) et sans ce qui
